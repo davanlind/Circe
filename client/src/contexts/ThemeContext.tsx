@@ -11,9 +11,38 @@ type Theme = 'light' | 'dark' | 'system';
 export type NavStyle = 'dock' | 'dock-left' | 'dock-right' | 'sidebar';
 export const NAV_STYLES: readonly NavStyle[] = ['dock', 'dock-left', 'dock-right', 'sidebar'];
 
-/** The colour of buttons, links and what is selected. Coral is the logo's. */
-export type Accent = 'coral' | 'blue' | 'green' | 'violet' | 'orange' | 'slate';
-export const ACCENTS: readonly Accent[] = ['coral', 'blue', 'green', 'violet', 'orange', 'slate'];
+/**
+ * The colour of buttons, links and what is selected. Hearth is the Circe
+ * icon's: glowing gold in the dark theme, deep indigo in the light one.
+ */
+export type Accent = 'hearth' | 'blue' | 'green' | 'violet' | 'orange' | 'slate';
+export const ACCENTS: readonly Accent[] = ['hearth', 'blue', 'green', 'violet', 'orange', 'slate'];
+export const DEFAULT_ACCENT: Accent = 'hearth';
+
+const THEMES: readonly Theme[] = ['light', 'dark', 'system'];
+/** Circe is dark until someone on this device picks otherwise. */
+export const DEFAULT_THEME: Theme = 'dark';
+// The old OpenFamily key held 'system' on every device (it was written on each
+// load), so only an explicit light or dark choice is carried over from it.
+const THEME_KEY = 'circe_theme';
+const LEGACY_THEME_KEY = 'theme';
+
+const storedTheme = (): Theme => {
+    try {
+        const value = localStorage.getItem(THEME_KEY);
+        if ((THEMES as readonly string[]).includes(value ?? '')) return value as Theme;
+        const legacy = localStorage.getItem(LEGACY_THEME_KEY);
+        if (legacy === 'light' || legacy === 'dark') return legacy;
+    } catch {
+        // Storage blocked: fall through to the default.
+    }
+    return DEFAULT_THEME;
+};
+
+const resolveTheme = (theme: Theme): 'light' | 'dark' => {
+    if (theme !== 'system') return theme;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+};
 
 export type Corners = 'round' | 'square';
 export type TextSize = 'normal' | 'large';
@@ -61,17 +90,19 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const [theme, setTheme] = useState<Theme>(() => {
-        const value = localStorage.getItem('theme') as Theme;
-        return value || 'system';
-    });
+    const [theme, setThemeState] = useState<Theme>(storedTheme);
 
-    const [actualTheme, setActualTheme] = useState<'light' | 'dark'>('light');
+    const [actualTheme, setActualTheme] = useState<'light' | 'dark'>(() => resolveTheme(theme));
     const [navStyle, setNavStyleState] = useState<NavStyle>(() => stored(KEYS.navStyle, NAV_STYLES, 'dock'));
-    const [accent, setAccentState] = useState<Accent>(() => stored(KEYS.accent, ACCENTS, 'coral'));
+    // An accent saved before the Circe theme ('coral') is no longer offered: it
+    // falls back to hearth.
+    const [accent, setAccentState] = useState<Accent>(() => stored(KEYS.accent, ACCENTS, DEFAULT_ACCENT));
     const [corners, setCornersState] = useState<Corners>(() => stored(KEYS.corners, ['round', 'square'] as const, 'round'));
     const [textSize, setTextSizeState] = useState<TextSize>(() => stored(KEYS.textSize, ['normal', 'large'] as const, 'normal'));
 
+    // Only a choice someone made is kept, so a later change of default reaches
+    // every device that never picked.
+    const setTheme = (value: Theme) => { setThemeState(value); keep(THEME_KEY, value); };
     const setNavStyle = (style: NavStyle) => { setNavStyleState(style); keep(KEYS.navStyle, style); };
     const setAccent = (value: Accent) => { setAccentState(value); keep(KEYS.accent, value); };
     const setCorners = (value: Corners) => { setCornersState(value); keep(KEYS.corners, value); };
@@ -79,21 +110,22 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     useEffect(() => {
         const root = window.document.documentElement;
-        root.classList.remove('light', 'dark');
-
-        let effectiveTheme: 'light' | 'dark';
-
-        if (theme === 'system') {
-            effectiveTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light';
-        } else {
-            effectiveTheme = theme;
-        }
-
-        root.classList.add(effectiveTheme);
-        setActualTheme(effectiveTheme);
-        localStorage.setItem('theme', theme);
+        const apply = () => {
+            const effectiveTheme = resolveTheme(theme);
+            root.classList.remove('light', 'dark');
+            root.classList.add(effectiveTheme);
+            setActualTheme(effectiveTheme);
+            // The browser bar follows the canvas (index.html sets it before first paint).
+            document
+                .querySelector('meta[name="theme-color"]')
+                ?.setAttribute('content', effectiveTheme === 'dark' ? '#0B122E' : '#F3F5FC');
+        };
+        apply();
+        if (theme !== 'system') return;
+        // "System" follows the device when it switches between day and night.
+        const media = window.matchMedia('(prefers-color-scheme: dark)');
+        media.addEventListener('change', apply);
+        return () => media.removeEventListener('change', apply);
     }, [theme]);
 
     // The stylesheet reads these (design/tokens.css): the defaults carry no
@@ -104,7 +136,7 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
             if (value === fallback) root.removeAttribute(name);
             else root.setAttribute(name, value);
         };
-        set('data-accent', accent, 'coral');
+        set('data-accent', accent, DEFAULT_ACCENT);
         set('data-corners', corners, 'round');
         set('data-text', textSize, 'normal');
     }, [accent, corners, textSize]);

@@ -8,6 +8,7 @@ import { Card, CardContent, Button, Dialog, Input, Textarea, Badge, Select, Date
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay, isToday, addMonths, subMonths, startOfWeek, endOfWeek, startOfDay, endOfDay } from 'date-fns';
 import { dateLocale, formatTime, orderIsoWeekdays, weekStartsOn, datePattern } from '../i18n/format';
 import { cn } from '../lib/utils';
+import { DEFAULT_EVENT_COLOR } from '../design/colorPresets';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useCategories } from '../hooks/useCategories';
@@ -196,7 +197,7 @@ const Calendar: React.FC = () => {
         family_member_ids: [] as string[],
         reminder_minutes: [] as number[],
         notes: '',
-        color: '#DC4A60',
+        color: DEFAULT_EVENT_COLOR,
         is_all_day: false,
         recurrence_frequency: 'none' as 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly',
         recurrence_interval: 1,
@@ -545,7 +546,7 @@ const Calendar: React.FC = () => {
             family_member_ids: appointment.family_member_ids || [],
             reminder_minutes: reminderMinutesOf(appointment),
             notes: appointment.notes || '',
-            color: appointment.color || '#DC4A60',
+            color: appointment.color || DEFAULT_EVENT_COLOR,
             is_all_day: Boolean(appointment.is_all_day),
             recurrence_frequency: appointment.recurrence_frequency || 'none',
             recurrence_interval: appointment.recurrence_interval || 1,
@@ -598,7 +599,7 @@ const Calendar: React.FC = () => {
             family_member_ids: [],
             reminder_minutes: [],
             notes: '',
-            color: '#DC4A60',
+            color: DEFAULT_EVENT_COLOR,
             is_all_day: false,
             recurrence_frequency: 'none',
             recurrence_interval: 1,
@@ -802,7 +803,7 @@ const Calendar: React.FC = () => {
                                         >
                                             <span
                                                 className="mt-1 h-4 w-4 flex-shrink-0 rounded-full border border-border"
-                                                style={{ backgroundColor: apt.color || '#DC4A60' }}
+                                                style={{ backgroundColor: apt.color || DEFAULT_EVENT_COLOR }}
                                             />
                                             <div className="min-w-0 flex-1">
                                                 <div className="font-semibold text-body">
@@ -925,7 +926,7 @@ const Calendar: React.FC = () => {
                                                 <span
                                                     key={apt.occurrence_id || apt.id}
                                                     className="h-1.5 w-1.5 rounded-full"
-                                                    style={{ backgroundColor: apt.color || '#DC4A60' }}
+                                                    style={{ backgroundColor: apt.color || DEFAULT_EVENT_COLOR }}
                                                 />
                                             ))}
                                             {dayAppointments.length > 4 && (
@@ -943,8 +944,8 @@ const Calendar: React.FC = () => {
                                                 }}
                                                 className="text-[10px] p-1 rounded truncate hover:shadow-sm transition-shadow"
                                                 style={{
-                                                    backgroundColor: `${apt.color || '#DC4A60'}20`,
-                                                    borderLeft: `3px solid ${apt.color || '#DC4A60'}`,
+                                                    backgroundColor: `${apt.color || DEFAULT_EVENT_COLOR}20`,
+                                                    borderLeft: `3px solid ${apt.color || DEFAULT_EVENT_COLOR}`,
                                                 }}
                                             >
                                                 <div className="font-medium truncate">
@@ -988,7 +989,7 @@ const Calendar: React.FC = () => {
                                 >
                                     <div
                                         className="w-1 h-full rounded-full"
-                                        style={{ backgroundColor: apt.color || '#DC4A60' }}
+                                        style={{ backgroundColor: apt.color || DEFAULT_EVENT_COLOR }}
                                     />
                                     <div className="flex-1 min-w-0">
                                         <h4 className="font-semibold text-body mb-1 break-words">
@@ -1560,7 +1561,7 @@ const Calendar: React.FC = () => {
                                 >
                                     <span
                                         className="mt-1 h-4 w-4 flex-shrink-0 rounded-full border border-border"
-                                        style={{ backgroundColor: apt.color || '#DC4A60' }}
+                                        style={{ backgroundColor: apt.color || DEFAULT_EVENT_COLOR }}
                                     />
                                     <div className="min-w-0 flex-1">
                                         <div className="font-semibold text-body">

@@ -7,15 +7,18 @@ import { ACCENTS, useTheme, type Accent, type Corners, type NavStyle, type TextS
 type ThemeChoice = 'light' | 'dark' | 'system';
 type Option<T extends string> = { value: T; label: string; icon: typeof Sun };
 
-// The colour shown in each swatch: the accent as the light theme draws it.
+// The colour shown in each swatch. Hearth shows the Circe icon's two lights,
+// gold over celestial indigo; the others as the light theme draws them.
 const SWATCH: Record<Accent, string> = {
-    coral: '#dc4a60',
+    hearth: 'linear-gradient(135deg, #F7B538 0%, #FFD166 45%, #5B4B9E 100%)',
     blue: '#2563eb',
     green: '#1f8a5b',
     violet: '#7c4dc4',
     orange: '#cc621e',
     slate: '#475569',
 };
+// The tick on a light swatch is midnight, not white.
+const SWATCH_INK: Partial<Record<Accent, string>> = { hearth: '#0B122E' };
 
 /**
  * How the app looks on this device: its theme and colour, the shape of its
@@ -104,7 +107,7 @@ const AppearanceCard: React.FC = () => {
                                                 className={`flex h-9 w-9 items-center justify-center rounded-full text-white transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card ${
                                                     active ? 'ring-2 ring-foreground ring-offset-2 ring-offset-card' : ''
                                                 }`}
-                                                style={{ backgroundColor: SWATCH[value] }}
+                                                style={{ background: SWATCH[value], color: SWATCH_INK[value] }}
                                             >
                                                 {active && <Check className="h-4 w-4" aria-hidden="true" />}
                                             </button>

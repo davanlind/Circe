@@ -417,8 +417,8 @@ const Integrations: React.FC = () => {
                 const canSubmit = item.fields.filter((f) => !f.optional).every((f) => formValues[f.key]);
                 return (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                        <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={closeModal} />
-                        <Card className="relative w-full max-w-md shadow-lg" hover={false}>
+                        <div className="absolute inset-0 bg-black/40" onClick={closeModal} />
+                        <Card className="glass-sheet relative w-full max-w-md" hover={false}>
                             <CardHeader className="pb-4">
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="flex items-center gap-3">

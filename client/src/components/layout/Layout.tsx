@@ -95,7 +95,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     };
 
     return (
-        <div className="min-h-screen bg-background font-sans text-foreground">
+        // Transparent: the ambient canvas (design/liquid-glass.css) shows through.
+        <div className="min-h-screen font-sans text-foreground">
             {(sidebarOpen || quickActionsOpen) && (
                 <div
                     // A plain scrim: the menus over it are their own surfaces, so no blur here.
@@ -106,7 +107,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
             <aside
                 className={cn(
-                    'fixed left-0 top-0 z-50 h-full w-72 border-r border-border bg-card shadow-surface',
+                    'glass-rail fixed left-0 top-0 z-50 h-full w-72',
                     'transform transition-transform duration-base ease-soft',
                     !dock && 'lg:translate-x-0',
                     sidebarOpen ? 'translate-x-0' : '-translate-x-full'
@@ -147,7 +148,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                                     <Icon
                                         className={cn(
                                             'h-5 w-5 transition-transform duration-fast ease-soft group-hover:scale-105',
-                                            active ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'
+                                            active ? 'icon-glow text-primary' : 'text-muted-foreground group-hover:text-foreground'
                                         )}
                                     />
                                     <span>{t(item.labelKey)}</span>
@@ -208,7 +209,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 tap away and leaves the width to the content. */}
             <nav
                 aria-label={t('rail.label')}
-                className={cn('fixed left-0 top-0 z-30 hidden h-full w-20 flex-col border-r border-border bg-card', !dock && 'md:flex lg:hidden')}
+                className={cn('glass-rail fixed left-0 top-0 z-30 hidden h-full w-20 flex-col', !dock && 'md:flex lg:hidden')}
             >
                 <Link to="/" className="flex h-16 shrink-0 items-center justify-center border-b border-border" aria-label="Circe">
                     <img src={`${import.meta.env.BASE_URL}circe-icon.png`} alt="" className="h-8 w-8 object-contain" />
@@ -229,7 +230,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                                         : 'text-muted-foreground hover:bg-surface-2 hover:text-foreground'
                                 )}
                             >
-                                <Icon className="h-5 w-5 shrink-0" />
+                                <Icon className={cn('h-5 w-5 shrink-0', active && 'icon-glow')} />
                                 <span className="max-h-[2.4em] w-full overflow-hidden break-words text-center text-[9px] font-medium leading-tight tracking-tight">
                                     {t(item.labelKey)}
                                 </span>
@@ -308,7 +309,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
                 <main className={cn('mx-auto w-full max-w-[1760px] px-4 pb-28 pt-6 lg:px-8 lg:pt-8 2xl:px-10', dock && dockSide === 'bottom' ? 'md:pb-32' : 'md:pb-10')}>
                     {isOffline && (
-                        <div className="mb-4 flex items-center gap-2 rounded-card border border-amber-300 bg-amber-50 px-4 py-2.5 text-caption text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-400">
+                        <div className="mb-4 flex items-center gap-2 rounded-card border border-warning/40 bg-warning/10 px-4 py-2.5 text-caption text-warning">
                             <WifiOff className="h-4 w-4 flex-shrink-0" />
                             {t('offline')}
                         </div>
@@ -326,7 +327,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                         setQuickActionsOpen((open) => !open);
                     }}
                     className={cn(
-                        'fixed bottom-24 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-surface-hover transition-all duration-fast ease-soft hover:bg-primary-hover active:scale-[0.98]',
+                        // Solid hearth-gold action with a soft glow: not glass.
+                        'glow-hearth fixed bottom-24 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground transition-all duration-fast ease-soft hover:bg-primary-hover active:scale-[0.98]',
                         // Beside the bar when it is on the right, never under it.
                         !dock ? 'md:bottom-6 lg:hidden' : dockSide === 'right' ? 'md:bottom-8 md:right-32' : 'md:bottom-8 md:right-8'
                     )}
@@ -338,7 +340,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
             <div
                 className={cn(
-                    'fixed inset-x-4 bottom-44 z-50 rounded-card border border-border bg-card p-4 shadow-surface-hover md:inset-x-auto md:bottom-24 md:right-4 md:w-72',
+                    'glass-sheet fixed inset-x-4 bottom-44 z-50 rounded-card p-4 md:inset-x-auto md:bottom-24 md:right-4 md:w-72',
                     'transition-all duration-base ease-soft',
                     !dock ? 'lg:hidden' : dockSide === 'right' ? 'md:bottom-28 md:right-32' : 'md:bottom-28 md:right-8',
                     quickActionsOpen
@@ -406,7 +408,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                                         : 'text-muted-foreground hover:bg-surface-2 hover:text-foreground'
                                 )}
                             >
-                                <Icon className={cn('h-4 w-4 shrink-0', dock && 'md:h-5 md:w-5')} />
+                                <Icon className={cn('h-4 w-4 shrink-0', dock && 'md:h-5 md:w-5', active && 'icon-glow')} />
                                 <span className={cn('text-[10px] font-medium leading-none whitespace-nowrap', dock && 'md:text-[11px]')}>{t(item.labelKey)}</span>
                             </Link>
                         );

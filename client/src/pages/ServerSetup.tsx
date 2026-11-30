@@ -41,7 +41,7 @@ const ServerSetup: React.FC<{ onConfigured: () => void }> = ({ onConfigured }) =
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-background p-4 relative">
+        <div className="min-h-screen flex items-center justify-center p-4 relative">
             <LanguageSwitcher className="absolute top-4 right-4" />
             <Card className="w-full max-w-md" hover={false}>
                 <CardHeader className="text-center pb-6 pt-8">

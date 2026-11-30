@@ -35,8 +35,10 @@ export default defineConfig(({ mode }) => {
                     name: 'Circe',
                     short_name: 'Circe',
                     description: 'Circe household command centre',
-                    theme_color: '#182359',
-                    background_color: '#F7F2E9',
+                    // Midnight canvas of the default dark theme: the PWA launch
+                    // screen and title bar match the app's first paint.
+                    theme_color: '#0B122E',
+                    background_color: '#0B122E',
                     display: 'standalone',
                     icons: [
                         { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },

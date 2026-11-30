@@ -9,7 +9,7 @@ Circe ("Home Base" / "Slindster") is a self-hosted, AI-powered household command
 - Household defaults: Australian English, AUD currency, and clear `D` / `M` author attribution on shared household notes/entries where applicable.
 
 ## Branding & Design Rules (Non-Negotiable)
-- **Apple Liquid Glass UI:** Apply translucent Liquid Glass strictly to floating control layers (nav bars, toolbars, buttons, modals, sheets, search). Keep content layers (lists, pantry items, calendars, notes, text) solid and high-contrast. Never stack glass on glass. Always provide a reduced-transparency/low-blur fallback for older kiosk hardware (Galaxy Tab A).
+- **Apple Liquid Glass UI (Celestial theme):** Dark mode by default with a light inverse. Content cards are colour-tinted translucent Liquid Glass (deep blue/purple, or white-indigo in light mode) with high-contrast text; floating control layers (nav bars, toolbars, dock, Kiosk header pills, modals, sheets) are a visibly higher-elevation glass tier. Never nest glass inside glass. Always provide a reduced-transparency/low-blur fallback for older kiosk hardware (Galaxy Tab A). Details in the UI skill below.
 - **Circe Icon Pack v1.0 Lock:** Official master assets live under `packaging/branding/circe-icon-pack-v1.0/`. Preserve the approved artwork, colors, and composition verbatim. **Never regenerate, redraw, or redesign the icon.** Always follow the icon pack's included `README.md` and retain unmodified master assets.
 
 ## Shared Workflow

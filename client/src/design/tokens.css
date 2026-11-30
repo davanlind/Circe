@@ -1,75 +1,98 @@
+/* Circe colour tokens (Celestial theme). Rules: .agents/skills/ui-design-system/SKILL.md
+   Palette from the approved Circe icon: midnight blue, celestial purple, hearth gold.
+
+   Dark is the default theme (`.dark` on <html>, set before first paint in
+   index.html and kept by contexts/ThemeContext). `:root` alone is the light
+   inverse: moonlit lavender, frosted white-indigo glass, midnight navy text.
+
+   RGB triplets feed Tailwind's rgb(var(--token) / <alpha-value>). */
+
 :root {
   color-scheme: light;
 
-  /* Base tokens (hex) - palette dérivée du logo OpenFamily */
-  --bg: #f7f2e9;
-  --surface: #fcfaf5;
-  --surface-2: #f1e9db;
-  --border-base: #e7dccc;
-  --border-strong-base: #d4c6b2;
-  --text-base: #2a2028;
-  --text-muted-base: #6e5f66;
+  /* Base tokens (hex, for reference) — light inverse */
+  --bg: #f3f5fc;
+  --bg-2: #e6eaf8;
+  --surface: #fbfcff;
+  --surface-2: #e9ecf9;
+  --border-base: #d5daef;
+  --border-strong-base: #b7bfe0;
+  --text-base: #0e1638;
+  --text-muted-base: #525c85;
 
-  --primary-base: #dc4a60;
-  --primary-hover-base: #c53e53;
-  --primary-pressed-base: #b0364a;
-  --primary-soft-base: #f7e3de;
+  --primary-base: #3b2f94;
+  --primary-hover-base: #31277e;
+  --primary-pressed-base: #271f68;
+  --primary-soft-base: #e4e1f7;
 
-  --success-base: #4e8a5a;
-  --warning-base: #c49a45;
-  --danger-base: #c8434e;
-  --info-base: #7a5270;
+  --success-base: #1b7653;
+  --warning-base: #98560c;
+  --danger-base: #b4233a;
+  --info-base: #5b4b9e;
 
   /* RGB tokens for Tailwind rgb(var(--token) / alpha) */
-  --background: 247 242 233;
-  --foreground: 42 32 40;
-  --card: 252 250 245;
-  --card-foreground: 42 32 40;
-  --popover: 252 250 245;
-  --popover-foreground: 42 32 40;
+  --background: 243 245 252;
+  --background-2: 230 234 248;
+  --foreground: 14 22 56;
+  /* --card is the SOLID card colour: the reduced-transparency fallback and
+     small inner surfaces. Content cards render as glass (design/liquid-glass.css). */
+  --card: 251 252 255;
+  --card-foreground: 14 22 56;
+  --popover: 251 252 255;
+  --popover-foreground: 14 22 56;
 
-  --surface-rgb: 252 250 245;
-  --surface-2-rgb: 241 233 219;
+  --surface-rgb: 251 252 255;
+  --surface-2-rgb: 233 236 249;
 
-  --primary: 220 74 96;
+  /* Primary: deep indigo in light mode. */
+  --primary: 59 47 148;
   --primary-foreground: 255 255 255;
-  --primary-hover: 197 62 83;
-  --primary-pressed: 176 54 74;
-  --primary-soft: 247 227 222;
+  --primary-hover: 49 39 126;
+  --primary-pressed: 39 31 104;
+  --primary-soft: 228 225 247;
 
-  /* Pêche/abricot - secondaire chaud repris du dégradé "Family" */
-  --peach: 219 138 78;
-  /* Prune - repris du fond du logo, 3e teinte data-viz */
-  --plum: 122 82 112;
+  /* Hearth: section icons, Kiosk headings, the brand glow. Amber in light
+     mode (text-safe on lavender), glowing gold in dark mode. */
+  --hearth: 138 90 14;
+  --hearth-glow: 247 181 56;
+  /* Celestial: the secondary accent (violet). */
+  --celestial: 91 75 158;
+  --celestial-soft: 236 233 250;
+  /* Moon: a cool blue, the third data-viz hue. */
+  --moon: 47 91 184;
 
-  --secondary: 241 233 219;
-  --secondary-foreground: 42 32 40;
-  --muted: 241 233 219;
-  --muted-foreground: 110 95 102;
-  --accent: 247 227 222;
-  --accent-foreground: 220 74 96;
+  /* Legacy names kept for existing pages: peach is the second chart hue (now
+     moon blue), plum the third (now celestial violet). */
+  --peach: 47 91 184;
+  --plum: 91 75 158;
 
-  --destructive: 200 67 78;
+  --secondary: 233 236 249;
+  --secondary-foreground: 14 22 56;
+  --muted: 233 236 249;
+  --muted-foreground: 82 92 133;
+  --accent: 228 225 247;
+  --accent-foreground: 59 47 148;
+
+  --destructive: 180 35 58;
   --destructive-foreground: 255 255 255;
 
-  --success: 78 138 90;
-  --warning: 196 154 69;
-  --danger: 200 67 78;
-  --info: 122 82 112;
+  --success: 27 118 83;
+  --warning: 152 86 12;
+  --danger: 180 35 58;
+  --info: 91 75 158;
 
-  --border: 231 220 204;
-  --border-strong: 212 198 178;
-  --input: 231 220 204;
-  --ring: 220 74 96;
+  --border: 213 218 239;
+  --border-strong: 183 191 224;
+  --input: 205 211 236;
+  --ring: 59 47 148;
 
   --radius: 12px;
   --radius-card: 16px;
   --radius-input: 10px;
   --radius-pill: 999px;
 
-  /* Éditorial : on s'appuie sur les filets, pas sur les ombres */
-  --shadow-surface: 0 1px 2px rgba(42, 32, 40, 0.04);
-  --shadow-surface-hover: 0 2px 10px rgba(42, 32, 40, 0.06);
+  --shadow-surface: 0 1px 2px rgba(14, 22, 56, 0.05), 0 6px 20px rgba(59, 47, 148, 0.06);
+  --shadow-surface-hover: 0 4px 12px rgba(14, 22, 56, 0.08), 0 14px 34px rgba(59, 47, 148, 0.1);
 
   --motion-fast: 160ms;
   --motion-base: 240ms;
@@ -79,67 +102,79 @@
 .dark {
   color-scheme: dark;
 
-  /* Mode sombre : un noir neutre, à peine réchauffé pour rester de la même
-     famille que le papier crème du mode clair. Le prune du logo n'y est plus
-     qu'une teinte de graphique, pas la couleur des fonds. */
-  --bg: #0f0f10;
-  --surface: #18181a;
-  --surface-2: #141415;
-  --border-base: #29282b;
-  --border-strong-base: #3a393d;
-  --text-base: #f1efec;
-  --text-muted-base: #a9a5a3;
+  /* Base tokens (hex, for reference) — dark default */
+  --bg: #0b122e;
+  --bg-2: #141f4d;
+  --surface: #162150;
+  --surface-2: #1e2a5e;
+  --border-base: #2e3a6e;
+  --border-strong-base: #46538c;
+  --text-base: #f5f7ff;
+  --text-muted-base: #aab3d9;
 
-  --primary-base: #ee6277;
-  --primary-hover-base: #e7546b;
-  --primary-pressed-base: #dc4a60;
-  --primary-soft-base: #2a181b;
+  --primary-base: #f7b538;
+  --primary-hover-base: #ffd166;
+  --primary-pressed-base: #e3a12c;
+  --primary-soft-base: #343248;
 
-  --background: 15 15 16;
-  --foreground: 241 239 236;
-  --card: 24 24 26;
-  --card-foreground: 241 239 236;
-  --popover: 28 28 30;
-  --popover-foreground: 241 239 236;
+  --success-base: #5fd3a6;
+  --warning-base: #ffa552;
+  --danger-base: #ff7b88;
+  --info-base: #a898f0;
 
-  --surface-rgb: 24 24 26;
-  --surface-2-rgb: 20 20 21;
+  --background: 11 18 46;
+  --background-2: 20 31 77;
+  --foreground: 245 247 255;
+  --card: 22 33 80;
+  --card-foreground: 245 247 255;
+  --popover: 24 35 86;
+  --popover-foreground: 245 247 255;
 
-  --primary: 238 98 119;
-  --primary-foreground: 32 12 17;
-  --primary-hover: 231 84 107;
-  --primary-pressed: 220 74 96;
-  --primary-soft: 42 24 27;
+  --surface-rgb: 22 33 80;
+  --surface-2-rgb: 30 42 94;
 
-  --peach: 232 164 116;
-  --plum: 168 138 160;
+  /* Primary: glowing hearth gold, with midnight text on it. */
+  --primary: 247 181 56;
+  --primary-foreground: 11 18 46;
+  --primary-hover: 255 209 102;
+  --primary-pressed: 227 161 44;
+  --primary-soft: 52 50 72;
 
-  --secondary: 30 30 32;
-  --secondary-foreground: 241 239 236;
-  --muted: 30 30 32;
-  --muted-foreground: 169 165 163;
-  --accent: 42 24 27;
-  --accent-foreground: 238 98 119;
+  --hearth: 255 209 102;
+  --hearth-glow: 247 181 56;
+  --celestial: 168 152 240;
+  --celestial-soft: 44 40 96;
+  --moon: 143 180 255;
 
-  --destructive: 236 110 120;
-  --destructive-foreground: 32 12 17;
+  --peach: 143 180 255;
+  --plum: 142 124 224;
 
-  --success: 96 166 112;
-  --warning: 214 180 96;
-  --danger: 236 110 120;
-  --info: 168 138 160;
+  --secondary: 30 42 94;
+  --secondary-foreground: 245 247 255;
+  --muted: 30 42 94;
+  --muted-foreground: 170 179 217;
+  --accent: 52 50 72;
+  --accent-foreground: 255 209 102;
 
-  --border: 41 40 43;
-  --border-strong: 58 57 61;
-  --input: 41 40 43;
-  --ring: 238 98 119;
+  --destructive: 255 123 136;
+  --destructive-foreground: 11 18 46;
 
-  --shadow-surface: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-surface-hover: 0 6px 20px rgba(0, 0, 0, 0.5);
+  --success: 95 211 166;
+  --warning: 255 165 82;
+  --danger: 255 123 136;
+  --info: 168 152 240;
+
+  --border: 46 58 110;
+  --border-strong: 70 83 140;
+  --input: 46 58 110;
+  --ring: 247 181 56;
+
+  --shadow-surface: 0 1px 2px rgba(3, 6, 20, 0.35), 0 8px 24px rgba(3, 6, 20, 0.28);
+  --shadow-surface-hover: 0 4px 14px rgba(3, 6, 20, 0.45), 0 16px 40px rgba(3, 6, 20, 0.4);
 }
 
 /* Appearance, chosen in Settings and kept on the device (contexts/ThemeContext).
-   The defaults carry no attribute: coral, round corners, normal text. */
+   The defaults carry no attribute: hearth accent, round corners, normal text. */
 
 :root[data-corners='square'] {
   --radius: 8px;
@@ -154,7 +189,7 @@
 
 /* Accent colours. Each one gives the colour, its two pressed shades, the soft
    tint behind what is selected and the colour of text set on it, for the
-   light theme then for the dark one. */
+   light theme then for the dark one. The default (hearth) has no attribute. */
 :root[data-accent='blue'] {
   --primary: 37 99 235; --primary-hover: 29 78 216; --primary-pressed: 30 64 175;
   --primary-soft: 224 233 252; --primary-foreground: 255 255 255;
@@ -183,28 +218,28 @@
 
 .dark[data-accent='blue'] {
   --primary: 96 150 250; --primary-hover: 80 136 245; --primary-pressed: 59 118 238;
-  --primary-soft: 20 28 46; --primary-foreground: 10 18 36;
-  --accent: 20 28 46; --accent-foreground: 96 150 250; --ring: 96 150 250;
+  --primary-soft: 26 38 82; --primary-foreground: 10 18 36;
+  --accent: 26 38 82; --accent-foreground: 96 150 250; --ring: 96 150 250;
 }
 .dark[data-accent='green'] {
   --primary: 84 182 132; --primary-hover: 70 168 119; --primary-pressed: 58 152 106;
-  --primary-soft: 18 36 28; --primary-foreground: 8 26 18;
-  --accent: 18 36 28; --accent-foreground: 84 182 132; --ring: 84 182 132;
+  --primary-soft: 22 46 56; --primary-foreground: 8 26 18;
+  --accent: 22 46 56; --accent-foreground: 84 182 132; --ring: 84 182 132;
 }
 .dark[data-accent='violet'] {
   --primary: 168 132 232; --primary-hover: 155 117 224; --primary-pressed: 140 101 214;
-  --primary-soft: 34 26 50; --primary-foreground: 22 12 40;
-  --accent: 34 26 50; --accent-foreground: 168 132 232; --ring: 168 132 232;
+  --primary-soft: 44 36 88; --primary-foreground: 22 12 40;
+  --accent: 44 36 88; --accent-foreground: 168 132 232; --ring: 168 132 232;
 }
 .dark[data-accent='orange'] {
   --primary: 240 148 84; --primary-hover: 232 134 68; --primary-pressed: 222 120 54;
-  --primary-soft: 44 28 18; --primary-foreground: 36 18 6;
-  --accent: 44 28 18; --accent-foreground: 240 148 84; --ring: 240 148 84;
+  --primary-soft: 54 40 52; --primary-foreground: 36 18 6;
+  --accent: 54 40 52; --accent-foreground: 240 148 84; --ring: 240 148 84;
 }
 .dark[data-accent='slate'] {
   --primary: 148 163 184; --primary-hover: 133 149 172; --primary-pressed: 118 134 158;
-  --primary-soft: 32 36 44; --primary-foreground: 15 20 28;
-  --accent: 32 36 44; --accent-foreground: 148 163 184; --ring: 148 163 184;
+  --primary-soft: 36 44 74; --primary-foreground: 15 20 28;
+  --accent: 36 44 74; --accent-foreground: 148 163 184; --ring: 148 163 184;
 }
 
 @media (prefers-reduced-motion: reduce) {

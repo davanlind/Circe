@@ -1,3 +1,5 @@
+// Chart hues, in order: hearth gold (primary), moon blue, celestial violet,
+// ember, green, grey. The names peach/plum are legacy token names.
 export const CHART_COLOR_PRESETS = [
     'rgb(var(--primary))',
     'rgb(var(--peach))',
@@ -7,7 +9,10 @@ export const CHART_COLOR_PRESETS = [
     'rgb(var(--muted-foreground))',
 ];
 
-export const DEFAULT_FAMILY_COLOR = '#DC4A60';
+// New people and new appointments start in Circe's celestial violet. Colours
+// already saved (or picked from the presets) are family data and stay as they are.
+export const DEFAULT_FAMILY_COLOR = '#8E7CE0';
+export const DEFAULT_EVENT_COLOR = '#8E7CE0';
 
 export const FAMILY_COLOR_PRESETS = [
     { value: '#FF4466', label: 'Corail' },

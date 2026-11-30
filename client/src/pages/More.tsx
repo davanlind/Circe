@@ -7,22 +7,10 @@ import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { moreItems } from '../components/layout/navigation';
 
-// Each section has a colour of its own, like the apps of a phone's home screen:
-// the eye finds "Budget" by its green before it reads the word.
-const TINTS: Record<string, string> = {
-    '/posts': 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300',
-    '/rewards': 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
-    '/planning': 'bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300',
-    '/recipes': 'bg-orange-100 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300',
-    '/meal-planning': 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300',
-    '/pantry': 'bg-cyan-100 text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300',
-    '/budget': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
-    '/family': 'bg-pink-100 text-pink-700 dark:bg-pink-950/60 dark:text-pink-300',
-    '/integrations': 'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300',
-    '/settings': 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200',
-    '/kiosk': 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300',
-};
-const DEFAULT_TINT = 'bg-primary-soft text-primary';
+// Every section shares the Circe icon's look, like a set of matching app
+// icons: a violet-tinted glass tile with a glowing hearth-gold symbol
+// (`.section-tile`, design/liquid-glass.css). The symbol and the label tell
+// the sections apart.
 
 /**
  * "More", the last tab of the phone's bottom bar: every section that has no
@@ -68,10 +56,8 @@ const More: React.FC = () => {
                                     to={tile.href}
                                     className="group flex flex-col items-center gap-2 rounded-card px-1 py-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
-                                    <span
-                                        className={`flex h-16 w-16 items-center justify-center rounded-[1.25rem] shadow-surface transition-transform duration-fast ease-soft group-hover:scale-105 group-active:scale-95 ${TINTS[tile.href] ?? DEFAULT_TINT}`}
-                                    >
-                                        <Icon className="h-7 w-7" />
+                                    <span className="section-tile flex h-16 w-16 items-center justify-center rounded-[1.25rem] transition-transform duration-fast ease-soft group-hover:scale-105 group-active:scale-95">
+                                        <Icon className="icon-glow h-7 w-7" />
                                     </span>
                                     <span className="line-clamp-2 text-micro font-medium leading-tight text-foreground">{tile.label}</span>
                                 </Link>

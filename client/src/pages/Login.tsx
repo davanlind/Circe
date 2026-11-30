@@ -149,23 +149,28 @@ const Login: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-background p-4 relative">
-            <LanguageSwitcher className="absolute top-4 left-4" />
+        // Transparent: the ambient canvas (design/liquid-glass.css) shows through.
+        <div className="min-h-screen flex items-center justify-center p-4 relative">
+            {/* Leaves room for the theme toggle on a narrow phone. */}
+            <LanguageSwitcher className="absolute top-4 left-4 max-w-[calc(100%-5.5rem)]" />
             <button
                 type="button"
                 onClick={() => setTheme(actualTheme === 'dark' ? 'light' : 'dark')}
                 aria-label={t('nav:user.toggleTheme')}
-                className="absolute top-4 right-4 p-2 rounded-input border border-border bg-card text-muted-foreground hover:text-foreground hover:border-border-strong transition-colors"
+                className="glass-button absolute top-4 right-4 flex h-10 w-10 items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
             >
                 {actualTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
             <Card className="w-full max-w-md" hover={false}>
                 <CardHeader className="text-center pb-8 pt-8">
-                    <div className="mx-auto mb-6">
-                        <img src={`${import.meta.env.BASE_URL}circe-icon.png`} alt="Circe" className="w-16 h-16 rounded-xl object-contain mx-auto" />
+                    <div className="mx-auto mb-6 flex justify-center">
+                        {/* The approved mark, unaltered, in a soft hearth glow. */}
+                        <span className="glow-hearth inline-flex rounded-[22px]">
+                            <img src={`${import.meta.env.BASE_URL}circe-icon.png`} alt="Circe" className="h-20 w-20 object-contain" />
+                        </span>
                     </div>
                     <CardTitle className="font-serif text-display mb-2">
-                        Open<span className="text-primary">Family</span>
+                        Circe
                     </CardTitle>
                     <p className="text-muted-foreground text-caption">
                         {t('auth:tagline')}

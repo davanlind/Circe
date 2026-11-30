@@ -113,9 +113,9 @@ const Sheet: React.FC<{ open: boolean; onClose: () => void; title: string; child
     if (!open) return null;
     return (
         <div className="fixed inset-0 z-50 flex flex-col justify-end" onClick={onClose}>
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+            <div className="absolute inset-0 bg-black/40" />
             <div
-                className="relative bg-background rounded-t-2xl shadow-2xl max-h-[90vh] overflow-y-auto"
+                className="glass-sheet relative rounded-t-2xl max-h-[90vh] overflow-y-auto"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex items-center justify-between p-4 border-b border-border">
@@ -775,12 +775,12 @@ const Budget: React.FC = () => {
                     forecast.upcomingRecurringExpenses > 0 ||
                     forecast.upcomingRecurringIncome > 0
                 ) && (
-                    <div className={`rounded-card p-4 border-2 ${forecastPositive ? 'border-info/20 bg-info/5' : 'border-peach/20 bg-peach/5'}`}>
+                    <div className={`rounded-card p-4 border-2 ${forecastPositive ? 'border-info/20 bg-info/5' : 'border-warning/20 bg-warning/5'}`}>
                         <div className="flex items-center gap-2 mb-1">
-                            <Eye className={`w-4 h-4 ${forecastPositive ? 'text-info' : 'text-peach'}`} />
+                            <Eye className={`w-4 h-4 ${forecastPositive ? 'text-info' : 'text-warning'}`} />
                             <span className="text-sm font-medium text-muted-foreground">{t('budget:forecast.title')}</span>
                         </div>
-                        <p className={`text-3xl font-bold ${forecastPositive ? 'text-info' : 'text-peach'}`}>
+                        <p className={`text-3xl font-bold ${forecastPositive ? 'text-info' : 'text-warning'}`}>
                             {formatCurrency(forecast.forecastBalance, currency)}
                         </p>
                         <p className="text-xs text-muted-foreground mt-1">

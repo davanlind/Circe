@@ -109,13 +109,17 @@
 }
 
 @layer components {
+  /* Content card. Its tinted glass material (background, blur, specular edge)
+     comes from design/liquid-glass.css, so no bg-card or shadow here. */
   .card-nexus {
-    @apply rounded-card border border-border bg-card shadow-surface;
+    @apply rounded-card border;
+    border-color: var(--card-glass-rim);
     @apply transition-[box-shadow,border-color,transform] duration-base ease-soft;
   }
 
   .card-nexus:hover {
-    @apply border-border-strong shadow-surface-hover;
+    border-color: rgb(var(--border-strong) / 0.8);
+    box-shadow: inset 0 1px 0 var(--card-glass-specular), var(--shadow-surface-hover);
   }
 
   .btn-nexus {
@@ -182,8 +186,10 @@
     @apply h-12 w-12 animate-spin rounded-full border-4 border-primary/20 border-t-primary;
   }
 
+  /* Glass material from design/liquid-glass.css. */
   .surface-panel {
-    @apply rounded-card border border-border bg-surface;
+    @apply rounded-card border;
+    border-color: var(--card-glass-rim);
   }
 }
 

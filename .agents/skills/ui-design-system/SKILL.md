@@ -1,25 +1,71 @@
 ---
 name: ui-design-system
-description: Circe visual identity, Apple Liquid Glass CSS/Tailwind rules, and Circe Icon Pack v1.0 branding constraints. Use when editing any UI component, theme, layout, CSS token, icon, splash screen, PWA manifest, or mobile asset.
+description: Circe visual identity (Celestial Liquid Glass), dark-by-default theme with a light inverse, Apple Liquid Glass CSS/Tailwind rules, and Circe Icon Pack v1.0 branding constraints. Use when editing any UI component, theme, layout, CSS token, icon, splash screen, PWA manifest, or mobile asset.
 ---
 
 # Circe UI Design System & Branding Rules
 
-## 1. Apple Liquid Glass Principles (Web / PWA Translation)
-Translate Apple's Liquid Glass material into clean CSS/Tailwind utilities without sacrificing readability or kiosk frame rates:
+Circe's look comes from the approved icon: a luminous crescent and Circe's profile in frosted indigo glass, a golden laurel, and a glowing home. The UI should feel like that icon: midnight sky, celestial purple light, warm hearth gold.
 
-- **Control layer only:** Apply translucent glass solely to floating navigation and chrome (bottom tab bar, top headers, floating action buttons, popovers, command sheets, search bars).
-- **Solid content layer:** Keep primary reading surfaces (shopping lists, pantry inventory, calendar cards, notes, forms) crisp, opaque or near-opaque, and high-contrast.
-- **No glass-on-glass:** Never nest translucent glass surfaces inside or directly over another glass layer.
-- **Specular edges & concentric radii:** Use a subtle 1px translucent top/outer highlight border (`border-white/20` in dark mode, `border-white/60` in light mode), soft depth shadow, and concentric corner radii (`innerRadius = outerRadius - padding`).
-- **Restrained Circe accent palette:** Derive accents from the approved Circe icon—deep twilight indigo (`#182359` / `#24347A`) for night/dark depth, luminous moon-silver highlights, and warm hearth gold (`#F5B841` / `#FFB84D`) reserved strictly for active states, primary CTAs, and focus highlights.
-- **Kiosk / Performance Fallback:** Respect `@media (prefers-reduced-transparency: reduce)` and expose a lightweight low-blur / solid-surface fallback class so the 2019 Samsung Galaxy Tab A (SM-T510) renders smoothly without backdrop-filter jank.
+Code lives in `client/src/design/tokens.css` (colour tokens), `client/src/design/liquid-glass.css` (glass materials, ambient canvas, role classes) and `client/tailwind.config.js`.
 
-## 2. Circe Icon Pack v1.0 Preservation Rules
-- **Source of truth:** Store the unmodified master pack in `packaging/branding/circe-icon-pack-v1.0/` and follow its included `README.md`.
-- **Do not alter artwork:** Never regenerate, re-trace, recolor, or redesign the Circe crest, moon, laurel, or glowing home silhouette.
+## 1. Themes: dark by default, light as the inverse
+
+- **Dark mode is the default** on every device until someone picks otherwise (Settings > Appearance, the sun/moon toggle in the top bar, sidebar, More page or Login). The choice is kept per device in `localStorage` (`circe_theme`: `dark` | `light` | `system`). `index.html` applies it before first paint so there is no flash.
+- **Light mode is the inverse**, not a different brand: moonlit lavender canvas, frosted white-indigo glass, midnight navy text, deep indigo and amber accents.
+
+### Palette (source of truth: `tokens.css`)
+| Role | Dark (default) | Light (inverse) |
+| --- | --- | --- |
+| Canvas | Midnight `#0B122E` → `#141F4D` | Moonlit lavender `#F3F5FC` → `#E6EAF8` |
+| Ambient light behind glass | Celestial purple `#5B4B9E`, violet `#8E7CE0`, warm gold `#F7B538` radial glows | The same hues, much softer |
+| Glass cards | Translucent deep blue/purple, blur + saturation, specular top edge | Translucent white-indigo frost |
+| Text | `#F5F7FF`, muted `#AAB3D9` | Midnight navy `#0E1638`, muted `#525C85` |
+| Primary (buttons, links, active states, focus) | Hearth gold `#F7B538`, hover glow `#FFD166`, navy text on gold | Deep indigo `#3B2F94`, white text |
+| Hearth highlight (section icons, active glow, Kiosk headings) | `#FFD166` / `#F7B538` | Amber `#8A5A0E` (text-safe) |
+| Secondary accent | Luminous violet `#8E7CE0` (`#A898F0` for text) | Celestial purple `#5B4B9E` |
+| Status | success `#5FD3A6`, warning `#FFA552`, danger `#FF7B88` | success `#1B7653`, warning `#98560C`, danger `#B4233A` |
+
+- Tailwind: `primary`, `hearth`, `celestial`, `moon` plus the `circe.*` brand constants (`circe.midnight`, `circe.indigo`, `circe.purple`, `circe.violet`, `circe.gold`, `circe.gold-glow`, `circe.silver`).
+- **No inherited OpenFamily cream (`#FAF6F0` / `#F7F2E9`) or crimson/coral (`#DC4A60`, `#FF4466`) anywhere in the client theme.** Member colours chosen by a family (calendar dots, people) are user data and may be any colour.
+- The Appearance accent picker defaults to **Hearth** (gold in dark, indigo in light). Other accents (blue, green, violet, orange, slate) only replace `--primary`.
+- Keep text contrast at WCAG AA (4.5:1 body, 3:1 large text/icons) against the glass as it renders over the brightest ambient glow, in both themes.
+
+## 2. Liquid Glass: two tiers
+
+Glass needs colour behind it to refract, so every page sits on the **ambient canvas** (`body::before` in `liquid-glass.css`: fixed radial glows of purple, violet and gold over the midnight gradient). Page roots must not paint an opaque `bg-background` over it.
+
+### Content tier: tinted glass cards
+- Cards (`Card` / `.card-nexus`, `.surface-panel`, `.glass-card`, and any `rounded-card` element with `bg-card`) render as **colour-tinted transparent Liquid Glass**: translucent deep blue/purple (dark) or white-indigo (light) gradient, `backdrop-filter: blur(16px) saturate(160%)`, a 1px violet-tinted rim, a subtle **specular top border** (`inset 0 1px 0`), and soft depth shadow.
+- Text on cards stays high-contrast (`foreground` / `muted-foreground` tokens). Inputs inside cards stay solid wells (`bg-background`), so typing is always crisp.
+- **No glass inside glass:** a card nested in a card, sheet or bar drops its blur and becomes a quiet inset fill automatically (rules in `liquid-glass.css`). Do not add `backdrop-blur-*` utilities to anything inside a glass surface.
+- An element with `backdrop-filter` becomes the containing block for `position: fixed` children. Never render a fixed overlay (modal, sheet, menu) inside a card: portal it or render it at the page root.
+
+### Control tier: floating glass (higher elevation)
+- Floating controls use the role classes: `.glass-bar` (top bar), `.glass-tabbar` (phone bottom bar), `.glass-dock` + `.glass-dock-item` (floating dock, Kiosk header pills), `.glass-rail` (sidebar / medium-width rail), `.glass-button` (floating round control), `.glass-sheet` (modals, sheets, popovers, toasts, near-opaque for forms), `.glass-badge` (glowing brand pill, e.g. the Kiosk logo).
+- Controls are visibly differentiated from cards: stronger blur (24px) and saturation, a brighter specular top highlight, a denser tint, and a deeper elevation shadow.
+- Controls may float over content glass (that is what a bar does), but never put a glass control inside another glass control: buttons inside bars and docks are plain or tinted, not `.glass-button`.
+- Scrims under sheets and the mobile sidebar are plain `bg-black/40`, never blurred.
+- The quick-add FAB is a solid hearth-gold button with a soft glow, not glass.
+- Hearth gold is for active states, primary CTAs, focus rings, section icons and the brand badge glow. Do not use it for large fills or body text.
+
+### Concentric radii
+`innerRadius = outerRadius - padding` (`--glass-radius-outer` 28px, `--glass-padding` 8px). Tailwind `rounded-glass-outer` / `rounded-glass-inner`.
+
+## 3. Reduced transparency (Galaxy Tab A kiosk and accessibility)
+Every glass surface, card and control alike, turns into an opaque surface with **no blur** when any of these hold:
+- `@media (prefers-reduced-transparency: reduce)` (iOS/macOS "Reduce transparency").
+- `:root[data-transparency='reduced']`, set per device by opening the app once with `?transparency=reduced` (remembered in `localStorage` `circe_transparency`; `?transparency=full` undoes it). Use this on the Samsung Galaxy Tab A SM-T510 wall kiosk.
+- An ancestor with `.glass-solid`.
+- The browser lacks `backdrop-filter`.
+The ambient gradient stays (it costs nothing), so the solid fallback still looks like Circe. Test every new surface in this mode.
+
+## 4. Circe Icon Pack v1.0 Preservation Rules
+- **Source of truth:** the unmodified master pack in `packaging/branding/circe-icon-pack-v1.0/Circe_Icon_Pack/` and its `README.md`.
+- **Do not alter artwork:** never regenerate, re-trace, recolor, or redesign the Circe crest, moon, laurel, or glowing home silhouette. Resizing a master, or placing it unmodified on a plain or gradient canvas (splash screens, badges), is allowed; editing its pixels is not.
 - **Platform mapping:**
-  - **Android:** Use the supplied adaptive launcher resources (foreground/background), legacy icons, and monochrome themed icon.
-  - **iOS:** Use the supplied Xcode asset catalogue and retain the unmasked transparent artwork layers for native Liquid Glass via Apple Icon Composer.
-  - **Web / PWA:** Wire the approved artwork into OpenFamily's web manifest (`manifest.webmanifest` / `manifest.json`), favicon, `apple-touch-icon`, and login/brand header so iMac, Pixel 8 Pro, iPhone 15, and Galaxy Tab A immediately display Circe branding.
-- **Verification checklist:** Confirm rendering across light/dark modes, Android adaptive shapes (circle, squircle, rounded square), monochrome themed icons, PWA home-screen install, and high-DPI displays.
+  - **Android:** the pack's adaptive launcher resources (foreground/background), legacy icons, and monochrome themed icon live in `client/android/app/src/main/res/`. Never overwrite them with generated assets. Splash drawables (`drawable*/splash.png`) are the Glass Tile master centred on the midnight canvas.
+  - **Capacitor Assets sources (`client/assets/`):** `icon-only.png` = `Master/Circe_Approved_1024.png`, `icon-foreground.png` / `icon-background.png` = `Android/Adaptive_Source/*_1024.png`, `splash.png` / `splash-dark.png` = Glass Tile on the midnight canvas. Do not run `npx capacitor-assets generate` for Android icons: it would replace the pack's hand-tuned launcher resources.
+  - **iOS:** the supplied Xcode asset catalogue, and the unmasked transparent layers for native Liquid Glass via Apple Icon Composer.
+  - **Web / PWA:** manifest, favicon, `apple-touch-icon`, and the in-app brand mark `circe-icon.png` (Glass Tile).
+- **Verification checklist:** rendering in dark and light, reduced transparency, Android adaptive shapes (circle, squircle, rounded square), monochrome themed icons, PWA home-screen install, and high-DPI displays.

@@ -405,20 +405,17 @@ const Kiosk: React.FC = () => {
     const mealLabel = (v: string) => t(`meals:mealTypes.${v}`, { defaultValue: v });
 
     const photoActive = settings.photoBackground && photos.length > 0;
-    // Panels become translucent + blurred over the photo so they stay readable.
-    const panelClass = cn(
-        'rounded-card border p-6',
-        photoActive ? 'border-white/10 bg-card/80 backdrop-blur-md' : 'border-border bg-card'
-    );
-    const topButtonClass = cn(
-        'rounded-input border p-2.5 transition-colors',
-        photoActive
-            ? 'border-white/20 bg-black/30 text-white/80 backdrop-blur-md hover:text-white'
-            : 'border-border bg-card text-muted-foreground hover:text-foreground hover:border-border-strong'
-    );
+    // Panels are tinted Liquid Glass cards, over the ambient canvas or over the
+    // dimmed photo; they turn solid with ?transparency=reduced on the tablet.
+    const panelClass = 'glass-card p-6';
+    // Utility buttons sit inside one glass pill, so they are plain themselves
+    // (never glass inside glass).
+    const topButtonClass =
+        'glass-dock-item flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:bg-surface-2/60 hover:text-foreground active:bg-surface-2';
 
     return (
-        <div className="relative min-h-screen bg-background text-foreground">
+        // Transparent: the ambient canvas (design/liquid-glass.css) shows through.
+        <div className="relative min-h-screen text-foreground">
             {/* Immich photo background (soft, dimmed, behind everything) */}
             {photoActive && (
                 <div className="fixed inset-0 z-0" aria-hidden="true">
@@ -446,7 +443,7 @@ const Kiosk: React.FC = () => {
                 {/* Weather — only when a location is configured and the API answered */}
                 {weather && settings.location && (
                     <div className={cn(panelClass, 'hidden items-center gap-4 px-5 py-3 sm:flex')}>
-                        {weatherIcon(weather.code, weather.isDay, 'h-10 w-10 shrink-0 text-primary')}
+                        {weatherIcon(weather.code, weather.isDay, 'icon-glow h-10 w-10 shrink-0 text-hearth')}
                         <div>
                             <div className="font-serif text-[clamp(1.6rem,3vw,2.4rem)] font-semibold leading-none tabular-nums">
                                 {inUnit(weather.temp, settings.temperatureUnit)}°
@@ -456,7 +453,7 @@ const Kiosk: React.FC = () => {
                             </p>
                         </div>
                         {weather.hours.length > 0 && (
-                            <div className={cn('hidden items-center gap-4 border-l pl-4 xl:flex', photoActive ? 'border-white/10' : 'border-border')}>
+                            <div className="hidden items-center gap-4 border-l border-border pl-4 xl:flex">
                                 {weather.hours.map((h) => (
                                     <div key={h.time} className="flex flex-col items-center gap-1">
                                         <span className="whitespace-nowrap text-micro text-muted-foreground">
@@ -471,31 +468,42 @@ const Kiosk: React.FC = () => {
                     </div>
                 )}
 
-                <div className="flex items-center gap-2">
-                    <img src={`${import.meta.env.BASE_URL}circe-icon.png`} alt="Circe" className="hidden h-10 w-10 object-contain sm:block" />
-                    <button
-                        type="button"
-                        onClick={() => setSettingsOpen(true)}
-                        aria-label={t('kiosk:displaySettings.open')}
-                        className={topButtonClass}
-                    >
-                        <SettingsIcon className="h-5 w-5" />
-                    </button>
-                    <button
-                        type="button"
-                        onClick={toggleFullscreen}
-                        aria-label={isFullscreen ? t('kiosk:exitFullscreen') : t('kiosk:fullscreen')}
-                        className={topButtonClass}
-                    >
-                        {isFullscreen ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
-                    </button>
-                    <Link
-                        to="/"
-                        aria-label={t('kiosk:exit')}
-                        className={topButtonClass}
-                    >
-                        <X className="h-5 w-5" />
-                    </Link>
+                <div className="flex items-center gap-4">
+                    {/* The Circe mark in a glowing badge of its own, apart from the controls. */}
+                    <div className="glass-badge hidden items-center gap-2.5 py-1.5 pl-1.5 pr-5 sm:flex">
+                        <img
+                            src={`${import.meta.env.BASE_URL}circe-icon.png`}
+                            alt=""
+                            className="h-10 w-10 object-contain"
+                        />
+                        <span className="font-serif text-h2 font-semibold tracking-tight text-foreground">Circe</span>
+                    </div>
+                    {/* Utility controls: one floating glass pill. */}
+                    <div className="glass-dock flex items-center gap-1">
+                        <button
+                            type="button"
+                            onClick={() => setSettingsOpen(true)}
+                            aria-label={t('kiosk:displaySettings.open')}
+                            className={topButtonClass}
+                        >
+                            <SettingsIcon className="h-5 w-5" />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={toggleFullscreen}
+                            aria-label={isFullscreen ? t('kiosk:exitFullscreen') : t('kiosk:fullscreen')}
+                            className={topButtonClass}
+                        >
+                            {isFullscreen ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
+                        </button>
+                        <Link
+                            to="/"
+                            aria-label={t('kiosk:exit')}
+                            className={topButtonClass}
+                        >
+                            <X className="h-5 w-5" />
+                        </Link>
+                    </div>
                 </div>
             </header>
 
@@ -503,7 +511,7 @@ const Kiosk: React.FC = () => {
                 {/* Schedule — wide column */}
                 <section className={cn(panelClass, 'lg:col-span-2 lg:p-8')}>
                     <h2 className="mb-5 flex items-center gap-3 font-serif text-h1">
-                        <Calendar className="h-7 w-7 text-primary" /> {t('kiosk:schedule')}
+                        <Calendar className="icon-glow h-7 w-7 text-hearth" /> {t('kiosk:schedule')}
                     </h2>
                     {todayAppointments.length === 0 ? (
                         <p className="py-10 text-center text-h2 text-muted-foreground">{t('kiosk:empty.appointments')}</p>
@@ -539,7 +547,7 @@ const Kiosk: React.FC = () => {
                     {/* Meals */}
                     <section className={panelClass}>
                         <h2 className="mb-4 flex items-center gap-2.5 font-serif text-h2">
-                            <UtensilsCrossed className="h-6 w-6 text-primary" /> {t('kiosk:meals')}
+                            <UtensilsCrossed className="icon-glow h-6 w-6 text-hearth" /> {t('kiosk:meals')}
                         </h2>
                         {todayMeals.length === 0 ? (
                             <p className="py-4 text-center text-body text-muted-foreground">{t('kiosk:empty.meals')}</p>
@@ -558,7 +566,7 @@ const Kiosk: React.FC = () => {
                     {/* Who's where */}
                     <section className={panelClass}>
                         <h2 className="mb-4 flex items-center gap-2.5 font-serif text-h2">
-                            <Users className="h-6 w-6 text-primary" /> {t('kiosk:whereabouts')}
+                            <Users className="icon-glow h-6 w-6 text-hearth" /> {t('kiosk:whereabouts')}
                         </h2>
                         {todayPlanning.length === 0 ? (
                             <p className="py-4 text-center text-body text-muted-foreground">{t('kiosk:empty.whereabouts')}</p>
@@ -579,7 +587,7 @@ const Kiosk: React.FC = () => {
                     {/* Tasks — tap to complete (large hit areas, no hover needed) */}
                     <section className={panelClass}>
                         <h2 className="mb-3 flex items-center gap-2.5 font-serif text-h2">
-                            <CheckSquare className="h-6 w-6 text-primary" /> {t('kiosk:tasks')}
+                            <CheckSquare className="icon-glow h-6 w-6 text-hearth" /> {t('kiosk:tasks')}
                         </h2>
                         {pendingTasks.length === 0 && doneTasks.length === 0 ? (
                             <p className="py-4 text-center text-body text-muted-foreground">{t('kiosk:empty.tasks')}</p>
@@ -608,7 +616,7 @@ const Kiosk: React.FC = () => {
                                             <span className="h-5 w-5 shrink-0 rounded-full border-2 border-muted-foreground/50" />
                                             <span className="min-w-0 flex-1 truncate">{task.title}</span>
                                             {(task.points ?? 0) > 0 && (
-                                                <span className="shrink-0 text-caption text-amber-500">⭐ {task.points}</span>
+                                                <span className="shrink-0 text-caption text-hearth">⭐ {task.points}</span>
                                             )}
                                             {(task.assigned_to_members || []).length > 0 && (
                                                 // Everyone the task is assigned to, not only the first.
@@ -626,7 +634,7 @@ const Kiosk: React.FC = () => {
                     {/* Shopping — top unchecked items, tap to check off */}
                     <section className={panelClass}>
                         <h2 className="mb-3 flex items-center gap-2.5 font-serif text-h2">
-                            <ShoppingCart className="h-6 w-6 text-primary" /> {t('kiosk:shopping')}
+                            <ShoppingCart className="icon-glow h-6 w-6 text-hearth" /> {t('kiosk:shopping')}
                         </h2>
                         {pendingShopping.length === 0 && doneShopping.length === 0 ? (
                             <p className="py-4 text-center text-body text-muted-foreground">{t('kiosk:empty.shopping')}</p>
@@ -671,7 +679,7 @@ const Kiosk: React.FC = () => {
                 {isModuleEnabled('notes') && (visibleNotes.length > 0 || dismissedNotes.length > 0) && (
                     <section className={cn(panelClass, 'lg:col-span-3')}>
                         <h2 className="mb-5 flex items-center gap-3 font-serif text-h1">
-                            <StickyNote className="h-7 w-7 text-primary" /> {t('notes:title')}
+                            <StickyNote className="icon-glow h-7 w-7 text-hearth" /> {t('notes:title')}
                         </h2>
                         {dismissedNotes.map((d) => (
                             <div key={`done-${d.id}`} className="mb-3 flex items-center gap-3 rounded-input bg-success/10 px-3 py-2.5 text-success">
@@ -695,8 +703,9 @@ const Kiosk: React.FC = () => {
             {/* Settings overlay (per-device) */}
             {settingsOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setSettingsOpen(false)} />
-                    <div className="relative max-h-full w-full max-w-md overflow-y-auto rounded-card border border-border bg-card p-6 shadow-lg">
+                    {/* Plain scrim: the sheet is the glass layer, never glass on glass. */}
+                    <div className="absolute inset-0 bg-black/40" onClick={() => setSettingsOpen(false)} />
+                    <div className="glass-sheet relative max-h-full w-full max-w-md overflow-y-auto rounded-card p-6">
                         <div className="mb-5 flex items-center justify-between gap-3">
                             <h2 className="font-serif text-h2">{t('kiosk:displaySettings.title')}</h2>
                             <button

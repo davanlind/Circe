@@ -96,7 +96,7 @@ export const NotificationBell: React.FC = () => {
             </Button>
 
             {open && (
-                <div className="absolute right-0 top-full z-50 mt-2 w-80 rounded-card border border-border bg-card shadow-surface-hover">
+                <div className="glass-sheet absolute right-0 top-full z-50 mt-2 w-80 rounded-card">
                     {/* Header */}
                     <div className="flex items-center justify-between border-b border-border px-4 py-3">
                         <span className="text-caption font-semibold text-foreground">{t('title')}</span>

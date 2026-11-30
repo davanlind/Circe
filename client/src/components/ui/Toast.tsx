@@ -42,7 +42,7 @@ export const AppToastProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                             if (!open) removeToast(toast.id);
                         }}
                         duration={4000}
-                        className="group pointer-events-auto grid w-full max-w-sm grid-cols-[1fr_auto] items-start gap-3 rounded-card border border-border bg-card p-4 shadow-surface-hover animate-slide-up"
+                        className="group pointer-events-auto grid w-full max-w-sm grid-cols-[1fr_auto] items-start gap-3 glass-sheet rounded-card p-4 animate-slide-up"
                     >
                         <div>
                             <ToastPrimitive.Title className="text-caption font-semibold text-foreground">

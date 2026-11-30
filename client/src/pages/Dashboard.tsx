@@ -64,8 +64,8 @@ const HomeCard: React.FC<{
     <section className="flex h-full flex-col rounded-card border border-border bg-card p-5">
         <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="flex min-w-0 items-center gap-2.5 font-serif text-h2 text-foreground">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-input bg-primary-soft text-primary">
-                    <Icon className="h-4 w-4" />
+                <span className="section-tile flex h-8 w-8 shrink-0 items-center justify-center rounded-input">
+                    <Icon className="icon-glow h-4 w-4" />
                 </span>
                 <span className="truncate">{title}</span>
                 {count !== undefined && count > 0 && (

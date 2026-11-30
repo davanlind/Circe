@@ -24,6 +24,7 @@ export default {
                 input: 'rgb(var(--input) / <alpha-value>)',
                 ring: 'rgb(var(--ring) / <alpha-value>)',
                 background: 'rgb(var(--background) / <alpha-value>)',
+                'background-2': 'rgb(var(--background-2) / <alpha-value>)',
                 foreground: 'rgb(var(--foreground) / <alpha-value>)',
                 surface: 'rgb(var(--surface-rgb) / <alpha-value>)',
                 'surface-2': 'rgb(var(--surface-2-rgb) / <alpha-value>)',
@@ -54,6 +55,19 @@ export default {
                 warning: 'rgb(var(--warning) / <alpha-value>)',
                 danger: 'rgb(var(--danger) / <alpha-value>)',
                 info: 'rgb(var(--info) / <alpha-value>)',
+                // Celestial theme accents (design/tokens.css): hearth for section
+                // icons and highlights, celestial violet as the secondary accent,
+                // moon blue as a cool data-viz hue.
+                hearth: {
+                    DEFAULT: 'rgb(var(--hearth) / <alpha-value>)',
+                    glow: 'rgb(var(--hearth-glow) / <alpha-value>)',
+                },
+                celestial: {
+                    DEFAULT: 'rgb(var(--celestial) / <alpha-value>)',
+                    soft: 'rgb(var(--celestial-soft) / <alpha-value>)',
+                },
+                moon: 'rgb(var(--moon) / <alpha-value>)',
+                // Legacy names: peach is now moon blue, plum celestial violet.
                 peach: 'rgb(var(--peach) / <alpha-value>)',
                 plum: 'rgb(var(--plum) / <alpha-value>)',
                 card: {
@@ -64,12 +78,18 @@ export default {
                     DEFAULT: 'rgb(var(--popover) / <alpha-value>)',
                     foreground: 'rgb(var(--popover-foreground) / <alpha-value>)',
                 },
-                // Circe accents from the approved icon (design/liquid-glass.css).
-                // Gold is reserved for active states, primary CTAs and focus.
+                // Circe brand constants from the approved icon
+                // (design/liquid-glass.css), the same in both themes. Gold is for
+                // active states, primary CTAs, focus and section icons.
                 circe: {
+                    midnight: 'rgb(var(--circe-midnight) / <alpha-value>)',
+                    'midnight-2': 'rgb(var(--circe-midnight-2) / <alpha-value>)',
                     indigo: 'rgb(var(--circe-indigo-700) / <alpha-value>)',
                     'indigo-deep': 'rgb(var(--circe-indigo-900) / <alpha-value>)',
+                    purple: 'rgb(var(--circe-purple) / <alpha-value>)',
+                    violet: 'rgb(var(--circe-violet) / <alpha-value>)',
                     silver: 'rgb(var(--circe-silver) / <alpha-value>)',
+                    starlight: 'rgb(var(--circe-starlight) / <alpha-value>)',
                     gold: 'rgb(var(--circe-gold) / <alpha-value>)',
                     'gold-glow': 'rgb(var(--circe-gold-glow) / <alpha-value>)',
                 },
@@ -118,8 +138,8 @@ export default {
                 'nexus-sm': 'var(--shadow-surface)',
                 nexus: 'var(--shadow-surface)',
                 'nexus-lg': 'var(--shadow-surface-hover)',
-                'nexus-blue': '0 6px 20px rgba(255, 68, 102, 0.22)',
-                'nexus-amber': '0 6px 20px rgba(245, 158, 11, 0.2)',
+                'nexus-blue': '0 6px 20px rgb(var(--primary) / 0.25)',
+                'nexus-amber': '0 6px 20px rgb(var(--hearth-glow) / 0.25)',
             },
             keyframes: {
                 'accordion-down': {
