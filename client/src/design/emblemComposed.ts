@@ -17,12 +17,11 @@ const FEAST_LEG = 'translate(262 250) rotate(22) scale(0.8) translate(-256 -256)
 export const COMPOSED_EMBLEMS: Record<'feastPlatter', EmblemPart[]> = {
     /**
      * A platter from a feast: game-icons.net "chicken-leg", scaled and turned to
-     * rest on a footed platter drawn for Circe (rim, well and foot).
+     * rest on a platter drawn for Circe (rim and well, no foot).
      */
     feastPlatter: [
         { d: 'M20 370a236 66 0 1 0 472 0a236 66 0 1 0 -472 0zM50 362a206 48 0 1 0 412 0a206 48 0 1 0 -412 0z', fillRule: 'evenodd' },
         { d: 'M80 368a176 34 0 1 0 352 0a176 34 0 1 0 -352 0z' },
-        { d: 'M190 422h132l-18 40h-96z' },
         ...EMBLEM_PATHS.chickenLeg.map((d) => ({ d, transform: FEAST_LEG })),
     ],
 };
