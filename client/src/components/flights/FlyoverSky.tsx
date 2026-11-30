@@ -31,11 +31,11 @@ import { AircraftOutline, FlyoverContrail, hasContrail, outlineKind, type Outlin
  */
 
 const SIZE: Record<OutlineKind, string> = {
-    heavy: 'clamp(3.25rem, 7.5vmin, 4.75rem)',
-    jet: 'clamp(2.75rem, 6vmin, 4rem)',
-    prop: 'clamp(2.25rem, 4.8vmin, 3.25rem)',
-    helicopter: 'clamp(2.5rem, 5.4vmin, 3.6rem)',
-    unknown: 'clamp(2rem, 4.4vmin, 3rem)',
+    heavy: 'clamp(9.75rem, 22.5vmin, 14.25rem)',
+    jet: 'clamp(8.25rem, 18vmin, 12rem)',
+    prop: 'clamp(6.75rem, 14.4vmin, 9.75rem)',
+    helicopter: 'clamp(7.5rem, 16.2vmin, 10.8rem)',
+    unknown: 'clamp(6rem, 13.2vmin, 9rem)',
 };
 
 interface Nodes {

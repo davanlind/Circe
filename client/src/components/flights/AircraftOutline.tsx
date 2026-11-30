@@ -94,7 +94,7 @@ export const AircraftOutline: React.FC<{ kind: OutlineKind }> = ({ kind }) => (
 );
 
 /**
- * The vapour trail behind a jet's engines: three plane-lengths long, fading
+ * The vapour trail behind a jet's engines: two plane-lengths long, fading
  * from the engine to nothing, with a slow drift of brighter puffs flowing
  * backwards (still under reduced motion: no drift).
  */
