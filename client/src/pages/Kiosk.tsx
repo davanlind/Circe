@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-    Calendar, UtensilsCrossed, CheckSquare, Users, Maximize2, Minimize2, X, MapPin,
-    Settings as SettingsIcon, ShoppingCart, Check, Undo2, Search, StickyNote,
+    Maximize2, Minimize2, X, MapPin,
+    Settings as SettingsIcon, Check, Undo2, Search,
     Sun, Moon, CloudSun, CloudMoon, Cloud, CloudFog, CloudDrizzle, CloudRain, CloudSnow, CloudLightning,
 } from 'lucide-react';
 import { api } from '../lib/api';
@@ -13,6 +13,8 @@ import { formatTime, intlLocale, weekStartsOn } from '../i18n/format';
 import { cn } from '../lib/utils';
 import FamilyNotes, { type FamilyNote } from '../components/app/FamilyNotes';
 import KioskScreensaver, { type ScreensaverStyle } from '../components/app/KioskScreensaver';
+import { Emblem } from '../components/ui/Emblem';
+import { SECTION_EMBLEMS } from '../design/sectionEmblems';
 
 interface Member { id: string; name: string; color: string }
 interface Appointment { id: string; occurrence_id?: string; title: string; start_time: string; end_time?: string; location?: string; family_members_data?: Member[] }
@@ -511,7 +513,7 @@ const Kiosk: React.FC = () => {
                 {/* Schedule — wide column */}
                 <section className={cn(panelClass, 'lg:col-span-2 lg:p-8')}>
                     <h2 className="mb-5 flex items-center gap-3 font-serif text-h1">
-                        <Calendar className="icon-glow h-7 w-7 text-hearth" /> {t('kiosk:schedule')}
+                        <Emblem name="sundial" className="icon-glow h-8 w-8" /> {t('kiosk:schedule')}
                     </h2>
                     {todayAppointments.length === 0 ? (
                         <p className="py-10 text-center text-h2 text-muted-foreground">{t('kiosk:empty.appointments')}</p>
@@ -547,7 +549,7 @@ const Kiosk: React.FC = () => {
                     {/* Meals */}
                     <section className={panelClass}>
                         <h2 className="mb-4 flex items-center gap-2.5 font-serif text-h2">
-                            <UtensilsCrossed className="icon-glow h-6 w-6 text-hearth" /> {t('kiosk:meals')}
+                            <Emblem name={SECTION_EMBLEMS['/meal-planning']} className="icon-glow h-7 w-7" /> {t('kiosk:meals')}
                         </h2>
                         {todayMeals.length === 0 ? (
                             <p className="py-4 text-center text-body text-muted-foreground">{t('kiosk:empty.meals')}</p>
@@ -566,7 +568,7 @@ const Kiosk: React.FC = () => {
                     {/* Who's where */}
                     <section className={panelClass}>
                         <h2 className="mb-4 flex items-center gap-2.5 font-serif text-h2">
-                            <Users className="icon-glow h-6 w-6 text-hearth" /> {t('kiosk:whereabouts')}
+                            <Emblem name="compass" className="icon-glow h-7 w-7" /> {t('kiosk:whereabouts')}
                         </h2>
                         {todayPlanning.length === 0 ? (
                             <p className="py-4 text-center text-body text-muted-foreground">{t('kiosk:empty.whereabouts')}</p>
@@ -587,7 +589,7 @@ const Kiosk: React.FC = () => {
                     {/* Tasks — tap to complete (large hit areas, no hover needed) */}
                     <section className={panelClass}>
                         <h2 className="mb-3 flex items-center gap-2.5 font-serif text-h2">
-                            <CheckSquare className="icon-glow h-6 w-6 text-hearth" /> {t('kiosk:tasks')}
+                            <Emblem name={SECTION_EMBLEMS['/tasks']} className="icon-glow h-7 w-7" /> {t('kiosk:tasks')}
                         </h2>
                         {pendingTasks.length === 0 && doneTasks.length === 0 ? (
                             <p className="py-4 text-center text-body text-muted-foreground">{t('kiosk:empty.tasks')}</p>
@@ -634,7 +636,7 @@ const Kiosk: React.FC = () => {
                     {/* Shopping — top unchecked items, tap to check off */}
                     <section className={panelClass}>
                         <h2 className="mb-3 flex items-center gap-2.5 font-serif text-h2">
-                            <ShoppingCart className="icon-glow h-6 w-6 text-hearth" /> {t('kiosk:shopping')}
+                            <Emblem name={SECTION_EMBLEMS['/shopping']} className="icon-glow h-7 w-7" /> {t('kiosk:shopping')}
                         </h2>
                         {pendingShopping.length === 0 && doneShopping.length === 0 ? (
                             <p className="py-4 text-center text-body text-muted-foreground">{t('kiosk:empty.shopping')}</p>
@@ -679,7 +681,7 @@ const Kiosk: React.FC = () => {
                 {isModuleEnabled('notes') && (visibleNotes.length > 0 || dismissedNotes.length > 0) && (
                     <section className={cn(panelClass, 'lg:col-span-3')}>
                         <h2 className="mb-5 flex items-center gap-3 font-serif text-h1">
-                            <StickyNote className="icon-glow h-7 w-7 text-hearth" /> {t('notes:title')}
+                            <Emblem name={SECTION_EMBLEMS['/posts']} className="icon-glow h-8 w-8" /> {t('notes:title')}
                         </h2>
                         {dismissedNotes.map((d) => (
                             <div key={`done-${d.id}`} className="mb-3 flex items-center gap-3 rounded-input bg-success/10 px-3 py-2.5 text-success">

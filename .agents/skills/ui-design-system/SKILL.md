@@ -22,6 +22,12 @@ Code lives in `client/src/design/tokens.css` (colour tokens), `client/src/design
 - Both are bundled from `@fontsource` packages, never loaded from a font CDN. Fraunces and Instrument Sans are retired (their files stay in `client/public/fonts` only for `scripts/screenshots.mjs`).
 - Highlighted words in a title glow instead of slanting: `text-glow-hearth not-italic text-primary`.
 
+## 0.2 Section emblems (the icon pack)
+- Sections are marked by **mythic emblems** from [game-icons.net](https://game-icons.net) (CC BY 3.0, credited in `README.md`), rendered by `<Emblem name="…" />` (`client/src/components/ui/Emblem.tsx`) as filled silhouettes in a **hearth-gold gradient** (amber in light mode) with `.icon-glow`, usually inside a `.section-tile`.
+- Mapping (`client/src/design/sectionEmblems.ts`): Today `house`, Shopping `basket`, Tasks `scrollUnfurled`, Posts `quillInk`, Pocket money `shinyPurse`, Calendar `calendar`, Planning `astrolabe`, Recipes `cauldron`, Meals `hotMeal`, Pantry `amphora`, Budget `coins`, Family `familyHouse`, Integrations `linkedRings`, Settings `cog`, Kiosk `crystalBall`. Extra: Kiosk schedule `sundial`, who's where `compass`, birthdays `cakeSlice`.
+- Used on the More grid, Dashboard home cards and Kiosk panel headings (24px and up). Small navigation and utility icons (dock, sidebar, rail, buttons, toolbars) stay Lucide line icons: silhouettes turn muddy below ~20px.
+- To add one: copy the path data of a game-icons.net icon into `client/src/design/emblemPaths.ts` (keep the source name in the comment). Pick classical/mythic subjects over cartoon ones; never recolour or redraw the Circe app icon itself.
+
 ## 1. Themes: dark by default, light as the inverse
 
 - **Dark mode is the default** on every device until someone picks otherwise (Settings > Appearance, the sun/moon toggle in the top bar, sidebar, More page or Login). The choice is kept per device in `localStorage` (`circe_theme`: `dark` | `light` | `system`). `index.html` applies it before first paint so there is no flash.

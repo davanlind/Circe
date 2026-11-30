@@ -5,6 +5,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { WebSocketProvider } from './contexts/WebSocketContext';
 import { AppToastProvider } from './components/ui';
+import { EmblemDefs } from './components/ui/Emblem';
 import App from './App';
 import { isNative, initServerConfig } from './lib/serverConfig';
 import { initDeepLinks } from './lib/deepLinks';
@@ -46,6 +47,8 @@ void initServerConfig().finally(() => {
         <React.StrictMode>
             <Router>
                 <ThemeProvider>
+                    {/* Hearth-gold gradients for the section emblems, once for the whole app. */}
+                    <EmblemDefs />
                     <AppToastProvider>
                         <AuthProvider>
                             <WebSocketProvider>

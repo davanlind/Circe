@@ -75,6 +75,9 @@
   --card-text-glow: none;
   --heading-glow: 0 0 18px rgb(247 181 56 / 0.2);
   --display-glow: 0 0 28px rgb(247 181 56 / 0.28);
+  /* Section emblems: amber gradient (components/ui/Emblem.tsx), solid amber
+     if the gradient cannot be found. */
+  --emblem-fill: url(#circe-emblem-amber) rgb(138 90 14);
 
   /* ── Control tier: floating glass (light) ── */
   --glass-tint: 250 251 255;
@@ -122,6 +125,7 @@
   --card-text-glow: 0 0 12px rgb(255 209 102 / 0.16);
   --heading-glow: 0 0 16px rgb(255 209 102 / 0.4);
   --display-glow: 0 0 32px rgb(255 209 102 / 0.45);
+  --emblem-fill: url(#circe-emblem-gold) rgb(255 209 102);
 
   /* Controls: denser midnight glass, brighter edge, deeper shadow. */
   --glass-tint: 15 23 60;
@@ -352,6 +356,13 @@
   /* Soft hearth halo for the quick-add FAB and the brand badge. */
   .glow-hearth {
     box-shadow: 0 0 0 1px rgb(var(--hearth-glow) / 0.35), 0 8px 28px rgb(var(--hearth-glow) / 0.35);
+  }
+
+  /* Section emblem (components/ui/Emblem.tsx): a mythic silhouette in a
+     hearth-gold gradient. Pair with .icon-glow for the dark-mode glow. */
+  .emblem {
+    fill: var(--emblem-fill);
+    flex-shrink: 0;
   }
 
   /* Large display text (Kiosk clock, the highlighted word of a page title)

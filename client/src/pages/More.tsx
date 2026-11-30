@@ -6,11 +6,13 @@ import { Button } from '../components/ui';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { moreItems } from '../components/layout/navigation';
+import { Emblem } from '../components/ui/Emblem';
+import { SECTION_EMBLEMS } from '../design/sectionEmblems';
 
 // Every section shares the Circe icon's look, like a set of matching app
-// icons: a violet-tinted glass tile with a glowing hearth-gold symbol
-// (`.section-tile`, design/liquid-glass.css). The symbol and the label tell
-// the sections apart.
+// icons: a violet-tinted glass tile holding a mythic emblem in glowing hearth
+// gold (`.section-tile`, design/sectionEmblems.ts). The emblem and the label
+// tell the sections apart; a section without an emblem keeps its line icon.
 
 /**
  * "More", the last tab of the phone's bottom bar: every section that has no
@@ -50,6 +52,7 @@ const More: React.FC = () => {
                 <ul className="grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-4 lg:grid-cols-6">
                     {tiles.map((tile) => {
                         const Icon = tile.icon;
+                        const emblem = SECTION_EMBLEMS[tile.href];
                         return (
                             <li key={tile.href}>
                                 <Link
@@ -57,7 +60,11 @@ const More: React.FC = () => {
                                     className="group flex flex-col items-center gap-2 rounded-card px-1 py-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     <span className="section-tile flex h-16 w-16 items-center justify-center rounded-[1.25rem] transition-transform duration-fast ease-soft group-hover:scale-105 group-active:scale-95">
-                                        <Icon className="icon-glow h-7 w-7" />
+                                        {emblem ? (
+                                            <Emblem name={emblem} className="icon-glow h-9 w-9" />
+                                        ) : (
+                                            <Icon className="icon-glow h-7 w-7" />
+                                        )}
                                     </span>
                                     <span className="line-clamp-2 text-micro font-medium leading-tight text-foreground">{tile.label}</span>
                                 </Link>

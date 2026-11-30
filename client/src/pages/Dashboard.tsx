@@ -8,11 +8,13 @@ import { dateLocale, formatDateTime, formatTime, intlLocale, isoWeekdayAtOffset,
 import {
     ShoppingCart, CheckSquare, Calendar, Wallet, AlertCircle, ChevronRight, Clock,
     SlidersHorizontal, Eye, EyeOff, ArrowUp, ArrowDown, CalendarDays,
-    Cake, Refrigerator, UtensilsCrossed,
+    Cake,
 } from 'lucide-react';
 import { addDays, differenceInCalendarDays, format, isSameDay, startOfWeek } from 'date-fns';
 import { Button } from '../components/ui/Button';
 import { Dialog } from '../components/ui';
+import { Emblem, type EmblemName } from '../components/ui/Emblem';
+import { SECTION_EMBLEMS } from '../design/sectionEmblems';
 import { useNavigate } from 'react-router-dom';
 import FamilyNotes, { type FamilyNote } from '../components/app/FamilyNotes';
 
@@ -54,18 +56,19 @@ const AGENDA_DAYS_AHEAD = 2;
 
 /** A small card of the home page: a title, a way to the whole section, a few lines. */
 const HomeCard: React.FC<{
-    icon: typeof Calendar;
+    /** The section's emblem (design/sectionEmblems.ts), in hearth gold. */
+    emblem: EmblemName;
     title: string;
     count?: number;
     allLabel: string;
     onOpen: () => void;
     children: React.ReactNode;
-}> = ({ icon: Icon, title, count, allLabel, onOpen, children }) => (
+}> = ({ emblem, title, count, allLabel, onOpen, children }) => (
     <section className="flex h-full flex-col rounded-card border border-border bg-card p-5">
         <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="flex min-w-0 items-center gap-2.5 font-serif text-h2 text-foreground">
-                <span className="section-tile flex h-8 w-8 shrink-0 items-center justify-center rounded-input">
-                    <Icon className="icon-glow h-4 w-4" />
+                <span className="section-tile flex h-9 w-9 shrink-0 items-center justify-center rounded-input">
+                    <Emblem name={emblem} className="icon-glow h-6 w-6" />
                 </span>
                 <span className="truncate">{title}</span>
                 {count !== undefined && count > 0 && (
@@ -702,7 +705,7 @@ const Dashboard: React.FC = () => {
             // What has a date comes first, the nearest first.
             .sort((a, b) => String(a.due_date || '9999').localeCompare(String(b.due_date || '9999')));
         return (
-            <HomeCard icon={CheckSquare} title={t('dashboard:cards.tasks')} count={open.length} allLabel={t('dashboard:cards.seeAll')} onOpen={() => navigate('/tasks')}>
+            <HomeCard emblem={SECTION_EMBLEMS['/tasks']} title={t('dashboard:cards.tasks')} count={open.length} allLabel={t('dashboard:cards.seeAll')} onOpen={() => navigate('/tasks')}>
                 {open.length === 0 ? emptyLine(t('dashboard:cards.tasksEmpty')) : (
                     <ul className="divide-y divide-border">
                         {open.slice(0, CARD_LINES).map((task) => {
@@ -734,7 +737,7 @@ const Dashboard: React.FC = () => {
     const renderMealsCard = () => {
         const meals = [...homeMeals].sort((a, b) => MEAL_ORDER.indexOf(a.meal_type) - MEAL_ORDER.indexOf(b.meal_type));
         return (
-            <HomeCard icon={UtensilsCrossed} title={t('dashboard:cards.meals')} allLabel={t('dashboard:cards.seeAll')} onOpen={() => navigate('/meal-planning')}>
+            <HomeCard emblem={SECTION_EMBLEMS['/meal-planning']} title={t('dashboard:cards.meals')} allLabel={t('dashboard:cards.seeAll')} onOpen={() => navigate('/meal-planning')}>
                 {meals.length === 0 ? emptyLine(t('dashboard:cards.mealsEmpty')) : (
                     <ul className="divide-y divide-border">
                         {meals.slice(0, CARD_LINES).map((meal) => (
@@ -756,7 +759,7 @@ const Dashboard: React.FC = () => {
     const renderShoppingCard = () => {
         const toBuy = homeShopping.filter((item) => !item.is_checked);
         return (
-            <HomeCard icon={ShoppingCart} title={t('dashboard:cards.shopping')} count={toBuy.length} allLabel={t('dashboard:cards.seeAll')} onOpen={() => navigate('/shopping')}>
+            <HomeCard emblem={SECTION_EMBLEMS['/shopping']} title={t('dashboard:cards.shopping')} count={toBuy.length} allLabel={t('dashboard:cards.seeAll')} onOpen={() => navigate('/shopping')}>
                 {toBuy.length === 0 ? emptyLine(t('dashboard:cards.shoppingEmpty')) : (
                     <ul className="flex flex-wrap gap-1.5 pt-1">
                         {toBuy.slice(0, 12).map((item) => (
@@ -776,7 +779,7 @@ const Dashboard: React.FC = () => {
     const renderBirthdaysCard = () => {
         const coming = [...homeBirthdays].sort((a, b) => a.start_time.localeCompare(b.start_time));
         return (
-            <HomeCard icon={Cake} title={t('dashboard:cards.birthdays')} allLabel={t('dashboard:cards.seeAll')} onOpen={() => navigate('/calendar')}>
+            <HomeCard emblem="cakeSlice" title={t('dashboard:cards.birthdays')} allLabel={t('dashboard:cards.seeAll')} onOpen={() => navigate('/calendar')}>
                 {coming.length === 0 ? emptyLine(t('dashboard:cards.birthdaysEmpty')) : (
                     <ul className="divide-y divide-border">
                         {coming.slice(0, CARD_LINES).map((entry) => {
@@ -807,7 +810,7 @@ const Dashboard: React.FC = () => {
             .filter((item) => item.expires_on && differenceInCalendarDays(dayOf(item.expires_on), new Date()) <= EAT_SOON_DAYS)
             .sort((a, b) => String(a.expires_on).localeCompare(String(b.expires_on)));
         return (
-            <HomeCard icon={Refrigerator} title={t('dashboard:cards.eatSoon')} count={soon.length} allLabel={t('dashboard:cards.seeAll')} onOpen={() => navigate('/pantry')}>
+            <HomeCard emblem={SECTION_EMBLEMS['/pantry']} title={t('dashboard:cards.eatSoon')} count={soon.length} allLabel={t('dashboard:cards.seeAll')} onOpen={() => navigate('/pantry')}>
                 {soon.length === 0 ? emptyLine(t('dashboard:cards.pantryEmpty')) : (
                     <ul className="divide-y divide-border">
                         {soon.slice(0, CARD_LINES).map((item) => {
