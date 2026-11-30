@@ -14,6 +14,7 @@ import {
     MessageSquare,
     LayoutGrid,
     Refrigerator,
+    Plane,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -39,6 +40,8 @@ export const NAVIGATION: NavItem[] = [
     { labelKey: 'items.pantry', href: '/pantry', icon: Refrigerator, module: 'pantry' },
     { labelKey: 'items.budget', href: '/budget', icon: Wallet, module: 'budget' },
     { labelKey: 'items.family', href: '/family', icon: Users },
+    // Circe: live aircraft over home (the Kiosk's flyover alerts are set here).
+    { labelKey: 'items.flights', href: '/flights', icon: Plane },
     { labelKey: 'items.integrations', href: '/integrations', icon: Plug, module: 'integrations' },
     { labelKey: 'items.settings', href: '/settings', icon: Settings },
 ];

@@ -29,6 +29,12 @@
 - **Decision:** Typography moves from Fraunces + Instrument Sans (too close to Claude's own look) to **Cinzel** (Roman inscriptional capitals) for headings, numbers and the wordmark, and **Alegreya Sans** (clean, with a calligraphic flourish) for text. Both are bundled via `@fontsource`, never a font CDN.
 - **Why:** Dave's feedback on the first Celestial pass: he wants the soft golden glow of the icon under and around each card, a more Roman font that is clean with a slight flourish, and the app to feel magic, glowing and mythical, "keep this as a keypoint".
 
+## 2026-12-01 — Live overhead flight tracker
+- **Decision:** Aircraft positions come from free keyless ADS-B aggregators (adsb.fi first, then adsb.one, then adsb.lol), described with hexdb.io, all fetched by the server and cached in memory. Polling is driven by viewers: the server polls every 10 s only while the Kiosk or the Flights page keeps asking, and stops 30 s after the last request; a 429 rests a provider 15–30 s.
+- **Decision:** Circe's own schema changes go in a separate migration list, `server/src/migrations/circe.ts`, with ids `circe/NNNN-…`, run after upstream's `core/` list. Never add Circe migrations to `registry.ts`.
+- **Decision:** The Kiosk flyover animates only opacity and transform (one linear CSS transition per poll, dead-reckoned 14 s ahead), never per-frame script, so it runs on the Galaxy Tab A.
+- **Why:** Dave wants planes over Noble Park to light up the wall display without API keys or a constant background load; keeping fork migrations apart avoids id clashes when upstream OpenFamily is merged.
+
 ## 2026-11-30 — Mythic section emblems (game-icons.net)
 - **Decision:** Section icons (More grid, home cards, Kiosk headings) are mythic silhouettes from game-icons.net (cauldron, crystal ball, astrolabe, amphora, quill…) in a hearth-gold gradient with a glow. Only the chosen icons' path data is vendored (`client/src/design/emblemPaths.ts`), no icon-library dependency; credited in `README.md` (CC BY 3.0). Navigation and utility icons stay Lucide.
 - **Why:** Dave asked for a new icon pack for the section tiles "with a touch of magic". Filled silhouettes in gold match the icon's laurel and glow; line icons remain clearer at small sizes.
