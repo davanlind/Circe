@@ -15,6 +15,8 @@ import FamilyNotes, { type FamilyNote } from '../components/app/FamilyNotes';
 import KioskScreensaver, { type ScreensaverStyle } from '../components/app/KioskScreensaver';
 import { Emblem } from '../components/ui/Emblem';
 import { SECTION_EMBLEMS } from '../design/sectionEmblems';
+import { FlightOverlay } from '../components/flights/FlightOverlay';
+import { useFlights } from '../lib/flights';
 
 interface Member { id: string; name: string; color: string }
 interface Appointment { id: string; occurrence_id?: string; title: string; start_time: string; end_time?: string; location?: string; family_members_data?: Member[] }
@@ -195,6 +197,11 @@ const Kiosk: React.FC = () => {
     const [doneShopping, setDoneShopping] = useState<{ id: string; name: string }[]>([]);
     const [dismissedNotes, setDismissedNotes] = useState<{ id: string; content: string }[]>([]);
     const noteTimers = useRef(new Map<string, number>());
+
+    // Aircraft inside the household's alert zone (server/src/lib/flightTracker),
+    // asked every 10 s while the Kiosk is on screen; a test flyover from the
+    // Flights page arrives over the WebSocket.
+    const flights = useFlights('alert');
 
     // Live clock (updates every 15s — enough to flip the minute)
     useEffect(() => {
@@ -892,6 +899,9 @@ const Kiosk: React.FC = () => {
             )}
 
             {idle && <KioskScreensaver style={settings.screensaverStyle} onWake={() => setIdle(false)} />}
+
+            {/* Overhead flyover: hearth-gold veil, gliding silhouette, glass banner. */}
+            <FlightOverlay snapshot={flights.snapshot} receivedAt={flights.receivedAt} />
         </div>
     );
 };

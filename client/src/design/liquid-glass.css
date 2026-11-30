@@ -414,3 +414,109 @@
 :root[data-transparency='reduced'] .icon-glow {
   filter: none;
 }
+
+/* ── Overhead flight tracker (components/flights) ─────────────────────────
+   When an aircraft crosses the Kiosk alert zone, a warm hearth-gold veil
+   brightens the screen as if the doorway of the icon had opened, the
+   aircraft's silhouette glides across along its real track, and a glass
+   banner names the flight. Only opacity and transform animate, each on its
+   own layer, so the Galaxy Tab A keeps up. Above the screensaver (z 60): a
+   flyover is worth waking for. */
+@layer components {
+  .flight-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    pointer-events: none;
+    background:
+      radial-gradient(95% 62% at 50% -12%, rgb(var(--circe-gold-glow) / 0.3), rgb(var(--circe-gold-glow) / 0) 72%),
+      radial-gradient(70% 46% at 50% 112%, rgb(var(--circe-gold) / 0.16), rgb(var(--circe-gold) / 0) 70%),
+      rgb(255 236 196 / 0.06);
+    box-shadow: inset 0 0 160px rgb(var(--circe-gold-glow) / 0.22);
+    opacity: 0;
+    transition: opacity 1.6s var(--ease-soft);
+    will-change: opacity;
+  }
+
+  .flight-veil[data-shown='true'] {
+    opacity: 1;
+  }
+
+  /* Light theme: the same warmth, softer, on the lavender canvas. */
+  :root:not(.dark) .flight-veil {
+    background:
+      radial-gradient(95% 62% at 50% -12%, rgb(var(--circe-gold) / 0.24), rgb(var(--circe-gold) / 0) 72%),
+      radial-gradient(70% 46% at 50% 112%, rgb(var(--circe-gold) / 0.12), rgb(var(--circe-gold) / 0) 70%),
+      rgb(255 246 222 / 0.12);
+    box-shadow: inset 0 0 160px rgb(var(--circe-gold) / 0.2);
+  }
+
+  .flight-sky {
+    position: fixed;
+    inset: 0;
+    z-index: 66;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .flight-glider {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .flight-glider[data-shown='true'] {
+    opacity: 1;
+  }
+
+  /* Other aircraft in the zone glide fainter than the closest one. */
+  .flight-glider[data-shown='true'][data-secondary='true'] {
+    opacity: 0.5;
+  }
+
+  /* The banner is control-tier glass lit by the hearth, like the brand badge. */
+  .flight-banner-wrap {
+    position: fixed;
+    z-index: 67;
+    left: 50%;
+    bottom: max(1.5rem, env(safe-area-inset-bottom));
+    width: min(44rem, calc(100vw - 2rem));
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 1.25rem);
+    transition: opacity 1.2s var(--ease-soft), transform 1.2s var(--ease-soft);
+  }
+
+  .flight-banner-wrap[data-shown='true'] {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .flight-banner {
+    @apply glass;
+    border-radius: var(--glass-radius-outer);
+    border-color: rgb(var(--hearth-glow) / 0.45);
+    box-shadow:
+      inset 0 1px 0 var(--glass-specular),
+      inset 0 -1px 0 var(--card-edge-glow),
+      0 0 0 1px rgb(var(--hearth-glow) / 0.12),
+      0 0 40px rgb(var(--hearth-glow) / 0.3),
+      0 28px 60px -26px var(--card-under),
+      var(--glass-shadow);
+    text-shadow: var(--card-text-glow);
+  }
+}
+
+/* The tablet: no inner glow to composite, a calmer veil. */
+:root[data-transparency='reduced'] .flight-veil {
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flight-banner-wrap {
+    transform: translate(-50%, 0);
+    transition: opacity 1.2s ease;
+  }
+}

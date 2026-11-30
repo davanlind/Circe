@@ -14,7 +14,9 @@ export type WsEntity =
     | 'rewards'
     | 'notes'
     | 'posts'
-    | 'pantry';
+    | 'pantry'
+    // The flight tracker's settings or a test flyover (never sent to webhooks).
+    | 'flights';
 
 export type WsAction = 'created' | 'updated' | 'deleted' | 'synced';
 
