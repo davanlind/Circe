@@ -4,11 +4,12 @@ import type { EmblemName } from './emblemPaths';
  * The emblem of each section of the app, by route. Mythic, a little magical,
  * and still readable at a glance: the cauldron is Recipes, the crystal ball is
  * the Kiosk (the household's scrying glass on the wall), the astrolabe is
- * Planning. Rendered with <Emblem /> in hearth gold.
+ * Planning, and the shopping list is an old written scroll. Rendered with
+ * <Emblem /> in hearth gold.
  */
 export const SECTION_EMBLEMS: Record<string, EmblemName> = {
     '/': 'house',
-    '/shopping': 'basket',
+    '/shopping': 'scrollQuill',
     '/tasks': 'scrollUnfurled',
     '/posts': 'quillInk',
     '/rewards': 'shinyPurse',
