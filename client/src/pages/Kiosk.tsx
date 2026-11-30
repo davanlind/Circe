@@ -429,7 +429,7 @@ const Kiosk: React.FC = () => {
             <header className="flex flex-wrap items-end justify-between gap-4 px-6 pt-6 lg:px-12 lg:pt-10">
                 <div>
                     <div className={cn(
-                        'font-serif text-[clamp(3rem,9vw,7rem)] font-semibold leading-none tracking-tight tabular-nums',
+                        'text-glow-hearth font-serif text-[clamp(3rem,9vw,7rem)] font-semibold leading-none tabular-nums',
                         photoActive && 'text-white drop-shadow-md'
                     )}>
                         {clock}
@@ -518,8 +518,8 @@ const Kiosk: React.FC = () => {
                     ) : (
                         <div className="divide-y divide-border">
                             {todayAppointments.map((a) => (
-                                <div key={a.occurrence_id || a.id} className="grid grid-cols-[110px_1fr] items-baseline gap-4 py-4">
-                                    <div className="font-serif text-[clamp(1.4rem,2.4vw,2rem)] tabular-nums text-muted-foreground">
+                                <div key={a.occurrence_id || a.id} className="grid grid-cols-[9.5rem_1fr] items-baseline gap-4 py-4">
+                                    <div className="whitespace-nowrap font-serif text-[clamp(1.4rem,2.4vw,2rem)] tabular-nums text-muted-foreground">
                                         {hhmm(a.start_time)}
                                     </div>
                                     <div className="min-w-0">

@@ -103,8 +103,12 @@ export default {
                 },
             },
             fontFamily: {
-                sans: ['Instrument Sans', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
-                serif: ['Fraunces', 'Georgia', 'Cambria', 'Times New Roman', 'serif'],
+                // Celestial typography (fonts imported in src/main.tsx): a clean
+                // humanist sans with a calligraphic touch for text, and Roman
+                // inscriptional capitals for headings, numbers and the brand.
+                sans: ['Alegreya Sans', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+                serif: ['Cinzel Variable', 'Cinzel', 'Trajan Pro', 'Georgia', 'Times New Roman', 'serif'],
+                display: ['Cinzel Variable', 'Cinzel', 'Trajan Pro', 'Georgia', 'Times New Roman', 'serif'],
             },
             fontSize: {
                 display: ['28px', { lineHeight: '32px', fontWeight: '600' }],

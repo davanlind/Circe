@@ -156,7 +156,9 @@ const FamilyNotes: React.FC<FamilyNotesProps> = ({ notes, variant = 'full', onCh
                                 </button>
                             )}
                             <p className={cn(
-                                'min-h-0 flex-1 overflow-hidden whitespace-pre-wrap break-words font-serif italic leading-snug',
+                                // Handwritten feel: the calligraphic italic of the text face
+                                // (Cinzel has no italic and is all capitals).
+                                'min-h-0 flex-1 overflow-hidden whitespace-pre-wrap break-words font-sans italic leading-snug',
                                 isKiosk ? 'text-[clamp(1.05rem,1.6vw,1.5rem)]' : 'text-[1.05rem]'
                             )}>
                                 {note.content}

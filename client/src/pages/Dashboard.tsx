@@ -900,7 +900,7 @@ const Dashboard: React.FC = () => {
                         {today}
                     </p>
                     <h1 className="font-serif text-display text-foreground">
-                        {t('dashboard:heading.before')}<em className="italic text-primary">{t('dashboard:heading.highlight')}</em>{t('dashboard:heading.after')}
+                        {t('dashboard:heading.before')}<em className="text-glow-hearth not-italic text-primary">{t('dashboard:heading.highlight')}</em>{t('dashboard:heading.after')}
                     </h1>
                 </div>
                 <Button

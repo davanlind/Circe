@@ -117,7 +117,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                     <div className="flex h-20 items-center justify-between border-b border-border px-6">
                         <Link to="/" className="flex items-center gap-3" onClick={closeMenus}>
                             <img src={`${import.meta.env.BASE_URL}circe-icon.png`} alt="Circe" className="h-9 w-9 object-contain" />
-                            <span className="text-lg font-semibold tracking-tight">Circe</span>
+                            <span className="text-glow-hearth font-serif text-lg font-semibold tracking-[0.08em]">Circe</span>
                         </Link>
                         <button
                             type="button"

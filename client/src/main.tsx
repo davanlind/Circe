@@ -9,6 +9,15 @@ import App from './App';
 import { isNative, initServerConfig } from './lib/serverConfig';
 import { initDeepLinks } from './lib/deepLinks';
 import './i18n';
+// Circe typography, bundled with the app (never fetched from a font CDN):
+// Cinzel, Roman inscriptional capitals, for headings, numbers and the brand;
+// Alegreya Sans, a clean humanist sans with a calligraphic touch, for text.
+import '@fontsource-variable/cinzel/wght.css';
+import '@fontsource/alegreya-sans/400.css';
+import '@fontsource/alegreya-sans/400-italic.css';
+import '@fontsource/alegreya-sans/500.css';
+import '@fontsource/alegreya-sans/700.css';
+import '@fontsource/alegreya-sans/800.css';
 import './index.css';
 
 // Liquid Glass low-power fallback for old kiosk tablets (Galaxy Tab A SM-T510):

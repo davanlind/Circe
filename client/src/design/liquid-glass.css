@@ -1,6 +1,10 @@
 /* Circe — Celestial Liquid Glass (web / PWA translation of Apple's material).
    Rules: .agents/skills/ui-design-system/SKILL.md
 
+   CORE PRINCIPLE: magic, glowing, mythical. Circe is an enchantress's
+   household spellbook. Every card is lit like the icon: hearth-gold light
+   rising softly from beneath it, catching its edges and warming its text.
+
    - Every page sits on the AMBIENT CANVAS (body::before): midnight gradient
      with celestial purple, violet and hearth-gold glows, so the blur of the
      glass above it has colour to refract. Page roots stay transparent.
@@ -53,9 +57,24 @@
   --card-glass-top-alpha: 0.7;
   --card-glass-bottom: 238 240 252;
   --card-glass-bottom-alpha: 0.56;
-  --card-glass-rim: rgb(183 191 224 / 0.6);
+  --card-glass-rim: rgb(222 178 92 / 0.5);
   --card-glass-specular: rgb(255 255 255 / 0.95);
   --card-glass-filter: blur(16px) saturate(160%);
+
+  /* ── Hearth illumination: the soft golden glow of the icon (light) ──
+     glow: light rising inside the card from its lower edge
+     edge: the lit lower edge line; halo: soft light around the rim;
+     under: the pool of light the card casts beneath itself. */
+  --card-glow: 247 181 56;
+  --card-glow-alpha: 0.1;
+  --card-edge-glow: rgb(247 181 56 / 0.35);
+  --card-halo: rgb(247 181 56 / 0.14);
+  --card-under: rgb(247 181 56 / 0.24);
+  --card-halo-hover: rgb(247 181 56 / 0.22);
+  --card-under-hover: rgb(247 181 56 / 0.34);
+  --card-text-glow: none;
+  --heading-glow: 0 0 18px rgb(247 181 56 / 0.2);
+  --display-glow: 0 0 28px rgb(247 181 56 / 0.28);
 
   /* ── Control tier: floating glass (light) ── */
   --glass-tint: 250 251 255;
@@ -63,7 +82,7 @@
   --glass-sheet-alpha: 0.93;
   --glass-sheen: 0.55;
   --glass-filter: blur(24px) saturate(180%);
-  --glass-border: rgb(183 191 224 / 0.65);
+  --glass-border: rgb(214 170 84 / 0.45);
   --glass-specular: rgb(255 255 255 / 0.95);
   --glass-shadow: 0 12px 34px rgba(14, 22, 56, 0.14), 0 1px 2px rgba(14, 22, 56, 0.08);
   --glass-bar-shadow: 0 10px 28px -14px rgba(14, 22, 56, 0.28);
@@ -84,20 +103,32 @@
     radial-gradient(40rem 30rem at 0% 100%, rgb(91 75 158 / 0.32), transparent 60%),
     linear-gradient(180deg, #0b122e 0%, #141f4d 100%);
 
-  /* Deep blue/purple frosted cards with a violet rim. */
+  /* Deep blue/purple frosted cards with a softly lit golden rim. */
   --card-glass-top: 42 48 116;
   --card-glass-top-alpha: 0.56;
   --card-glass-bottom: 18 27 70;
   --card-glass-bottom-alpha: 0.5;
-  --card-glass-rim: rgb(142 124 224 / 0.22);
-  --card-glass-specular: rgb(255 255 255 / 0.12);
+  --card-glass-rim: rgb(255 209 102 / 0.2);
+  --card-glass-specular: rgb(255 236 196 / 0.16);
+
+  /* Hearth illumination (dark): warmer and brighter, like the lit doorway. */
+  --card-glow: 255 209 102;
+  --card-glow-alpha: 0.16;
+  --card-edge-glow: rgb(255 209 102 / 0.38);
+  --card-halo: rgb(255 209 102 / 0.17);
+  --card-under: rgb(247 181 56 / 0.36);
+  --card-halo-hover: rgb(255 209 102 / 0.26);
+  --card-under-hover: rgb(247 181 56 / 0.42);
+  --card-text-glow: 0 0 12px rgb(255 209 102 / 0.16);
+  --heading-glow: 0 0 16px rgb(255 209 102 / 0.4);
+  --display-glow: 0 0 32px rgb(255 209 102 / 0.45);
 
   /* Controls: denser midnight glass, brighter edge, deeper shadow. */
   --glass-tint: 15 23 60;
   --glass-tint-alpha: 0.74;
   --glass-sheet-alpha: 0.9;
   --glass-sheen: 0.07;
-  --glass-border: rgb(168 152 240 / 0.26);
+  --glass-border: rgb(255 209 102 / 0.24);
   --glass-specular: rgb(255 255 255 / 0.24);
   --glass-shadow: 0 14px 44px rgba(3, 6, 20, 0.6), 0 1px 2px rgba(0, 0, 0, 0.4);
   --glass-bar-shadow: 0 12px 30px -14px rgba(3, 6, 20, 0.75);
@@ -118,6 +149,10 @@
     --glass-sheet-alpha: 1;
     --glass-sheen: 0;
     --glass-filter: none;
+    /* Crisp text; the cards keep their lit edge and glow beneath. */
+    --card-text-glow: none;
+    --heading-glow: none;
+    --card-halo: transparent;
   }
 }
 
@@ -130,6 +165,9 @@
   --glass-sheet-alpha: 1;
   --glass-sheen: 0;
   --glass-filter: none;
+  --card-text-glow: none;
+  --heading-glow: none;
+  --card-halo: transparent;
 }
 
 /* Browsers without backdrop-filter get solid surfaces, not see-through ones. */
@@ -155,37 +193,67 @@
     pointer-events: none;
     background: var(--circe-ambient);
   }
+
+  /* Headings in Cinzel carry a faint hearth glow, like carved letters lit
+     from within. */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: 0.02em;
+    text-shadow: var(--heading-glow);
+  }
 }
 
 @layer components {
   /* ── Content tier ─────────────────────────────────────────────────────── */
 
-  /* A content card as colour-tinted glass. `.rounded-card.bg-card` is the
-     card pattern used across the pages, so they all pick this up. */
+  /* A content card as colour-tinted glass, lit by the hearth: golden light
+     rises inside it from the lower edge, catches the rim, pools softly
+     beneath it, and warms the text on it. `.rounded-card.bg-card` is the card
+     pattern used across the pages, so they all pick this up. */
   .glass-card,
   .card-nexus,
   .surface-panel,
   .rounded-card.bg-card {
-    background: linear-gradient(
-      160deg,
-      rgb(var(--card-glass-top) / var(--card-glass-top-alpha)) 0%,
-      rgb(var(--card-glass-bottom) / var(--card-glass-bottom-alpha)) 100%
-    );
-    box-shadow: inset 0 1px 0 var(--card-glass-specular), var(--shadow-surface);
+    background:
+      radial-gradient(130% 75% at 50% 118%, rgb(var(--card-glow) / var(--card-glow-alpha)) 0%, rgb(var(--card-glow) / 0) 70%),
+      linear-gradient(
+        160deg,
+        rgb(var(--card-glass-top) / var(--card-glass-top-alpha)) 0%,
+        rgb(var(--card-glass-bottom) / var(--card-glass-bottom-alpha)) 100%
+      );
+    border-color: var(--card-glass-rim);
+    box-shadow:
+      inset 0 1px 0 var(--card-glass-specular),
+      inset 0 -1px 0 var(--card-edge-glow),
+      0 0 22px -4px var(--card-halo),
+      0 22px 46px -24px var(--card-under),
+      var(--shadow-surface);
+    text-shadow: var(--card-text-glow);
     -webkit-backdrop-filter: var(--card-glass-filter);
     backdrop-filter: var(--card-glass-filter);
   }
 
   .glass-card {
-    border: 1px solid var(--card-glass-rim);
+    border-width: 1px;
+    border-style: solid;
     border-radius: var(--radius-card);
   }
 
+  /* A touch more light when a card is pointed at. */
+  .card-nexus:hover,
+  a.rounded-card.bg-card:hover,
+  button.rounded-card.bg-card:hover {
+    --card-halo: var(--card-halo-hover);
+    --card-under: var(--card-under-hover);
+  }
+
   /* No glass inside glass: a card inside a card, sheet, bar, dock or rail is
-     a quiet inset fill with no blur of its own. */
+     a quiet inset fill with no blur or glow of its own. */
   :where(.glass-card, .card-nexus, .surface-panel, .rounded-card.bg-card, .glass, .glass-sheet, .glass-bar, .glass-tabbar, .glass-dock, .glass-rail)
     :is(.glass-card, .card-nexus, .surface-panel, .rounded-card.bg-card) {
     background: rgb(var(--surface-2-rgb) / 0.42);
+    border-color: rgb(var(--border) / 0.7);
     box-shadow: inset 0 1px 0 var(--card-glass-specular);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -273,13 +341,23 @@
       rgb(var(--card-glass-bottom) / var(--card-glass-bottom-alpha)) 100%
     );
     border: 1px solid var(--card-glass-rim);
-    box-shadow: inset 0 1px 0 var(--card-glass-specular), var(--shadow-surface);
+    box-shadow:
+      inset 0 1px 0 var(--card-glass-specular),
+      inset 0 -1px 0 var(--card-edge-glow),
+      0 0 18px -6px var(--card-halo),
+      var(--shadow-surface);
     color: rgb(var(--hearth));
   }
 
   /* Soft hearth halo for the quick-add FAB and the brand badge. */
   .glow-hearth {
     box-shadow: 0 0 0 1px rgb(var(--hearth-glow) / 0.35), 0 8px 28px rgb(var(--hearth-glow) / 0.35);
+  }
+
+  /* Large display text (Kiosk clock, the highlighted word of a page title)
+     glowing like the lit doorway of the icon. */
+  .text-glow-hearth {
+    text-shadow: var(--display-glow);
   }
 
   /* Gold glow on an active or section icon, dark mode only. */
@@ -301,6 +379,23 @@
   .focus-circe-gold:focus-visible {
     outline: none;
     box-shadow: 0 0 0 2px rgb(var(--background)), 0 0 0 4px rgb(var(--circe-gold));
+  }
+}
+
+@layer utilities {
+  /* A glowing line of text is never cut off in a box by a truncated line:
+     truncation clips with a margin wide enough for the glow, and truncated
+     headings get room around their glyphs (layout unchanged). */
+  /* `html` outranks Tailwind's own .truncate (overflow: hidden). */
+  html .truncate {
+    overflow: clip;
+    overflow-clip-margin: 0.6em;
+  }
+
+  :is(h1, h2, h3) .truncate,
+  :is(h1, h2, h3).truncate {
+    padding: 0.45em;
+    margin: -0.45em;
   }
 }
 

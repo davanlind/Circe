@@ -1,13 +1,26 @@
 ---
 name: ui-design-system
-description: Circe visual identity (Celestial Liquid Glass), dark-by-default theme with a light inverse, Apple Liquid Glass CSS/Tailwind rules, and Circe Icon Pack v1.0 branding constraints. Use when editing any UI component, theme, layout, CSS token, icon, splash screen, PWA manifest, or mobile asset.
+description: Circe visual identity (core principle "magic, glowing, mythical"; Celestial Liquid Glass with hearth-gold illumination; Cinzel + Alegreya Sans typography), dark-by-default theme with a light inverse, Apple Liquid Glass CSS/Tailwind rules, and Circe Icon Pack v1.0 branding constraints. Use when editing any UI component, theme, layout, CSS token, icon, splash screen, PWA manifest, or mobile asset.
 ---
 
 # Circe UI Design System & Branding Rules
 
+## 0. Core principle: magic, glowing, mythical
+**This is the keypoint for every UI decision.** Circe is named after the enchantress of Greek myth, and the app is the household's spellbook: the place where the home's small spells (lists, plans, reminders) are bound together. Every screen should feel **magic, glowing and mythical**, never like a generic productivity app or a chat UI.
+- **Glowing:** light comes from the hearth. Cards are lit by a soft golden glow from beneath, their edges catch the light, and their text is faintly illuminated, exactly like the glowing doorway and laurel of the icon.
+- **Mythical:** Roman inscriptional lettering for headings, the night sky of the icon (midnight, celestial purple), gold laurel accents. Classical, not cartoonish: no clip-art stars, sparkles, wands or emoji magic. (The approved icon itself dropped its star.)
+- **Magic, with restraint:** the enchantment is in light and material, not in motion. Keep animation rare and gentle, honour reduced motion and reduced transparency, and never trade legibility for effect.
+- When unsure, ask: "does this feel like it belongs to the icon?"
+
 Circe's look comes from the approved icon: a luminous crescent and Circe's profile in frosted indigo glass, a golden laurel, and a glowing home. The UI should feel like that icon: midnight sky, celestial purple light, warm hearth gold.
 
-Code lives in `client/src/design/tokens.css` (colour tokens), `client/src/design/liquid-glass.css` (glass materials, ambient canvas, role classes) and `client/tailwind.config.js`.
+Code lives in `client/src/design/tokens.css` (colour tokens), `client/src/design/liquid-glass.css` (glass materials, hearth illumination, ambient canvas, role classes), `client/tailwind.config.js` and the font imports in `client/src/main.tsx`.
+
+## 0.1 Typography
+- **Cinzel** (Roman inscriptional capitals, variable 400–900, `font-serif` / `font-display`): page and card headings, big numbers, the Kiosk clock and the "Circe" wordmark. Headings get letter-spacing `0.02em` and a faint hearth glow (`--heading-glow`).
+- **Alegreya Sans** (clean humanist sans with a calligraphic touch, 400/500/700/800 + italic, `font-sans`): all body and UI text. Its italic is used for handwritten-feel text such as family notes (Cinzel has no italic and is all capitals, so never use it for long text or italics).
+- Both are bundled from `@fontsource` packages, never loaded from a font CDN. Fraunces and Instrument Sans are retired (their files stay in `client/public/fonts` only for `scripts/screenshots.mjs`).
+- Highlighted words in a title glow instead of slanting: `text-glow-hearth not-italic text-primary`.
 
 ## 1. Themes: dark by default, light as the inverse
 
@@ -35,8 +48,9 @@ Code lives in `client/src/design/tokens.css` (colour tokens), `client/src/design
 
 Glass needs colour behind it to refract, so every page sits on the **ambient canvas** (`body::before` in `liquid-glass.css`: fixed radial glows of purple, violet and gold over the midnight gradient). Page roots must not paint an opaque `bg-background` over it.
 
-### Content tier: tinted glass cards
-- Cards (`Card` / `.card-nexus`, `.surface-panel`, `.glass-card`, and any `rounded-card` element with `bg-card`) render as **colour-tinted transparent Liquid Glass**: translucent deep blue/purple (dark) or white-indigo (light) gradient, `backdrop-filter: blur(16px) saturate(160%)`, a 1px violet-tinted rim, a subtle **specular top border** (`inset 0 1px 0`), and soft depth shadow.
+### Content tier: tinted glass cards, lit by the hearth
+- Cards (`Card` / `.card-nexus`, `.surface-panel`, `.glass-card`, and any `rounded-card` element with `bg-card`) render as **colour-tinted transparent Liquid Glass**: translucent deep blue/purple (dark) or white-indigo (light) gradient, `backdrop-filter: blur(16px) saturate(160%)`, a subtle **specular top border** (`inset 0 1px 0`), and soft depth shadow.
+- **Hearth illumination (every card):** a soft golden glow rises inside the card from its lower edge (`--card-glow`), a golden rim and lit lower edge (`--card-glass-rim`, `--card-edge-glow`), a faint golden halo around the edges (`--card-halo`), a pool of golden light beneath the card (`--card-under`), and a barely-there warm glow on the text (`--card-text-glow`, dark mode). Hover brightens the halo and the light beneath. Keep these soft: the card should look lit, not outlined in neon.
 - Text on cards stays high-contrast (`foreground` / `muted-foreground` tokens). Inputs inside cards stay solid wells (`bg-background`), so typing is always crisp.
 - **No glass inside glass:** a card nested in a card, sheet or bar drops its blur and becomes a quiet inset fill automatically (rules in `liquid-glass.css`). Do not add `backdrop-blur-*` utilities to anything inside a glass surface.
 - An element with `backdrop-filter` becomes the containing block for `position: fixed` children. Never render a fixed overlay (modal, sheet, menu) inside a card: portal it or render it at the page root.
@@ -58,7 +72,7 @@ Every glass surface, card and control alike, turns into an opaque surface with *
 - `:root[data-transparency='reduced']`, set per device by opening the app once with `?transparency=reduced` (remembered in `localStorage` `circe_transparency`; `?transparency=full` undoes it). Use this on the Samsung Galaxy Tab A SM-T510 wall kiosk.
 - An ancestor with `.glass-solid`.
 - The browser lacks `backdrop-filter`.
-The ambient gradient stays (it costs nothing), so the solid fallback still looks like Circe. Test every new surface in this mode.
+The ambient gradient and the cards' golden edge and under-glow stay (they cost little), so the solid fallback still looks like Circe; text glows and the edge halo switch off for crisp text. Test every new surface in this mode.
 
 ## 4. Circe Icon Pack v1.0 Preservation Rules
 - **Source of truth:** the unmodified master pack in `packaging/branding/circe-icon-pack-v1.0/Circe_Icon_Pack/` and its `README.md`.
