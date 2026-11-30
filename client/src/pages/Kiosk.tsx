@@ -198,10 +198,11 @@ const Kiosk: React.FC = () => {
     const [dismissedNotes, setDismissedNotes] = useState<{ id: string; content: string }[]>([]);
     const noteTimers = useRef(new Map<string, number>());
 
-    // Aircraft inside the household's alert zone (server/src/lib/flightTracker),
-    // asked every 10 s while the Kiosk is on screen; a test flyover from the
-    // Flights page arrives over the WebSocket.
-    const flights = useFlights('alert');
+    // The aircraft around home (server/src/lib/flightTracker), asked every
+    // 10 s while the Kiosk is on screen: the flyover layer draws the closest
+    // within its radius (8 km), the veil and banner those in the alert zone.
+    // A test flyover from the Flights page arrives over the WebSocket.
+    const flights = useFlights('browse');
 
     // Live clock (updates every 15s — enough to flip the minute)
     useEffect(() => {
@@ -900,7 +901,8 @@ const Kiosk: React.FC = () => {
 
             {idle && <KioskScreensaver style={settings.screensaverStyle} onWake={() => setIdle(false)} />}
 
-            {/* Overhead flyover: hearth-gold veil, gliding silhouette, glass banner. */}
+            {/* Overhead flyover: aircraft outlines gliding over the Kiosk (tap one
+                for its card), hearth-gold veil and glass banner in the alert zone. */}
             <FlightOverlay snapshot={flights.snapshot} receivedAt={flights.receivedAt} />
         </div>
     );

@@ -75,6 +75,8 @@ const SHAPES: Record<AircraftCategory, React.ReactNode> = {
     narrowbody: NARROWBODY,
     light: LIGHT,
     helicopter: HELICOPTER,
+    // Unidentified: drawn as the everyday airliner on the Flights page.
+    unknown: NARROWBODY,
 };
 
 export interface AircraftSilhouetteProps extends Omit<React.SVGProps<SVGSVGElement>, 'children'> {

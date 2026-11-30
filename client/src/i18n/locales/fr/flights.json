@@ -11,6 +11,7 @@
     "route": "Trajet",
     "altitude": "Altitude",
     "speed": "Vitesse",
+    "heading": "Cap",
     "distance": "Distance"
   },
   "compass": {
@@ -64,6 +65,9 @@
     "radius": "Rayon d'alerte du kiosque",
     "radiusValue": "{{radius}} km",
     "radiusHint": "La page Vols affiche toujours tout ce qui se trouve à moins de 25 km.",
+    "overlayRadius": "Rayon du ciel du kiosque",
+    "overlayRadiusHint": "Le kiosque dessine jusqu'à 4 avions volant au-dessus de 500 ft dans ce rayon autour de la maison. Touchez-en un pour voir son vol.",
+    "homeAssistantHint": "Avec Home Assistant connecté dans Intégrations et son intégration Flightradar24 installée, les vols viennent de Flightradar24 ; quand il ne répond pas, les flux ADS-B gratuits prennent le relais.",
     "save": "Enregistrer",
     "saved": "Réglages du suivi des vols enregistrés",
     "saveError": "Impossible d'enregistrer les réglages.",
@@ -71,5 +75,13 @@
   },
   "radar": {
     "label": "Les avions autour de la maison. L'anneau doré est la zone d'alerte de {{radius}} km, l'anneau extérieur {{browse}} km."
+  },
+  "flyover": {
+    "label": "Les avions dans le ciel autour de la maison",
+    "details": "Afficher le vol {{name}}",
+    "close": "Fermer",
+    "nearby": "Passe à proximité",
+    "gone": "Désormais hors de portée",
+    "unknown": "Aéronef"
   }
 }

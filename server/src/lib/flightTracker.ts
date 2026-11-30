@@ -10,11 +10,23 @@ import type {
 import { OPENFAMILY_VERSION } from '../version';
 import logger from './logger';
 import { airlineForCallsign, airlineForCode, categorize, isAirlineCallsign, tidyName, typeNameFor } from './flightData';
+import {
+    HOME_ASSISTANT_FLIGHTS_ENTITY,
+    HOME_ASSISTANT_SOURCE,
+    parseHomeAssistantFlights,
+    type HomeAssistantLink,
+} from './homeAssistantFlights';
 
 /**
  * The live overhead flight tracker: which aircraft are in the sky around home.
  *
- * Positions come from free, keyless ADS-B aggregators: adsb.fi first, then
+ * When the family has connected Home Assistant (Integrations page) and it runs
+ * the Flightradar24 integration, positions come from its "current in area"
+ * sensor first (lib/homeAssistantFlights): already described, no lookups. A
+ * sensor that is missing, refuses the token or stops updating hands over to
+ * the ADS-B feeds below until it answers again.
+ *
+ * Otherwise positions come from free, keyless ADS-B aggregators: adsb.fi first, then
  * adsb.one and adsb.lol (same readsb format) when it fails, answers 429 or a
  * 5xx. A provider that answers 429 is left alone for 15 to 30 seconds (longer
  * if it asks with Retry-After); any other failure rests it for 20 seconds.
@@ -33,18 +45,22 @@ import { airlineForCallsign, airlineForCode, categorize, isAirlineCallsign, tidy
 
 // ── Settings ──────────────────────────────────────────────────────────────────
 
-/** Noble Park, VIC, with a 3 km Kiosk alert zone. */
+/** Noble Park, VIC, with a 3 km Kiosk alert zone and an 8 km flyover overlay. */
 export const FLIGHT_TRACKER_DEFAULTS: Readonly<FlightTrackerSettings> = Object.freeze({
     enabled: true,
     latitude: -37.9667,
     longitude: 145.1833,
     radiusKm: 3,
+    overlayRadiusKm: 8,
 });
 
 /** The Flights page lists everything within this radius of home. */
 export const BROWSE_RADIUS_KM = 25;
 export const MIN_ALERT_RADIUS_KM = 0.5;
 export const MAX_ALERT_RADIUS_KM = 20;
+/** The overlay can only draw what the feed lists, so it stops at the browse radius. */
+export const MIN_OVERLAY_RADIUS_KM = 1;
+export const MAX_OVERLAY_RADIUS_KM = BROWSE_RADIUS_KM;
 export const POLL_INTERVAL_MS = 10_000;
 
 const isFiniteNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
@@ -57,6 +73,8 @@ const validLatitude = (value: unknown): value is number => isFiniteNumber(value)
 const validLongitude = (value: unknown): value is number => isFiniteNumber(value) && value >= -180 && value <= 180;
 const validRadius = (value: unknown): value is number =>
     isFiniteNumber(value) && value >= MIN_ALERT_RADIUS_KM && value <= MAX_ALERT_RADIUS_KM;
+const validOverlayRadius = (value: unknown): value is number =>
+    isFiniteNumber(value) && value >= MIN_OVERLAY_RADIUS_KM && value <= MAX_OVERLAY_RADIUS_KM;
 
 /**
  * The settings stored on the family owner's row (users.flight_tracker, JSON
@@ -77,12 +95,19 @@ export const parseFlightSettings = (raw: unknown): FlightTrackerSettings => {
         latitude: validLatitude(stored.latitude) ? stored.latitude : FLIGHT_TRACKER_DEFAULTS.latitude,
         longitude: validLongitude(stored.longitude) ? stored.longitude : FLIGHT_TRACKER_DEFAULTS.longitude,
         radiusKm: validRadius(stored.radiusKm) ? stored.radiusKm : FLIGHT_TRACKER_DEFAULTS.radiusKm,
+        overlayRadiusKm: validOverlayRadius(stored.overlayRadiusKm)
+            ? stored.overlayRadiusKm
+            : FLIGHT_TRACKER_DEFAULTS.overlayRadiusKm,
     };
 };
 
 export type FlightSettingsUpdate =
     | { ok: true; settings: FlightTrackerSettings }
-    | { ok: false; error: 'invalid_payload' | 'invalid_enabled' | 'invalid_latitude' | 'invalid_longitude' | 'invalid_radius' };
+    | {
+        ok: false;
+        error: 'invalid_payload' | 'invalid_enabled' | 'invalid_latitude' | 'invalid_longitude' | 'invalid_radius'
+            | 'invalid_overlay_radius';
+    };
 
 /** A number, or a string holding one (form fields): anything else is refused. */
 const asNumber = (value: unknown): number | null => {
@@ -116,6 +141,11 @@ export const applyFlightSettingsUpdate = (current: FlightTrackerSettings, body: 
         if (!validRadius(radiusKm)) return { ok: false, error: 'invalid_radius' };
         next.radiusKm = round(radiusKm, 2);
     }
+    if ('overlayRadiusKm' in input) {
+        const overlayRadiusKm = asNumber(input.overlayRadiusKm);
+        if (!validOverlayRadius(overlayRadiusKm)) return { ok: false, error: 'invalid_overlay_radius' };
+        next.overlayRadiusKm = round(overlayRadiusKm, 2);
+    }
     return { ok: true, settings: next };
 };
 
@@ -143,7 +173,16 @@ export const distanceAndBearing = (
 
 // ── ADS-B feed ────────────────────────────────────────────────────────────────
 
-/** One aircraft as the ADS-B feed gives it, before any lookup. */
+/** What a source that describes its aircraft (Flightradar24) already says: no lookup needed. */
+export interface SourceDetails {
+    flightNumber: string | null;
+    airline: string | null;
+    aircraftType: string | null;
+    origin: FlightAirport | null;
+    destination: FlightAirport | null;
+}
+
+/** One aircraft as the feed gives it, before any lookup. */
 export interface RawAircraft {
     hex: string;
     callsign: string | null;
@@ -160,9 +199,11 @@ export interface RawAircraft {
     lon: number;
     emitterCategory: string | null;
     positionAgeSec: number;
+    /** Set by Flightradar24 through Home Assistant; the ADS-B feeds leave it out. */
+    details?: SourceDetails;
 }
 
-const text = (value: unknown, max = 80): string | null =>
+const text =(value: unknown, max = 80): string | null =>
     typeof value === 'string' && value.trim() ? value.trim().slice(0, max) : null;
 
 /** A position older than this is no longer where the aircraft is. */
@@ -243,9 +284,9 @@ const readCapped = async (response: Response, maxBytes: number): Promise<string>
     }
 };
 
-const getJson = async (url: string, timeoutMs: number): Promise<JsonAnswer> => {
+const getJson = async (url: string, timeoutMs: number, extraHeaders: Record<string, string> = {}): Promise<JsonAnswer> => {
     const response = await fetcher(url, {
-        headers: { Accept: 'application/json', 'User-Agent': USER_AGENT },
+        headers: { Accept: 'application/json', 'User-Agent': USER_AGENT, ...extraHeaders },
         redirect: 'error',
         signal: AbortSignal.timeout(timeoutMs),
     });
@@ -361,6 +402,58 @@ export const fetchNearbyAircraft = async (
         }
     }
     return null;
+};
+
+// ── Flightradar24 through Home Assistant ──────────────────────────────────────
+
+interface HomeAssistantHealth { restUntil: number; failing: boolean }
+
+/** Per Home Assistant (base URL): when to ask again after a failure. */
+const homeAssistantHealth = new Map<string, HomeAssistantHealth>();
+const HOME_ASSISTANT_TIMEOUT_MS = 6_000;
+const HOME_ASSISTANT_FAILURE_REST_MS = 30_000;
+/** A missing sensor or a refused token is a setup matter: ask again in five minutes. */
+const HOME_ASSISTANT_SETUP_REST_MS = 300_000;
+
+/**
+ * The aircraft of the family's Flightradar24 sensor, or null when Home
+ * Assistant cannot give them now (resting after a failure, unreachable, no
+ * such sensor, token refused, sensor stopped updating): the ADS-B feeds then
+ * answer instead. The token is sent to Home Assistant only, never logged.
+ */
+export const fetchHomeAssistantAircraft = async (link: HomeAssistantLink): Promise<RawAircraft[] | null> => {
+    const health = homeAssistantHealth.get(link.baseUrl) ?? { restUntil: 0, failing: false };
+    homeAssistantHealth.set(link.baseUrl, health);
+    if (Date.now() < health.restUntil) return null;
+
+    const failed = (reason: string, restMs: number): null => {
+        health.restUntil = Date.now() + restMs;
+        if (!health.failing) {
+            health.failing = true;
+            logger.warn('flights.home_assistant_failed', { reason, restSeconds: Math.round(restMs / 1000) });
+        }
+        return null;
+    };
+
+    try {
+        const answer = await getJson(
+            `${link.baseUrl}/api/states/${HOME_ASSISTANT_FLIGHTS_ENTITY}`,
+            HOME_ASSISTANT_TIMEOUT_MS,
+            { Authorization: `Bearer ${link.token}` }
+        );
+        if (answer.status === 401 || answer.status === 403) return failed('unauthorized', HOME_ASSISTANT_SETUP_REST_MS);
+        if (answer.status === 404) return failed('sensor_missing', HOME_ASSISTANT_SETUP_REST_MS);
+        if (answer.status !== 200) return failed(`http_${answer.status}`, HOME_ASSISTANT_FAILURE_REST_MS);
+        const read = parseHomeAssistantFlights(answer.body);
+        if (!read.ok) return failed(read.reason, HOME_ASSISTANT_FAILURE_REST_MS);
+        if (health.failing) {
+            health.failing = false;
+            logger.info('flights.home_assistant_recovered');
+        }
+        return read.aircraft;
+    } catch (error) {
+        return failed(error instanceof Error ? error.message : String(error), HOME_ASSISTANT_FAILURE_REST_MS);
+    }
 };
 
 // ── Lookups (hexdb.io) ────────────────────────────────────────────────────────
@@ -531,6 +624,8 @@ const lookupRoute = (callsign: string): Promise<void> => {
 
 /** Starts what is still unknown about an aircraft; resolves when it is known (or failed). */
 const lookupsFor = (raw: RawAircraft): Promise<void>[] => {
+    // Flightradar24 already described it.
+    if (raw.details) return [];
     const waits: Promise<void>[] = [];
     if (isIcaoHex(raw.hex) && !aircraftInfo.has(raw.hex)) waits.push(lookupAircraft(raw.hex));
     if (isAirlineCallsign(raw.callsign) && !routeInfo.has(raw.callsign)) waits.push(lookupRoute(raw.callsign));
@@ -542,8 +637,8 @@ const LOOKUPS_PER_POLL = 8;
 
 const startLookups = (aircraft: RawAircraft[], lat: number, lon: number): void => {
     const unknown = aircraft
-        .filter((raw) => (isIcaoHex(raw.hex) && !aircraftInfo.has(raw.hex))
-            || (isAirlineCallsign(raw.callsign) && !routeInfo.has(raw.callsign)))
+        .filter((raw) => !raw.details && ((isIcaoHex(raw.hex) && !aircraftInfo.has(raw.hex))
+            || (isAirlineCallsign(raw.callsign) && !routeInfo.has(raw.callsign))))
         .map((raw) => ({ raw, distance: distanceAndBearing(lat, lon, raw.lat, raw.lon).distanceKm }))
         .sort((a, b) => a.distance - b.distance)
         .slice(0, LOOKUPS_PER_POLL);
@@ -556,20 +651,25 @@ export const describeAircraft = (
     raw: RawAircraft, settings: FlightTrackerSettings, extraAgeSec: number
 ): FlightAircraft => {
     const { distanceKm, bearingDeg } = distanceAndBearing(settings.latitude, settings.longitude, raw.lat, raw.lon);
-    const info = aircraftInfo.get(raw.hex) ?? null;
-    const route = raw.callsign ? routeInfo.get(raw.callsign) ?? null : null;
+    const details = raw.details ?? null;
+    const info = details ? null : aircraftInfo.get(raw.hex) ?? null;
+    const route = details ? details : raw.callsign ? routeInfo.get(raw.callsign) ?? null : null;
     const typeCode = raw.typeCode ?? info?.typeCode ?? null;
     // An airline only for an airline callsign: a private aircraft's owner is
-    // nobody's business on a wall display.
-    const airline = airlineForCallsign(raw.callsign)
-        ?? (isAirlineCallsign(raw.callsign)
-            ? airlineForCode(info?.operatorCode) ?? info?.owner ?? tidyName(raw.operator)
-            : null);
+    // nobody's business on a wall display. Flightradar24 names the airline
+    // only for airline flights.
+    const airline = details
+        ? details.airline
+        : airlineForCallsign(raw.callsign)
+            ?? (isAirlineCallsign(raw.callsign)
+                ? airlineForCode(info?.operatorCode) ?? info?.owner ?? tidyName(raw.operator)
+                : null);
     return {
         hex: raw.hex,
         callsign: raw.callsign,
+        flightNumber: details?.flightNumber ?? null,
         airline,
-        aircraftType: typeNameFor(typeCode) ?? info?.typeName ?? tidyName(raw.description) ?? typeCode,
+        aircraftType: details?.aircraftType ?? typeNameFor(typeCode) ?? info?.typeName ?? tidyName(raw.description) ?? typeCode,
         typeCode,
         registration: raw.registration ?? info?.registration ?? null,
         altitudeFt: raw.altitudeFt,
@@ -597,6 +697,8 @@ interface Watch {
     lat: number;
     lon: number;
     radiusKm: number;
+    /** Asked first when set: the family's Flightradar24 sensor. */
+    homeAssistant: HomeAssistantLink | null;
     lastViewedAt: number;
     snapshot: FeedSnapshot | null;
     running: boolean;
@@ -620,7 +722,10 @@ const refresh = (watch: Watch): Promise<void> => {
     if (!watch.inflight) {
         watch.inflight = (async () => {
             try {
-                const result = await fetchNearbyAircraft(watch.lat, watch.lon, watch.radiusKm);
+                const fromHomeAssistant = watch.homeAssistant ? await fetchHomeAssistantAircraft(watch.homeAssistant) : null;
+                const result = fromHomeAssistant
+                    ? { source: HOME_ASSISTANT_SOURCE, aircraft: fromHomeAssistant }
+                    : await fetchNearbyAircraft(watch.lat, watch.lon, watch.radiusKm);
                 if (result) {
                     watch.snapshot = { fetchedAt: Date.now(), source: result.source, aircraft: result.aircraft };
                     startLookups(result.aircraft, watch.lat, watch.lon);
@@ -647,9 +752,11 @@ const cycle = async (watch: Watch): Promise<void> => {
     watch.timer.unref?.();
 };
 
-const watchFor = (settings: FlightTrackerSettings): Watch => {
+const watchFor = (settings: FlightTrackerSettings, homeAssistant: HomeAssistantLink | null): Watch => {
     const radiusKm = Math.max(BROWSE_RADIUS_KM, settings.radiusKm);
-    const key = `${settings.latitude.toFixed(4)},${settings.longitude.toFixed(4)},${Math.ceil(radiusKm)}`;
+    // A family with Home Assistant has its own watch: its sensor is its own.
+    const key = `${homeAssistant ? `ha:${homeAssistant.baseUrl}|` : ''}`
+        + `${settings.latitude.toFixed(4)},${settings.longitude.toFixed(4)},${Math.ceil(radiusKm)}`;
     let watch = watches.get(key);
     if (!watch) {
         const now = Date.now();
@@ -657,11 +764,13 @@ const watchFor = (settings: FlightTrackerSettings): Watch => {
             if (!other.running && now - other.lastViewedAt > FORGET_AFTER_MS) watches.delete(otherKey);
         }
         watch = {
-            key, lat: settings.latitude, lon: settings.longitude, radiusKm,
+            key, lat: settings.latitude, lon: settings.longitude, radiusKm, homeAssistant,
             lastViewedAt: now, snapshot: null, running: false, timer: null, inflight: null,
         };
         watches.set(key, watch);
     }
+    // A new token for the same Home Assistant takes effect at once.
+    watch.homeAssistant = homeAssistant;
     watch.lastViewedAt = Date.now();
     if (!watch.running) {
         watch.running = true;
@@ -674,6 +783,7 @@ const watchFor = (settings: FlightTrackerSettings): Watch => {
 // ── Simulate Overhead Flight ──────────────────────────────────────────────────
 
 export interface SimulationPreset extends FlightSimulationPreset {
+    flightNumber: string | null;
     typeCode: string;
     registration: string;
     altitudeFt: number;
@@ -703,19 +813,19 @@ const preset = (
 
 const SIMULATION_PRESETS: SimulationPreset[] = [
     preset('qantas-738', 'QFA401', 'Qantas', 'Boeing 737-800', 'narrowbody', {
-        typeCode: 'B738', registration: 'VH-VXA', altitudeFt: 4200, groundSpeedKts: 210, trackDeg: 52,
+        flightNumber: 'QF401', typeCode: 'B738', registration: 'VH-VXA', altitudeFt: 4200, groundSpeedKts: 210, trackDeg: 52,
         verticalRateFpm: 1800, originAirport: MEL, destinationAirport: SYD,
     }),
     preset('emirates-a388', 'UAE408', 'Emirates', 'Airbus A380-800', 'heavy', {
-        typeCode: 'A388', registration: 'A6-EUA', altitudeFt: 4200, groundSpeedKts: 180, trackDeg: 318,
+        flightNumber: 'EK408', typeCode: 'A388', registration: 'A6-EUA', altitudeFt: 4200, groundSpeedKts: 180, trackDeg: 318,
         verticalRateFpm: -900, originAirport: DXB, destinationAirport: MEL,
     }),
     preset('cessna-172', 'VHSIM', '', 'Cessna 172 Skyhawk', 'light', {
-        typeCode: 'C172', registration: 'VH-SIM', altitudeFt: 1500, groundSpeedKts: 105, trackDeg: 245,
+        flightNumber: null, typeCode: 'C172', registration: 'VH-SIM', altitudeFt: 1500, groundSpeedKts: 105, trackDeg: 245,
         verticalRateFpm: 0, originAirport: MBW, destinationAirport: MBW,
     }),
     preset('helicopter', 'VHSIH', '', 'Airbus H135', 'helicopter', {
-        typeCode: 'EC35', registration: 'VH-SIH', altitudeFt: 1200, groundSpeedKts: 110, trackDeg: 160,
+        flightNumber: null, typeCode: 'EC35', registration: 'VH-SIH', altitudeFt: 1200, groundSpeedKts: 110, trackDeg: 160,
         verticalRateFpm: 0, originAirport: MEB, destinationAirport: null,
     }),
 ];
@@ -789,6 +899,7 @@ export const simulatedAircraft = (simulation: Simulation, now: number, alertRadi
     return {
         hex: `sim-${chosen.id}`,
         callsign: chosen.callsign,
+        flightNumber: chosen.flightNumber,
         airline: chosen.airline || null,
         aircraftType: chosen.aircraftType,
         typeCode: chosen.typeCode,
@@ -816,13 +927,16 @@ const raceWith = async (work: Promise<unknown>, ms: number): Promise<void> => {
 };
 
 export const flightsSnapshot = async (
-    familyId: string, settings: FlightTrackerSettings, zone: 'alert' | 'browse'
+    familyId: string,
+    settings: FlightTrackerSettings,
+    zone: 'alert' | 'browse',
+    homeAssistant: HomeAssistantLink | null = null
 ): Promise<FlightsSnapshot> => {
     let feed: FeedSnapshot | null = null;
     let status: FlightFeedStatus = 'disabled';
 
     if (settings.enabled) {
-        const watch = watchFor(settings);
+        const watch = watchFor(settings, homeAssistant);
         const fresh = watch.snapshot && Date.now() - watch.snapshot.fetchedAt <= STALE_AFTER_MS;
         if (!fresh && watch.inflight) await raceWith(watch.inflight, FIRST_ANSWER_WAIT_MS);
         feed = watch.snapshot;
@@ -873,6 +987,7 @@ export const resetFlightTrackerForTests = (): void => {
         if (watch.timer) clearTimeout(watch.timer);
     }
     watches.clear();
+    homeAssistantHealth.clear();
     simulations.clear();
     aircraftInfo.clear();
     routeInfo.clear();

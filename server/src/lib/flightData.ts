@@ -202,6 +202,8 @@ export const typeNameFor = (typeCode: string | null): string | null =>
 /**
  * The silhouette: from the ADS-B emitter category first (A5 heavy, A7
  * rotorcraft, A1 light...), then from the type designator, else an airliner.
+ * With neither (no emitter category, no type, or the "no information" A0),
+ * nobody knows what it is: `unknown`.
  */
 export const categorize = (emitterCategory: string | null, typeCode: string | null): AircraftCategory => {
     const type = typeCode?.toUpperCase() ?? '';
@@ -209,5 +211,6 @@ export const categorize = (emitterCategory: string | null, typeCode: string | nu
     if (emitterCategory === 'A5' || HEAVY_TYPES.has(type)) return 'heavy';
     if (LIGHT_TYPES.has(type)) return 'light';
     if (emitterCategory && ['A1', 'B1', 'B4', 'B6'].includes(emitterCategory)) return 'light';
+    if (!type && (!emitterCategory || emitterCategory === 'A0')) return 'unknown';
     return 'narrowbody';
 };

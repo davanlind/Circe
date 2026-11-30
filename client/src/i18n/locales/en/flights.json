@@ -11,6 +11,7 @@
     "route": "Route",
     "altitude": "Altitude",
     "speed": "Speed",
+    "heading": "Heading",
     "distance": "Distance"
   },
   "compass": {
@@ -64,6 +65,9 @@
     "radius": "Kiosk alert radius",
     "radiusValue": "{{radius}} km",
     "radiusHint": "The Flights page always shows everything within 25 km.",
+    "overlayRadius": "Kiosk sky radius",
+    "overlayRadiusHint": "The Kiosk draws up to 4 aircraft flying above 500 ft within this distance of home. Tap one for its flight.",
+    "homeAssistantHint": "With Home Assistant connected on the Integrations page and its Flightradar24 integration installed, flights come from Flightradar24; the free ADS-B feeds take over whenever it does not answer.",
     "save": "Save settings",
     "saved": "Flight tracker settings saved",
     "saveError": "The settings could not be saved.",
@@ -71,5 +75,13 @@
   },
   "radar": {
     "label": "Aircraft around home. The gold ring is the {{radius}} km alert zone, the outer ring {{browse}} km."
+  },
+  "flyover": {
+    "label": "Aircraft in the sky around home",
+    "details": "Show flight {{name}}",
+    "close": "Close",
+    "nearby": "Passing nearby",
+    "gone": "Out of range now",
+    "unknown": "Aircraft"
   }
 }

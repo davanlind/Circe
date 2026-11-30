@@ -3,8 +3,11 @@
 // and Flights page (client). Types only: the server and the client import them
 // with `import type`, so nothing here runs.
 
-/** The silhouette an aircraft is drawn with. */
-export type AircraftCategory = 'heavy' | 'narrowbody' | 'light' | 'helicopter';
+/**
+ * The silhouette an aircraft is drawn with. `unknown`: neither its type nor
+ * its ADS-B emitter category is known (the flyover overlay's plain arrowhead).
+ */
+export type AircraftCategory = 'heavy' | 'narrowbody' | 'light' | 'helicopter' | 'unknown';
 
 /** The household's flight-tracker settings, family-wide. */
 export interface FlightTrackerSettings {
@@ -15,6 +18,11 @@ export interface FlightTrackerSettings {
     longitude: number;
     /** The Kiosk alert zone around home, in km (default 3). */
     radiusKm: number;
+    /**
+     * The Kiosk flyover overlay maps this radius around home onto the screen
+     * and draws the closest aircraft inside it (km, default 8).
+     */
+    overlayRadiusKm: number;
 }
 
 /** An airport of a route, as complete as hexdb.io knows it. */
@@ -30,6 +38,8 @@ export interface FlightAircraft {
     /** ICAO 24-bit address, lower case hex ("7c6b3d"). */
     hex: string;
     callsign: string | null;
+    /** The flight number the airline sells ("QF401"), when the source knows it (Flightradar24). */
+    flightNumber: string | null;
     airline: string | null;
     /** Friendly model name ("Boeing 737-800"), or the type code when that is all there is. */
     aircraftType: string | null;
@@ -90,7 +100,10 @@ export interface FlightsSnapshot {
     aircraft: FlightAircraft[];
     /** When the positions were read (ISO 8601); null before the first answer. */
     fetchedAt: string | null;
-    /** The provider that answered: adsb.fi, adsb.one, adsb.lol, or simulation. */
+    /**
+     * The provider that answered: "Flightradar24 (Home Assistant)", adsb.fi,
+     * adsb.one, adsb.lol, or simulation.
+     */
     source: string | null;
     status: FlightFeedStatus;
     /** Seconds the client should wait before asking again. */

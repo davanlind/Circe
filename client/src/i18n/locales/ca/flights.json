@@ -11,6 +11,7 @@
     "route": "Ruta",
     "altitude": "Altitud",
     "speed": "Velocitat",
+    "heading": "Rumb",
     "distance": "Distància"
   },
   "compass": {
@@ -64,6 +65,9 @@
     "radius": "Radi d'alerta del quiosc",
     "radiusValue": "{{radius}} km",
     "radiusHint": "La pàgina Vols sempre mostra tot el que hi ha a menys de 25 km.",
+    "overlayRadius": "Radi del cel del quiosc",
+    "overlayRadiusHint": "El quiosc dibuixa fins a 4 avions que volen per sobre de 500 ft dins d'aquesta distància de casa. Toca'n un per veure el vol.",
+    "homeAssistantHint": "Amb Home Assistant connectat a Integracions i la seva integració Flightradar24 instal·lada, els vols vénen de Flightradar24; quan no respon, prenen el relleu els feeds ADS-B gratuïts.",
     "save": "Desa",
     "saved": "S'han desat els ajustos del seguiment de vols",
     "saveError": "No s'han pogut desar els ajustos.",
@@ -71,5 +75,13 @@
   },
   "radar": {
     "label": "Avions al voltant de casa. L'anell daurat és la zona d'alerta de {{radius}} km; l'exterior, {{browse}} km."
+  },
+  "flyover": {
+    "label": "Avions al cel al voltant de casa",
+    "details": "Mostra el vol {{name}}",
+    "close": "Tanca",
+    "nearby": "Passa a prop",
+    "gone": "Ja fora d'abast",
+    "unknown": "Aeronau"
   }
 }

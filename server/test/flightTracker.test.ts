@@ -54,6 +54,14 @@ describe('flight tracker settings', () => {
         expect(applyFlightSettingsUpdate(HOME, { enabled: 'yes' })).toEqual({ ok: false, error: 'invalid_enabled' });
         expect(applyFlightSettingsUpdate(HOME, [])).toEqual({ ok: false, error: 'invalid_payload' });
     });
+
+    it('maps 8 km onto the flyover overlay unless told otherwise, up to the 25 km feed', () => {
+        expect(HOME.overlayRadiusKm).toBe(8);
+        expect(parseFlightSettings(JSON.stringify({ overlayRadiusKm: 40 })).overlayRadiusKm).toBe(8);
+        expect(applyFlightSettingsUpdate(HOME, { overlayRadiusKm: '12' }))
+            .toEqual({ ok: true, settings: { ...HOME, overlayRadiusKm: 12 } });
+        expect(applyFlightSettingsUpdate(HOME, { overlayRadiusKm: 30 })).toEqual({ ok: false, error: 'invalid_overlay_radius' });
+    });
 });
 
 describe('the ADS-B feed', () => {
@@ -99,6 +107,9 @@ describe('the ADS-B feed', () => {
         expect(categorize(null, 'C172')).toBe('light');
         expect(categorize('A7', null)).toBe('helicopter');
         expect(categorize(null, 'EC35')).toBe('helicopter');
+        expect(categorize(null, null)).toBe('unknown');
+        expect(categorize('A0', null)).toBe('unknown');
+        expect(categorize('A3', null)).toBe('narrowbody');
     });
 });
 

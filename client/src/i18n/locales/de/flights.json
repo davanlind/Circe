@@ -11,6 +11,7 @@
     "route": "Strecke",
     "altitude": "Höhe",
     "speed": "Geschwindigkeit",
+    "heading": "Kurs",
     "distance": "Entfernung"
   },
   "compass": {
@@ -64,6 +65,9 @@
     "radius": "Alarmradius des Kiosks",
     "radiusValue": "{{radius}} km",
     "radiusHint": "Die Seite Flüge zeigt immer alles im Umkreis von 25 km.",
+    "overlayRadius": "Himmelsradius des Kiosks",
+    "overlayRadiusHint": "Der Kiosk zeigt bis zu 4 Flugzeuge über 500 ft innerhalb dieser Entfernung vom Zuhause. Tippen Sie eines an, um den Flug zu sehen.",
+    "homeAssistantHint": "Ist Home Assistant unter Integrationen verbunden und seine Flightradar24-Integration installiert, kommen die Flüge von Flightradar24; antwortet es nicht, übernehmen die kostenlosen ADS-B-Feeds.",
     "save": "Speichern",
     "saved": "Einstellungen der Flugverfolgung gespeichert",
     "saveError": "Die Einstellungen konnten nicht gespeichert werden.",
@@ -71,5 +75,13 @@
   },
   "radar": {
     "label": "Flugzeuge rund um das Zuhause. Der goldene Ring ist die Alarmzone von {{radius}} km, der äußere Ring {{browse}} km."
+  },
+  "flyover": {
+    "label": "Flugzeuge am Himmel rund ums Zuhause",
+    "details": "Flug {{name}} anzeigen",
+    "close": "Schließen",
+    "nearby": "Fliegt in der Nähe vorbei",
+    "gone": "Jetzt außer Reichweite",
+    "unknown": "Luftfahrzeug"
   }
 }

@@ -11,6 +11,7 @@
     "route": "Ruta",
     "altitude": "Altitud",
     "speed": "Velocidad",
+    "heading": "Rumbo",
     "distance": "Distancia"
   },
   "compass": {
@@ -64,6 +65,9 @@
     "radius": "Radio de alerta del quiosco",
     "radiusValue": "{{radius}} km",
     "radiusHint": "La página Vuelos siempre muestra todo lo que está a menos de 25 km.",
+    "overlayRadius": "Radio del cielo del quiosco",
+    "overlayRadiusHint": "El quiosco dibuja hasta 4 aviones que vuelan por encima de 500 ft dentro de esta distancia de casa. Toca uno para ver su vuelo.",
+    "homeAssistantHint": "Con Home Assistant conectado en Integraciones y su integración Flightradar24 instalada, los vuelos vienen de Flightradar24; cuando no responde, toman el relevo los feeds ADS-B gratuitos.",
     "save": "Guardar",
     "saved": "Ajustes del seguimiento de vuelos guardados",
     "saveError": "No se pudieron guardar los ajustes.",
@@ -71,5 +75,13 @@
   },
   "radar": {
     "label": "Aviones alrededor de casa. El anillo dorado es la zona de alerta de {{radius}} km; el exterior, {{browse}} km."
+  },
+  "flyover": {
+    "label": "Aviones en el cielo alrededor de casa",
+    "details": "Mostrar el vuelo {{name}}",
+    "close": "Cerrar",
+    "nearby": "Pasa cerca",
+    "gone": "Ya fuera de alcance",
+    "unknown": "Aeronave"
   }
 }

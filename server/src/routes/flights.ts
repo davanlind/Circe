@@ -3,16 +3,21 @@ import { query } from '../db';
 import { authMiddleware, requireParent, AuthRequest } from '../middleware/auth';
 import { broadcast } from '../lib/broadcaster';
 import logger from '../lib/logger';
+import { decryptCredentials } from '../utils/crypto';
+import { assertSafeIntegrationUrl } from '../utils/urlGuard';
 import {
     applyFlightSettingsUpdate,
     BROWSE_RADIUS_KM,
     flightsSnapshot,
     MAX_ALERT_RADIUS_KM,
+    MAX_OVERLAY_RADIUS_KM,
     MIN_ALERT_RADIUS_KM,
+    MIN_OVERLAY_RADIUS_KM,
     parseFlightSettings,
     startSimulation,
     stopSimulation,
 } from '../lib/flightTracker';
+import type { HomeAssistantLink } from '../lib/homeAssistantFlights';
 
 /**
  * Circe's live overhead flight tracker (lib/flightTracker).
@@ -32,6 +37,33 @@ const loadSettings = async (familyId: string) => {
     return parseFlightSettings(result.rows[0]?.flight_tracker);
 };
 
+/**
+ * The family's Home Assistant, when it is connected on the Integrations page:
+ * its Flightradar24 sensor is then the tracker's first source. Its address is
+ * checked against the integration URL guard on every read, like the other
+ * integrations do (DNS answers can change); a failure of any kind just means
+ * the ADS-B feeds answer.
+ */
+const loadHomeAssistant = async (familyId: string): Promise<HomeAssistantLink | null> => {
+    try {
+        const result = await query(
+            `SELECT base_url, encrypted_credentials FROM integrations
+             WHERE family_id = $1 AND type = 'homeassistant'`,
+            [familyId]
+        );
+        const row = result.rows[0] as { base_url: string | null; encrypted_credentials: string | null } | undefined;
+        if (!row?.base_url || !row.encrypted_credentials) return null;
+        const token = decryptCredentials(row.encrypted_credentials).token;
+        if (!token) return null;
+        const baseUrl = row.base_url.trim().replace(/\/+$/, '');
+        await assertSafeIntegrationUrl(baseUrl);
+        return { baseUrl, token };
+    } catch (error) {
+        logger.warn('flights.home_assistant_unusable', { error: error instanceof Error ? error.message : String(error) });
+        return null;
+    }
+};
+
 const failed = (res: import('express').Response, event: string, error: unknown) => {
     logger.error(event, { error: error instanceof Error ? error.message : String(error) });
     res.status(500).json({ success: false, error: 'Internal server error' });
@@ -44,7 +76,8 @@ router.get('/', async (req: AuthRequest, res) => {
     try {
         const zone = req.query.zone === 'alert' ? 'alert' : 'browse';
         const settings = await loadSettings(req.userId!);
-        const snapshot = await flightsSnapshot(req.userId!, settings, zone);
+        const homeAssistant = settings.enabled ? await loadHomeAssistant(req.userId!) : null;
+        const snapshot = await flightsSnapshot(req.userId!, settings, zone, homeAssistant);
         res.set('Cache-Control', 'no-store');
         res.json({ success: true, data: snapshot });
     } catch (error) {
@@ -60,7 +93,12 @@ router.get('/settings', async (req: AuthRequest, res) => {
             data: {
                 settings: await loadSettings(req.userId!),
                 browseRadiusKm: BROWSE_RADIUS_KM,
-                limits: { minRadiusKm: MIN_ALERT_RADIUS_KM, maxRadiusKm: MAX_ALERT_RADIUS_KM },
+                limits: {
+                    minRadiusKm: MIN_ALERT_RADIUS_KM,
+                    maxRadiusKm: MAX_ALERT_RADIUS_KM,
+                    minOverlayRadiusKm: MIN_OVERLAY_RADIUS_KM,
+                    maxOverlayRadiusKm: MAX_OVERLAY_RADIUS_KM,
+                },
             },
         });
     } catch (error) {
@@ -68,7 +106,7 @@ router.get('/settings', async (req: AuthRequest, res) => {
     }
 });
 
-// PUT /api/flights/settings - body: { enabled?, latitude?, longitude?, radiusKm? } (parents)
+// PUT /api/flights/settings - body: { enabled?, latitude?, longitude?, radiusKm?, overlayRadiusKm? } (parents)
 router.put('/settings', requireParent, async (req: AuthRequest, res) => {
     try {
         const current = await loadSettings(req.userId!);
@@ -93,7 +131,8 @@ router.post('/simulate', async (req: AuthRequest, res) => {
         const simulation = startSimulation(req.userId!, (req.body ?? {}).preset, settings);
         if (!simulation) return res.status(400).json({ success: false, error: 'unknown_preset' });
         broadcast(req.userId!, { type: 'update', entity: 'flights', action: 'created' });
-        const snapshot = await flightsSnapshot(req.userId!, settings, 'browse');
+        const homeAssistant = settings.enabled ? await loadHomeAssistant(req.userId!) : null;
+        const snapshot = await flightsSnapshot(req.userId!, settings, 'browse', homeAssistant);
         return res.json({ success: true, data: snapshot });
     } catch (error) {
         return failed(res, 'flights.simulate_failed', error);

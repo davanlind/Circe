@@ -11,6 +11,7 @@
     "route": "航线",
     "altitude": "高度",
     "speed": "速度",
+    "heading": "航向",
     "distance": "距离"
   },
   "compass": {
@@ -64,6 +65,9 @@
     "radius": "展示屏提醒半径",
     "radiusValue": "{{radius}} 公里",
     "radiusHint": "航班页面始终显示 25 公里内的所有飞行器。",
+    "overlayRadius": "展示屏天空半径",
+    "overlayRadiusHint": "展示屏会画出距家此范围内、高度 500 英尺以上的最多 4 架飞机。点按一架即可查看航班。",
+    "homeAssistantHint": "在“集成”中连接 Home Assistant 并安装其 Flightradar24 集成后，航班数据来自 Flightradar24；它无响应时，由免费的 ADS-B 数据源接替。",
     "save": "保存设置",
     "saved": "航班追踪设置已保存",
     "saveError": "无法保存设置。",
@@ -71,5 +75,13 @@
   },
   "radar": {
     "label": "家周围的飞机。金色圆环是 {{radius}} 公里提醒范围，外圈为 {{browse}} 公里。"
+  },
+  "flyover": {
+    "label": "家附近天空中的飞机",
+    "details": "查看航班 {{name}}",
+    "close": "关闭",
+    "nearby": "从附近经过",
+    "gone": "已飞出范围",
+    "unknown": "飞行器"
   }
 }

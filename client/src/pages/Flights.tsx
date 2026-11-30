@@ -26,15 +26,24 @@ import {
 
 // The Kiosk alert radii offered, in km.
 const RADIUS_OPTIONS = [1, 2, 3, 5, 8, 10, 15, 20];
+// The flyover overlay radii offered, in km (the feed reaches 25 km).
+const OVERLAY_RADIUS_OPTIONS = [3, 5, 8, 10, 12, 15, 20, 25];
 
-interface Draft { enabled: boolean; latitude: string; longitude: string; radiusKm: string }
+interface Draft { enabled: boolean; latitude: string; longitude: string; radiusKm: string; overlayRadiusKm: string }
 
 const draftOf = (settings: FlightTrackerSettings): Draft => ({
     enabled: settings.enabled,
     latitude: String(settings.latitude),
     longitude: String(settings.longitude),
     radiusKm: String(settings.radiusKm),
+    overlayRadiusKm: String(settings.overlayRadiusKm),
 });
+
+const radiusChoices = (offered: number[], current: string, label: (km: number) => string) =>
+    Array.from(new Set([...offered, Number(current)]))
+        .filter((km) => Number.isFinite(km))
+        .sort((a, b) => a - b)
+        .map((km) => ({ value: String(km), label: label(km) }));
 
 /** One aircraft of the nearby list: silhouette on its heading, who, what, where. */
 const AircraftRow: React.FC<{ aircraft: FlightAircraft }> = ({ aircraft }) => {
@@ -138,6 +147,7 @@ const Flights: React.FC = () => {
         try {
             await api.put('/api/flights/settings', {
                 enabled: draft.enabled, latitude, longitude, radiusKm: Number(draft.radiusKm),
+                overlayRadiusKm: Number(draft.overlayRadiusKm),
             });
             setDirty(false);
             showToast({ title: t('settings.saved') });
@@ -400,13 +410,22 @@ const Flights: React.FC = () => {
                                         <Select
                                             value={draft.radiusKm}
                                             onValueChange={(value) => change({ radiusKm: value })}
-                                            options={Array.from(new Set([...RADIUS_OPTIONS, Number(draft.radiusKm)]))
-                                                .filter((km) => Number.isFinite(km))
-                                                .sort((a, b) => a - b)
-                                                .map((km) => ({ value: String(km), label: t('settings.radiusValue', { radius: km }) }))}
+                                            options={radiusChoices(RADIUS_OPTIONS, draft.radiusKm, (km) => t('settings.radiusValue', { radius: km }))}
                                         />
                                         <p className="mt-1.5 text-micro text-muted-foreground">{t('settings.radiusHint')}</p>
                                     </div>
+
+                                    <div>
+                                        <label className="mb-1.5 block text-caption font-medium text-foreground">{t('settings.overlayRadius')}</label>
+                                        <Select
+                                            value={draft.overlayRadiusKm}
+                                            onValueChange={(value) => change({ overlayRadiusKm: value })}
+                                            options={radiusChoices(OVERLAY_RADIUS_OPTIONS, draft.overlayRadiusKm, (km) => t('settings.radiusValue', { radius: km }))}
+                                        />
+                                        <p className="mt-1.5 text-micro text-muted-foreground">{t('settings.overlayRadiusHint')}</p>
+                                    </div>
+
+                                    <p className="text-micro text-muted-foreground">{t('settings.homeAssistantHint')}</p>
 
                                     {canEdit && (
                                         <Button className="w-full" onClick={() => void save()} disabled={!dirty || saving}>
