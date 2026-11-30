@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { EMBLEM_PATHS, type EmblemName as PackEmblemName } from '../../design/emblemPaths';
 import { COMPOSED_EMBLEMS } from '../../design/emblemComposed';
 import { cn } from '../../lib/utils';
 
-/** A game-icons.net emblem, or one composed for Circe (design/emblemComposed.ts). */
+/** A game-icons.net emblem, or one drawn for Circe (design/emblemComposed.tsx). */
 export type EmblemName = PackEmblemName | keyof typeof COMPOSED_EMBLEMS;
+
+const isComposed = (name: EmblemName): name is keyof typeof COMPOSED_EMBLEMS => name in COMPOSED_EMBLEMS;
 
 export type EmblemProps = Omit<React.SVGProps<SVGSVGElement>, 'name'> & { name: EmblemName };
 
@@ -15,15 +17,16 @@ export type EmblemProps = Omit<React.SVGProps<SVGSVGElement>, 'name'> & { name: 
  * the home cards, the Kiosk panels); small utility and navigation icons stay
  * line icons.
  */
-export const Emblem: React.FC<EmblemProps> = ({ name, className, ...props }) => (
-    <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false" className={cn('emblem', className)} {...props}>
-        {name in COMPOSED_EMBLEMS
-            ? COMPOSED_EMBLEMS[name as keyof typeof COMPOSED_EMBLEMS].map((part, i) => (
-                  <path key={i} d={part.d} transform={part.transform} fillRule={part.fillRule} />
-              ))
-            : EMBLEM_PATHS[name as PackEmblemName].map((d, i) => <path key={i} d={d} />)}
-    </svg>
-);
+export const Emblem: React.FC<EmblemProps> = ({ name, className, ...props }) => {
+    // Masks inside a drawn emblem need ids unique to this copy of it.
+    const id = `emblem${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+    const Composed = isComposed(name) ? COMPOSED_EMBLEMS[name] : null;
+    return (
+        <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false" className={cn('emblem', className)} {...props}>
+            {Composed ? <Composed id={id} /> : EMBLEM_PATHS[name as PackEmblemName].map((d, i) => <path key={i} d={d} />)}
+        </svg>
+    );
+};
 
 /**
  * The gradients emblems are filled with, mounted once at the app root. Hidden
