@@ -1,8 +1,10 @@
 import React from 'react';
-import { EMBLEM_PATHS, type EmblemName } from '../../design/emblemPaths';
+import { EMBLEM_PATHS, type EmblemName as PackEmblemName } from '../../design/emblemPaths';
+import { COMPOSED_EMBLEMS } from '../../design/emblemComposed';
 import { cn } from '../../lib/utils';
 
-export type { EmblemName };
+/** A game-icons.net emblem, or one composed for Circe (design/emblemComposed.ts). */
+export type EmblemName = PackEmblemName | keyof typeof COMPOSED_EMBLEMS;
 
 export type EmblemProps = Omit<React.SVGProps<SVGSVGElement>, 'name'> & { name: EmblemName };
 
@@ -15,9 +17,11 @@ export type EmblemProps = Omit<React.SVGProps<SVGSVGElement>, 'name'> & { name: 
  */
 export const Emblem: React.FC<EmblemProps> = ({ name, className, ...props }) => (
     <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false" className={cn('emblem', className)} {...props}>
-        {EMBLEM_PATHS[name].map((d, i) => (
-            <path key={i} d={d} />
-        ))}
+        {name in COMPOSED_EMBLEMS
+            ? COMPOSED_EMBLEMS[name as keyof typeof COMPOSED_EMBLEMS].map((part, i) => (
+                  <path key={i} d={part.d} transform={part.transform} fillRule={part.fillRule} />
+              ))
+            : EMBLEM_PATHS[name as PackEmblemName].map((d, i) => <path key={i} d={d} />)}
     </svg>
 );
 

@@ -810,7 +810,7 @@ const Dashboard: React.FC = () => {
             .filter((item) => item.expires_on && differenceInCalendarDays(dayOf(item.expires_on), new Date()) <= EAT_SOON_DAYS)
             .sort((a, b) => String(a.expires_on).localeCompare(String(b.expires_on)));
         return (
-            <HomeCard emblem={SECTION_EMBLEMS['/pantry']} title={t('dashboard:cards.eatSoon')} count={soon.length} allLabel={t('dashboard:cards.seeAll')} onOpen={() => navigate('/pantry')}>
+            <HomeCard emblem="feastPlatter" title={t('dashboard:cards.eatSoon')} count={soon.length} allLabel={t('dashboard:cards.seeAll')} onOpen={() => navigate('/pantry')}>
                 {soon.length === 0 ? emptyLine(t('dashboard:cards.pantryEmpty')) : (
                     <ul className="divide-y divide-border">
                         {soon.slice(0, CARD_LINES).map((item) => {

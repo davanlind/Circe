@@ -282,5 +282,5 @@ GNU Affero General Public License v3.0 (AGPL-3.0-only), see [licence.md](licence
 Built and maintained by [NexaFlow France](https://nexaflow.fr).
 
 Circe (this fork) also uses:
-- Section emblems from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and contributors, licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Path data only, recoloured in hearth gold (`client/src/design/emblemPaths.ts`).
+- Section emblems from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and contributors, licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Path data only, recoloured in hearth gold (`client/src/design/emblemPaths.ts`). The "feast platter" emblem adapts game-icons.net "chicken-leg" (scaled, turned and set on a platter drawn for Circe, `client/src/design/emblemComposed.ts`).
 - [Cinzel](https://github.com/NDISCOVER/Cinzel) and [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) typefaces, SIL Open Font License 1.1, via [Fontsource](https://fontsource.org).
