@@ -1,0 +1,42 @@
+{
+  "title": "Reposició intel·ligent",
+  "subtitle": "Après del que compres",
+  "cadence_one": "Normalment es compra cada dia",
+  "cadence_other": "Normalment es compra cada {{count}} dies",
+  "due": {
+    "overdue_one": "{{count}} dia de retard",
+    "overdue_other": "{{count}} dies de retard",
+    "today": "toca avui",
+    "soon_one": "toca d'aquí a {{count}} dia",
+    "soon_other": "toca d'aquí a {{count}} dies"
+  },
+  "actions": {
+    "add": "Afegeix a la compra",
+    "added": "{{name}} afegit a la llista de la compra",
+    "snooze": "Ajorna 7 dies",
+    "snoozed": "{{name}} ajornat 7 dies",
+    "dismiss": "Ignora fins a la propera compra",
+    "dismissed": "{{name}} ignorat fins a la propera compra"
+  },
+  "empty": {
+    "title": "La Circe està aprenent el teu ritme",
+    "body": "Cada compra queda recordada: un tiquet escanejat, un article marcat a la llista, un producte desat al rebost. Tan bon punt un producte s'ha comprat dues vegades, la Circe calcula cada quant el compres i t'avisa quan toca tornar-lo a comprar.",
+    "tracking_one": "{{count}} producte seguit fins ara.",
+    "tracking_other": "{{count}} productes seguits fins ara.",
+    "nothingDue": "Res a reposar els propers {{days}} dies.",
+    "learned_one": "{{count}} ritme après.",
+    "learned_other": "{{count}} ritmes apresos."
+  },
+  "errors": {
+    "load": "No s'ha pogut carregar la reposició intel·ligent.",
+    "action": "No ha funcionat. Torna-ho a provar."
+  },
+  "kiosk": {
+    "title": "Toca reposar",
+    "overdue": "amb retard",
+    "today": "avui",
+    "soon_one": "d'aquí a {{count}} dia",
+    "soon_other": "d'aquí a {{count}} dies",
+    "more": "+{{count}} més"
+  }
+}

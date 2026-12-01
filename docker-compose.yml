@@ -75,6 +75,11 @@ services:
       # the AI provider and webhooks. Leave it off at home, where Home
       # Assistant or Ollama are on your own network.
       INTEGRATIONS_BLOCK_PRIVATE_IPS: ${INTEGRATIONS_BLOCK_PRIVATE_IPS:-false}
+      # Circe: AI receipt OCR (Pantry > Scan receipt), read by Google Gemini.
+      # Empty key = the family's Gemini key from Settings > AI assistant, if
+      # any. Empty model = gemini-3.5-flash-lite. The key stays on the server.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_RECEIPT_MODEL: ${GEMINI_RECEIPT_MODEL:-}
     ports:
       - "3001:3001"
     depends_on:

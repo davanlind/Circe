@@ -3,6 +3,7 @@ import { getClient, query } from '../db';
 import { authMiddleware, AuthRequest } from '../middleware/auth';
 import { toNullIfEmpty, toOptionalNumber } from '../lib/normalize';
 import { broadcast } from '../lib/broadcaster';
+import { forgetRecentPurchaseQuietly, recordPurchasesQuietly } from '../lib/restock';
 
 const router = Router();
 
@@ -85,9 +86,15 @@ router.put('/:id', async (req: AuthRequest, res) => {
             return res.status(400).json({ success: false, error: 'Invalid price format' });
         }
 
+        // Circe: whether the item was ticked before, to record a purchase only
+        // when it is ticked now (Smart Restock).
+        const before = is_checked !== undefined
+            ? (await query('SELECT is_checked FROM shopping_items WHERE id = $1 AND user_id = $2', [id, req.userId])).rows[0]
+            : undefined;
+
         const result = await query(
-            `UPDATE shopping_items 
-       SET name = COALESCE($1, name), 
+            `UPDATE shopping_items
+       SET name = COALESCE($1, name),
            category = COALESCE($2, category),
            quantity = COALESCE($3, quantity),
            unit = COALESCE($4, unit),
@@ -110,6 +117,21 @@ router.put('/:id', async (req: AuthRequest, res) => {
 
         if (result.rows.length === 0) {
             return res.status(404).json({ success: false, error: 'Item not found' });
+        }
+
+        // Circe: ticked off means bought; unticked (the Kiosk's Undo, a slip
+        // of the finger) takes that purchase back.
+        const item = result.rows[0];
+        if (before && Boolean(before.is_checked) !== Boolean(item.is_checked)) {
+            if (item.is_checked) {
+                const quantity = item.quantity === null ? null : Number(item.quantity);
+                const price = item.price === null ? null : Number(item.price);
+                await recordPurchasesQuietly(query, req.userId!, req.actualUserId, 'shopping', [
+                    { name: item.name, quantity, unit: item.unit, unitPrice: price },
+                ], { skipIfRecentHours: 12 });
+            } else {
+                await forgetRecentPurchaseQuietly(query, req.userId!, item.name, 'shopping');
+            }
         }
 
         broadcast(req.userId!, { type: 'update', entity: 'shopping', action: 'updated' });

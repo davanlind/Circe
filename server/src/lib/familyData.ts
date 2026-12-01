@@ -22,6 +22,8 @@ export const FAMILY_TABLES: ReadonlyArray<{ table: string; column: string }> = [
     { table: 'shopping_items', column: 'user_id' },
     { table: 'shopping_list_templates', column: 'user_id' },
     { table: 'pantry_items', column: 'user_id' },
+    // Circe: Smart Restock's purchase history.
+    { table: 'pantry_purchase_history', column: 'user_id' },
     { table: 'tasks', column: 'user_id' },
     { table: 'appointments', column: 'user_id' },
     { table: 'calendar_subscriptions', column: 'user_id' },
@@ -75,6 +77,8 @@ export const ACCOUNT_REFERENCES: ReadonlyArray<string> = [
     'display_links.created_by',
     'api_tokens.created_by',
     'webhooks.created_by',
+    // Circe: who recorded a purchase (D / M attribution).
+    'pantry_purchase_history.recorded_by',
 ];
 
 /**

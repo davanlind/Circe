@@ -1,0 +1,66 @@
+{
+  "scan": {
+    "button": "扫描小票",
+    "upload": "上传小票",
+    "title": "扫描购物小票"
+  },
+  "reading": {
+    "title": "正在读取小票",
+    "body": "Circe 正在逐行识别：商品、价格和总额。只需几秒钟。"
+  },
+  "review": {
+    "title": "核对小票",
+    "description": "核对 Circe 读取的内容，然后一次性应用到储藏、购物清单和预算。",
+    "store": "商店",
+    "storePlaceholder": "例如 Woolworths Carindale",
+    "date": "日期",
+    "dateGuessed": "无法读取日期，因此使用今天",
+    "total": "总额",
+    "linesCount_other": "已读取 {{count}} 件商品"
+  },
+  "budget": {
+    "title": "预算",
+    "toggle": "将此小票计入预算",
+    "amount": "{{amount}} 记为一笔支出",
+    "category": "类别",
+    "parentsOnly": "只有家长可以向预算添加支出。",
+    "noTotal": "请输入总额以计入预算。"
+  },
+  "shopping": {
+    "title": "购物清单",
+    "hint": "勾选这次买到的东西。",
+    "none": "购物清单中没有与此小票相符的项目。",
+    "matchedTo": "小票上为 {{name}}"
+  },
+  "pantry": {
+    "title": "放入储藏",
+    "hint": "取消勾选不放入储藏的商品。保质期为估计值，可按需调整。",
+    "selected": "已选 {{count}} / {{total}}",
+    "include": "将 {{name}} 放入储藏",
+    "name": "名称",
+    "quantity": "数量",
+    "useBy": "食用期限",
+    "household": "家居用品"
+  },
+  "actions": {
+    "apply": "应用小票",
+    "applying": "正在应用…",
+    "retry": "换一张照片"
+  },
+  "done": {
+    "title": "小票已应用",
+    "pantry_other": "已收纳 {{count}} 件商品",
+    "shopping_other": "已勾选 {{count}} 项",
+    "budget": "已向预算添加 {{amount}}"
+  },
+  "errors": {
+    "notConfigured": "读取小票需要 Gemini API 密钥：请在服务器上设置 GEMINI_API_KEY，或在“设置 › AI 助手”中选择 Gemini。",
+    "unsupported": "此文件不是小票照片（JPEG、PNG、WebP、HEIC）或 PDF。",
+    "tooLarge": "文件太大。请尝试小于 15 MB 的照片。",
+    "failed": "无法读取小票。请在光线充足处拍一张更清晰、平整的照片。",
+    "unauthorized": "Gemini 拒绝了 API 密钥。请检查服务器上的 GEMINI_API_KEY。",
+    "model": "找不到 Gemini 模型。请检查服务器上的 GEMINI_RECEIPT_MODEL。",
+    "apply": "无法应用小票，未做任何更改。",
+    "parentsOnly": "只有家长可以向预算添加支出。"
+  }
+}

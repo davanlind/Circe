@@ -4,6 +4,8 @@ import { differenceInCalendarDays, format } from 'date-fns';
 import { Archive, Edit2, Minus, Package, Plus, Refrigerator, ScanBarcode, Search, ShoppingCart, Snowflake, Trash2 } from 'lucide-react';
 import { Button, Card, CardContent, CardHeader, CardTitle, DatePicker, Dialog, Input, Select, useToast } from '../components/ui';
 import BarcodeScanner, { canScanBarcodes } from '../components/app/BarcodeScanner';
+import ReceiptScanner from '../components/pantry/ReceiptScanner';
+import SmartRestockCard from '../components/pantry/SmartRestockCard';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { api, ApiError } from '../lib/api';
 import { dateLocale, datePattern } from '../i18n/format';
@@ -269,14 +271,16 @@ const Pantry: React.FC = () => {
                 <div className="rounded-input border border-danger/30 bg-danger/10 px-4 py-3 text-caption text-danger">{error}</div>
             ) : null}
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
                 <div className="rounded-card bg-primary-soft p-3 text-primary">
                     <Refrigerator className="h-7 w-7" />
                 </div>
-                <div className="flex-1">
+                <div className="min-w-0 flex-1">
                     <h1 className="text-h1 text-foreground">{t('pantry:header.title')}</h1>
                     <p className="text-body text-muted-foreground">{t('pantry:header.count', { count: items.length })}</p>
                 </div>
+                {/* Circe: a receipt fills the pantry, the shopping list and the budget at once. */}
+                <ReceiptScanner className="w-full sm:w-auto" onApplied={() => { void load(); }} />
             </div>
 
             {soon.length > 0 && (
@@ -284,6 +288,8 @@ const Pantry: React.FC = () => {
                     {t('pantry:soon.banner', { count: soon.length })}
                 </div>
             )}
+
+            <SmartRestockCard />
 
             {/* On a wide screen: the form on the left, what is at home on the right. */}
             <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] xl:items-start">

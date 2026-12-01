@@ -126,6 +126,32 @@ class ApiClient {
         });
     }
 
+    /**
+     * Sends a multipart form (a receipt photo, for instance). The browser sets
+     * the Content-Type with its boundary, so none is given here.
+     */
+    async postForm<T>(endpoint: string, form: FormData): Promise<T> {
+        if (IS_DEMO) return mockRequest<T>('POST', endpoint, {});
+
+        const headers: Record<string, string> = {};
+        const sentToken = this.token;
+        if (sentToken) headers['Authorization'] = `Bearer ${sentToken}`;
+
+        const response = await fetch(`${apiBase()}${endpoint}`, { method: 'POST', body: form, headers });
+        const contentType = response.headers.get('content-type') || '';
+        const data = contentType.includes('application/json') ? await response.json() : null;
+        if (!response.ok) {
+            if (response.status === 401 && sentToken === this.token) {
+                this.setToken(null);
+                localStorage.removeItem('user');
+                window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT, { detail: data?.error || 'Unauthorized' }));
+            }
+            const detail = data?.error && typeof data?.message === 'string' && data.message !== data.error ? data.message : undefined;
+            throw new ApiError(data?.error || data?.message || `HTTP ${response.status}`, response.status, detail);
+        }
+        return data as T;
+    }
+
     async put<T>(endpoint: string, body: any): Promise<T> {
         return this.request<T>(endpoint, {
             method: 'PUT',

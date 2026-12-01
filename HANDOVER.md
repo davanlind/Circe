@@ -4,6 +4,54 @@
 - **Phase 0 (Complete):** Forked `NexaFlowFrance/OpenFamily` to `davanlind/Circe`, running live on iMac via OrbStack Docker (`openfamily-db`, `openfamily-server`, `openfamily-client`) and accessible over Tailscale Serve HTTPS from Pixel 8 Pro.
 - **Phase 1 (Active):** Scaffolding done. Circe Icon Pack v1.0 is wired into Web/PWA and Android (merged in PR #1). The first **Celestial Liquid Glass** pass (commit `e52ea75`) is on `main`. The follow-up (hearth-gold card illumination, Cinzel + Alegreya Sans typography, core principle) is on `feat/circe-celestial-glass-theme`, pushed, no PR yet. Device verification (checklist below) is outstanding.
 - **Core design principle (Dave, 2026-11-30): magic, glowing, mythical.** Circe is named after the enchantress; the app is the household's spellbook. See `.agents/skills/ui-design-system/SKILL.md` §0 before any UI work.
+- **First custom vertical slice (2026-12-01):** AI Receipt OCR (3-in-1 Pantry + Shopping + Budget) and Smart Restock on `feat/pantry-receipt-ocr-restock`, pushed, no PR yet. Device testing (checklist below) is outstanding.
+
+## Last Session (2026-12-01, branch `feat/pantry-receipt-ocr-restock`): Receipt OCR and Smart Restock
+Extends the existing Pantry, Shopping, Budget and AI modules (no duplicate pages or tables).
+
+### What it does
+- **Scan receipt** (Pantry page header, gold glowing button, plus **Upload receipt** for the photo library or a PDF): the phone camera opens straight away (`accept="image/*" capture="environment"`). Large JPEG/PNG/WebP photos are redrawn client-side to at most 8 MP / 4096 px long edge (`client/src/components/pantry/receiptFile.ts`); PDF and HEIC go as they are. Gemini reads the receipt, then a **review sheet** (one glass sheet, plain rows inside, no glass on glass) shows store, date, total, a Budget toggle with the family's budget category, the matching shopping-list items to tick off, and every line with include checkbox, clean name, quantity, fridge/freezer/cupboard toggle and estimated use-by date. **Apply receipt** does it all in one transaction.
+- **Smart Restock** card on the Pantry page: "Usually bought every 6 days · due in 1 day" with **Add to Shopping**, **Snooze 7 days** and a dismiss (until it is bought again). Empty state explains the learning until a product has two purchases.
+- **Kiosk "Restock due" strip** (top of the Kiosk grid, `components/pantry/RestockDueStrip.tsx`): only rendered when something is due within 3 days or overdue; glass card, so `?transparency=reduced` makes it solid (checked: `backdrop-filter: none`). Kiosk.tsx only gained one import and one line.
+
+### Server
+- `POST /api/pantry/receipts/scan` (auth, outbound rate limit): multipart, field `receipt` (JPEG, PNG, WebP, HEIC/HEIF or PDF, max 15 MB, type checked from the file's bytes). Parsed with Node's own `FormData` after the auth check, no new dependency, nothing stored. Returns `ReceiptScanResult` (store, purchaseDate, total, lines, fuzzy `shoppingMatches`, `suggestedBudgetCategory`, model). Errors: `RECEIPT_AI_NOT_CONFIGURED` (400), `unsupported_file` (415), `receipt_too_large` (413), Gemini `AI_*` codes (502).
+- `POST /api/pantry/receipts/apply` (auth): JSON `ReceiptApplyRequest`; in one transaction (a) inserts pantry rows, topping up a same-name/same-place product that has no date or had run out, otherwise a new row with its own date, (b) ticks the chosen unchecked shopping items (this family's only), (c) optionally one `budget_entries` expense for the total (parents only, 403 otherwise), (d) records every purchased line in the history. Household lines not put in the pantry are sent as `otherPurchases` and still learnt.
+- `GET /api/pantry/restock-suggestions` → `RestockOverview`; `POST /api/pantry/restock-suggestions/add-to-shopping | snooze | dismiss` with `{ key }` (snooze takes optional `days`, 1 to 60, default 7).
+- Gemini: the existing REST client (`services/ai/gemini.ts`) gained `geminiCompleteWithFiles` (inline base64 parts); the official SDK was not needed. Receipt prompt, strict JSON schema, validation and AU defaults: `services/ai/receipt.ts`. Model `GEMINI_RECEIPT_MODEL` (default `gemini-3.5-flash-lite`), key `GEMINI_API_KEY`, else the family's saved Gemini key (Settings > AI assistant, provider Gemini, enabled). The key never reaches the client.
+- History is also recorded when a product is added to the pantry, when a pantry quantity goes up (restock) or to 0 (`consumed`), and when a shopping item is ticked off (unticking, e.g. the Kiosk's Undo, takes that purchase back). Repeats of the same product within 12 h from these sources count once.
+- Cadence (`server/src/lib/restock.ts`, no AI): purchases less than 2 days apart are one shop; from 2 separate purchases, mean of the last 6 gaps = `avgIntervalDays`, next due = last + mean. Suggested when due within 3 days or overdue, not on the active shopping list (fuzzy match), not snoozed, not dismissed since the last purchase, and not stale (overdue by more than twice the interval and 14 days). Name matching (`lib/itemNames.ts`): normalised names (no store brands, sizes, plurals), head-noun aware ("milk" matches "full cream milk", not "milk chocolate"); a new name close to a known product joins its history.
+
+### Database
+- New `server/src/migrations/circe.ts` (`circe/` namespace, run after the upstream `core/` list in `db.ts`): `circe/0002-pantry-purchase-history` creates `pantry_purchase_history` (family `user_id`, `normalized_name`, `display_name`, `category`, `location`, `quantity`, `unit`, `unit_price`, `store`, `event` purchased/consumed, `source` receipt/pantry/shopping, `occurred_at`, `snoozed_until`, `dismissed_at`, `recorded_by` for D/M attribution). Registered in `lib/familyData.ts` (ownership transfer).
+- **Merge note:** the flight-tracker branch (`claude/project-thread-wo4zl7`) also creates `server/src/migrations/circe.ts` with `circe/0001-flight-tracker` and makes the identical `db.ts` change. Whichever merges second: keep both entries in the one array (0001 then 0002); the `db.ts` hunks are identical.
+
+### Config
+- `docker-compose.yml` passes `GEMINI_API_KEY` and `GEMINI_RECEIPT_MODEL` to the server; `.env.example` documents them (empty placeholders only). On the iMac: add `GEMINI_API_KEY=...` to `.env`, then rebuild/restart `openfamily-server`.
+
+### Verification
+- `npm run build` passes (shared, server, client tsc + i18n check + Vite). New strings in `receipts.json` and `restock.json` for all 8 complete languages (ja falls back to English).
+- `server/test/restockLearning.test.ts` (22 tests: names, matching, cadence, receipt validation, file sniffing) passes locally. `server/test/pantryReceipts.test.ts` (scan/apply/restock against PostgreSQL, Gemini stubbed) is written for CI but was **not run locally**: no PostgreSQL on Dave's PC.
+- Demo build (`VITE_DEMO=true`, sample receipt and suggestions in `demo/mockApi.ts`) screenshotted with Playwright: Pantry desktop dark/light, phone, review sheet (phone and desktop), apply toast, Kiosk normal and `?transparency=reduced`. No page errors.
+- Not yet run against the real Gemini API: `gemini-3.5-flash-lite` is the requested default; if Google answers "model not found", set `GEMINI_RECEIPT_MODEL` to an available Flash-Lite model.
+
+### Mobile test checklist (Pixel 8 Pro / iPhone 15 over Tailscale HTTPS)
+1. Set `GEMINI_API_KEY` in the iMac `.env`, rebuild the server container, open Pantry.
+2. Add "Milk" and "Bananas" to the shopping list first.
+3. Tap **Scan receipt**: the rear camera opens directly. Photograph a long Woolworths or Coles receipt flat, in good light.
+4. The reading state shows, then the review sheet: store, date (DD/MM read correctly), total in AUD, lines with clean names, kg for weighed produce, fridge/freezer/cupboard guesses, use-by dates.
+5. Milk and Bananas appear under Shopping list, ticked. Household items (detergent) are unticked under the pantry list.
+6. Budget toggle on, category Groceries (Alimentation); edit the total if needed. Apply.
+7. Toast summarises; pantry shows the new rows; shopping items are ticked; Budget shows one expense dated the receipt day.
+8. **Upload receipt** with a PDF e-receipt (Everyday Rewards / Flybuys email) and with an iPhone HEIC photo.
+9. Smart Restock: after a product has two purchases a few days apart, the card shows its rhythm; try Add to Shopping (it leaves the card and joins the list), Snooze 7 days and dismiss.
+10. Kiosk on the Galaxy Tab A with `?transparency=reduced`: the Restock due strip appears only when something is due, solid, legible from across the room; Undo on a ticked shopping item takes the purchase back.
+11. Child account: the Budget toggle is replaced by "Only parents can add expenses".
+
+### Follow-ups
+- Export/import (`routes/dataTransfer.ts`) does not include `pantry_purchase_history` yet.
+- Show `recorded_by` (D / M) on purchase history once a history view exists.
+- OpenAPI (`lib/openapi.ts`, `API.md`) does not list the new endpoints yet.
 
 ## Last Session, part 2 (2026-11-30, branch `feat/circe-celestial-glass-theme`): magic glow and Roman type
 Dave's feedback on part 1: soft golden glow like the icon under each card, card edges slightly lit, text slightly illuminated; a more Roman font, clean with a slight flourish, not the Claude-like one; "magic, glowing, mythical" as the keypoint.
@@ -97,7 +145,7 @@ Dave's feedback on part 1: soft golden glow like the icon under each card, card 
 ## Up Next
 1. Review and merge the glow/typography follow-up on `feat/circe-celestial-glass-theme`, then run the verification checklist on each device (check scrolling smoothness with the card glows on the Pixel and iPhone, and the kiosk in reduced mode).
 2. Re-skin the server-rendered pieces (emails, native return page) and the server colour defaults in the Celestial palette.
-3. Configure AU locale / AUD currency, test built-in Gemini assistant & barcode scanner, then build first custom vertical slice (Shared Notes with `D`/`M` author badges or Gemini Receipt OCR).
+3. Configure AU locale / AUD currency, test built-in Gemini assistant & barcode scanner. Then review `feat/pantry-receipt-ocr-restock` (Receipt OCR + Smart Restock) and run its mobile checklist above; next slice: Shared Notes with `D`/`M` author badges.
 
 ## Open Notes / Constraints
 - Do not modify `POSTGRES_PASSWORD` on the iMac `.env` without resetting the Postgres volume.

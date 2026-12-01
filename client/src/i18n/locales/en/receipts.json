@@ -1,0 +1,69 @@
+{
+  "scan": {
+    "button": "Scan receipt",
+    "upload": "Upload receipt",
+    "title": "Scan a receipt"
+  },
+  "reading": {
+    "title": "Reading your receipt",
+    "body": "Circe is deciphering every line: the products, their prices and the total. This takes a few seconds."
+  },
+  "review": {
+    "title": "Review the receipt",
+    "description": "Check what Circe read, then apply it to the pantry, the shopping list and the budget in one go.",
+    "store": "Store",
+    "storePlaceholder": "E.g. Woolworths Carindale",
+    "date": "Date",
+    "dateGuessed": "No date could be read, so today is used",
+    "total": "Total",
+    "linesCount_one": "{{count}} product read",
+    "linesCount_other": "{{count}} products read"
+  },
+  "budget": {
+    "title": "Budget",
+    "toggle": "Add this receipt to the budget",
+    "amount": "{{amount}} as one expense",
+    "category": "Category",
+    "parentsOnly": "Only parents can add expenses to the budget.",
+    "noTotal": "Enter the total to add it to the budget."
+  },
+  "shopping": {
+    "title": "Shopping list",
+    "hint": "Tick off what this shop bought.",
+    "none": "Nothing on the shopping list matches this receipt.",
+    "matchedTo": "On the receipt as {{name}}"
+  },
+  "pantry": {
+    "title": "Into the pantry",
+    "hint": "Untick anything that does not belong in the pantry. Use-by dates are estimates: adjust them as needed.",
+    "selected": "{{count}} of {{total}} selected",
+    "include": "Put {{name}} in the pantry",
+    "name": "Name",
+    "quantity": "Qty",
+    "useBy": "Use by",
+    "household": "Household"
+  },
+  "actions": {
+    "apply": "Apply receipt",
+    "applying": "Applying…",
+    "retry": "Try another photo"
+  },
+  "done": {
+    "title": "Receipt applied",
+    "pantry_one": "{{count}} product put away",
+    "pantry_other": "{{count}} products put away",
+    "shopping_one": "{{count}} item ticked off",
+    "shopping_other": "{{count}} items ticked off",
+    "budget": "{{amount}} added to the budget"
+  },
+  "errors": {
+    "notConfigured": "Reading receipts needs a Gemini API key: set GEMINI_API_KEY on the server, or choose Gemini in Settings under AI assistant.",
+    "unsupported": "This file is not a receipt photo (JPEG, PNG, WebP, HEIC) or a PDF.",
+    "tooLarge": "This file is too large. Try a photo under 15 MB.",
+    "failed": "The receipt could not be read. Try a clearer, flatter photo in good light.",
+    "unauthorized": "Gemini refused the API key. Check GEMINI_API_KEY on the server.",
+    "model": "The Gemini model was not found. Check GEMINI_RECEIPT_MODEL on the server.",
+    "apply": "The receipt could not be applied. Nothing was changed.",
+    "parentsOnly": "Only parents can add expenses to the budget."
+  }
+}

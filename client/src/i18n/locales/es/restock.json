@@ -1,0 +1,42 @@
+{
+  "title": "Reposición inteligente",
+  "subtitle": "Aprendido de lo que compras",
+  "cadence_one": "Se compra normalmente cada día",
+  "cadence_other": "Se compra normalmente cada {{count}} días",
+  "due": {
+    "overdue_one": "{{count}} día de retraso",
+    "overdue_other": "{{count}} días de retraso",
+    "today": "toca hoy",
+    "soon_one": "toca en {{count}} día",
+    "soon_other": "toca en {{count}} días"
+  },
+  "actions": {
+    "add": "Añadir a la compra",
+    "added": "{{name}} añadido a la lista de la compra",
+    "snooze": "Posponer 7 días",
+    "snoozed": "{{name}} pospuesto 7 días",
+    "dismiss": "Ignorar hasta la próxima compra",
+    "dismissed": "{{name}} ignorado hasta la próxima compra"
+  },
+  "empty": {
+    "title": "Circe está aprendiendo tu ritmo",
+    "body": "Cada compra se recuerda: un ticket escaneado, un artículo marcado en la lista, un producto guardado en la despensa. En cuanto un producto se ha comprado dos veces, Circe calcula cada cuánto lo compras y te avisa cuando toca volver a comprarlo.",
+    "tracking_one": "{{count}} producto seguido por ahora.",
+    "tracking_other": "{{count}} productos seguidos por ahora.",
+    "nothingDue": "Nada que reponer en los próximos {{days}} días.",
+    "learned_one": "{{count}} ritmo aprendido.",
+    "learned_other": "{{count}} ritmos aprendidos."
+  },
+  "errors": {
+    "load": "No se pudo cargar la reposición inteligente.",
+    "action": "No ha funcionado. Inténtalo de nuevo."
+  },
+  "kiosk": {
+    "title": "Toca reponer",
+    "overdue": "con retraso",
+    "today": "hoy",
+    "soon_one": "en {{count}} día",
+    "soon_other": "en {{count}} días",
+    "more": "+{{count}} más"
+  }
+}

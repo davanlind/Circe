@@ -191,3 +191,148 @@ export interface DashboardStats {
     thisMonthExpenses: number;
     budgetAlerts: number;
 }
+
+// ─── Circe: AI receipt OCR and Smart Restock ─────────────────────────────────
+// The wire contract of /api/pantry/receipts/* and /api/pantry/restock-*.
+// Imported as types only (erased at build time) by the server and the client.
+
+/** Where a product is kept at home (the pantry also knows 'other'). */
+export type ReceiptStorageLocation = 'fridge' | 'freezer' | 'cupboard';
+
+export type ReceiptStoreChain = 'woolworths' | 'coles' | 'aldi' | 'iga' | 'costco' | 'other';
+
+/** What kind of product a receipt line is, which drives its default shelf life. */
+export type ReceiptItemCategory =
+    | 'produce'
+    | 'meat_seafood'
+    | 'dairy_eggs'
+    | 'bakery'
+    | 'deli'
+    | 'frozen'
+    | 'pantry_staple'
+    | 'snacks'
+    | 'drinks'
+    | 'household'
+    | 'personal_care'
+    | 'baby'
+    | 'pet'
+    | 'other';
+
+/** One product line of a receipt, as Gemini read it and the server checked it. */
+export interface ReceiptLine {
+    /** Unique within one scan ('l1', 'l2'...). */
+    id: string;
+    /** The line as printed, e.g. "WW FC MILK 2L". */
+    rawText: string;
+    /** Clean human-readable name, e.g. "Woolworths Full Cream Milk 2 L". */
+    name: string;
+    /** Short generic product, e.g. "milk": used to match and to learn cadence. */
+    genericName: string;
+    /** How many were bought (a weight in kg for weighed produce). */
+    quantity: number;
+    /** 'kg' for weighed items, null when counted. */
+    unit: string | null;
+    /** What the line cost, in AUD, after any line discount. */
+    linePrice: number | null;
+    category: ReceiptItemCategory;
+    /** True for food and groceries kept at home; false for non-food household items. */
+    isPantryItem: boolean;
+    location: ReceiptStorageLocation;
+    /** Estimated use-by day (YYYY-MM-DD), from the purchase date and the category. */
+    useByDate: string | null;
+}
+
+/** An unchecked shopping-list item that a receipt line seems to have bought. */
+export interface ReceiptShoppingMatch {
+    shoppingItemId: string;
+    shoppingItemName: string;
+    lineId: string;
+    lineName: string;
+    /** 0..1, how close the names are. */
+    score: number;
+}
+
+export interface ReceiptScanResult {
+    store: { name: string | null; chain: ReceiptStoreChain };
+    /** YYYY-MM-DD; today when the receipt shows no readable date. */
+    purchaseDate: string;
+    purchaseDateRead: boolean;
+    /** The receipt total in AUD, as printed. */
+    total: number | null;
+    currency: 'AUD';
+    lines: ReceiptLine[];
+    shoppingMatches: ReceiptShoppingMatch[];
+    /** The family's budget category groceries most likely belong to. */
+    suggestedBudgetCategory: string;
+    /** The Gemini model that read the receipt. */
+    model: string;
+}
+
+/** A product the family confirmed, to go into the pantry. */
+export interface ReceiptApplyItem {
+    name: string;
+    genericName?: string | null;
+    quantity: number | null;
+    unit?: string | null;
+    location: ReceiptStorageLocation | 'other';
+    useByDate?: string | null;
+    linePrice?: number | null;
+    category?: ReceiptItemCategory | null;
+}
+
+/** A line that was bought but does not go into the pantry (still learnt by Smart Restock). */
+export interface ReceiptOtherPurchase {
+    name: string;
+    genericName?: string | null;
+    quantity?: number | null;
+    linePrice?: number | null;
+    category?: ReceiptItemCategory | null;
+}
+
+export interface ReceiptApplyRequest {
+    store?: string | null;
+    purchaseDate: string;
+    total?: number | null;
+    pantryItems: ReceiptApplyItem[];
+    otherPurchases?: ReceiptOtherPurchase[];
+    /** Unchecked shopping-list items to tick off as bought. */
+    checkShoppingItemIds: string[];
+    /** One budget expense for the receipt; null or enabled:false for none (parents only). */
+    budget?: { enabled: boolean; category: string; amount?: number | null; description?: string | null } | null;
+}
+
+export interface ReceiptApplyResult {
+    pantryAdded: number;
+    pantryRestocked: number;
+    shoppingChecked: number;
+    budgetEntryId: string | null;
+    historyRecorded: number;
+}
+
+/** A product the family usually buys again about now (deterministic, no AI). */
+export interface RestockSuggestion {
+    /** The normalised product name: the key of every restock action. */
+    key: string;
+    /** The name it was last bought under. */
+    name: string;
+    location: ReceiptStorageLocation | 'other' | null;
+    purchaseCount: number;
+    avgIntervalDays: number;
+    lastPurchasedOn: string;
+    daysSinceLast: number;
+    nextDueOn: string;
+    /** Days until it is due: 0 today, negative once overdue. */
+    dueInDays: number;
+    lastStore: string | null;
+    lastUnitPrice: number | null;
+}
+
+export interface RestockOverview {
+    /** Due within windowDays or overdue, most urgent first. */
+    suggestions: RestockSuggestion[];
+    /** Products bought at least once. */
+    trackedItems: number;
+    /** Products with a learned cadence (two purchases or more). */
+    learnedItems: number;
+    windowDays: number;
+}

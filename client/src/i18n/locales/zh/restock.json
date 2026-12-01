@@ -1,0 +1,36 @@
+{
+  "title": "智能补货",
+  "subtitle": "根据你的购买习惯学习",
+  "cadence_other": "通常每 {{count}} 天买一次",
+  "due": {
+    "overdue_other": "已逾期 {{count}} 天",
+    "today": "今天该买了",
+    "soon_other": "{{count}} 天后该买"
+  },
+  "actions": {
+    "add": "加入购物清单",
+    "added": "已将 {{name}} 加入购物清单",
+    "snooze": "推迟 7 天",
+    "snoozed": "{{name}} 已推迟 7 天",
+    "dismiss": "下次购买前不再提醒",
+    "dismissed": "{{name}} 在下次购买前不再提醒"
+  },
+  "empty": {
+    "title": "Circe 正在学习你的节奏",
+    "body": "每次购买都会被记住：扫描的小票、购物清单上勾选的项目、放入储藏的食品。一件商品买过两次后，Circe 就会算出你多久买一次，并在该补货时提醒你。",
+    "tracking_other": "目前正在关注 {{count}} 件商品。",
+    "nothingDue": "未来 {{days}} 天内无需补货。",
+    "learned_other": "已学会 {{count}} 种节奏。"
+  },
+  "errors": {
+    "load": "无法加载智能补货。",
+    "action": "操作失败，请重试。"
+  },
+  "kiosk": {
+    "title": "该补货了",
+    "overdue": "已逾期",
+    "today": "今天",
+    "soon_other": "{{count}} 天后",
+    "more": "另有 {{count}} 项"
+  }
+}

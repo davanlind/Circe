@@ -7,6 +7,8 @@ import authRoutes from './routes/auth';
 import userSettingsRoutes from './routes/userSettings';
 import shoppingRoutes from './routes/shopping';
 import pantryRoutes from './routes/pantry';
+import pantryReceiptsRoutes from './routes/pantryReceipts';
+import restockRoutes from './routes/restock';
 import tasksRoutes from './routes/tasks';
 import appointmentsRoutes from './routes/appointments';
 import recipesRoutes from './routes/recipes';
@@ -211,6 +213,8 @@ app.use('/api/ai', outboundRateLimiter);
 app.use('/api/recipes/import-url', outboundRateLimiter);
 // A barcode lookup asks Open Food Facts.
 app.use('/api/pantry/lookup', outboundRateLimiter);
+// Circe: reading a receipt asks Gemini.
+app.use('/api/pantry/receipts/scan', outboundRateLimiter);
 app.use('/api/integrations', outboundRateLimiter);
 // Only the test call is sent on demand; the others are merged by the dispatcher.
 app.use('/api/webhooks/:id/test', outboundRateLimiter);
@@ -229,6 +233,9 @@ app.use('/api/webhooks', webhooksRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/auth', userSettingsRoutes);
 app.use('/api/shopping', shoppingRoutes);
+// Circe: receipt OCR (3-in-1 pantry, shopping and budget sync) and Smart Restock.
+app.use('/api/pantry/receipts', pantryReceiptsRoutes);
+app.use('/api/pantry/restock-suggestions', restockRoutes);
 app.use('/api/pantry', pantryRoutes);
 app.use('/api/tasks', tasksRoutes);
 app.use('/api/appointments', appointmentsRoutes);

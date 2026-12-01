@@ -1,0 +1,42 @@
+{
+  "title": "Réassort malin",
+  "subtitle": "Appris de vos achats",
+  "cadence_one": "Acheté d'habitude chaque jour",
+  "cadence_other": "Acheté d'habitude tous les {{count}} jours",
+  "due": {
+    "overdue_one": "{{count}} jour de retard",
+    "overdue_other": "{{count}} jours de retard",
+    "today": "à racheter aujourd'hui",
+    "soon_one": "à racheter dans {{count}} jour",
+    "soon_other": "à racheter dans {{count}} jours"
+  },
+  "actions": {
+    "add": "Ajouter aux courses",
+    "added": "{{name}} ajouté à la liste de courses",
+    "snooze": "Reporter de 7 jours",
+    "snoozed": "{{name}} reporté de 7 jours",
+    "dismiss": "Ignorer jusqu'au prochain achat",
+    "dismissed": "{{name}} ignoré jusqu'au prochain achat"
+  },
+  "empty": {
+    "title": "Circe apprend votre rythme",
+    "body": "Chaque achat est retenu : un ticket scanné, un article coché sur la liste, un produit rangé au garde-manger. Dès qu'un produit a été acheté deux fois, Circe calcule à quelle fréquence vous l'achetez et vous prévient quand il faut le racheter.",
+    "tracking_one": "{{count}} produit suivi pour l'instant.",
+    "tracking_other": "{{count}} produits suivis pour l'instant.",
+    "nothingDue": "Rien à racheter dans les {{days}} prochains jours.",
+    "learned_one": "{{count}} rythme appris.",
+    "learned_other": "{{count}} rythmes appris."
+  },
+  "errors": {
+    "load": "Le réassort malin n'a pas pu être chargé.",
+    "action": "Cela n'a pas fonctionné. Réessayez."
+  },
+  "kiosk": {
+    "title": "À racheter",
+    "overdue": "en retard",
+    "today": "aujourd'hui",
+    "soon_one": "dans {{count}} jour",
+    "soon_other": "dans {{count}} jours",
+    "more": "+{{count}} de plus"
+  }
+}

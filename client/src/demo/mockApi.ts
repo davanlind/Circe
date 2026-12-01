@@ -875,6 +875,11 @@ async function route(method: string, path: string, q: Record<string, string>, bo
     }
     // The demo has no server to ask Open Food Facts: a barcode stays unknown.
     if (seg[1] === 'pantry' && seg[2] === 'lookup') throw new Error('unknown_barcode');
+    // Circe: receipt OCR and Smart Restock, with a sample receipt (no Gemini here).
+    if (seg[1] === 'pantry' && (seg[2] === 'receipts' || seg[2] === 'restock-suggestions')) {
+        const answer = demoReceiptsAndRestock(method, path, body, store.shopping as Json[]);
+        if (answer !== undefined) return ok(answer);
+    }
     if (seg[1] === 'pantry' && seg.length === 3) {
         if (method === 'PUT') return ok(update('pantry', seg[2], 'quantity' in body && body.quantity !== null ? { ...body, quantity: String(body.quantity) } : body));
         if (method === 'DELETE') { remove('pantry', seg[2]); return ok({}); }
@@ -901,6 +906,67 @@ async function route(method: string, path: string, q: Record<string, string>, bo
 
     // Fallback: empty success so the UI never crashes in the demo.
     return ok([]);
+}
+
+// ── Circe: receipt OCR and Smart Restock in the demo ──────────────────────────
+const demoDay = (offset: number): string => {
+    const day = new Date();
+    day.setDate(day.getDate() + offset);
+    return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+};
+
+let demoRestock: Json[] | null = null;
+const restockSeed = (): Json[] => [
+    { key: 'milk', name: 'Full Cream Milk 2 L', location: 'fridge', purchaseCount: 6, avgIntervalDays: 6, lastPurchasedOn: demoDay(-7), daysSinceLast: 7, nextDueOn: demoDay(-1), dueInDays: -1, lastStore: 'Woolworths', lastUnitPrice: 3.1 },
+    { key: 'banana', name: 'Cavendish Bananas', location: 'cupboard', purchaseCount: 4, avgIntervalDays: 7, lastPurchasedOn: demoDay(-7), daysSinceLast: 7, nextDueOn: demoDay(0), dueInDays: 0, lastStore: 'Coles', lastUnitPrice: 3.9 },
+    { key: 'sourdough bread', name: 'Sourdough Loaf', location: 'cupboard', purchaseCount: 3, avgIntervalDays: 5, lastPurchasedOn: demoDay(-3), daysSinceLast: 3, nextDueOn: demoDay(2), dueInDays: 2, lastStore: 'Woolworths', lastUnitPrice: 5.5 },
+];
+
+function demoReceiptsAndRestock(method: string, path: string, body: Json, shopping: Json[]): unknown {
+    if (path === '/api/pantry/restock-suggestions' && method === 'GET') {
+        demoRestock ??= restockSeed();
+        return { suggestions: demoRestock, trackedItems: 14, learnedItems: 6, windowDays: 3 };
+    }
+    if (path.startsWith('/api/pantry/restock-suggestions/') && method === 'POST') {
+        demoRestock = (demoRestock ?? restockSeed()).filter((s) => s.key !== body.key);
+        return { key: body.key };
+    }
+    if (path === '/api/pantry/receipts/scan') {
+        const lines = [
+            { id: 'l1', rawText: 'WW FC MILK 2L', name: 'Woolworths Full Cream Milk 2 L', genericName: 'milk', quantity: 1, unit: null, linePrice: 3.1, category: 'dairy_eggs', isPantryItem: true, location: 'fridge', useByDate: demoDay(8) },
+            { id: 'l2', rawText: 'BANANA CAVENDISH', name: 'Cavendish Bananas', genericName: 'banana', quantity: 0.856, unit: 'kg', linePrice: 3.34, category: 'produce', isPantryItem: true, location: 'cupboard', useByDate: demoDay(5) },
+            { id: 'l3', rawText: 'CC BABY SPINACH 120G', name: 'Coles Baby Spinach 120 g', genericName: 'baby spinach', quantity: 1, unit: null, linePrice: 3, category: 'produce', isPantryItem: true, location: 'fridge', useByDate: demoDay(5) },
+            { id: 'l4', rawText: 'STEGGLES THIGH FIL', name: 'Steggles Chicken Thigh Fillets 500 g', genericName: 'chicken thigh', quantity: 1, unit: null, linePrice: 8.5, category: 'meat_seafood', isPantryItem: true, location: 'fridge', useByDate: demoDay(2) },
+            { id: 'l5', rawText: 'SAN REMO SPAG 500G', name: 'San Remo Spaghetti 500 g', genericName: 'spaghetti', quantity: 2, unit: null, linePrice: 4.4, category: 'pantry_staple', isPantryItem: true, location: 'cupboard', useByDate: demoDay(365) },
+            { id: 'l6', rawText: 'MORNING FRESH 900ML', name: 'Morning Fresh Dishwashing Liquid 900 mL', genericName: 'dishwashing liquid', quantity: 1, unit: null, linePrice: 5.5, category: 'household', isPantryItem: false, location: 'cupboard', useByDate: null },
+        ];
+        const wanted = ['milk', 'banana', 'spinach', 'pasta'];
+        const shoppingMatches = shopping
+            .filter((item) => !item.is_checked && wanted.some((word) => String(item.name).toLowerCase().includes(word)))
+            .slice(0, 3)
+            .map((item, index) => ({ shoppingItemId: item.id, shoppingItemName: item.name, lineId: lines[index].id, lineName: lines[index].name, score: 0.9 }));
+        return {
+            store: { name: 'Woolworths Carindale', chain: 'woolworths' },
+            purchaseDate: demoDay(0),
+            purchaseDateRead: true,
+            total: 27.84,
+            currency: 'AUD',
+            lines,
+            shoppingMatches,
+            suggestedBudgetCategory: 'Alimentation',
+            model: 'demo',
+        };
+    }
+    if (path === '/api/pantry/receipts/apply') {
+        const items = Array.isArray(body.pantryItems) ? body.pantryItems as Json[] : [];
+        for (const item of items) {
+            create('pantry', { name: item.name, quantity: item.quantity === null ? null : String(item.quantity), unit: item.unit ?? null, location: item.location, expires_on: item.useByDate ?? null, barcode: null, notes: null });
+        }
+        const ids = Array.isArray(body.checkShoppingItemIds) ? body.checkShoppingItemIds as string[] : [];
+        for (const id of ids) update('shopping', id, { is_checked: true });
+        return { pantryAdded: items.length, pantryRestocked: 0, shoppingChecked: ids.length, budgetEntryId: body.budget ? 'demo' : null, historyRecorded: items.length };
+    }
+    return undefined;
 }
 
 export async function mockRequest<T>(method: string, endpoint: string, body?: unknown): Promise<T> {

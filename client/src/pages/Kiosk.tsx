@@ -9,6 +9,7 @@ import {
 import { api } from '../lib/api';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { useAuth } from '../contexts/AuthContext';
+import RestockDueStrip from '../components/pantry/RestockDueStrip';
 import { formatTime, intlLocale, weekStartsOn } from '../i18n/format';
 import { cn } from '../lib/utils';
 import FamilyNotes, { type FamilyNote } from '../components/app/FamilyNotes';
@@ -510,6 +511,9 @@ const Kiosk: React.FC = () => {
             </header>
 
             <main className="grid grid-cols-1 gap-5 px-6 pb-10 pt-6 lg:grid-cols-3 lg:gap-6 lg:px-12">
+                {/* Circe: Smart Restock, a slim strip only while something is due. */}
+                {isModuleEnabled('pantry') && <RestockDueStrip className="lg:col-span-3" />}
+
                 {/* Schedule — wide column */}
                 <section className={cn(panelClass, 'lg:col-span-2 lg:p-8')}>
                     <h2 className="mb-5 flex items-center gap-3 font-serif text-h1">

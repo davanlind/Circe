@@ -1,0 +1,69 @@
+{
+  "scan": {
+    "button": "Kassenbon scannen",
+    "upload": "Kassenbon hochladen",
+    "title": "Kassenbon scannen"
+  },
+  "reading": {
+    "title": "Kassenbon wird gelesen",
+    "body": "Circe entziffert jede Zeile: die Produkte, ihre Preise und die Summe. Das dauert ein paar Sekunden."
+  },
+  "review": {
+    "title": "Kassenbon prüfen",
+    "description": "Prüfen Sie, was Circe gelesen hat, und übernehmen Sie es dann in einem Schritt in Vorrat, Einkaufsliste und Budget.",
+    "store": "Geschäft",
+    "storePlaceholder": "Z. B. Woolworths Carindale",
+    "date": "Datum",
+    "dateGuessed": "Kein Datum lesbar, daher wird das heutige verwendet",
+    "total": "Summe",
+    "linesCount_one": "{{count}} Produkt gelesen",
+    "linesCount_other": "{{count}} Produkte gelesen"
+  },
+  "budget": {
+    "title": "Budget",
+    "toggle": "Diesen Kassenbon zum Budget hinzufügen",
+    "amount": "{{amount}} als eine Ausgabe",
+    "category": "Kategorie",
+    "parentsOnly": "Nur Eltern können Ausgaben zum Budget hinzufügen.",
+    "noTotal": "Geben Sie die Summe ein, um sie zum Budget hinzuzufügen."
+  },
+  "shopping": {
+    "title": "Einkaufsliste",
+    "hint": "Haken Sie ab, was bei diesem Einkauf gekauft wurde.",
+    "none": "Nichts auf der Einkaufsliste passt zu diesem Kassenbon.",
+    "matchedTo": "Auf dem Bon als {{name}}"
+  },
+  "pantry": {
+    "title": "In den Vorrat",
+    "hint": "Entfernen Sie den Haken bei allem, was nicht in den Vorrat gehört. Die Haltbarkeitsdaten sind geschätzt: Passen Sie sie bei Bedarf an.",
+    "selected": "{{count}} von {{total}} ausgewählt",
+    "include": "{{name}} in den Vorrat legen",
+    "name": "Name",
+    "quantity": "Menge",
+    "useBy": "Zu verbrauchen bis",
+    "household": "Haushalt"
+  },
+  "actions": {
+    "apply": "Kassenbon übernehmen",
+    "applying": "Wird übernommen…",
+    "retry": "Anderes Foto versuchen"
+  },
+  "done": {
+    "title": "Kassenbon übernommen",
+    "pantry_one": "{{count}} Produkt eingeräumt",
+    "pantry_other": "{{count}} Produkte eingeräumt",
+    "shopping_one": "{{count}} Artikel abgehakt",
+    "shopping_other": "{{count}} Artikel abgehakt",
+    "budget": "{{amount}} zum Budget hinzugefügt"
+  },
+  "errors": {
+    "notConfigured": "Zum Lesen von Kassenbons wird ein Gemini-API-Schlüssel benötigt: Setzen Sie GEMINI_API_KEY auf dem Server oder wählen Sie Gemini unter Einstellungen, KI-Assistent.",
+    "unsupported": "Diese Datei ist weder ein Foto eines Kassenbons (JPEG, PNG, WebP, HEIC) noch ein PDF.",
+    "tooLarge": "Diese Datei ist zu groß. Versuchen Sie ein Foto unter 15 MB.",
+    "failed": "Der Kassenbon konnte nicht gelesen werden. Versuchen Sie ein schärferes, flaches Foto bei gutem Licht.",
+    "unauthorized": "Gemini hat den API-Schlüssel abgelehnt. Prüfen Sie GEMINI_API_KEY auf dem Server.",
+    "model": "Das Gemini-Modell wurde nicht gefunden. Prüfen Sie GEMINI_RECEIPT_MODEL auf dem Server.",
+    "apply": "Der Kassenbon konnte nicht übernommen werden. Es wurde nichts geändert.",
+    "parentsOnly": "Nur Eltern können Ausgaben zum Budget hinzufügen."
+  }
+}

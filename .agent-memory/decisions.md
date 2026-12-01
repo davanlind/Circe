@@ -29,6 +29,13 @@
 - **Decision:** Typography moves from Fraunces + Instrument Sans (too close to Claude's own look) to **Cinzel** (Roman inscriptional capitals) for headings, numbers and the wordmark, and **Alegreya Sans** (clean, with a calligraphic flourish) for text. Both are bundled via `@fontsource`, never a font CDN.
 - **Why:** Dave's feedback on the first Celestial pass: he wants the soft golden glow of the icon under and around each card, a more Roman font that is clean with a slight flourish, and the app to feel magic, glowing and mythical, "keep this as a keypoint".
 
+## 2026-12-01 — Receipt OCR and Smart Restock
+- **Decision:** Receipts are read by Google Gemini through the existing REST client (`services/ai/gemini.ts`, extended with inline file parts) with a strict JSON schema; no `@google/genai` dependency. Model `GEMINI_RECEIPT_MODEL` (default `gemini-3.5-flash-lite`), key `GEMINI_API_KEY` with the family's saved Gemini key as fallback. Nothing is saved until the family confirms the review sheet; one transaction then fills Pantry, ticks Shopping and adds one Budget expense.
+- **Decision:** Smart Restock is deterministic arithmetic over a purchase history table (`pantry_purchase_history`), never an AI call: two separate purchases give a cadence, purchases under 2 days apart are one shop, suggestions cover due within 3 days or overdue. Snooze and dismiss mark the product's latest purchase, so the next purchase starts afresh.
+- **Decision:** Circe's own migrations live in `server/src/migrations/circe.ts` (`circe/` namespace) after the upstream `core/` list, so upstream OpenFamily migrations never collide with ours.
+- **Decision:** Wire types shared by server and client live in `shared/src/types.ts` and are imported with `import type` only (erased at build), so no runtime dependency on the shared package is added.
+- **Why:** Dave asked for a 3-in-1 receipt sync and pattern-based restock learning that extend the existing modules, keep the Gemini key server-side, and avoid extra AI calls for restock.
+
 ## 2026-11-30 — Mythic section emblems (game-icons.net)
 - **Decision:** Section icons (More grid, home cards, Kiosk headings) are mythic silhouettes from game-icons.net (cauldron, crystal ball, astrolabe, amphora, quill…) in a hearth-gold gradient with a glow. Only the chosen icons' path data is vendored (`client/src/design/emblemPaths.ts`), no icon-library dependency; credited in `README.md` (CC BY 3.0). Navigation and utility icons stay Lucide.
 - **Why:** Dave asked for a new icon pack for the section tiles "with a touch of magic". Filled silhouettes in gold match the icon's laurel and glow; line icons remain clearer at small sizes.

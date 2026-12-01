@@ -1,0 +1,42 @@
+{
+  "title": "Smart Restock",
+  "subtitle": "Learnt from what you buy",
+  "cadence_one": "Usually bought every day",
+  "cadence_other": "Usually bought every {{count}} days",
+  "due": {
+    "overdue_one": "{{count}} day overdue",
+    "overdue_other": "{{count}} days overdue",
+    "today": "due today",
+    "soon_one": "due in {{count}} day",
+    "soon_other": "due in {{count}} days"
+  },
+  "actions": {
+    "add": "Add to Shopping",
+    "added": "{{name}} added to the shopping list",
+    "snooze": "Snooze 7 days",
+    "snoozed": "{{name}} snoozed for 7 days",
+    "dismiss": "Dismiss until it is bought again",
+    "dismissed": "{{name}} dismissed until it is bought again"
+  },
+  "empty": {
+    "title": "Circe is learning your rhythm",
+    "body": "Every purchase is remembered: a scanned receipt, a ticked-off shopping item, a product put in the pantry. Once a product has been bought twice, Circe works out how often you buy it and tells you when it is due again.",
+    "tracking_one": "Watching {{count}} product so far.",
+    "tracking_other": "Watching {{count}} products so far.",
+    "nothingDue": "Nothing due in the next {{days}} days.",
+    "learned_one": "{{count}} rhythm learnt.",
+    "learned_other": "{{count}} rhythms learnt."
+  },
+  "errors": {
+    "load": "Smart Restock could not be loaded.",
+    "action": "That did not work. Try again."
+  },
+  "kiosk": {
+    "title": "Restock due",
+    "overdue": "overdue",
+    "today": "today",
+    "soon_one": "in {{count}} day",
+    "soon_other": "in {{count}} days",
+    "more": "+{{count}} more"
+  }
+}

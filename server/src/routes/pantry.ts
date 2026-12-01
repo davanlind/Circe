@@ -4,6 +4,7 @@ import { authMiddleware, AuthRequest } from '../middleware/auth';
 import { broadcast } from '../lib/broadcaster';
 import { isBarcode, lookupBarcode } from '../lib/barcodeLookup';
 import { writingLanguage } from '../lib/languages';
+import { recordPurchasesQuietly } from '../lib/restock';
 
 // The pantry: what the family has at home, where it is kept, and until when
 // it is good. A barcode can name a product (lib/barcodeLookup).
@@ -137,6 +138,11 @@ router.post('/', async (req: AuthRequest, res) => {
              VALUES ($1, ${columns.map((_, index) => `$${index + 2}`).join(', ')}) RETURNING *`,
             [req.userId, ...columns.map((column) => fields[column])],
         );
+        // Circe: a product put in the pantry was bought (Smart Restock).
+        const added = result.rows[0];
+        await recordPurchasesQuietly(query, req.userId!, req.actualUserId, 'pantry', [
+            { name: added.name, location: added.location, quantity: added.quantity === null ? null : Number(added.quantity), unit: added.unit },
+        ], { skipIfRecentHours: 12 });
         broadcast(req.userId!, { type: 'update', entity: 'pantry', action: 'created' });
         return res.json({ success: true, data: result.rows[0] });
     } catch (error) {
@@ -155,12 +161,31 @@ router.put('/:id', async (req: AuthRequest, res) => {
         const columns = Object.keys(fields);
         if (columns.length === 0) return res.status(400).json({ success: false, error: 'Nothing to change' });
 
+        // Circe: what the quantity was, to tell a restock or a product run out.
+        const before = 'quantity' in fields
+            ? (await query('SELECT quantity FROM pantry_items WHERE id = $1 AND user_id = $2', [id, req.userId])).rows[0]
+            : undefined;
+
         const result = await query(
             `UPDATE pantry_items SET ${columns.map((column, index) => `${column} = $${index + 3}`).join(', ')}, updated_at = CURRENT_TIMESTAMP
              WHERE id = $1 AND user_id = $2 RETURNING *`,
             [id, req.userId, ...columns.map((column) => fields[column])],
         );
         if (result.rows.length === 0) return res.status(404).json({ success: false, error: 'Item not found' });
+
+        // Circe: more of a product than before is a restock; none left is a
+        // product consumed (Smart Restock). An unknown quantity says neither.
+        const updated = result.rows[0];
+        const was = before?.quantity === null || before?.quantity === undefined ? null : Number(before.quantity);
+        const now = updated.quantity === null ? null : Number(updated.quantity);
+        if (was !== null && now !== null && now !== was) {
+            const event = now > was ? 'purchased' : now === 0 ? 'consumed' : null;
+            if (event) {
+                await recordPurchasesQuietly(query, req.userId!, req.actualUserId, 'pantry', [
+                    { name: updated.name, location: updated.location, quantity: event === 'purchased' ? now - was : was, unit: updated.unit },
+                ], { event, skipIfRecentHours: 12 });
+            }
+        }
 
         broadcast(req.userId!, { type: 'update', entity: 'pantry', action: 'updated' });
         return res.json({ success: true, data: result.rows[0] });

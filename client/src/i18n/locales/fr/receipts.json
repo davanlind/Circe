@@ -1,0 +1,69 @@
+{
+  "scan": {
+    "button": "Scanner un ticket",
+    "upload": "Importer un ticket",
+    "title": "Scanner un ticket de caisse"
+  },
+  "reading": {
+    "title": "Lecture du ticket",
+    "body": "Circe déchiffre chaque ligne : les produits, leurs prix et le total. Cela prend quelques secondes."
+  },
+  "review": {
+    "title": "Vérifier le ticket",
+    "description": "Vérifiez ce que Circe a lu, puis appliquez-le d'un seul geste au garde-manger, à la liste de courses et au budget.",
+    "store": "Magasin",
+    "storePlaceholder": "Ex. Woolworths Carindale",
+    "date": "Date",
+    "dateGuessed": "Aucune date lisible : la date du jour est utilisée",
+    "total": "Total",
+    "linesCount_one": "{{count}} produit lu",
+    "linesCount_other": "{{count}} produits lus"
+  },
+  "budget": {
+    "title": "Budget",
+    "toggle": "Ajouter ce ticket au budget",
+    "amount": "{{amount}} en une seule dépense",
+    "category": "Catégorie",
+    "parentsOnly": "Seuls les parents peuvent ajouter des dépenses au budget.",
+    "noTotal": "Saisissez le total pour l'ajouter au budget."
+  },
+  "shopping": {
+    "title": "Liste de courses",
+    "hint": "Cochez ce que ces courses ont acheté.",
+    "none": "Rien sur la liste de courses ne correspond à ce ticket.",
+    "matchedTo": "Sur le ticket : {{name}}"
+  },
+  "pantry": {
+    "title": "Au garde-manger",
+    "hint": "Décochez ce qui n'a pas sa place au garde-manger. Les dates limites sont estimées : ajustez-les si besoin.",
+    "selected": "{{count}} sur {{total}} sélectionnés",
+    "include": "Mettre {{name}} au garde-manger",
+    "name": "Nom",
+    "quantity": "Qté",
+    "useBy": "À consommer avant",
+    "household": "Maison"
+  },
+  "actions": {
+    "apply": "Appliquer le ticket",
+    "applying": "Application…",
+    "retry": "Essayer une autre photo"
+  },
+  "done": {
+    "title": "Ticket appliqué",
+    "pantry_one": "{{count}} produit rangé",
+    "pantry_other": "{{count}} produits rangés",
+    "shopping_one": "{{count}} article coché",
+    "shopping_other": "{{count}} articles cochés",
+    "budget": "{{amount}} ajoutés au budget"
+  },
+  "errors": {
+    "notConfigured": "La lecture des tickets demande une clé API Gemini : définissez GEMINI_API_KEY sur le serveur, ou choisissez Gemini dans Paramètres, Assistant IA.",
+    "unsupported": "Ce fichier n'est ni une photo de ticket (JPEG, PNG, WebP, HEIC) ni un PDF.",
+    "tooLarge": "Ce fichier est trop volumineux. Essayez une photo de moins de 15 Mo.",
+    "failed": "Le ticket n'a pas pu être lu. Essayez une photo plus nette, bien à plat et bien éclairée.",
+    "unauthorized": "Gemini a refusé la clé API. Vérifiez GEMINI_API_KEY sur le serveur.",
+    "model": "Le modèle Gemini est introuvable. Vérifiez GEMINI_RECEIPT_MODEL sur le serveur.",
+    "apply": "Le ticket n'a pas pu être appliqué. Rien n'a été modifié.",
+    "parentsOnly": "Seuls les parents peuvent ajouter des dépenses au budget."
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "scan": {
+    "button": "Escaneja el tiquet",
+    "upload": "Puja un tiquet",
+    "title": "Escaneja un tiquet de compra"
+  },
+  "reading": {
+    "title": "Llegint el teu tiquet",
+    "body": "La Circe desxifra cada línia: els productes, els preus i el total. Triga uns segons."
+  },
+  "review": {
+    "title": "Revisa el tiquet",
+    "description": "Comprova el que ha llegit la Circe i aplica-ho d'un sol cop al rebost, a la llista de la compra i al pressupost.",
+    "store": "Botiga",
+    "storePlaceholder": "P. ex. Woolworths Carindale",
+    "date": "Data",
+    "dateGuessed": "No s'ha pogut llegir la data, així que es fa servir la d'avui",
+    "total": "Total",
+    "linesCount_one": "{{count}} producte llegit",
+    "linesCount_other": "{{count}} productes llegits"
+  },
+  "budget": {
+    "title": "Pressupost",
+    "toggle": "Afegeix aquest tiquet al pressupost",
+    "amount": "{{amount}} com una sola despesa",
+    "category": "Categoria",
+    "parentsOnly": "Només els pares poden afegir despeses al pressupost.",
+    "noTotal": "Introdueix el total per afegir-lo al pressupost."
+  },
+  "shopping": {
+    "title": "Llista de la compra",
+    "hint": "Marca el que s'ha comprat en aquesta compra.",
+    "none": "Res de la llista de la compra coincideix amb aquest tiquet.",
+    "matchedTo": "Al tiquet com a {{name}}"
+  },
+  "pantry": {
+    "title": "Al rebost",
+    "hint": "Desmarca el que no hagi d'anar al rebost. Les dates de consum són estimacions: ajusta-les si cal.",
+    "selected": "{{count}} de {{total}} seleccionats",
+    "include": "Posa {{name}} al rebost",
+    "name": "Nom",
+    "quantity": "Quant.",
+    "useBy": "Consumir abans de",
+    "household": "Llar"
+  },
+  "actions": {
+    "apply": "Aplica el tiquet",
+    "applying": "Aplicant…",
+    "retry": "Prova una altra foto"
+  },
+  "done": {
+    "title": "Tiquet aplicat",
+    "pantry_one": "{{count}} producte desat",
+    "pantry_other": "{{count}} productes desats",
+    "shopping_one": "{{count}} article marcat",
+    "shopping_other": "{{count}} articles marcats",
+    "budget": "{{amount}} afegits al pressupost"
+  },
+  "errors": {
+    "notConfigured": "Per llegir tiquets cal una clau API de Gemini: defineix GEMINI_API_KEY al servidor o tria Gemini a Configuració, Assistent d'IA.",
+    "unsupported": "Aquest fitxer no és una foto de tiquet (JPEG, PNG, WebP, HEIC) ni un PDF.",
+    "tooLarge": "Aquest fitxer és massa gran. Prova una foto de menys de 15 MB.",
+    "failed": "No s'ha pogut llegir el tiquet. Prova una foto més nítida, plana i amb bona llum.",
+    "unauthorized": "Gemini ha rebutjat la clau API. Revisa GEMINI_API_KEY al servidor.",
+    "model": "No s'ha trobat el model de Gemini. Revisa GEMINI_RECEIPT_MODEL al servidor.",
+    "apply": "No s'ha pogut aplicar el tiquet. No s'ha canviat res.",
+    "parentsOnly": "Només els pares poden afegir despeses al pressupost."
+  }
+}

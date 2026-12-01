@@ -1,0 +1,42 @@
+{
+  "title": "Smart Nachkaufen",
+  "subtitle": "Aus Ihren Einkäufen gelernt",
+  "cadence_one": "Meist jeden Tag gekauft",
+  "cadence_other": "Meist alle {{count}} Tage gekauft",
+  "due": {
+    "overdue_one": "{{count}} Tag überfällig",
+    "overdue_other": "{{count}} Tage überfällig",
+    "today": "heute fällig",
+    "soon_one": "fällig in {{count}} Tag",
+    "soon_other": "fällig in {{count}} Tagen"
+  },
+  "actions": {
+    "add": "Zur Einkaufsliste",
+    "added": "{{name}} zur Einkaufsliste hinzugefügt",
+    "snooze": "7 Tage aussetzen",
+    "snoozed": "{{name}} für 7 Tage ausgesetzt",
+    "dismiss": "Bis zum nächsten Kauf ausblenden",
+    "dismissed": "{{name}} bis zum nächsten Kauf ausgeblendet"
+  },
+  "empty": {
+    "title": "Circe lernt Ihren Rhythmus",
+    "body": "Jeder Einkauf wird gemerkt: ein gescannter Kassenbon, ein abgehakter Artikel, ein Produkt im Vorrat. Sobald ein Produkt zweimal gekauft wurde, berechnet Circe, wie oft Sie es kaufen, und sagt Ihnen, wann es wieder fällig ist.",
+    "tracking_one": "Bisher wird {{count}} Produkt beobachtet.",
+    "tracking_other": "Bisher werden {{count}} Produkte beobachtet.",
+    "nothingDue": "In den nächsten {{days}} Tagen ist nichts fällig.",
+    "learned_one": "{{count}} Rhythmus gelernt.",
+    "learned_other": "{{count}} Rhythmen gelernt."
+  },
+  "errors": {
+    "load": "Smart Nachkaufen konnte nicht geladen werden.",
+    "action": "Das hat nicht geklappt. Bitte erneut versuchen."
+  },
+  "kiosk": {
+    "title": "Nachkaufen fällig",
+    "overdue": "überfällig",
+    "today": "heute",
+    "soon_one": "in {{count}} Tag",
+    "soon_other": "in {{count}} Tagen",
+    "more": "+{{count}} weitere"
+  }
+}

@@ -17,9 +17,36 @@ import {
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
+/** A file sent to Gemini next to the prompt (a receipt photo or PDF), inline as base64. */
+export interface GeminiInlineFile {
+    mimeType: string;
+    data: Buffer;
+}
+
 export async function geminiComplete(
     settings: AiSettings,
     request: AiCompletionRequest
+): Promise<{ data: Record<string, unknown>; usage: TokenUsage | null }> {
+    return geminiGenerate(settings, request, []);
+}
+
+/**
+ * The same structured completion with files attached (Circe: receipt OCR).
+ * Gemini reads images (JPEG, PNG, WebP, HEIC/HEIF) and PDFs natively; the
+ * files go first, then the instruction, as Google recommends.
+ */
+export async function geminiCompleteWithFiles(
+    settings: AiSettings,
+    request: AiCompletionRequest,
+    files: readonly GeminiInlineFile[]
+): Promise<{ data: Record<string, unknown>; usage: TokenUsage | null }> {
+    return geminiGenerate(settings, request, files);
+}
+
+async function geminiGenerate(
+    settings: AiSettings,
+    request: AiCompletionRequest,
+    files: readonly GeminiInlineFile[]
 ): Promise<{ data: Record<string, unknown>; usage: TokenUsage | null }> {
     if (!settings.api_key) {
         throw new AiError('AI_UNAUTHORIZED', 'Clé API Google Gemini manquante');
@@ -31,6 +58,9 @@ export async function geminiComplete(
     }
 
     const url = `${GEMINI_API_BASE}/models/${encodeURIComponent(model)}:generateContent`;
+    const fileParts = files.map((file) => ({
+        inline_data: { mime_type: file.mimeType, data: file.data.toString('base64') },
+    }));
 
     const response = await aiFetch(url, {
         method: 'POST',
@@ -40,7 +70,7 @@ export async function geminiComplete(
         },
         body: JSON.stringify({
             system_instruction: { parts: [{ text: request.system }] },
-            contents: [{ role: 'user', parts: [{ text: request.user }] }],
+            contents: [{ role: 'user', parts: [...fileParts, { text: request.user }] }],
             generationConfig: {
                 responseMimeType: 'application/json',
                 responseJsonSchema: request.jsonSchema,

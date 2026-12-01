@@ -1,0 +1,69 @@
+{
+  "scan": {
+    "button": "Escanear nota",
+    "upload": "Enviar nota",
+    "title": "Escanear uma nota de compra"
+  },
+  "reading": {
+    "title": "Lendo sua nota",
+    "body": "A Circe está decifrando cada linha: os produtos, os preços e o total. Isso leva alguns segundos."
+  },
+  "review": {
+    "title": "Revise a nota",
+    "description": "Confira o que a Circe leu e aplique tudo de uma vez à despensa, à lista de compras e ao orçamento.",
+    "store": "Loja",
+    "storePlaceholder": "Ex.: Woolworths Carindale",
+    "date": "Data",
+    "dateGuessed": "Nenhuma data pôde ser lida, então a de hoje é usada",
+    "total": "Total",
+    "linesCount_one": "{{count}} produto lido",
+    "linesCount_other": "{{count}} produtos lidos"
+  },
+  "budget": {
+    "title": "Orçamento",
+    "toggle": "Adicionar esta nota ao orçamento",
+    "amount": "{{amount}} como uma única despesa",
+    "category": "Categoria",
+    "parentsOnly": "Só os pais podem adicionar despesas ao orçamento.",
+    "noTotal": "Informe o total para adicioná-lo ao orçamento."
+  },
+  "shopping": {
+    "title": "Lista de compras",
+    "hint": "Marque o que foi comprado nesta compra.",
+    "none": "Nada na lista de compras corresponde a esta nota.",
+    "matchedTo": "Na nota como {{name}}"
+  },
+  "pantry": {
+    "title": "Para a despensa",
+    "hint": "Desmarque o que não deve ir para a despensa. As datas de validade são estimativas: ajuste-as se precisar.",
+    "selected": "{{count}} de {{total}} selecionados",
+    "include": "Colocar {{name}} na despensa",
+    "name": "Nome",
+    "quantity": "Qtd.",
+    "useBy": "Consumir até",
+    "household": "Casa"
+  },
+  "actions": {
+    "apply": "Aplicar nota",
+    "applying": "Aplicando…",
+    "retry": "Tentar outra foto"
+  },
+  "done": {
+    "title": "Nota aplicada",
+    "pantry_one": "{{count}} produto guardado",
+    "pantry_other": "{{count}} produtos guardados",
+    "shopping_one": "{{count}} item marcado",
+    "shopping_other": "{{count}} itens marcados",
+    "budget": "{{amount}} adicionados ao orçamento"
+  },
+  "errors": {
+    "notConfigured": "Ler notas exige uma chave de API do Gemini: defina GEMINI_API_KEY no servidor ou escolha o Gemini em Configurações, Assistente de IA.",
+    "unsupported": "Este arquivo não é uma foto de nota (JPEG, PNG, WebP, HEIC) nem um PDF.",
+    "tooLarge": "Este arquivo é grande demais. Tente uma foto com menos de 15 MB.",
+    "failed": "Não foi possível ler a nota. Tente uma foto mais nítida, plana e com boa luz.",
+    "unauthorized": "O Gemini recusou a chave de API. Verifique GEMINI_API_KEY no servidor.",
+    "model": "O modelo do Gemini não foi encontrado. Verifique GEMINI_RECEIPT_MODEL no servidor.",
+    "apply": "Não foi possível aplicar a nota. Nada foi alterado.",
+    "parentsOnly": "Só os pais podem adicionar despesas ao orçamento."
+  }
+}
