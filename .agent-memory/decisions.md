@@ -54,6 +54,10 @@
 - **Decision:** Wire types shared by server and client live in `shared/src/types.ts` and are imported with `import type` only (erased at build), so no runtime dependency on the shared package is added.
 - **Why:** Dave asked for a 3-in-1 receipt sync and pattern-based restock learning that extend the existing modules, keep the Gemini key server-side, and avoid extra AI calls for restock.
 
+## 2026-11-30 — Mythic section emblems (game-icons.net)
+- **Decision:** Section icons (More grid, home cards, Kiosk headings) are mythic silhouettes from game-icons.net (cauldron, crystal ball, astrolabe, amphora, quill…) in a hearth-gold gradient with a glow. Only the chosen icons' path data is vendored (`client/src/design/emblemPaths.ts`), no icon-library dependency; credited in `README.md` (CC BY 3.0). Navigation and utility icons stay Lucide.
+- **Why:** Dave asked for a new icon pack for the section tiles "with a touch of magic". Filled silhouettes in gold match the icon's laurel and glow; line icons remain clearer at small sizes.
+
 ## 2026-12-02 — Circe Receipt Scanner: staged review, explicit responseSchema, Zod, all-or-nothing commit
 - **Decision:** The Receipt Scanner (Pantry & Budget Stager) supersedes the first receipt review sheet instead of living beside it: one entry point on the Pantry page, the same Gemini key/model, file sniffing, name matching and Smart Restock history. The old `/api/pantry/receipts/scan|apply` stay only until the phones run the new bundle.
 - **Decision:** Gemini is asked with `responseMimeType: "application/json"` and an explicit OpenAPI-subset `responseSchema`; field guidance lives in the schema's descriptions and the prompt holds only reading rules, so the two never drift. The raw text comes back (`geminiGenerateText`) so a cut-off answer keeps its complete rows.
@@ -61,7 +65,3 @@
 - **Decision:** Nothing is written while reading. Each pantry row is the family's choice of "add to an existing item" (fuzzy, case-insensitive match; units converted, never a weight onto a count) or "new item", defaulting to the FIFO rule of the first flow. The commit locks the target rows and writes pantry, shopping ticks, one grocery expense and the history in one transaction; any row that cannot be applied fails the whole commit with every conflicting row listed.
 - **Decision:** The rows are reconciled with the total (discounts as negative rows; tolerance 1 %, at least 5 c) and rows that would explain a gap are pointed out, so a misread line is caught before it reaches the Budget.
 - **Why:** Dave asked for a staged, editable receipt import that never auto-writes, with per-row increment-or-create, low-confidence flags, total reconciliation, a Budget toggle and one atomic commit, kept in new files with minimal wiring.
-
-## 2026-11-30 — Mythic section emblems (game-icons.net)
-- **Decision:** Section icons (More grid, home cards, Kiosk headings) are mythic silhouettes from game-icons.net (cauldron, crystal ball, astrolabe, amphora, quill…) in a hearth-gold gradient with a glow. Only the chosen icons' path data is vendored (`client/src/design/emblemPaths.ts`), no icon-library dependency; credited in `README.md` (CC BY 3.0). Navigation and utility icons stay Lucide.
-- **Why:** Dave asked for a new icon pack for the section tiles "with a touch of magic". Filled silhouettes in gold match the icon's laurel and glow; line icons remain clearer at small sizes.
