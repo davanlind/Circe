@@ -37,7 +37,7 @@ export const RECEIPT_CATEGORIES: readonly ReceiptItemCategory[] = [
 ];
 
 /** Shelf life when the model gives none, by category (days from purchase). */
-const DEFAULT_SHELF_LIFE: Partial<Record<ReceiptItemCategory, number>> = {
+export const DEFAULT_SHELF_LIFE: Partial<Record<ReceiptItemCategory, number>> = {
     produce: 7,
     meat_seafood: 3,
     dairy_eggs: 10,
@@ -51,7 +51,7 @@ const DEFAULT_SHELF_LIFE: Partial<Record<ReceiptItemCategory, number>> = {
     pet: 180,
 };
 
-const DEFAULT_LOCATION: Record<ReceiptItemCategory, ReceiptStorageLocation> = {
+export const DEFAULT_LOCATION: Record<ReceiptItemCategory, ReceiptStorageLocation> = {
     produce: 'fridge',
     meat_seafood: 'fridge',
     dairy_eggs: 'fridge',

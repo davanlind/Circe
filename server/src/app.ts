@@ -8,6 +8,7 @@ import userSettingsRoutes from './routes/userSettings';
 import shoppingRoutes from './routes/shopping';
 import pantryRoutes from './routes/pantry';
 import pantryReceiptsRoutes from './routes/pantryReceipts';
+import receiptScannerRoutes from './routes/receiptScanner';
 import restockRoutes from './routes/restock';
 import tasksRoutes from './routes/tasks';
 import appointmentsRoutes from './routes/appointments';
@@ -237,6 +238,8 @@ app.use('/api/auth', userSettingsRoutes);
 app.use('/api/shopping', shoppingRoutes);
 // Circe: receipt OCR (3-in-1 pantry, shopping and budget sync) and Smart Restock.
 app.use('/api/pantry/receipts', pantryReceiptsRoutes);
+// Circe Receipt Scanner: Gemini reads, the family stages and edits, one commit.
+app.use('/api/pantry/receipt-scanner', receiptScannerRoutes);
 app.use('/api/pantry/restock-suggestions', restockRoutes);
 app.use('/api/pantry', pantryRoutes);
 app.use('/api/tasks', tasksRoutes);

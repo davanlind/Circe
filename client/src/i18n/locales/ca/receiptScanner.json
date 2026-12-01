@@ -1,0 +1,143 @@
+{
+  "entry": {
+    "scan": "Escanejar tiquet",
+    "upload": "Pujar tiquet"
+  },
+  "sheet": {
+    "title": "Escàner de tiquets",
+    "reviewTitle": "Prepara el tiquet",
+    "reviewDescription": "Encara no s'ha desat res. Revisa el que ha llegit Circe, tria què va al rebost i confirma."
+  },
+  "reading": {
+    "preparing": "Preparant la foto",
+    "title": "Llegint el tiquet",
+    "body": "Circe desxifra cada línia: els productes, els preus i el total.",
+    "slow": "Els tiquets llargs triguen una mica més. Encara llegint…",
+    "pdf": "Tiquet en PDF"
+  },
+  "receipt": {
+    "merchant": "Botiga",
+    "merchantPlaceholder": "P. ex. Woolworths Carindale",
+    "date": "Data",
+    "total": "Total",
+    "rows_one": "{{count}} línia llegida",
+    "rows_other": "{{count}} línies llegides",
+    "toCheck_one": "{{count}} per revisar",
+    "toCheck_other": "{{count}} per revisar",
+    "onlyToCheck": "Només les línies per revisar",
+    "readBy": "Llegit per {{model}}"
+  },
+  "warnings": {
+    "date_unreadable": "No s'ha pogut llegir la data, així que s'usa la d'avui.",
+    "response_repaired": "La lectura s'ha tallat: comprova que hi siguin les últimes línies.",
+    "items_dropped": "Algunes línies il·legibles s'han deixat fora.",
+    "items_truncated": "Només s'han conservat les primeres 200 línies.",
+    "currency_assumed": "La moneda impresa no era clara, així que s'usa la de la llar.",
+    "total_unreadable": "No s'ha pogut llegir el total."
+  },
+  "reconcile": {
+    "balanced": "Les línies sumen el total: {{lines}} de {{total}}.",
+    "mismatch": "Les línies sumen {{lines}}, però el tiquet diu {{total}}: {{difference}} de diferència. Revisa les línies marcades.",
+    "incomplete": "Algunes línies no tenen preu: les altres sumen {{lines}} de {{total}}.",
+    "noTotal": "No s'ha llegit el total: les línies sumen {{lines}}. Escriu el total per registrar la despesa.",
+    "suspect": "Podria explicar la diferència"
+  },
+  "row": {
+    "include": "Posar {{name}} al rebost",
+    "name": "Nom",
+    "quantity": "Quant.",
+    "unit": "Unitat",
+    "location": "On es guarda",
+    "expiry": "Consumir abans de",
+    "category": "Categoria",
+    "printed": "Imprès com a {{raw}}",
+    "lowConfidence": "Revisa-ho",
+    "mediumConfidence": "Dubtós",
+    "imperial": "Uns {{amount}}",
+    "invalidQuantity": "Escriu una quantitat més gran que 0."
+  },
+  "units": {
+    "each": "unitat",
+    "g": "g",
+    "kg": "kg",
+    "ml": "ml",
+    "L": "L"
+  },
+  "flags": {
+    "line_math": "Quantitat × preu no dona el total de la línia",
+    "price_missing": "No s'ha pogut llegir el preu",
+    "price_computed": "Total de la línia calculat amb el preu unitari",
+    "name_from_raw": "Sense nom net: s'usa el text imprès",
+    "quantity_assumed": "No s'ha llegit la quantitat: se suposa 1",
+    "category_assumed": "Categoria estimada",
+    "shelf_life_assumed": "Data habitual per a aquest tipus de producte"
+  },
+  "match": {
+    "choose": "Quin article del rebost",
+    "increment": "Afegir a {{name}}",
+    "create": "Article nou",
+    "current": "{{quantity}} a casa",
+    "after": "Al rebost: {{from}} → {{to}}",
+    "unitMismatch": "L'article del rebost es compta en una altra unitat ({{unit}}), així que s'afegeix com a article nou.",
+    "none": "Nou al rebost"
+  },
+  "categories": {
+    "produce": "Fruita i verdura",
+    "meat_seafood": "Carn i peix",
+    "dairy_eggs": "Làctics i ous",
+    "bakery": "Fleca",
+    "deli": "Xarcuteria",
+    "frozen": "Congelats",
+    "pantry_staple": "Rebost bàsic",
+    "snacks": "Aperitius",
+    "drinks": "Begudes",
+    "household": "Llar",
+    "personal_care": "Higiene personal",
+    "baby": "Nadó",
+    "pet": "Mascotes",
+    "other": "Altres"
+  },
+  "groups": {
+    "pantry": "Al rebost",
+    "pantryHint": "Desmarca el que no va al rebost. Les dates són estimacions: ajusta-les si cal.",
+    "selected": "{{count}} de {{total}} seleccionats",
+    "other": "No és per al rebost",
+    "otherHint": "Bosses, neteja, càrrecs i descomptes. Marca'n un per posar-lo igualment al rebost.",
+    "shopping": "Llista de la compra",
+    "shoppingHint": "Marca el que s'ha comprat en aquesta compra.",
+    "matchedTo": "Al tiquet com a {{name}}"
+  },
+  "expense": {
+    "title": "Pressupost",
+    "toggle": "Registrar també el total del tiquet com una despesa d'alimentació",
+    "category": "Categoria",
+    "parentsOnly": "Només els pares poden afegir despeses al pressupost.",
+    "noAmount": "Escriu el total per registrar la despesa."
+  },
+  "commit": {
+    "button": "Confirmar i desar",
+    "working": "Desant…",
+    "summary": "{{created}} nous · {{incremented}} reposats",
+    "fixRows_one": "{{count}} línia necessita nom, quantitat o una unitat compatible",
+    "fixRows_other": "{{count}} línies necessiten nom, quantitat o una unitat compatible",
+    "done": "Tiquet desat",
+    "created_one": "{{count}} nou al rebost",
+    "created_other": "{{count}} nous al rebost",
+    "incremented_one": "{{count}} reposat",
+    "incremented_other": "{{count}} reposats",
+    "shopping_one": "{{count}} marcat a la llista",
+    "shopping_other": "{{count}} marcats a la llista",
+    "expense": "{{amount}} registrat al pressupost",
+    "conflictTitle": "No s'ha desat res",
+    "conflictBody": "El rebost ha canviat mentrestant: les línies marcades ara són articles nous. Revisa-les i torna a confirmar.",
+    "failed": "No s'ha pogut desar el tiquet. No s'ha canviat res."
+  },
+  "conflicts": {
+    "pantry_item_missing": "L'article del rebost ja no hi és, així que ara és un article nou.",
+    "unit_mismatch": "La seva unitat ja no coincideix amb la de l'article del rebost, així que ara és un article nou."
+  },
+  "errors": {
+    "noItems": "No s'ha pogut llegir cap producte en aquest tiquet. Prova una foto més nítida, plana i amb bona llum.",
+    "rateLimited": "Massa tiquets en poc temps. Torna-ho a provar d'aquí a uns minuts."
+  }
+}

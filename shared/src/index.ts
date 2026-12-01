@@ -1,4 +1,5 @@
 export * from './constants';
 export * from './types';
+export * from './receiptScanner';
 export * from './flights';
 export * from './household';

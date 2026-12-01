@@ -1,0 +1,92 @@
+/* Circe Receipt Scanner. The sheet is the glass layer (.glass-sheet); what is
+   inside it is plain, so there is never glass on glass. The receipt being read
+   sits in a hearth-lit frame with a slow band of gold light passing over it,
+   like a page read by lamplight. */
+
+.receipt-scan-frame {
+  position: relative;
+  overflow: hidden;
+  width: min(11rem, 46vw);
+  aspect-ratio: 3 / 4;
+  border-radius: 14px;
+  border: 1px solid rgb(var(--hearth-glow) / 0.5);
+  background: rgb(var(--surface-2-rgb));
+  box-shadow:
+    0 0 0 1px rgb(var(--hearth-glow) / 0.12),
+    0 10px 36px -8px rgb(var(--hearth-glow) / 0.45);
+}
+
+.receipt-scan-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  opacity: 0.9;
+}
+
+.receipt-scan-sweep {
+  position: absolute;
+  inset-inline: 0;
+  top: -35%;
+  height: 35%;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgb(var(--hearth-glow) / 0) 0%,
+    rgb(var(--hearth-glow) / 0.38) 55%,
+    rgb(var(--hearth-glow) / 0.65) 60%,
+    rgb(var(--hearth-glow) / 0) 100%
+  );
+  mix-blend-mode: screen;
+  animation: receipt-scan-sweep 2.6s ease-in-out infinite;
+}
+
+:root:not(.dark) .receipt-scan-sweep {
+  mix-blend-mode: multiply;
+  opacity: 0.6;
+}
+
+@keyframes receipt-scan-sweep {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(390%); }
+}
+
+/* A row Circe is unsure of: a warm amber edge, lit softly from within. */
+.receipt-row-check {
+  border-color: rgb(var(--warning) / 0.55) !important;
+  box-shadow: inset 0 0 0 1px rgb(var(--warning) / 0.25), 0 0 18px -6px rgb(var(--warning) / 0.55);
+}
+
+/* The rows add up: the total glows hearth-gold. */
+.receipt-balanced-mark {
+  color: rgb(var(--hearth-glow));
+  filter: drop-shadow(0 0 6px rgb(var(--hearth-glow) / 0.55));
+}
+
+:root:not(.dark) .receipt-balanced-mark {
+  color: rgb(var(--hearth));
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .receipt-scan-sweep {
+    animation: none;
+    top: 32%;
+  }
+}
+
+/* Galaxy Tab A and "Reduce transparency": no glows, no blending. */
+:root[data-transparency='reduced'] .receipt-scan-frame,
+:root[data-transparency='reduced'] .receipt-row-check {
+  box-shadow: none;
+}
+
+:root[data-transparency='reduced'] .receipt-scan-sweep {
+  mix-blend-mode: normal;
+  opacity: 0.5;
+}
+
+:root[data-transparency='reduced'] .receipt-balanced-mark {
+  filter: none;
+}

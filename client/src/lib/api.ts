@@ -12,7 +12,7 @@ export class ApiError extends Error {
      * `message` is the server's error code or text; `detail`, when the server
      * sends both, is the longer explanation that goes with the code.
      */
-    constructor(message: string, readonly status: number, readonly detail?: string) {
+    constructor(message: string, readonly status: number, readonly detail?: string, readonly body?: unknown) {
         super(message);
     }
 }
@@ -84,7 +84,7 @@ class ApiClient {
 
             const fallbackMessage = `HTTP ${response.status}`;
             const detail = data?.error && typeof data?.message === 'string' && data.message !== data.error ? data.message : undefined;
-            throw new ApiError(data?.error || data?.message || fallbackMessage, response.status, detail);
+            throw new ApiError(data?.error || data?.message || fallbackMessage, response.status, detail, data);
         }
 
         return data as T;
@@ -147,7 +147,7 @@ class ApiClient {
                 window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT, { detail: data?.error || 'Unauthorized' }));
             }
             const detail = data?.error && typeof data?.message === 'string' && data.message !== data.error ? data.message : undefined;
-            throw new ApiError(data?.error || data?.message || `HTTP ${response.status}`, response.status, detail);
+            throw new ApiError(data?.error || data?.message || `HTTP ${response.status}`, response.status, detail, data);
         }
         return data as T;
     }

@@ -48,6 +48,63 @@ async function geminiGenerate(
     request: AiCompletionRequest,
     files: readonly GeminiInlineFile[]
 ): Promise<{ data: Record<string, unknown>; usage: TokenUsage | null }> {
+    const { text, usage } = await geminiRequest(
+        settings,
+        request.system,
+        request.user,
+        { responseMimeType: 'application/json', responseJsonSchema: request.jsonSchema },
+        files,
+        request.timeoutMs,
+    );
+    // Structured output already guarantees valid JSON, but stay defensive anyway.
+    return { data: extractJson(text), usage };
+}
+
+/** Circe: a structured request in Gemini's OpenAPI schema dialect (generationConfig.responseSchema). */
+export interface GeminiSchemaRequest {
+    system: string;
+    user: string;
+    /** OpenAPI-subset schema: type OBJECT/ARRAY/STRING/NUMBER/INTEGER/BOOLEAN, nullable, enum, required. */
+    responseSchema: Record<string, unknown>;
+    timeoutMs?: number;
+}
+
+export interface GeminiTextResult {
+    /** The model's answer as sent: JSON text, which the caller parses and checks. */
+    text: string;
+    /** STOP, MAX_TOKENS, SAFETY...; null when Google gave none. */
+    finishReason: string | null;
+    usage: TokenUsage | null;
+}
+
+/**
+ * Circe (Receipt Scanner): the same call with `responseMimeType:
+ * "application/json"` and an explicit `responseSchema`, returning the raw
+ * text so the caller can repair a cut-off answer instead of losing it.
+ */
+export async function geminiGenerateText(
+    settings: AiSettings,
+    request: GeminiSchemaRequest,
+    files: readonly GeminiInlineFile[] = []
+): Promise<GeminiTextResult> {
+    return geminiRequest(
+        settings,
+        request.system,
+        request.user,
+        { responseMimeType: 'application/json', responseSchema: request.responseSchema },
+        files,
+        request.timeoutMs,
+    );
+}
+
+async function geminiRequest(
+    settings: AiSettings,
+    system: string,
+    user: string,
+    generationConfig: Record<string, unknown>,
+    files: readonly GeminiInlineFile[],
+    timeoutMs: number | undefined
+): Promise<GeminiTextResult> {
     if (!settings.api_key) {
         throw new AiError('AI_UNAUTHORIZED', 'Clé API Google Gemini manquante');
     }
@@ -69,14 +126,11 @@ async function geminiGenerate(
             'x-goog-api-key': settings.api_key,
         },
         body: JSON.stringify({
-            system_instruction: { parts: [{ text: request.system }] },
-            contents: [{ role: 'user', parts: [...fileParts, { text: request.user }] }],
-            generationConfig: {
-                responseMimeType: 'application/json',
-                responseJsonSchema: request.jsonSchema,
-            },
+            system_instruction: { parts: [{ text: system }] },
+            contents: [{ role: 'user', parts: [...fileParts, { text: user }] }],
+            generationConfig,
         }),
-    }, request.timeoutMs);
+    }, timeoutMs);
 
     if (!response.ok) {
         const { message, status, reason } = await readError(response);
@@ -106,7 +160,7 @@ async function geminiGenerate(
     }
 
     const body = (await response.json().catch(() => null)) as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> }; finishReason?: string }>;
         usageMetadata?: {
             promptTokenCount?: number;
             candidatesTokenCount?: number;
@@ -124,9 +178,6 @@ async function geminiGenerate(
         throw new AiError('AI_INVALID_RESPONSE', 'Réponse Google Gemini vide');
     }
 
-    // Structured output already guarantees valid JSON, but stay defensive anyway.
-    const result = extractJson(content);
-
     const usage = body?.usageMetadata
         ? {
               prompt_tokens: body.usageMetadata.promptTokenCount ?? 0,
@@ -135,7 +186,8 @@ async function geminiGenerate(
           }
         : null;
 
-    return { data: result, usage };
+    const finishReason = body?.candidates?.[0]?.finishReason;
+    return { text: content, finishReason: typeof finishReason === 'string' ? finishReason : null, usage };
 }
 
 /**

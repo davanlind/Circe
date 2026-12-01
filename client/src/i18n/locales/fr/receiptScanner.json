@@ -1,0 +1,143 @@
+{
+  "entry": {
+    "scan": "Scanner un ticket",
+    "upload": "Importer un ticket"
+  },
+  "sheet": {
+    "title": "Scanner de tickets",
+    "reviewTitle": "Préparer votre ticket",
+    "reviewDescription": "Rien n'est encore enregistré. Vérifiez ce que Circe a lu, choisissez ce qui va dans le garde-manger, puis confirmez."
+  },
+  "reading": {
+    "preparing": "Préparation de la photo",
+    "title": "Lecture de votre ticket",
+    "body": "Circe déchiffre chaque ligne : les produits, leurs prix et le total.",
+    "slow": "Les longs tickets prennent un peu plus de temps. Lecture en cours…",
+    "pdf": "Ticket PDF"
+  },
+  "receipt": {
+    "merchant": "Magasin",
+    "merchantPlaceholder": "Ex. Woolworths Carindale",
+    "date": "Date",
+    "total": "Total",
+    "rows_one": "{{count}} ligne lue",
+    "rows_other": "{{count}} lignes lues",
+    "toCheck_one": "{{count}} à vérifier",
+    "toCheck_other": "{{count}} à vérifier",
+    "onlyToCheck": "Seulement les lignes à vérifier",
+    "readBy": "Lu par {{model}}"
+  },
+  "warnings": {
+    "date_unreadable": "Aucune date n'a pu être lue : la date du jour est utilisée.",
+    "response_repaired": "La lecture a été interrompue : vérifiez que les dernières lignes sont bien là.",
+    "items_dropped": "Certaines lignes illisibles ont été laissées de côté.",
+    "items_truncated": "Seules les 200 premières lignes ont été gardées.",
+    "currency_assumed": "La devise imprimée n'était pas claire : la devise du foyer est utilisée.",
+    "total_unreadable": "Aucun total n'a pu être lu."
+  },
+  "reconcile": {
+    "balanced": "Les lignes correspondent au total : {{lines}} sur {{total}}.",
+    "mismatch": "Les lignes font {{lines}}, mais le ticket indique {{total}} : {{difference}} d'écart. Vérifiez les lignes signalées.",
+    "incomplete": "Certaines lignes n'ont pas de prix : les autres font {{lines}} sur {{total}}.",
+    "noTotal": "Aucun total lu : les lignes font {{lines}}. Saisissez le total pour enregistrer la dépense.",
+    "suspect": "Pourrait expliquer l'écart"
+  },
+  "row": {
+    "include": "Mettre {{name}} dans le garde-manger",
+    "name": "Nom",
+    "quantity": "Qté",
+    "unit": "Unité",
+    "location": "Où il est rangé",
+    "expiry": "À consommer avant",
+    "category": "Catégorie",
+    "printed": "Imprimé : {{raw}}",
+    "lowConfidence": "À vérifier",
+    "mediumConfidence": "Incertain",
+    "imperial": "Environ {{amount}}",
+    "invalidQuantity": "Saisissez une quantité supérieure à 0."
+  },
+  "units": {
+    "each": "pièce",
+    "g": "g",
+    "kg": "kg",
+    "ml": "ml",
+    "L": "L"
+  },
+  "flags": {
+    "line_math": "Quantité × prix ne donne pas le total de la ligne",
+    "price_missing": "Aucun prix n'a pu être lu",
+    "price_computed": "Total de la ligne calculé à partir du prix unitaire",
+    "name_from_raw": "Pas de nom propre : le texte imprimé est utilisé",
+    "quantity_assumed": "Aucune quantité lue : 1 par défaut",
+    "category_assumed": "Catégorie devinée",
+    "shelf_life_assumed": "Date habituelle pour ce type de produit"
+  },
+  "match": {
+    "choose": "Quel article du garde-manger",
+    "increment": "Ajouter à {{name}}",
+    "create": "Nouvel article",
+    "current": "{{quantity}} à la maison",
+    "after": "Au garde-manger : {{from}} → {{to}}",
+    "unitMismatch": "L'article du garde-manger est compté dans une autre unité ({{unit}}) : il est ajouté comme nouvel article.",
+    "none": "Nouveau dans le garde-manger"
+  },
+  "categories": {
+    "produce": "Fruits et légumes",
+    "meat_seafood": "Viande et poisson",
+    "dairy_eggs": "Produits laitiers et œufs",
+    "bakery": "Boulangerie",
+    "deli": "Traiteur",
+    "frozen": "Surgelés",
+    "pantry_staple": "Épicerie",
+    "snacks": "En-cas",
+    "drinks": "Boissons",
+    "household": "Entretien",
+    "personal_care": "Hygiène",
+    "baby": "Bébé",
+    "pet": "Animaux",
+    "other": "Autre"
+  },
+  "groups": {
+    "pantry": "Dans le garde-manger",
+    "pantryHint": "Décochez ce qui n'a pas sa place au garde-manger. Les dates sont des estimations : ajustez-les si besoin.",
+    "selected": "{{count}} sur {{total}} sélectionnés",
+    "other": "Hors garde-manger",
+    "otherHint": "Sacs, entretien, frais et remises. Cochez-en un pour le mettre quand même au garde-manger.",
+    "shopping": "Liste de courses",
+    "shoppingHint": "Cochez ce que ces courses ont acheté.",
+    "matchedTo": "Sur le ticket : {{name}}"
+  },
+  "expense": {
+    "title": "Budget",
+    "toggle": "Enregistrer aussi le total du ticket comme une dépense de courses",
+    "category": "Catégorie",
+    "parentsOnly": "Seuls les parents peuvent ajouter des dépenses au budget.",
+    "noAmount": "Saisissez le total pour enregistrer la dépense."
+  },
+  "commit": {
+    "button": "Confirmer et enregistrer",
+    "working": "Enregistrement…",
+    "summary": "{{created}} nouveaux · {{incremented}} complétés",
+    "fixRows_one": "{{count}} ligne a besoin d'un nom, d'une quantité ou d'une unité compatible",
+    "fixRows_other": "{{count}} lignes ont besoin d'un nom, d'une quantité ou d'une unité compatible",
+    "done": "Ticket enregistré",
+    "created_one": "{{count}} nouveau au garde-manger",
+    "created_other": "{{count}} nouveaux au garde-manger",
+    "incremented_one": "{{count}} complété",
+    "incremented_other": "{{count}} complétés",
+    "shopping_one": "{{count}} coché sur la liste",
+    "shopping_other": "{{count}} cochés sur la liste",
+    "expense": "{{amount}} enregistré au budget",
+    "conflictTitle": "Rien n'a été enregistré",
+    "conflictBody": "Le garde-manger a changé entre-temps : les lignes signalées sont maintenant de nouveaux articles. Vérifiez-les et confirmez à nouveau.",
+    "failed": "Le ticket n'a pas pu être enregistré. Rien n'a été modifié."
+  },
+  "conflicts": {
+    "pantry_item_missing": "L'article correspondant n'est plus au garde-manger : c'est maintenant un nouvel article.",
+    "unit_mismatch": "Son unité ne correspond plus à l'article du garde-manger : c'est maintenant un nouvel article."
+  },
+  "errors": {
+    "noItems": "Aucun produit n'a pu être lu sur ce ticket. Essayez une photo plus nette, à plat et bien éclairée.",
+    "rateLimited": "Trop de tickets en peu de temps. Réessayez dans quelques minutes."
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "entry": {
+    "scan": "Scan receipt",
+    "upload": "Upload receipt"
+  },
+  "sheet": {
+    "title": "Receipt scanner",
+    "reviewTitle": "Stage your receipt",
+    "reviewDescription": "Nothing is saved yet. Check what Circe read, choose what goes into the pantry, then confirm."
+  },
+  "reading": {
+    "preparing": "Preparing the photo",
+    "title": "Reading your receipt",
+    "body": "Circe is deciphering every line: the products, their prices and the total.",
+    "slow": "Long receipts take a little longer. Still reading…",
+    "pdf": "PDF receipt"
+  },
+  "receipt": {
+    "merchant": "Store",
+    "merchantPlaceholder": "E.g. Woolworths Carindale",
+    "date": "Date",
+    "total": "Total",
+    "rows_one": "{{count}} row read",
+    "rows_other": "{{count}} rows read",
+    "toCheck_one": "{{count}} to check",
+    "toCheck_other": "{{count}} to check",
+    "onlyToCheck": "Only rows to check",
+    "readBy": "Read by {{model}}"
+  },
+  "warnings": {
+    "date_unreadable": "No date could be read, so today is used.",
+    "response_repaired": "The reading was cut short: check that the last rows are all there.",
+    "items_dropped": "Some lines could not be read and were left out.",
+    "items_truncated": "Only the first 200 rows were kept.",
+    "currency_assumed": "The currency printed was unclear, so the household currency is used.",
+    "total_unreadable": "No total could be read."
+  },
+  "reconcile": {
+    "balanced": "The rows add up to the total: {{lines}} of {{total}}.",
+    "mismatch": "The rows add up to {{lines}}, but the receipt says {{total}}: {{difference}} apart. Check the highlighted rows.",
+    "incomplete": "Some rows have no price: the others add up to {{lines}} of {{total}}.",
+    "noTotal": "No total was read: the rows add up to {{lines}}. Enter the total to log the expense.",
+    "suspect": "May explain the difference"
+  },
+  "row": {
+    "include": "Put {{name}} in the pantry",
+    "name": "Name",
+    "quantity": "Qty",
+    "unit": "Unit",
+    "location": "Where it is kept",
+    "expiry": "Use by",
+    "category": "Category",
+    "printed": "Printed as {{raw}}",
+    "lowConfidence": "Check this",
+    "mediumConfidence": "Unsure",
+    "imperial": "About {{amount}}",
+    "invalidQuantity": "Enter a quantity above 0."
+  },
+  "units": {
+    "each": "each",
+    "g": "g",
+    "kg": "kg",
+    "ml": "ml",
+    "L": "L"
+  },
+  "flags": {
+    "line_math": "Quantity × price does not give the line total",
+    "price_missing": "No price could be read",
+    "price_computed": "Line total worked out from the unit price",
+    "name_from_raw": "No clean name: the printed text is used",
+    "quantity_assumed": "No quantity read: 1 assumed",
+    "category_assumed": "Category guessed",
+    "shelf_life_assumed": "Usual use-by for this kind of product"
+  },
+  "match": {
+    "choose": "Which pantry item",
+    "increment": "Add to {{name}}",
+    "create": "New item",
+    "current": "{{quantity}} at home",
+    "after": "In the pantry: {{from}} → {{to}}",
+    "unitMismatch": "The pantry item is counted in a different unit ({{unit}}), so this is added as a new item.",
+    "none": "New to the pantry"
+  },
+  "categories": {
+    "produce": "Fruit and veg",
+    "meat_seafood": "Meat and seafood",
+    "dairy_eggs": "Dairy and eggs",
+    "bakery": "Bakery",
+    "deli": "Deli",
+    "frozen": "Frozen",
+    "pantry_staple": "Pantry staples",
+    "snacks": "Snacks",
+    "drinks": "Drinks",
+    "household": "Household",
+    "personal_care": "Personal care",
+    "baby": "Baby",
+    "pet": "Pet",
+    "other": "Other"
+  },
+  "groups": {
+    "pantry": "Into the pantry",
+    "pantryHint": "Untick what does not belong in the pantry. Use-by dates are estimates: adjust them as needed.",
+    "selected": "{{count}} of {{total}} selected",
+    "other": "Not for the pantry",
+    "otherHint": "Bags, cleaning, fees and discounts. Tick one to put it in the pantry anyway.",
+    "shopping": "Shopping list",
+    "shoppingHint": "Tick off what this shop bought.",
+    "matchedTo": "On the receipt as {{name}}"
+  },
+  "expense": {
+    "title": "Budget",
+    "toggle": "Also log the receipt total as one grocery expense",
+    "category": "Category",
+    "parentsOnly": "Only parents can add expenses to the budget.",
+    "noAmount": "Enter the total to log the expense."
+  },
+  "commit": {
+    "button": "Confirm & Commit",
+    "working": "Committing…",
+    "summary": "{{created}} new · {{incremented}} topped up",
+    "fixRows_one": "{{count}} row needs a name, a quantity or a matching unit",
+    "fixRows_other": "{{count}} rows need a name, a quantity or a matching unit",
+    "done": "Receipt committed",
+    "created_one": "{{count}} new in the pantry",
+    "created_other": "{{count}} new in the pantry",
+    "incremented_one": "{{count}} topped up",
+    "incremented_other": "{{count}} topped up",
+    "shopping_one": "{{count}} ticked off the list",
+    "shopping_other": "{{count}} ticked off the list",
+    "expense": "{{amount}} logged in the budget",
+    "conflictTitle": "Nothing was saved",
+    "conflictBody": "The pantry changed meanwhile: the rows marked are now new items. Check them and confirm again.",
+    "failed": "The receipt could not be committed. Nothing was saved."
+  },
+  "conflicts": {
+    "pantry_item_missing": "The pantry item it matched is gone, so this is now a new item.",
+    "unit_mismatch": "Its unit no longer matches the pantry item, so this is now a new item."
+  },
+  "errors": {
+    "noItems": "No products could be read on this receipt. Try a clearer, flatter photo in good light.",
+    "rateLimited": "Too many receipts in a short time. Try again in a few minutes."
+  }
+}

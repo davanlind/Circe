@@ -1,0 +1,137 @@
+{
+  "entry": {
+    "scan": "扫描小票",
+    "upload": "上传小票"
+  },
+  "sheet": {
+    "title": "小票扫描",
+    "reviewTitle": "整理你的小票",
+    "reviewDescription": "目前还没有保存任何内容。请检查 Circe 读到的内容，选择要放进储藏的商品，然后确认。"
+  },
+  "reading": {
+    "preparing": "正在准备照片",
+    "title": "正在读取小票",
+    "body": "Circe 正在逐行识别：商品、价格和总额。",
+    "slow": "长小票需要多一点时间，仍在读取…",
+    "pdf": "PDF 小票"
+  },
+  "receipt": {
+    "merchant": "商店",
+    "merchantPlaceholder": "例如 Woolworths Carindale",
+    "date": "日期",
+    "total": "总额",
+    "rows_other": "已读取 {{count}} 行",
+    "toCheck_other": "{{count}} 行待检查",
+    "onlyToCheck": "只看待检查的行",
+    "readBy": "由 {{model}} 读取"
+  },
+  "warnings": {
+    "date_unreadable": "无法读取日期，因此使用今天。",
+    "response_repaired": "读取被中断：请确认最后几行是否齐全。",
+    "items_dropped": "部分无法识别的行已省略。",
+    "items_truncated": "只保留了前 200 行。",
+    "currency_assumed": "小票上的货币不清楚，因此使用家庭货币。",
+    "total_unreadable": "无法读取总额。"
+  },
+  "reconcile": {
+    "balanced": "各行与总额相符：{{lines}} / {{total}}。",
+    "mismatch": "各行合计 {{lines}}，但小票显示 {{total}}，相差 {{difference}}。请检查标出的行。",
+    "incomplete": "部分行没有价格：其余各行合计 {{lines}} / {{total}}。",
+    "noTotal": "未读取到总额：各行合计 {{lines}}。输入总额即可记账。",
+    "suspect": "可能是差额的原因"
+  },
+  "row": {
+    "include": "把 {{name}} 放进储藏",
+    "name": "名称",
+    "quantity": "数量",
+    "unit": "单位",
+    "location": "存放位置",
+    "expiry": "食用期限",
+    "category": "类别",
+    "printed": "小票原文：{{raw}}",
+    "lowConfidence": "请检查",
+    "mediumConfidence": "不确定",
+    "imperial": "约 {{amount}}",
+    "invalidQuantity": "请输入大于 0 的数量。"
+  },
+  "units": {
+    "each": "个",
+    "g": "克",
+    "kg": "千克",
+    "ml": "毫升",
+    "L": "升"
+  },
+  "flags": {
+    "line_math": "数量 × 单价与该行金额不符",
+    "price_missing": "无法读取价格",
+    "price_computed": "该行金额按单价计算",
+    "name_from_raw": "没有整理后的名称：使用小票原文",
+    "quantity_assumed": "未读取到数量：默认为 1",
+    "category_assumed": "类别为推测",
+    "shelf_life_assumed": "按此类商品的常见保质期"
+  },
+  "match": {
+    "choose": "储藏中的哪一项",
+    "increment": "加到 {{name}}",
+    "create": "新物品",
+    "current": "家里有 {{quantity}}",
+    "after": "储藏中：{{from}} → {{to}}",
+    "unitMismatch": "储藏中的这一项使用不同的单位（{{unit}}），因此作为新物品添加。",
+    "none": "储藏中的新物品"
+  },
+  "categories": {
+    "produce": "果蔬",
+    "meat_seafood": "肉类海鲜",
+    "dairy_eggs": "乳制品和蛋",
+    "bakery": "烘焙",
+    "deli": "熟食",
+    "frozen": "冷冻",
+    "pantry_staple": "干货粮油",
+    "snacks": "零食",
+    "drinks": "饮料",
+    "household": "家居用品",
+    "personal_care": "个人护理",
+    "baby": "婴儿",
+    "pet": "宠物",
+    "other": "其他"
+  },
+  "groups": {
+    "pantry": "放进储藏",
+    "pantryHint": "取消勾选不属于储藏的物品。日期是估计值，可按需调整。",
+    "selected": "已选 {{count}} / {{total}}",
+    "other": "不放进储藏",
+    "otherHint": "购物袋、清洁用品、费用和折扣。勾选后仍可放进储藏。",
+    "shopping": "购物清单",
+    "shoppingHint": "勾选这次已经买到的东西。",
+    "matchedTo": "小票上为 {{name}}"
+  },
+  "expense": {
+    "title": "预算",
+    "toggle": "同时把小票总额记为一笔食品杂货支出",
+    "category": "类别",
+    "parentsOnly": "只有家长可以向预算添加支出。",
+    "noAmount": "输入总额即可记账。"
+  },
+  "commit": {
+    "button": "确认并保存",
+    "working": "正在保存…",
+    "summary": "新增 {{created}} · 补充 {{incremented}}",
+    "fixRows_other": "{{count}} 行需要名称、数量或匹配的单位",
+    "done": "小票已保存",
+    "created_other": "储藏中新增 {{count}} 项",
+    "incremented_other": "补充了 {{count}} 项",
+    "shopping_other": "清单上勾掉了 {{count}} 项",
+    "expense": "{{amount}} 已记入预算",
+    "conflictTitle": "没有保存任何内容",
+    "conflictBody": "储藏在此期间有变动：标出的行已改为新物品。请检查后再次确认。",
+    "failed": "无法保存小票，没有做任何更改。"
+  },
+  "conflicts": {
+    "pantry_item_missing": "匹配的储藏物品已不存在，因此现在作为新物品。",
+    "unit_mismatch": "单位与储藏物品不再一致，因此现在作为新物品。"
+  },
+  "errors": {
+    "noItems": "这张小票上没有读到任何商品。请在光线充足处拍一张更清晰、平整的照片。",
+    "rateLimited": "短时间内小票太多，请过几分钟再试。"
+  }
+}

@@ -1,6 +1,7 @@
 // In-browser mock backend for the static GitHub Pages demo. No network, no
 // persistence: the store is recreated on every page load. It mirrors the shape
 // of the real API responses ({ success, data }).
+import { demoReceiptScanner } from './receiptScanner';
 import { createSeed, type DemoStore } from './seed';
 import { demoFlights } from './flights';
 import type { HouseholdPreferences } from '@openfamily/shared';
@@ -882,6 +883,17 @@ async function route(method: string, path: string, q: Record<string, string>, bo
     // Circe: receipt OCR and Smart Restock, with a sample receipt (no Gemini here).
     if (seg[1] === 'pantry' && (seg[2] === 'receipts' || seg[2] === 'restock-suggestions')) {
         const answer = demoReceiptsAndRestock(method, path, body, store.shopping as Json[]);
+        if (answer !== undefined) return ok(answer);
+    }
+    // Circe Receipt Scanner: a sample receipt staged against the demo pantry.
+    if (seg[1] === 'pantry' && seg[2] === 'receipt-scanner') {
+        const answer = await demoReceiptScanner(path, body, {
+            pantry: store.pantry as Json[],
+            shopping: store.shopping as Json[],
+            createPantry: (row) => create('pantry', row),
+            updatePantry: (id, patch) => { update('pantry', id, patch); },
+            checkShopping: (id) => { update('shopping', id, { is_checked: true }); },
+        });
         if (answer !== undefined) return ok(answer);
     }
     if (seg[1] === 'pantry' && seg.length === 3) {

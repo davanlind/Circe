@@ -1,0 +1,143 @@
+{
+  "entry": {
+    "scan": "Escanear ticket",
+    "upload": "Subir ticket"
+  },
+  "sheet": {
+    "title": "Escáner de tickets",
+    "reviewTitle": "Prepara tu ticket",
+    "reviewDescription": "Todavía no se ha guardado nada. Revisa lo que leyó Circe, elige qué va a la despensa y confirma."
+  },
+  "reading": {
+    "preparing": "Preparando la foto",
+    "title": "Leyendo tu ticket",
+    "body": "Circe descifra cada línea: los productos, sus precios y el total.",
+    "slow": "Los tickets largos tardan un poco más. Sigue leyendo…",
+    "pdf": "Ticket en PDF"
+  },
+  "receipt": {
+    "merchant": "Tienda",
+    "merchantPlaceholder": "P. ej. Woolworths Carindale",
+    "date": "Fecha",
+    "total": "Total",
+    "rows_one": "{{count}} línea leída",
+    "rows_other": "{{count}} líneas leídas",
+    "toCheck_one": "{{count}} por revisar",
+    "toCheck_other": "{{count}} por revisar",
+    "onlyToCheck": "Solo líneas por revisar",
+    "readBy": "Leído por {{model}}"
+  },
+  "warnings": {
+    "date_unreadable": "No se pudo leer la fecha, así que se usa la de hoy.",
+    "response_repaired": "La lectura se cortó: comprueba que estén las últimas líneas.",
+    "items_dropped": "Algunas líneas ilegibles se dejaron fuera.",
+    "items_truncated": "Solo se conservaron las primeras 200 líneas.",
+    "currency_assumed": "La moneda impresa no estaba clara, así que se usa la del hogar.",
+    "total_unreadable": "No se pudo leer el total."
+  },
+  "reconcile": {
+    "balanced": "Las líneas suman el total: {{lines}} de {{total}}.",
+    "mismatch": "Las líneas suman {{lines}}, pero el ticket dice {{total}}: {{difference}} de diferencia. Revisa las líneas marcadas.",
+    "incomplete": "Algunas líneas no tienen precio: las demás suman {{lines}} de {{total}}.",
+    "noTotal": "No se leyó el total: las líneas suman {{lines}}. Escribe el total para registrar el gasto.",
+    "suspect": "Podría explicar la diferencia"
+  },
+  "row": {
+    "include": "Poner {{name}} en la despensa",
+    "name": "Nombre",
+    "quantity": "Cant.",
+    "unit": "Unidad",
+    "location": "Dónde se guarda",
+    "expiry": "Consumir antes de",
+    "category": "Categoría",
+    "printed": "Impreso como {{raw}}",
+    "lowConfidence": "Revisar",
+    "mediumConfidence": "Dudoso",
+    "imperial": "Unos {{amount}}",
+    "invalidQuantity": "Escribe una cantidad mayor que 0."
+  },
+  "units": {
+    "each": "unidad",
+    "g": "g",
+    "kg": "kg",
+    "ml": "ml",
+    "L": "L"
+  },
+  "flags": {
+    "line_math": "Cantidad × precio no da el total de la línea",
+    "price_missing": "No se pudo leer el precio",
+    "price_computed": "Total de la línea calculado con el precio unitario",
+    "name_from_raw": "Sin nombre limpio: se usa el texto impreso",
+    "quantity_assumed": "No se leyó la cantidad: se supone 1",
+    "category_assumed": "Categoría estimada",
+    "shelf_life_assumed": "Fecha habitual para este tipo de producto"
+  },
+  "match": {
+    "choose": "Qué artículo de la despensa",
+    "increment": "Añadir a {{name}}",
+    "create": "Artículo nuevo",
+    "current": "{{quantity}} en casa",
+    "after": "En la despensa: {{from}} → {{to}}",
+    "unitMismatch": "El artículo de la despensa se cuenta en otra unidad ({{unit}}), así que se añade como artículo nuevo.",
+    "none": "Nuevo en la despensa"
+  },
+  "categories": {
+    "produce": "Frutas y verduras",
+    "meat_seafood": "Carne y pescado",
+    "dairy_eggs": "Lácteos y huevos",
+    "bakery": "Panadería",
+    "deli": "Charcutería",
+    "frozen": "Congelados",
+    "pantry_staple": "Despensa básica",
+    "snacks": "Aperitivos",
+    "drinks": "Bebidas",
+    "household": "Hogar",
+    "personal_care": "Cuidado personal",
+    "baby": "Bebé",
+    "pet": "Mascotas",
+    "other": "Otro"
+  },
+  "groups": {
+    "pantry": "A la despensa",
+    "pantryHint": "Desmarca lo que no va en la despensa. Las fechas son estimaciones: ajústalas si hace falta.",
+    "selected": "{{count}} de {{total}} seleccionados",
+    "other": "No es para la despensa",
+    "otherHint": "Bolsas, limpieza, cargos y descuentos. Marca uno para ponerlo igualmente en la despensa.",
+    "shopping": "Lista de la compra",
+    "shoppingHint": "Marca lo que se compró en esta compra.",
+    "matchedTo": "En el ticket como {{name}}"
+  },
+  "expense": {
+    "title": "Presupuesto",
+    "toggle": "Registrar también el total del ticket como un gasto de alimentación",
+    "category": "Categoría",
+    "parentsOnly": "Solo los padres pueden añadir gastos al presupuesto.",
+    "noAmount": "Escribe el total para registrar el gasto."
+  },
+  "commit": {
+    "button": "Confirmar y guardar",
+    "working": "Guardando…",
+    "summary": "{{created}} nuevos · {{incremented}} repuestos",
+    "fixRows_one": "{{count}} línea necesita nombre, cantidad o una unidad compatible",
+    "fixRows_other": "{{count}} líneas necesitan nombre, cantidad o una unidad compatible",
+    "done": "Ticket guardado",
+    "created_one": "{{count}} nuevo en la despensa",
+    "created_other": "{{count}} nuevos en la despensa",
+    "incremented_one": "{{count}} repuesto",
+    "incremented_other": "{{count}} repuestos",
+    "shopping_one": "{{count}} marcado en la lista",
+    "shopping_other": "{{count}} marcados en la lista",
+    "expense": "{{amount}} registrado en el presupuesto",
+    "conflictTitle": "No se guardó nada",
+    "conflictBody": "La despensa cambió mientras tanto: las líneas marcadas ahora son artículos nuevos. Revísalas y vuelve a confirmar.",
+    "failed": "No se pudo guardar el ticket. No se cambió nada."
+  },
+  "conflicts": {
+    "pantry_item_missing": "El artículo de la despensa ya no está, así que ahora es un artículo nuevo.",
+    "unit_mismatch": "Su unidad ya no coincide con la del artículo de la despensa, así que ahora es un artículo nuevo."
+  },
+  "errors": {
+    "noItems": "No se pudo leer ningún producto en este ticket. Prueba con una foto más nítida, plana y con buena luz.",
+    "rateLimited": "Demasiados tickets en poco tiempo. Vuelve a intentarlo en unos minutos."
+  }
+}

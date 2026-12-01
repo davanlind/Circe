@@ -4,9 +4,56 @@
 - **Phase 0 (Complete):** Forked `NexaFlowFrance/OpenFamily` to `davanlind/Circe`, running live on iMac via OrbStack Docker (`openfamily-db`, `openfamily-server`, `openfamily-client`) and accessible over Tailscale Serve HTTPS from Pixel 8 Pro.
 - **Phase 1 (Active):** Scaffolding done. Circe Icon Pack v1.0 is wired into Web/PWA and Android (merged in PR #1). The first **Celestial Liquid Glass** pass (commit `e52ea75`) is on `main`. The follow-up (hearth-gold card illumination, Cinzel + Alegreya Sans typography, core principle) is on `feat/circe-celestial-glass-theme`, pushed, no PR yet. Device verification (checklist below) is outstanding.
 - **Core design principle (Dave, 2026-11-30): magic, glowing, mythical.** Circe is named after the enchantress; the app is the household's spellbook. See `.agents/skills/ui-design-system/SKILL.md` §0 before any UI work.
-- **First custom vertical slice (2026-12-01):** AI Receipt OCR (3-in-1 Pantry + Shopping + Budget) and Smart Restock on `feat/pantry-receipt-ocr-restock`, pushed, no PR yet. Device testing (checklist below) is outstanding.
+- **First custom vertical slice (2026-12-01):** AI Receipt OCR (3-in-1 Pantry + Shopping + Budget) and Smart Restock on `feat/pantry-receipt-ocr-restock`, merged into `main` (`44d52bf`).
+- **Circe Receipt Scanner (2026-12-02):** the staged successor of that receipt flow on `feat/circe-receipt-scanner`, pushed, no PR yet. Device testing (checklist below) is outstanding.
 
-## Last Session (2026-12-01, branch `feat/pantry-receipt-ocr-restock`): Receipt OCR and Smart Restock
+## Last Session (2026-12-02, branch `feat/circe-receipt-scanner`, from `origin/main` 44d52bf): Circe Receipt Scanner (Pantry & Budget Stager)
+Built in its own worktree (`.worktrees/circe-receipt-scanner`). `main` already had the receipt OCR flow below, so this is its successor rather than a second scanner: the Pantry page's **Scan receipt / Upload receipt** buttons now open the new staging sheet, and it reuses that flow's Gemini key and model resolution, file sniffing, name matching (`lib/itemNames`), Smart Restock history and shopping-list matching. The old `ReceiptScanner.tsx` and `/api/pantry/receipts/scan|apply` stay in place (unused by the UI) so phones still on the previous PWA bundle keep working; delete them once the new scanner is verified on the phones.
+
+### What it does
+- **Capture:** rear camera straight away (`accept="image/*" capture="environment"`), or a photo/PDF from the library (JPEG, PNG, WebP, HEIC, PDF). Photos are redrawn upright (EXIF honoured) to at most 3072 px / 6 MP as a JPEG of about 1.5 MB or less (`components/receiptScanner/compressReceiptImage.ts`, PNG transparency painted white); a PDF, or a HEIC the browser cannot draw (Chrome), goes as it is. Limit 14 MB so Gemini's 20 MB inline request is never exceeded after base64.
+- **Reading state:** the receipt itself in a hearth-lit frame with a slow band of gold light passing over it (`receiptScanner.css`; static under reduced motion, no glow or blend under `?transparency=reduced`); "Long receipts take a little longer" after 12 s; Cancel drops the answer when it arrives.
+- **Staging sheet** (one `.glass-sheet`, plain rows inside): store, date and total (editable); a reconciliation banner (rows vs total, see below); **Into the pantry** rows; a collapsed **Not for the pantry** group (bags, cleaning, fees, discounts; tick one to put it in the pantry anyway); matched **Shopping list** items to tick off; **Budget** toggle (parents only) to log the receipt total as one grocery expense in the family's grocery category; sticky **Confirm & Commit** footer with "3 new · 2 topped up".
+- **Each row:** include toggle, name, line price (discounts in green), "Printed as …", quantity + metric unit (each/g/kg/ml/L; an imperial kitchen sees "About 1.9 lb"), fridge/freezer/cupboard/other, use-by date, category (the pantry's 14 receipt categories). Low confidence: amber edge + "Check this"; repaired fields are listed ("Quantity × price does not give the line total"…); a row that would explain a total mismatch says so. "Only rows to check" filters to them.
+- **Pantry matching:** each pantry row offers **Add to <existing item>** (with "In the pantry: 1 kg → 2 kg", a picker when there are up to 3 candidates) or **New item**. Matches are case-insensitive and fuzzy (brands, sizes, plurals; "milk" is not "milk chocolate"); add-to is disabled when units cannot be added (kg onto a count). The starting choice follows the old FIFO rule: add to it when surely the same and either side is undated or the pantry had run out; dated pack next to dated pack stays a new row.
+- **Commit:** one transaction: increments (still in stock keeps the earlier date, a product that ran out takes the new one; quantity converted to the row's unit), new rows, shopping ticks (this family's only), one `budget_entries` expense, and purchase history for Smart Restock (`recorded_by` = who confirmed; bags/fees/discounts are not learnt). If any row cannot be applied (the matched pantry item was deleted meanwhile, or its unit changed) nothing is written: 409 with every conflicting row; the sheet turns those rows into new items with a note and asks to confirm again.
+
+### Server
+- `POST /api/pantry/receipt-scanner/parse` (auth; own rate limiter, 30 / 15 min / IP): multipart, field `receipt`, type checked from the bytes. Returns `ReceiptScanResponse` (`shared/src/receiptScanner.ts`): `receipt` (merchant, purchaseDate, purchaseDateRead, currency, total, items), `reconciliation`, `shoppingMatches`, `suggestedExpenseCategory`, `warnings`, `model`. Errors: `RECEIPT_AI_NOT_CONFIGURED` 400, `unsupported_file` 415, `receipt_too_large` 413, `no_items` 422, Gemini `AI_*` 502. Nothing is written.
+- `POST /api/pantry/receipt-scanner/commit` (auth): `ReceiptCommitRequest`, validated with **Zod** (`invalid_request` 400 with `issues[]` naming each field path); `expense` needs a parent (403 `parents_only`); 409 `commit_conflict` with `conflicts[{ ref, reason: pantry_item_missing | unit_mismatch }]`.
+- **Gemini** (`services/receiptScanner/read.ts`, `schema.ts`): `generationConfig: { responseMimeType: "application/json", responseSchema }` with the explicit OpenAPI-subset schema `RECEIPT_RESPONSE_SCHEMA` (merchant, purchaseDate, currency, total nullable; items: rawName, normalizedName, quantity, unit, unitPrice, lineTotal, category, estimatedShelfLifeDays, storage, isPantryItem, confidence). Field guidance lives in the schema's descriptions; the prompt holds only reading rules (Australian day-first dates, quantity rows belong to the product above, discounts as their own negative rows, skip totals/payments). `services/ai/gemini.ts` gained `geminiGenerateText` (raw text + finishReason); the old `responseJsonSchema` path is unchanged. Same key/model as before: `GEMINI_API_KEY` (else the family's saved Gemini key) and `GEMINI_RECEIPT_MODEL` (default `gemini-3.5-flash-lite`).
+- **Checking the answer:** a lenient Zod reader (`GeminiReceiptSchema`, every field with a fallback, "$3.10"/"1.20-"/"true"/"Dairy Eggs" understood, unknown fields stripped) then `sanitizeReceipt`: cut-off JSON is repaired at the last complete row (`response_repaired`), non-rows dropped (`items_dropped`), max 200 rows, day-first dates read, future or >2-year-old dates become today, currency defaults to the household's (`users.household_prefs`), missing line totals computed from unit price, discounts never go in the pantry, shelf life/place default by category, and each repair lowers the row's confidence and adds a flag.
+- **Reconciliation** (`reconcile.ts`): sum of line totals (discounts negative) vs total, tolerance max(5 c, 1 %); `balanced | mismatch | incomplete | no_total`, plus suspect rows (one read twice, or a discount read as a charge). The client recomputes it when the total is edited.
+- Files: `routes/receiptScanner.ts` (mounted in `app.ts`: one import, one line), `services/receiptScanner/{schema,read,reconcile,pantryMatch,commit,units}.ts`. `services/ai/receipt.ts` now exports `DEFAULT_SHELF_LIFE` / `DEFAULT_LOCATION`. New dependency: `zod` ^4.6.7 (server workspace; lockfile updated, Docker `npm ci` picks it up).
+
+### Client
+- `components/receiptScanner/CirceReceiptScanner.tsx` (buttons, inputs, sheet), `StagedItemRow.tsx`, `stagingModel.ts` (staged rows, commit body, conflicts, client reconciliation), `compressReceiptImage.ts`, `receiptScanner.css`. Wiring: `pages/Pantry.tsx` (import + one line). `lib/api.ts`: `ApiError` now carries the response `body` (for the 409 conflicts).
+- i18n: new `receiptScanner` namespace in the 8 complete languages (ja falls back to English); errors and the retry button reuse `receipts`.
+- Demo: `demo/receiptScanner.ts` (a Woolworths receipt matched against the demo pantry, 2.2 s "reading", commit updates the store), hooked into `demo/mockApi.ts`.
+
+### Verification
+- `npm run build` passes (shared, server, i18n check, client `tsc`, Vite).
+- `server/test/receiptScanner.test.ts` (45 tests, no database, passes locally): the responseSchema (every field, OpenAPI types, nullable fields, the pantry categories, same keys as the Zod reader, not repeated in the prompt), the Gemini client request (responseMimeType + responseSchema, photo first, key in the header only, refused key, empty answer, the old flow still sends responseJsonSchema), well-formed / partial / malformed answers, truncated JSON repair, reconciliation, fuzzy pantry matching and unit conversion, commit validation, and the commit run through the real `withTransaction` over a fake PostgreSQL client (BEGIN … COMMIT; ROLLBACK with nothing announced on a conflict or a failing insert). With the other database-free suites: 90 tests pass.
+- `server/test/receiptScannerApi.test.ts` (parse and commit against PostgreSQL, Gemini stubbed: matches, nothing written on parse, commit of everything, 409 rollback, 400 with field paths, another family's rows untouched) is written for CI and was **not run locally** (no PostgreSQL on Dave's PC).
+- Demo build screenshotted with Playwright (Edge channel) at iPhone 15 width (393×852) and 1280×860: reading state, staging rows (low-confidence row, add-to-existing with conversion preview, unit mismatch), bottom sections, commit toast; desktop dark, light, and `?transparency=reduced` (sheet `backdrop-filter: none`, no glows on the frame or flagged rows). No page errors.
+- Not yet run against the real Gemini API. Google's docs now mark `responseSchema` (and `responseJsonSchema`) as deprecated in favour of `generationConfig.responseFormat`; both still work. If Google retires it, switch the one call in `geminiGenerateText`.
+
+### Mobile test checklist (Pixel 8 Pro / iPhone 15 over Tailscale HTTPS)
+1. Deploy (the server image installs `zod`); keep `GEMINI_API_KEY` in the iMac `.env`.
+2. Pantry: put "Milk" (no date) and "Rice" in the pantry, "Bananas" on the shopping list.
+3. **Scan receipt**: the rear camera opens. Photograph a long Woolworths/Coles receipt. The photo shows in the gold frame while Circe reads.
+4. Review: store, DD/MM date, total; the banner says the rows add up (or how far apart and which rows to check); weighed produce in kg; Milk offers "Add to Milk"; the bag fee and any "Price reduced" sit under Not for the pantry; Bananas ticked under Shopping list.
+5. Change one quantity to 0: the footer says a row needs a quantity and Confirm is disabled. Fix it, Confirm & Commit: toast summary; Milk's quantity went up; new rows have their dates; Budget shows one expense on the receipt day.
+6. Conflict: scan again, then delete the matched pantry item on another device before confirming: "Nothing was saved", the row becomes a new item; confirm again.
+7. Upload a PDF e-receipt and an iPhone HEIC photo. Child account: Budget shows "Only parents can add expenses".
+8. Settings > Household units > United States: quantities show "About 1.9 lb" hints.
+
+### Follow-ups
+- Delete the superseded `components/pantry/ReceiptScanner.tsx`, `routes/pantryReceipts.ts` and `test/pantryReceipts.test.ts` (keep `receiptFile.ts` only if still used) once the phones have the new bundle.
+- OpenAPI (`lib/openapi.ts`, `API.md`) does not list the scanner endpoints.
+- `pantry_items` has no category column: the staged category goes to the purchase history only.
+
+## Previous Session (2026-12-01, branch `feat/pantry-receipt-ocr-restock`, merged): Receipt OCR and Smart Restock
 Extends the existing Pantry, Shopping, Budget and AI modules (no duplicate pages or tables).
 
 ### What it does
@@ -247,8 +294,8 @@ Dave's feedback on part 1: soft golden glow like the icon under each card, card 
 | Native splash | Android app launch shows the Circe tile on midnight (portrait and landscape) |
 
 ## Up Next
-1. Review `feat/kiosk-flight-settings-units` and run its testing checklist on the Galaxy Tab A Kiosk and a phone.
-2. Review `feat/pantry-receipt-ocr-restock` (Receipt OCR + Smart Restock; it already contains the units branch) and run its mobile test checklist above.
+1. Review `feat/circe-receipt-scanner` and run its mobile test checklist above (it supersedes the receipt sheet of the merged OCR flow).
+2. Run the Kiosk flight settings and Receipt OCR / Smart Restock checklists above on the Galaxy Tab A Kiosk and a phone (both are on `main`).
 3. Run the verification checklist on each device (check scrolling smoothness with the card glows on the Pixel and iPhone, and the kiosk in reduced mode).
 4. Re-skin the server-rendered pieces (emails, native return page) and the server colour defaults in the Celestial palette.
 5. Next slice: Shared Notes with `D`/`M` author badges.

@@ -4,7 +4,7 @@ import { differenceInCalendarDays, format } from 'date-fns';
 import { Archive, Edit2, Minus, Package, Plus, Refrigerator, ScanBarcode, Search, ShoppingCart, Snowflake, Trash2 } from 'lucide-react';
 import { Button, Card, CardContent, CardHeader, CardTitle, DatePicker, Dialog, Input, Select, useToast } from '../components/ui';
 import BarcodeScanner, { canScanBarcodes } from '../components/app/BarcodeScanner';
-import ReceiptScanner from '../components/pantry/ReceiptScanner';
+import CirceReceiptScanner from '../components/receiptScanner/CirceReceiptScanner';
 import SmartRestockCard from '../components/pantry/SmartRestockCard';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { api, ApiError } from '../lib/api';
@@ -283,8 +283,8 @@ const Pantry: React.FC = () => {
                     <h1 className="text-h1 text-foreground">{t('pantry:header.title')}</h1>
                     <p className="text-body text-muted-foreground">{t('pantry:header.count', { count: items.length })}</p>
                 </div>
-                {/* Circe: a receipt fills the pantry, the shopping list and the budget at once. */}
-                <ReceiptScanner className="w-full sm:w-auto" onApplied={() => { void load(); }} />
+                {/* Circe Receipt Scanner: Gemini reads, the family stages and edits, one commit. */}
+                <CirceReceiptScanner className="w-full sm:w-auto" onCommitted={() => { void load(); }} />
             </div>
 
             {soon.length > 0 && (

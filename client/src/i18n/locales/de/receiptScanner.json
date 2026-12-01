@@ -1,0 +1,143 @@
+{
+  "entry": {
+    "scan": "Kassenbon scannen",
+    "upload": "Kassenbon hochladen"
+  },
+  "sheet": {
+    "title": "Kassenbon-Scanner",
+    "reviewTitle": "Kassenbon vorbereiten",
+    "reviewDescription": "Noch ist nichts gespeichert. Prüfe, was Circe gelesen hat, wähle aus, was in den Vorrat kommt, und bestätige dann."
+  },
+  "reading": {
+    "preparing": "Foto wird vorbereitet",
+    "title": "Kassenbon wird gelesen",
+    "body": "Circe entziffert jede Zeile: die Produkte, ihre Preise und die Summe.",
+    "slow": "Lange Kassenbons dauern etwas länger. Wird noch gelesen…",
+    "pdf": "PDF-Kassenbon"
+  },
+  "receipt": {
+    "merchant": "Geschäft",
+    "merchantPlaceholder": "z. B. Woolworths Carindale",
+    "date": "Datum",
+    "total": "Summe",
+    "rows_one": "{{count}} Zeile gelesen",
+    "rows_other": "{{count}} Zeilen gelesen",
+    "toCheck_one": "{{count}} zu prüfen",
+    "toCheck_other": "{{count}} zu prüfen",
+    "onlyToCheck": "Nur Zeilen zum Prüfen",
+    "readBy": "Gelesen von {{model}}"
+  },
+  "warnings": {
+    "date_unreadable": "Kein Datum lesbar, daher wird heute verwendet.",
+    "response_repaired": "Das Lesen wurde abgebrochen: Prüfe, ob die letzten Zeilen vollständig sind.",
+    "items_dropped": "Einige unlesbare Zeilen wurden weggelassen.",
+    "items_truncated": "Nur die ersten 200 Zeilen wurden behalten.",
+    "currency_assumed": "Die gedruckte Währung war unklar, daher wird die Haushaltswährung verwendet.",
+    "total_unreadable": "Keine Summe lesbar."
+  },
+  "reconcile": {
+    "balanced": "Die Zeilen ergeben die Summe: {{lines}} von {{total}}.",
+    "mismatch": "Die Zeilen ergeben {{lines}}, der Kassenbon sagt {{total}}: {{difference}} Unterschied. Prüfe die markierten Zeilen.",
+    "incomplete": "Einige Zeilen haben keinen Preis: Die übrigen ergeben {{lines}} von {{total}}.",
+    "noTotal": "Keine Summe gelesen: Die Zeilen ergeben {{lines}}. Gib die Summe ein, um die Ausgabe zu erfassen.",
+    "suspect": "Könnte den Unterschied erklären"
+  },
+  "row": {
+    "include": "{{name}} in den Vorrat legen",
+    "name": "Name",
+    "quantity": "Menge",
+    "unit": "Einheit",
+    "location": "Aufbewahrungsort",
+    "expiry": "Verbrauchen bis",
+    "category": "Kategorie",
+    "printed": "Gedruckt als {{raw}}",
+    "lowConfidence": "Bitte prüfen",
+    "mediumConfidence": "Unsicher",
+    "imperial": "Etwa {{amount}}",
+    "invalidQuantity": "Gib eine Menge über 0 ein."
+  },
+  "units": {
+    "each": "Stück",
+    "g": "g",
+    "kg": "kg",
+    "ml": "ml",
+    "L": "L"
+  },
+  "flags": {
+    "line_math": "Menge × Preis ergibt nicht den Zeilenbetrag",
+    "price_missing": "Kein Preis lesbar",
+    "price_computed": "Zeilenbetrag aus dem Stückpreis berechnet",
+    "name_from_raw": "Kein sauberer Name: Der gedruckte Text wird verwendet",
+    "quantity_assumed": "Keine Menge gelesen: 1 angenommen",
+    "category_assumed": "Kategorie geschätzt",
+    "shelf_life_assumed": "Übliche Haltbarkeit für diese Art Produkt"
+  },
+  "match": {
+    "choose": "Welcher Vorratsartikel",
+    "increment": "Zu {{name}} hinzufügen",
+    "create": "Neuer Artikel",
+    "current": "{{quantity}} zu Hause",
+    "after": "Im Vorrat: {{from}} → {{to}}",
+    "unitMismatch": "Der Vorratsartikel wird in einer anderen Einheit gezählt ({{unit}}), daher wird dies als neuer Artikel hinzugefügt.",
+    "none": "Neu im Vorrat"
+  },
+  "categories": {
+    "produce": "Obst und Gemüse",
+    "meat_seafood": "Fleisch und Fisch",
+    "dairy_eggs": "Milchprodukte und Eier",
+    "bakery": "Backwaren",
+    "deli": "Feinkost",
+    "frozen": "Tiefkühl",
+    "pantry_staple": "Grundnahrungsmittel",
+    "snacks": "Snacks",
+    "drinks": "Getränke",
+    "household": "Haushalt",
+    "personal_care": "Körperpflege",
+    "baby": "Baby",
+    "pet": "Haustier",
+    "other": "Sonstiges"
+  },
+  "groups": {
+    "pantry": "In den Vorrat",
+    "pantryHint": "Entferne das Häkchen bei allem, was nicht in den Vorrat gehört. Die Daten sind Schätzungen: Passe sie bei Bedarf an.",
+    "selected": "{{count}} von {{total}} ausgewählt",
+    "other": "Nicht für den Vorrat",
+    "otherHint": "Tüten, Reinigungsmittel, Gebühren und Rabatte. Hake einen an, um ihn trotzdem in den Vorrat zu legen.",
+    "shopping": "Einkaufsliste",
+    "shoppingHint": "Hake ab, was dieser Einkauf besorgt hat.",
+    "matchedTo": "Auf dem Kassenbon als {{name}}"
+  },
+  "expense": {
+    "title": "Budget",
+    "toggle": "Die Summe des Kassenbons auch als eine Lebensmittelausgabe erfassen",
+    "category": "Kategorie",
+    "parentsOnly": "Nur Eltern können Ausgaben zum Budget hinzufügen.",
+    "noAmount": "Gib die Summe ein, um die Ausgabe zu erfassen."
+  },
+  "commit": {
+    "button": "Bestätigen und speichern",
+    "working": "Wird gespeichert…",
+    "summary": "{{created}} neu · {{incremented}} aufgefüllt",
+    "fixRows_one": "{{count}} Zeile braucht einen Namen, eine Menge oder eine passende Einheit",
+    "fixRows_other": "{{count}} Zeilen brauchen einen Namen, eine Menge oder eine passende Einheit",
+    "done": "Kassenbon gespeichert",
+    "created_one": "{{count}} neu im Vorrat",
+    "created_other": "{{count}} neu im Vorrat",
+    "incremented_one": "{{count}} aufgefüllt",
+    "incremented_other": "{{count}} aufgefüllt",
+    "shopping_one": "{{count}} auf der Liste abgehakt",
+    "shopping_other": "{{count}} auf der Liste abgehakt",
+    "expense": "{{amount}} im Budget erfasst",
+    "conflictTitle": "Nichts wurde gespeichert",
+    "conflictBody": "Der Vorrat hat sich inzwischen geändert: Die markierten Zeilen sind jetzt neue Artikel. Prüfe sie und bestätige erneut.",
+    "failed": "Der Kassenbon konnte nicht gespeichert werden. Es wurde nichts geändert."
+  },
+  "conflicts": {
+    "pantry_item_missing": "Der passende Vorratsartikel ist weg, daher ist dies jetzt ein neuer Artikel.",
+    "unit_mismatch": "Die Einheit passt nicht mehr zum Vorratsartikel, daher ist dies jetzt ein neuer Artikel."
+  },
+  "errors": {
+    "noItems": "Auf diesem Kassenbon konnten keine Produkte gelesen werden. Versuche ein schärferes, flaches Foto bei gutem Licht.",
+    "rateLimited": "Zu viele Kassenbons in kurzer Zeit. Versuche es in ein paar Minuten erneut."
+  }
+}

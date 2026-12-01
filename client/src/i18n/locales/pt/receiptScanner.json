@@ -1,0 +1,143 @@
+{
+  "entry": {
+    "scan": "Digitalizar talão",
+    "upload": "Carregar talão"
+  },
+  "sheet": {
+    "title": "Leitor de talões",
+    "reviewTitle": "Prepare o seu talão",
+    "reviewDescription": "Ainda nada foi guardado. Verifique o que a Circe leu, escolha o que vai para a despensa e confirme."
+  },
+  "reading": {
+    "preparing": "A preparar a foto",
+    "title": "A ler o seu talão",
+    "body": "A Circe decifra cada linha: os produtos, os preços e o total.",
+    "slow": "Talões longos demoram um pouco mais. Ainda a ler…",
+    "pdf": "Talão em PDF"
+  },
+  "receipt": {
+    "merchant": "Loja",
+    "merchantPlaceholder": "Ex.: Woolworths Carindale",
+    "date": "Data",
+    "total": "Total",
+    "rows_one": "{{count}} linha lida",
+    "rows_other": "{{count}} linhas lidas",
+    "toCheck_one": "{{count}} a verificar",
+    "toCheck_other": "{{count}} a verificar",
+    "onlyToCheck": "Só as linhas a verificar",
+    "readBy": "Lido por {{model}}"
+  },
+  "warnings": {
+    "date_unreadable": "Não foi possível ler a data, por isso é usada a de hoje.",
+    "response_repaired": "A leitura foi interrompida: verifique se as últimas linhas estão todas lá.",
+    "items_dropped": "Algumas linhas ilegíveis foram deixadas de fora.",
+    "items_truncated": "Só foram mantidas as primeiras 200 linhas.",
+    "currency_assumed": "A moeda impressa não era clara, por isso é usada a da casa.",
+    "total_unreadable": "Não foi possível ler o total."
+  },
+  "reconcile": {
+    "balanced": "As linhas somam o total: {{lines}} de {{total}}.",
+    "mismatch": "As linhas somam {{lines}}, mas o talão diz {{total}}: {{difference}} de diferença. Verifique as linhas assinaladas.",
+    "incomplete": "Algumas linhas não têm preço: as restantes somam {{lines}} de {{total}}.",
+    "noTotal": "Não foi lido o total: as linhas somam {{lines}}. Escreva o total para registar a despesa.",
+    "suspect": "Pode explicar a diferença"
+  },
+  "row": {
+    "include": "Pôr {{name}} na despensa",
+    "name": "Nome",
+    "quantity": "Qtd.",
+    "unit": "Unidade",
+    "location": "Onde se guarda",
+    "expiry": "Consumir até",
+    "category": "Categoria",
+    "printed": "Impresso como {{raw}}",
+    "lowConfidence": "Verificar",
+    "mediumConfidence": "Incerto",
+    "imperial": "Cerca de {{amount}}",
+    "invalidQuantity": "Escreva uma quantidade acima de 0."
+  },
+  "units": {
+    "each": "unidade",
+    "g": "g",
+    "kg": "kg",
+    "ml": "ml",
+    "L": "L"
+  },
+  "flags": {
+    "line_math": "Quantidade × preço não dá o total da linha",
+    "price_missing": "Não foi possível ler o preço",
+    "price_computed": "Total da linha calculado a partir do preço unitário",
+    "name_from_raw": "Sem nome limpo: é usado o texto impresso",
+    "quantity_assumed": "Quantidade não lida: assume-se 1",
+    "category_assumed": "Categoria estimada",
+    "shelf_life_assumed": "Validade habitual para este tipo de produto"
+  },
+  "match": {
+    "choose": "Que artigo da despensa",
+    "increment": "Juntar a {{name}}",
+    "create": "Artigo novo",
+    "current": "{{quantity}} em casa",
+    "after": "Na despensa: {{from}} → {{to}}",
+    "unitMismatch": "O artigo da despensa é contado noutra unidade ({{unit}}), por isso é adicionado como artigo novo.",
+    "none": "Novo na despensa"
+  },
+  "categories": {
+    "produce": "Fruta e legumes",
+    "meat_seafood": "Carne e peixe",
+    "dairy_eggs": "Laticínios e ovos",
+    "bakery": "Padaria",
+    "deli": "Charcutaria",
+    "frozen": "Congelados",
+    "pantry_staple": "Mercearia",
+    "snacks": "Snacks",
+    "drinks": "Bebidas",
+    "household": "Casa",
+    "personal_care": "Higiene pessoal",
+    "baby": "Bebé",
+    "pet": "Animais",
+    "other": "Outro"
+  },
+  "groups": {
+    "pantry": "Para a despensa",
+    "pantryHint": "Desmarque o que não pertence à despensa. As datas são estimativas: ajuste-as se for preciso.",
+    "selected": "{{count}} de {{total}} selecionados",
+    "other": "Não é para a despensa",
+    "otherHint": "Sacos, limpeza, taxas e descontos. Marque um para o pôr mesmo assim na despensa.",
+    "shopping": "Lista de compras",
+    "shoppingHint": "Marque o que estas compras trouxeram.",
+    "matchedTo": "No talão como {{name}}"
+  },
+  "expense": {
+    "title": "Orçamento",
+    "toggle": "Registar também o total do talão como uma despesa de mercearia",
+    "category": "Categoria",
+    "parentsOnly": "Só os pais podem adicionar despesas ao orçamento.",
+    "noAmount": "Escreva o total para registar a despesa."
+  },
+  "commit": {
+    "button": "Confirmar e guardar",
+    "working": "A guardar…",
+    "summary": "{{created}} novos · {{incremented}} repostos",
+    "fixRows_one": "{{count}} linha precisa de nome, quantidade ou de uma unidade compatível",
+    "fixRows_other": "{{count}} linhas precisam de nome, quantidade ou de uma unidade compatível",
+    "done": "Talão guardado",
+    "created_one": "{{count}} novo na despensa",
+    "created_other": "{{count}} novos na despensa",
+    "incremented_one": "{{count}} reposto",
+    "incremented_other": "{{count}} repostos",
+    "shopping_one": "{{count}} marcado na lista",
+    "shopping_other": "{{count}} marcados na lista",
+    "expense": "{{amount}} registado no orçamento",
+    "conflictTitle": "Nada foi guardado",
+    "conflictBody": "A despensa mudou entretanto: as linhas assinaladas passaram a artigos novos. Verifique-as e confirme de novo.",
+    "failed": "Não foi possível guardar o talão. Nada foi alterado."
+  },
+  "conflicts": {
+    "pantry_item_missing": "O artigo da despensa já não existe, por isso agora é um artigo novo.",
+    "unit_mismatch": "A unidade já não corresponde à do artigo da despensa, por isso agora é um artigo novo."
+  },
+  "errors": {
+    "noItems": "Não foi possível ler nenhum produto neste talão. Tente uma foto mais nítida, plana e com boa luz.",
+    "rateLimited": "Demasiados talões em pouco tempo. Tente novamente daqui a uns minutos."
+  }
+}
