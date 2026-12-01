@@ -8,6 +8,15 @@ import type { Migration } from './runner';
 
 export const circeMigrations: readonly Migration[] = [
     {
+        // The live overhead flight tracker (lib/flightTracker): enabled switch,
+        // home coordinates and Kiosk alert radius, as JSON text on the family
+        // owner's row like disabled_modules. NULL means the defaults.
+        id: 'circe/0001-flight-tracker',
+        statements: [
+            'ALTER TABLE users ADD COLUMN flight_tracker TEXT',
+        ],
+    },
+    {
         // Smart Restock (lib/restock): every purchase the family records, from
         // an applied receipt, a product added or restocked in the pantry, or a
         // shopping item ticked off, plus 'consumed' when a pantry product runs
@@ -16,7 +25,9 @@ export const circeMigrations: readonly Migration[] = [
         // dismissing a suggestion marks the product's latest purchase row, so
         // the next purchase starts a fresh cycle. recorded_by is the account that
         // recorded it (D / M attribution), kept when that account leaves.
-        id: 'circe/0002-pantry-purchase-history',
+        // (0002 is the household preferences migration of the Kiosk settings
+        // branch; each id stands on its own, the numbers only keep the order.)
+        id: 'circe/0003-pantry-purchase-history',
         statements: [
             `CREATE TABLE pantry_purchase_history (
                 id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),

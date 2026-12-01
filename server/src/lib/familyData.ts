@@ -57,6 +57,8 @@ export const FAMILY_USER_COLUMNS: ReadonlyArray<{ column: string; reset: string 
     { column: 'kakeibo_pillars', reset: 'NULL' },
     { column: 'calendar_token', reset: 'NULL' },
     { column: 'timezone', reset: 'NULL' },
+    // Circe: the flight tracker's home and alert radius.
+    { column: 'flight_tracker', reset: 'NULL' },
 ];
 
 /**

@@ -1,0 +1,87 @@
+{
+  "title": "Le ciel au-dessus de la maison",
+  "subtitle": "Les avions qui passent au-dessus de vous, en direct grâce à l'ADS-B.",
+  "overhead": "Au-dessus",
+  "simulated": "Vol d'essai",
+  "moreOverhead": "+{{number}} autres au-dessus",
+  "unknownAirline": "Vol privé",
+  "unknownRoute": "Trajet inconnu",
+  "onGround": "Au sol",
+  "labels": {
+    "route": "Trajet",
+    "altitude": "Altitude",
+    "speed": "Vitesse",
+    "heading": "Cap",
+    "distance": "Distance"
+  },
+  "compass": {
+    "n": "N",
+    "ne": "NE",
+    "e": "E",
+    "se": "SE",
+    "s": "S",
+    "sw": "SO",
+    "w": "O",
+    "nw": "NO"
+  },
+  "overheadNow": "Au-dessus en ce moment",
+  "alertZoneHint": "À moins de {{radius}} km de la maison, le kiosque s'illumine et affiche le vol.",
+  "nothingOverhead": "Rien dans la zone d'alerte de {{radius}} km pour l'instant.",
+  "nearby": "Le ciel alentour",
+  "nearbyHint": "Tout ce qui vole à moins de {{radius}} km de la maison.",
+  "nothingNearby": "Le ciel est dégagé dans un rayon de {{radius}} km.",
+  "status": {
+    "ok": "En direct · mis à jour il y a {{seconds}} s · {{source}}",
+    "stale": "Le flux de vols ne répond pas ; dernières positions affichées.",
+    "disabled": "Le suivi des vols est désactivé. Activez-le dans les réglages ci-dessous.",
+    "unavailable": "En attente du flux de vols…",
+    "error": "Impossible de charger les vols."
+  },
+  "test": {
+    "title": "Survol d'essai",
+    "hint": "Fait passer un vol fictif dans la zone d'alerte pour voir le kiosque s'illuminer.",
+    "button": "Lancer un survol d'essai",
+    "stop": "Arrêter l'essai",
+    "running": "Survol d'essai en cours",
+    "started": "Le survol d'essai est en route",
+    "error": "Impossible de lancer le survol d'essai."
+  },
+  "sightings": {
+    "title": "Vus au-dessus pendant cette session",
+    "empty": "Les avions qui traversent la zone d'alerte pendant que cette page est ouverte s'affichent ici.",
+    "at": "{{time}} · {{distance}}"
+  },
+  "settings": {
+    "title": "Réglages du suivi",
+    "parentOnly": "Seuls les parents peuvent modifier ces réglages.",
+    "enabled": "Suivi des vols en direct",
+    "enabledHint": "N'interroge les flux ADS-B gratuits que lorsque le kiosque ou cette page est ouvert.",
+    "home": "Coordonnées de la maison",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "useDevice": "Utiliser la position de cet appareil",
+    "locating": "Localisation de l'appareil…",
+    "locationError": "Cet appareil n'a pas pu partager sa position.",
+    "radius": "Rayon d'alerte du kiosque",
+    "radiusValue": "{{radius}} km",
+    "radiusHint": "La page Vols affiche toujours tout ce qui se trouve à moins de 25 km.",
+    "overlayRadius": "Rayon du ciel du kiosque",
+    "overlayRadiusHint": "Le kiosque dessine jusqu'à 4 avions volant au-dessus de 500 ft dans ce rayon autour de la maison. Touchez-en un pour voir son vol.",
+    "homeAssistantHint": "Avec Home Assistant connecté dans Intégrations et son intégration Flightradar24 installée, les vols viennent de Flightradar24 ; quand il ne répond pas, les flux ADS-B gratuits prennent le relais.",
+    "save": "Enregistrer",
+    "saved": "Réglages du suivi des vols enregistrés",
+    "saveError": "Impossible d'enregistrer les réglages.",
+    "invalid": "Vérifiez les coordonnées : latitude de -90 à 90, longitude de -180 à 180."
+  },
+  "radar": {
+    "label": "Les avions autour de la maison. L'anneau doré est la zone d'alerte de {{radius}} km, l'anneau extérieur {{browse}} km."
+  },
+  "flyover": {
+    "label": "Les avions dans le ciel autour de la maison",
+    "details": "Afficher le vol {{name}}",
+    "close": "Fermer",
+    "nearby": "Passe à proximité",
+    "gone": "Désormais hors de portée",
+    "unknown": "Aéronef"
+  }
+}

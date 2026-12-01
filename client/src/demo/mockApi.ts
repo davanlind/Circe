@@ -2,6 +2,7 @@
 // persistence: the store is recreated on every page load. It mirrors the shape
 // of the real API responses ({ success, data }).
 import { createSeed, type DemoStore } from './seed';
+import { demoFlights } from './flights';
 
 let store: DemoStore = createSeed();
 
@@ -903,6 +904,12 @@ async function route(method: string, path: string, q: Record<string, string>, bo
         scope: 'family',
     });
     if (path === '/api/data/import') return ok({ format: 'openfamily-portable', version: '2.0', imported: {} });
+
+    // ── Circe: overhead flight tracker ─────────────────────────────────────────
+    if (seg[1] === 'flights') {
+        const answer = demoFlights(method, path, q, body);
+        if (answer !== undefined) return answer;
+    }
 
     // Fallback: empty success so the UI never crashes in the demo.
     return ok([]);

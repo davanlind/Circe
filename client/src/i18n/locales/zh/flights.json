@@ -1,0 +1,87 @@
+{
+  "title": "家园上空",
+  "subtitle": "实时 ADS-B 数据：正从头顶飞过的飞机。",
+  "overhead": "正在头顶",
+  "simulated": "测试航班",
+  "moreOverhead": "头顶还有 {{number}} 架",
+  "unknownAirline": "私人飞行",
+  "unknownRoute": "航线未知",
+  "onGround": "在地面",
+  "labels": {
+    "route": "航线",
+    "altitude": "高度",
+    "speed": "速度",
+    "heading": "航向",
+    "distance": "距离"
+  },
+  "compass": {
+    "n": "北",
+    "ne": "东北",
+    "e": "东",
+    "se": "东南",
+    "s": "南",
+    "sw": "西南",
+    "w": "西",
+    "nw": "西北"
+  },
+  "overheadNow": "此刻在头顶",
+  "alertZoneHint": "飞机进入家周围 {{radius}} 公里内时，展示屏会亮起并显示航班。",
+  "nothingOverhead": "{{radius}} 公里提醒范围内暂时没有飞机。",
+  "nearby": "周边天空",
+  "nearbyHint": "家周围 {{radius}} 公里内的所有飞行器。",
+  "nothingNearby": "{{radius}} 公里内的天空此刻很安静。",
+  "status": {
+    "ok": "实时 · {{seconds}} 秒前更新 · {{source}}",
+    "stale": "航班数据源没有响应，显示的是最后的位置。",
+    "disabled": "航班追踪已关闭。请在下方设置中开启。",
+    "unavailable": "正在等待航班数据…",
+    "error": "无法加载航班。"
+  },
+  "test": {
+    "title": "测试飞越",
+    "hint": "让一架虚构的航班穿过提醒范围，看看展示屏如何亮起。",
+    "button": "开始测试飞越",
+    "stop": "结束测试",
+    "running": "测试飞越进行中",
+    "started": "测试航班即将飞来",
+    "error": "无法开始测试飞越。"
+  },
+  "sightings": {
+    "title": "本次在头顶看到的飞机",
+    "empty": "此页面打开期间穿过提醒范围的飞机会列在这里。",
+    "at": "{{time}} · {{distance}}"
+  },
+  "settings": {
+    "title": "追踪设置",
+    "parentOnly": "只有家长可以更改这些设置。",
+    "enabled": "实时航班追踪",
+    "enabledHint": "仅在展示屏或此页面打开时查询免费的 ADS-B 数据源。",
+    "home": "家的坐标",
+    "latitude": "纬度",
+    "longitude": "经度",
+    "useDevice": "使用此设备的位置",
+    "locating": "正在定位此设备…",
+    "locationError": "此设备无法提供位置。",
+    "radius": "展示屏提醒半径",
+    "radiusValue": "{{radius}} 公里",
+    "radiusHint": "航班页面始终显示 25 公里内的所有飞行器。",
+    "overlayRadius": "展示屏天空半径",
+    "overlayRadiusHint": "展示屏会画出距家此范围内、高度 500 英尺以上的最多 4 架飞机。点按一架即可查看航班。",
+    "homeAssistantHint": "在“集成”中连接 Home Assistant 并安装其 Flightradar24 集成后，航班数据来自 Flightradar24；它无响应时，由免费的 ADS-B 数据源接替。",
+    "save": "保存设置",
+    "saved": "航班追踪设置已保存",
+    "saveError": "无法保存设置。",
+    "invalid": "请检查坐标：纬度 -90 到 90，经度 -180 到 180。"
+  },
+  "radar": {
+    "label": "家周围的飞机。金色圆环是 {{radius}} 公里提醒范围，外圈为 {{browse}} 公里。"
+  },
+  "flyover": {
+    "label": "家附近天空中的飞机",
+    "details": "查看航班 {{name}}",
+    "close": "关闭",
+    "nearby": "从附近经过",
+    "gone": "已飞出范围",
+    "unknown": "飞行器"
+  }
+}
