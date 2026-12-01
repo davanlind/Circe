@@ -1,4 +1,4 @@
-import type { EmblemName } from './emblemPaths';
+import type { EmblemName } from '../components/ui/Emblem';
 
 /**
  * The emblem of each section of the app, by route. Mythic, a little magical,
@@ -20,6 +20,8 @@ export const SECTION_EMBLEMS: Record<string, EmblemName> = {
     '/pantry': 'amphora',
     '/budget': 'coins',
     '/family': 'familyHouse',
+    // A winged compass (drawn for Circe, design/emblemComposed.tsx).
+    '/flights': 'wingedCompass',
     '/integrations': 'linkedRings',
     '/settings': 'cog',
     '/kiosk': 'crystalBall',

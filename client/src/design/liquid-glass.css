@@ -414,3 +414,317 @@
 :root[data-transparency='reduced'] .icon-glow {
   filter: none;
 }
+
+/* ── Overhead flight tracker (components/flights) ─────────────────────────
+   When an aircraft crosses the Kiosk alert zone, a warm hearth-gold veil
+   brightens the screen as if the doorway of the icon had opened, and a glass
+   banner names the flight; the aircraft themselves glide on the flyover layer
+   below. Only opacity and transform animate, each on its own layer, so the
+   Galaxy Tab A keeps up. Above the screensaver (z 60): a flyover is worth
+   waking for. */
+@layer components {
+  .flight-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    pointer-events: none;
+    background:
+      radial-gradient(95% 62% at 50% -12%, rgb(var(--circe-gold-glow) / 0.3), rgb(var(--circe-gold-glow) / 0) 72%),
+      radial-gradient(70% 46% at 50% 112%, rgb(var(--circe-gold) / 0.16), rgb(var(--circe-gold) / 0) 70%),
+      rgb(255 236 196 / 0.06);
+    box-shadow: inset 0 0 160px rgb(var(--circe-gold-glow) / 0.22);
+    opacity: 0;
+    transition: opacity 1.6s var(--ease-soft);
+    will-change: opacity;
+  }
+
+  .flight-veil[data-shown='true'] {
+    opacity: 1;
+  }
+
+  /* Light theme: the same warmth, softer, on the lavender canvas. */
+  :root:not(.dark) .flight-veil {
+    background:
+      radial-gradient(95% 62% at 50% -12%, rgb(var(--circe-gold) / 0.24), rgb(var(--circe-gold) / 0) 72%),
+      radial-gradient(70% 46% at 50% 112%, rgb(var(--circe-gold) / 0.12), rgb(var(--circe-gold) / 0) 70%),
+      rgb(255 246 222 / 0.12);
+    box-shadow: inset 0 0 160px rgb(var(--circe-gold) / 0.2);
+  }
+
+  /* The banner is control-tier glass lit by the hearth, like the brand badge. */
+  .flight-banner-wrap {
+    position: fixed;
+    z-index: 67;
+    left: 50%;
+    bottom: max(1.5rem, env(safe-area-inset-bottom));
+    width: min(44rem, calc(100vw - 2rem));
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 1.25rem);
+    transition: opacity 1.2s var(--ease-soft), transform 1.2s var(--ease-soft);
+  }
+
+  .flight-banner-wrap[data-shown='true'] {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .flight-banner {
+    @apply glass;
+    border-radius: var(--glass-radius-outer);
+    border-color: rgb(var(--hearth-glow) / 0.45);
+    box-shadow:
+      inset 0 1px 0 var(--glass-specular),
+      inset 0 -1px 0 var(--card-edge-glow),
+      0 0 0 1px rgb(var(--hearth-glow) / 0.12),
+      0 0 40px rgb(var(--hearth-glow) / 0.3),
+      0 28px 60px -26px var(--card-under),
+      var(--glass-shadow);
+    text-shadow: var(--card-text-glow);
+  }
+}
+
+/* The tablet: no inner glow to composite, a calmer veil. */
+:root[data-transparency='reduced'] .flight-veil {
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flight-banner-wrap {
+    transform: translate(-50%, 0);
+    transition: opacity 1.2s ease;
+  }
+}
+
+/* ── Flyover overlay: aircraft outlines (components/flights/FlyoverSky) ──────
+   Up to four aircraft around home, drawn as hairline hearth-gold outlines
+   over the whole screen. The layer never takes a tap: only an aircraft and
+   its tag do. Frames write only transform and opacity (each aircraft is its
+   own layer); the outline's glow is a drop shadow on a still child, so it is
+   painted once, not every frame. */
+@layer components {
+  .flyover-sky {
+    position: fixed;
+    inset: 0;
+    z-index: 66;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+  }
+
+  .flyover-craft {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    will-change: transform, opacity;
+    /* The tap target covers the body and inner wings, not the whole
+       (large) outline, so the Kiosk around a big aircraft stays tappable. */
+    --flyover-hit: max(2.75rem, calc(var(--flyover-size) * 0.55));
+    --flyover-line: rgb(var(--hearth));
+    --flyover-glow: rgb(var(--hearth-glow) / 0.55);
+    --flyover-casing: rgb(var(--background) / 0.6);
+  }
+
+  .flyover-rotor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .flyover-hit {
+    position: absolute;
+    left: calc(var(--flyover-hit) / -2);
+    top: calc(var(--flyover-hit) / -2);
+    width: var(--flyover-hit);
+    height: var(--flyover-hit);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    pointer-events: auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .flyover-hit:focus-visible {
+    outline: 2px solid rgb(var(--hearth-glow));
+    outline-offset: 2px;
+  }
+
+  .flyover-outline {
+    width: var(--flyover-size);
+    height: var(--flyover-size);
+    max-width: none;
+    flex-shrink: 0;
+    overflow: visible;
+    /* Only the button around it takes taps, never the empty corners. */
+    pointer-events: none;
+    filter: drop-shadow(0 0 4px var(--flyover-glow)) drop-shadow(0 0 14px rgb(var(--hearth-glow) / 0.22));
+  }
+
+  .flyover-outline path,
+  .flyover-outline rect,
+  .flyover-outline ellipse,
+  .flyover-outline circle {
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .flyover-outline-casing {
+    stroke: var(--flyover-casing);
+    stroke-width: 6px;
+  }
+
+  .flyover-outline-line {
+    stroke: var(--flyover-line);
+    stroke-width: 2.2px;
+  }
+
+  .flyover-rotor-disc {
+    stroke-dasharray: 2 5;
+    opacity: 0.45;
+  }
+
+  .flyover-outline-casing .flyover-rotor-disc {
+    display: none;
+  }
+
+  .flyover-rotor-blades {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: flyover-rotor-spin 1.4s linear infinite;
+  }
+
+  /* The selected aircraft burns a little brighter. */
+  .flyover-craft[data-selected='true'] .flyover-outline {
+    filter: drop-shadow(0 0 5px rgb(var(--hearth-glow) / 0.9)) drop-shadow(0 0 20px rgb(var(--hearth-glow) / 0.45));
+  }
+
+  .flyover-craft[data-selected='true'] .flyover-outline-line {
+    stroke-width: 2.8px;
+  }
+
+  /* Contrail: two plane-lengths of fading vapour behind the engines. */
+  .flyover-contrail {
+    position: absolute;
+    left: calc(var(--flyover-size) / -2);
+    top: 0;
+    width: var(--flyover-size);
+    height: calc(var(--flyover-size) * 2);
+    /* Its box is a zero-size point: the global max-width: 100% would
+       squash the trail to nothing. */
+    max-width: none;
+    overflow: visible;
+    color: rgb(var(--moon));
+    pointer-events: none;
+  }
+
+  .dark .flyover-contrail {
+    color: rgb(240 236 255);
+  }
+
+  /* Widths in the trail's own units (64 across the aircraft): a gradient
+     stroke does not survive non-scaling-stroke in Chromium. */
+  .flyover-contrail-haze {
+    stroke-width: 1.4;
+    opacity: 0.55;
+  }
+
+  .flyover-contrail-puffs {
+    stroke-width: 0.7;
+    stroke-dasharray: 5 7;
+    animation: flyover-contrail-drift 1.6s linear infinite;
+  }
+
+  /* The flight tag: small, legible over anything, never rotated. */
+  .flyover-tag {
+    position: absolute;
+    left: calc(var(--flyover-size) * 0.3);
+    top: calc(var(--flyover-size) * 0.3);
+    padding: 0.12rem 0.6rem 0.14rem;
+    border-radius: 9999px;
+    border: 1px solid rgb(var(--hearth-glow) / 0.5);
+    background: rgb(var(--background) / 0.84);
+    color: rgb(var(--foreground));
+    font-size: clamp(0.85rem, 1.8vmin, 1.1rem);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    box-shadow: 0 0 12px rgb(var(--hearth-glow) / 0.25);
+    pointer-events: auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root:not(.dark) .flyover-tag {
+    background: rgb(var(--card) / 0.92);
+    border-color: rgb(var(--hearth) / 0.45);
+    box-shadow: 0 2px 10px rgb(14 22 56 / 0.12);
+  }
+
+  .flyover-craft[data-selected='true'] .flyover-tag {
+    border-color: rgb(var(--hearth-glow));
+    box-shadow: 0 0 16px rgb(var(--hearth-glow) / 0.5);
+  }
+
+  /* The tapped aircraft's card sits where the banner does, above it. */
+  .flight-card-wrap {
+    position: fixed;
+    z-index: 68;
+    left: 50%;
+    bottom: max(1.5rem, env(safe-area-inset-bottom));
+    width: min(44rem, calc(100vw - 2rem));
+    transform: translateX(-50%);
+    pointer-events: auto;
+    /* backwards, not both: once risen, nothing of the animation remains on
+       the wrapper, so the card's glass blurs what is behind it. */
+    animation: flight-card-rise 0.45s var(--ease-soft) backwards;
+  }
+
+  .flight-card-wrap [data-gone='true'] {
+    opacity: 0.78;
+  }
+}
+
+@keyframes flyover-rotor-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes flyover-contrail-drift {
+  to { stroke-dashoffset: -12; }
+}
+
+@keyframes flight-card-rise {
+  from { opacity: 0; transform: translate(-50%, 0.75rem); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* The tablet: no glow to composite, a solid tag. */
+:root[data-transparency='reduced'] .flyover-outline,
+:root[data-transparency='reduced'] .flyover-craft[data-selected='true'] .flyover-outline {
+  filter: none;
+}
+
+:root[data-transparency='reduced'] .flyover-tag {
+  background: rgb(var(--background));
+  box-shadow: none;
+}
+
+:root[data-transparency='reduced']:not(.dark) .flyover-tag {
+  background: rgb(var(--card));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flyover-rotor-blades,
+  .flyover-contrail-puffs,
+  .flight-card-wrap {
+    animation: none;
+  }
+}

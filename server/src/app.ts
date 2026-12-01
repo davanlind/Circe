@@ -31,6 +31,7 @@ import oidcRoutes from './routes/oidc';
 import displayLinksRoutes, { displayPageRouter } from './routes/displayLinks';
 import apiTokensRoutes from './routes/apiTokens';
 import webhooksRoutes from './routes/webhooks';
+import flightsRoutes from './routes/flights';
 import { startWebhookDispatcher } from './lib/webhooks';
 import { buildOpenApiDocument } from './lib/openapi';
 import { loadEnv } from './config/loadEnv';
@@ -250,6 +251,8 @@ app.use('/api/notes', notesRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/categories', categoriesRoutes);
 app.use('/api/kakeibo', kakeiboRoutes);
+// Circe: live overhead flight tracker (ADS-B around home, Kiosk flyover alerts).
+app.use('/api/flights', flightsRoutes);
 
 app.use('/api/posts', postsRoutes);
 // Static client (all-in-one image, native Windows install): serve the built SPA

@@ -1,0 +1,87 @@
+{
+  "title": "Skies over home",
+  "subtitle": "Aircraft passing overhead, live from ADS-B.",
+  "overhead": "Overhead",
+  "simulated": "Test flight",
+  "moreOverhead": "+{{number}} more overhead",
+  "unknownAirline": "Private flight",
+  "unknownRoute": "Route unknown",
+  "onGround": "On the ground",
+  "labels": {
+    "route": "Route",
+    "altitude": "Altitude",
+    "speed": "Speed",
+    "heading": "Heading",
+    "distance": "Distance"
+  },
+  "compass": {
+    "n": "N",
+    "ne": "NE",
+    "e": "E",
+    "se": "SE",
+    "s": "S",
+    "sw": "SW",
+    "w": "W",
+    "nw": "NW"
+  },
+  "overheadNow": "Overhead now",
+  "alertZoneHint": "Within {{radius}} km of home the Kiosk glows and shows the flight.",
+  "nothingOverhead": "Nothing inside the {{radius}} km alert zone right now.",
+  "nearby": "Nearby skies",
+  "nearbyHint": "Everything flying within {{radius}} km of home.",
+  "nothingNearby": "The sky within {{radius}} km is clear right now.",
+  "status": {
+    "ok": "Live · updated {{seconds}} s ago · {{source}}",
+    "stale": "The flight feed is not answering; showing the last positions.",
+    "disabled": "The flight tracker is off. Turn it on in the settings below.",
+    "unavailable": "Waiting for the flight feed…",
+    "error": "The flights could not be loaded."
+  },
+  "test": {
+    "title": "Test overhead flyover",
+    "hint": "Sends a made-up flight across the alert zone so you can watch the Kiosk light up.",
+    "button": "Start test flyover",
+    "stop": "End test",
+    "running": "Test flyover in progress",
+    "started": "Test flyover on its way",
+    "error": "The test flyover could not be started."
+  },
+  "sightings": {
+    "title": "Seen overhead this session",
+    "empty": "Aircraft that cross the alert zone while this page is open are listed here.",
+    "at": "{{time}} · {{distance}}"
+  },
+  "settings": {
+    "title": "Tracker settings",
+    "parentOnly": "Only parents can change these settings.",
+    "enabled": "Live flight tracker",
+    "enabledHint": "Asks free ADS-B feeds only while the Kiosk or this page is open.",
+    "home": "Home coordinates",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "useDevice": "Use this device's location",
+    "locating": "Finding this device…",
+    "locationError": "This device could not share its location.",
+    "radius": "Kiosk alert radius",
+    "radiusValue": "{{radius}} km",
+    "radiusHint": "The Flights page always shows everything within 25 km.",
+    "overlayRadius": "Kiosk sky radius",
+    "overlayRadiusHint": "The Kiosk draws up to 4 aircraft flying above 500 ft within this distance of home. Tap one for its flight.",
+    "homeAssistantHint": "With Home Assistant connected on the Integrations page and its Flightradar24 integration installed, flights come from Flightradar24; the free ADS-B feeds take over whenever it does not answer.",
+    "save": "Save settings",
+    "saved": "Flight tracker settings saved",
+    "saveError": "The settings could not be saved.",
+    "invalid": "Check the coordinates: latitude from -90 to 90, longitude from -180 to 180."
+  },
+  "radar": {
+    "label": "Aircraft around home. The gold ring is the {{radius}} km alert zone, the outer ring {{browse}} km."
+  },
+  "flyover": {
+    "label": "Aircraft in the sky around home",
+    "details": "Show flight {{name}}",
+    "close": "Close",
+    "nearby": "Passing nearby",
+    "gone": "Out of range now",
+    "unknown": "Aircraft"
+  }
+}

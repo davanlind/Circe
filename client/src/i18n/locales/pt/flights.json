@@ -1,0 +1,87 @@
+{
+  "title": "O céu sobre a casa",
+  "subtitle": "Os aviões que passam por cima, ao vivo via ADS-B.",
+  "overhead": "Por cima",
+  "simulated": "Voo de teste",
+  "moreOverhead": "+{{number}} mais por cima",
+  "unknownAirline": "Voo privado",
+  "unknownRoute": "Rota desconhecida",
+  "onGround": "No solo",
+  "labels": {
+    "route": "Rota",
+    "altitude": "Altitude",
+    "speed": "Velocidade",
+    "heading": "Rumo",
+    "distance": "Distância"
+  },
+  "compass": {
+    "n": "N",
+    "ne": "NE",
+    "e": "L",
+    "se": "SE",
+    "s": "S",
+    "sw": "SO",
+    "w": "O",
+    "nw": "NO"
+  },
+  "overheadNow": "Por cima agora",
+  "alertZoneHint": "A menos de {{radius}} km de casa, o quiosque ilumina-se e mostra o voo.",
+  "nothingOverhead": "Nada dentro da zona de alerta de {{radius}} km neste momento.",
+  "nearby": "O céu à volta",
+  "nearbyHint": "Tudo o que voa a menos de {{radius}} km de casa.",
+  "nothingNearby": "O céu está limpo num raio de {{radius}} km.",
+  "status": {
+    "ok": "Ao vivo · atualizado há {{seconds}} s · {{source}}",
+    "stale": "O serviço de voos não responde; mostram-se as últimas posições.",
+    "disabled": "O acompanhamento de voos está desligado. Ative-o nas definições abaixo.",
+    "unavailable": "À espera dos dados de voos…",
+    "error": "Não foi possível carregar os voos."
+  },
+  "test": {
+    "title": "Sobrevoo de teste",
+    "hint": "Faz passar um voo inventado pela zona de alerta para ver o quiosque iluminar-se.",
+    "button": "Iniciar sobrevoo de teste",
+    "stop": "Terminar o teste",
+    "running": "Sobrevoo de teste em curso",
+    "started": "O sobrevoo de teste vem a caminho",
+    "error": "Não foi possível iniciar o sobrevoo de teste."
+  },
+  "sightings": {
+    "title": "Vistos por cima nesta sessão",
+    "empty": "Os aviões que atravessam a zona de alerta enquanto esta página está aberta aparecem aqui.",
+    "at": "{{time}} · {{distance}}"
+  },
+  "settings": {
+    "title": "Definições do acompanhamento",
+    "parentOnly": "Só os pais podem alterar estas definições.",
+    "enabled": "Acompanhamento de voos ao vivo",
+    "enabledHint": "Só consulta os serviços ADS-B gratuitos enquanto o quiosque ou esta página estão abertos.",
+    "home": "Coordenadas de casa",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "useDevice": "Usar a localização deste dispositivo",
+    "locating": "A localizar o dispositivo…",
+    "locationError": "Este dispositivo não conseguiu partilhar a sua localização.",
+    "radius": "Raio de alerta do quiosque",
+    "radiusValue": "{{radius}} km",
+    "radiusHint": "A página Voos mostra sempre tudo o que está a menos de 25 km.",
+    "overlayRadius": "Raio do céu do quiosque",
+    "overlayRadiusHint": "O quiosque desenha até 4 aviões a voar acima de 500 ft dentro desta distância de casa. Toque num para ver o voo.",
+    "homeAssistantHint": "Com o Home Assistant ligado em Integrações e a integração Flightradar24 instalada, os voos vêm do Flightradar24; quando não responde, os feeds ADS-B gratuitos assumem.",
+    "save": "Guardar",
+    "saved": "Definições do acompanhamento de voos guardadas",
+    "saveError": "Não foi possível guardar as definições.",
+    "invalid": "Verifique as coordenadas: latitude de -90 a 90, longitude de -180 a 180."
+  },
+  "radar": {
+    "label": "Aviões à volta de casa. O anel dourado é a zona de alerta de {{radius}} km; o exterior, {{browse}} km."
+  },
+  "flyover": {
+    "label": "Aviões no céu à volta de casa",
+    "details": "Mostrar o voo {{name}}",
+    "close": "Fechar",
+    "nearby": "A passar perto",
+    "gone": "Já fora de alcance",
+    "unknown": "Aeronave"
+  }
+}

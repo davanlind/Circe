@@ -26,6 +26,7 @@ import Settings from './pages/Settings';
 import More from './pages/More';
 import Join from './pages/Join';
 import Integrations from './pages/Integrations';
+import Flights from './pages/Flights';
 
 function App() {
     const { isAuthenticated, loading, isModuleEnabled } = useAuth();
@@ -90,6 +91,7 @@ function App() {
                 <Route path="/pantry" element={moduleRoute('pantry', <Pantry />)} />
                 <Route path="/budget" element={moduleRoute('budget', <Budget />)} />
                 <Route path="/family" element={<Family />} />
+                <Route path="/flights" element={<Flights />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/more" element={<More />} />
                 <Route path="/integrations" element={moduleRoute('integrations', <Integrations />)} />

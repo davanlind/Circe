@@ -1,0 +1,87 @@
+{
+  "title": "Der Himmel über dem Zuhause",
+  "subtitle": "Flugzeuge über Ihnen, live per ADS-B.",
+  "overhead": "Über Ihnen",
+  "simulated": "Testflug",
+  "moreOverhead": "+{{number}} weitere über Ihnen",
+  "unknownAirline": "Privatflug",
+  "unknownRoute": "Strecke unbekannt",
+  "onGround": "Am Boden",
+  "labels": {
+    "route": "Strecke",
+    "altitude": "Höhe",
+    "speed": "Geschwindigkeit",
+    "heading": "Kurs",
+    "distance": "Entfernung"
+  },
+  "compass": {
+    "n": "N",
+    "ne": "NO",
+    "e": "O",
+    "se": "SO",
+    "s": "S",
+    "sw": "SW",
+    "w": "W",
+    "nw": "NW"
+  },
+  "overheadNow": "Gerade über Ihnen",
+  "alertZoneHint": "Im Umkreis von {{radius}} km leuchtet der Kiosk auf und zeigt den Flug.",
+  "nothingOverhead": "Gerade nichts in der Alarmzone von {{radius}} km.",
+  "nearby": "Der Himmel ringsum",
+  "nearbyHint": "Alles, was im Umkreis von {{radius}} km fliegt.",
+  "nothingNearby": "Im Umkreis von {{radius}} km ist der Himmel gerade frei.",
+  "status": {
+    "ok": "Live · vor {{seconds}} s aktualisiert · {{source}}",
+    "stale": "Der Flugdatendienst antwortet nicht; die letzten Positionen werden gezeigt.",
+    "disabled": "Die Flugverfolgung ist aus. Schalten Sie sie unten in den Einstellungen ein.",
+    "unavailable": "Warte auf die Flugdaten…",
+    "error": "Die Flüge konnten nicht geladen werden."
+  },
+  "test": {
+    "title": "Test-Überflug",
+    "hint": "Schickt einen erfundenen Flug durch die Alarmzone, damit Sie den Kiosk aufleuchten sehen.",
+    "button": "Test-Überflug starten",
+    "stop": "Test beenden",
+    "running": "Test-Überflug läuft",
+    "started": "Der Test-Überflug ist unterwegs",
+    "error": "Der Test-Überflug konnte nicht gestartet werden."
+  },
+  "sightings": {
+    "title": "In dieser Sitzung über Ihnen gesehen",
+    "empty": "Flugzeuge, die die Alarmzone kreuzen, während diese Seite offen ist, erscheinen hier.",
+    "at": "{{time}} · {{distance}}"
+  },
+  "settings": {
+    "title": "Einstellungen der Flugverfolgung",
+    "parentOnly": "Nur Eltern können diese Einstellungen ändern.",
+    "enabled": "Live-Flugverfolgung",
+    "enabledHint": "Fragt kostenlose ADS-B-Dienste nur ab, solange der Kiosk oder diese Seite offen ist.",
+    "home": "Koordinaten des Zuhauses",
+    "latitude": "Breitengrad",
+    "longitude": "Längengrad",
+    "useDevice": "Standort dieses Geräts verwenden",
+    "locating": "Gerät wird geortet…",
+    "locationError": "Dieses Gerät konnte seinen Standort nicht teilen.",
+    "radius": "Alarmradius des Kiosks",
+    "radiusValue": "{{radius}} km",
+    "radiusHint": "Die Seite Flüge zeigt immer alles im Umkreis von 25 km.",
+    "overlayRadius": "Himmelsradius des Kiosks",
+    "overlayRadiusHint": "Der Kiosk zeigt bis zu 4 Flugzeuge über 500 ft innerhalb dieser Entfernung vom Zuhause. Tippen Sie eines an, um den Flug zu sehen.",
+    "homeAssistantHint": "Ist Home Assistant unter Integrationen verbunden und seine Flightradar24-Integration installiert, kommen die Flüge von Flightradar24; antwortet es nicht, übernehmen die kostenlosen ADS-B-Feeds.",
+    "save": "Speichern",
+    "saved": "Einstellungen der Flugverfolgung gespeichert",
+    "saveError": "Die Einstellungen konnten nicht gespeichert werden.",
+    "invalid": "Prüfen Sie die Koordinaten: Breitengrad von -90 bis 90, Längengrad von -180 bis 180."
+  },
+  "radar": {
+    "label": "Flugzeuge rund um das Zuhause. Der goldene Ring ist die Alarmzone von {{radius}} km, der äußere Ring {{browse}} km."
+  },
+  "flyover": {
+    "label": "Flugzeuge am Himmel rund ums Zuhause",
+    "details": "Flug {{name}} anzeigen",
+    "close": "Schließen",
+    "nearby": "Fliegt in der Nähe vorbei",
+    "gone": "Jetzt außer Reichweite",
+    "unknown": "Luftfahrzeug"
+  }
+}
