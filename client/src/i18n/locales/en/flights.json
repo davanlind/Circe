@@ -6,6 +6,7 @@
   "moreOverhead": "+{{number}} more overhead",
   "unknownAirline": "Private flight",
   "unknownRoute": "Route unknown",
+  "localFlight": "Local / private flight",
   "onGround": "On the ground",
   "labels": {
     "route": "Route",
@@ -25,11 +26,11 @@
     "nw": "NW"
   },
   "overheadNow": "Overhead now",
-  "alertZoneHint": "Within {{radius}} km of home the Kiosk glows and shows the flight.",
-  "nothingOverhead": "Nothing inside the {{radius}} km alert zone right now.",
+  "alertZoneHint": "Within {{radius}} of home the Kiosk glows and shows the flight.",
+  "nothingOverhead": "Nothing inside the {{radius}} alert zone right now.",
   "nearby": "Nearby skies",
-  "nearbyHint": "Everything flying within {{radius}} km of home.",
-  "nothingNearby": "The sky within {{radius}} km is clear right now.",
+  "nearbyHint": "Everything flying within {{radius}} of home.",
+  "nothingNearby": "The sky within {{radius}} is clear right now.",
   "status": {
     "ok": "Live · updated {{seconds}} s ago · {{source}}",
     "stale": "The flight feed is not answering; showing the last positions.",
@@ -63,10 +64,10 @@
     "locating": "Finding this device…",
     "locationError": "This device could not share its location.",
     "radius": "Kiosk alert radius",
-    "radiusValue": "{{radius}} km",
-    "radiusHint": "The Flights page always shows everything within 25 km.",
+    "radiusValue": "{{radius}}",
+    "radiusHint": "The Flights page always shows everything within {{browse}}.",
     "overlayRadius": "Kiosk sky radius",
-    "overlayRadiusHint": "The Kiosk draws up to 4 aircraft flying above 500 ft within this distance of home. Tap one for its flight.",
+    "overlayRadiusHint": "The Kiosk draws up to 4 aircraft within this distance of home. Tap one for its flight; their size, glow and card are in Settings.",
     "homeAssistantHint": "With Home Assistant connected on the Integrations page and its Flightradar24 integration installed, flights come from Flightradar24; the free ADS-B feeds take over whenever it does not answer.",
     "save": "Save settings",
     "saved": "Flight tracker settings saved",
@@ -74,7 +75,7 @@
     "invalid": "Check the coordinates: latitude from -90 to 90, longitude from -180 to 180."
   },
   "radar": {
-    "label": "Aircraft around home. The gold ring is the {{radius}} km alert zone, the outer ring {{browse}} km."
+    "label": "Aircraft around home. The gold ring is the {{radius}} alert zone, the outer ring {{browse}}."
   },
   "flyover": {
     "label": "Aircraft in the sky around home",

@@ -1,0 +1,113 @@
+{
+  "parentOnly": "Seuls les parents peuvent modifier ces réglages.",
+  "saveError": "La modification n'a pas pu être enregistrée.",
+  "regions": {
+    "AU": "Australie",
+    "US": "États-Unis",
+    "GB": "Royaume-Uni",
+    "EU": "Europe"
+  },
+  "currencies": {
+    "AUD": "Dollar australien",
+    "USD": "Dollar américain",
+    "EUR": "Euro",
+    "GBP": "Livre sterling",
+    "NZD": "Dollar néo-zélandais",
+    "CAD": "Dollar canadien",
+    "JPY": "Yen japonais"
+  },
+  "units": {
+    "title": "Unités et devise du foyer",
+    "subtitle": "Comment toute la famille lit l'argent, les températures, les vols, les heures et les recettes. Le kiosque et chaque téléphone les suivent.",
+    "presets": "Préréglages régionaux",
+    "presetActive": "Correspond au préréglage {{region}}.",
+    "presetCustom": "Personnalisé : certaines unités diffèrent de tous les préréglages.",
+    "currency": "Devise",
+    "symbol": "Symbole monétaire",
+    "temperature": "Température",
+    "altitude": "Altitude des vols",
+    "flightHint": "Survol du kiosque et page Vols",
+    "speed": "Vitesse des vols",
+    "distance": "Distance",
+    "clock": "Horloge",
+    "clock12": "12 heures",
+    "clock24": "24 heures",
+    "date": "Date",
+    "kitchen": "Cuisine",
+    "kitchenHint": "Garde-manger, courses et recettes",
+    "metric": "Métrique (g, kg, ml, L)",
+    "imperial": "Impérial (oz, lb, fl oz)",
+    "sample": "Se lit"
+  },
+  "kiosk": {
+    "cardsTitle": "Cartes du kiosque",
+    "cardsHint": "Une carte masquée se replie et les autres comblent l'espace.",
+    "cards": {
+      "schedule": "Programme du jour",
+      "meals": "Repas du jour",
+      "whereabouts": "Qui est où aujourd'hui",
+      "tasks": "À faire aujourd'hui",
+      "shopping": "Liste de courses"
+    },
+    "allHidden": "Toutes les cartes du kiosque sont désactivées. Réactivez-les dans les Réglages.",
+    "sheetHint": "Les unités, les cartes affichées ici et les heures calmes de la nuit se règlent pour tout le foyer dans les Réglages."
+  },
+  "quiet": {
+    "title": "Heures calmes de la nuit",
+    "now": "Calme en ce moment",
+    "enabled": "Assombrir le kiosque la nuit",
+    "enabledHint": "De l'heure de début à l'heure de fin, l'écran mural s'enfonce dans l'obscurité.",
+    "start": "Début",
+    "end": "Fin",
+    "dim": "Assombrissement",
+    "pauseFlyover": "Suspendre la lueur et les fenêtres de survol",
+    "pauseFlyoverHint": "Les avions passent toujours, atténués, mais sans voile doré ni carte de vol automatique."
+  },
+  "flyover": {
+    "title": "Survol sur le kiosque",
+    "subtitle": "Comment les avions et leur carte de vol apparaissent sur l'écran mural. Les aperçus suivent chaque changement.",
+    "previewAircraft": "Avions sur le kiosque",
+    "previewCard": "Carte de vol sur le kiosque",
+    "aircraft": "Avions",
+    "size": "Taille des avions",
+    "glow": "Opacité et lueur",
+    "minAltitude": "Altitude minimale affichée",
+    "minAltitudeHint": "Les avions plus bas (atterrissage, roulage, hélicoptères à basse altitude) ne sont pas dessinés.",
+    "anyAltitude": "Toute altitude",
+    "callsign": "Étiquette du vol",
+    "callsignHint": "Le petit numéro de vol à côté de chaque avion.",
+    "card": "Carte de vol",
+    "cardSize": "Taille de la carte",
+    "sizes": {
+      "compact": "Compacte",
+      "medium": "Moyenne",
+      "large": "Grande"
+    },
+    "display": "Quand elle apparaît",
+    "modes": {
+      "peek": {
+        "label": "Brève apparition",
+        "hint": "S'affiche d'elle-même quand un avion passe au-dessus, pendant {{seconds}} secondes, puis s'estompe."
+      },
+      "timed": {
+        "label": "Durée personnalisée",
+        "hint": "S'affiche d'elle-même pendant la durée choisie, avec un fin trait doré qui s'efface."
+      },
+      "overhead": {
+        "label": "Tant qu'il survole",
+        "hint": "Reste tant que l'avion est dans la zone d'alerte, puis s'estompe."
+      },
+      "dismiss": {
+        "label": "Jusqu'à fermeture",
+        "hint": "Reste jusqu'à ce que quelqu'un touche ×."
+      },
+      "tap": {
+        "label": "Seulement au toucher",
+        "hint": "Jamais d'elle-même : touchez un avion ou son étiquette pour voir son vol."
+      }
+    },
+    "duration": "Durée d'affichage",
+    "seconds_one": "{{count}} seconde",
+    "seconds_other": "{{count}} secondes"
+  }
+}

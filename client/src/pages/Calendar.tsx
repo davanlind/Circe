@@ -11,6 +11,7 @@ import { cn } from '../lib/utils';
 import { DEFAULT_EVENT_COLOR } from '../design/colorPresets';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useUnits } from '../contexts/HouseholdPreferencesContext';
 import { useCategories } from '../hooks/useCategories';
 import ReminderPicker, { reminderMinutesOf } from '../components/app/ReminderPicker';
 import ExternalCalendars from '../components/app/ExternalCalendars';
@@ -167,7 +168,7 @@ const Calendar: React.FC = () => {
     const { categories } = useCategories();
     // Budget writes are parent-only on the server; children never see the option.
     const canBudgetEdit = Boolean(user?.is_owner) || (user?.role ?? '').toLowerCase() !== 'enfant';
-    const currency = user?.currency || 'EUR';
+    const currency = useUnits().currency; // the household's (Settings > Household units)
     const [addToBudget, setAddToBudget] = useState(false);
     const [budgetAmount, setBudgetAmount] = useState('');
     const [budgetCategory, setBudgetCategory] = useState('Maison');

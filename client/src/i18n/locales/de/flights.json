@@ -6,6 +6,7 @@
   "moreOverhead": "+{{number}} weitere über Ihnen",
   "unknownAirline": "Privatflug",
   "unknownRoute": "Strecke unbekannt",
+  "localFlight": "Lokaler / privater Flug",
   "onGround": "Am Boden",
   "labels": {
     "route": "Strecke",
@@ -25,11 +26,11 @@
     "nw": "NW"
   },
   "overheadNow": "Gerade über Ihnen",
-  "alertZoneHint": "Im Umkreis von {{radius}} km leuchtet der Kiosk auf und zeigt den Flug.",
-  "nothingOverhead": "Gerade nichts in der Alarmzone von {{radius}} km.",
+  "alertZoneHint": "Im Umkreis von {{radius}} leuchtet der Kiosk auf und zeigt den Flug.",
+  "nothingOverhead": "Gerade nichts in der Alarmzone von {{radius}}.",
   "nearby": "Der Himmel ringsum",
-  "nearbyHint": "Alles, was im Umkreis von {{radius}} km fliegt.",
-  "nothingNearby": "Im Umkreis von {{radius}} km ist der Himmel gerade frei.",
+  "nearbyHint": "Alles, was im Umkreis von {{radius}} fliegt.",
+  "nothingNearby": "Im Umkreis von {{radius}} ist der Himmel gerade frei.",
   "status": {
     "ok": "Live · vor {{seconds}} s aktualisiert · {{source}}",
     "stale": "Der Flugdatendienst antwortet nicht; die letzten Positionen werden gezeigt.",
@@ -63,10 +64,10 @@
     "locating": "Gerät wird geortet…",
     "locationError": "Dieses Gerät konnte seinen Standort nicht teilen.",
     "radius": "Alarmradius des Kiosks",
-    "radiusValue": "{{radius}} km",
-    "radiusHint": "Die Seite Flüge zeigt immer alles im Umkreis von 25 km.",
+    "radiusValue": "{{radius}}",
+    "radiusHint": "Die Seite Flüge zeigt immer alles im Umkreis von {{browse}}.",
     "overlayRadius": "Himmelsradius des Kiosks",
-    "overlayRadiusHint": "Der Kiosk zeigt bis zu 4 Flugzeuge über 500 ft innerhalb dieser Entfernung vom Zuhause. Tippen Sie eines an, um den Flug zu sehen.",
+    "overlayRadiusHint": "Der Kiosk zeichnet bis zu 4 Flugzeuge in dieser Entfernung um das Haus. Eines antippen zeigt seinen Flug; Größe, Leuchten und Karte stehen in den Einstellungen.",
     "homeAssistantHint": "Ist Home Assistant unter Integrationen verbunden und seine Flightradar24-Integration installiert, kommen die Flüge von Flightradar24; antwortet es nicht, übernehmen die kostenlosen ADS-B-Feeds.",
     "save": "Speichern",
     "saved": "Einstellungen der Flugverfolgung gespeichert",
@@ -74,7 +75,7 @@
     "invalid": "Prüfen Sie die Koordinaten: Breitengrad von -90 bis 90, Längengrad von -180 bis 180."
   },
   "radar": {
-    "label": "Flugzeuge rund um das Zuhause. Der goldene Ring ist die Alarmzone von {{radius}} km, der äußere Ring {{browse}} km."
+    "label": "Flugzeuge rund um das Zuhause. Der goldene Ring ist die Alarmzone von {{radius}}, der äußere Ring {{browse}}."
   },
   "flyover": {
     "label": "Flugzeuge am Himmel rund ums Zuhause",

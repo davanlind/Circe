@@ -9,8 +9,11 @@ import {
 import { api } from '../lib/api';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { useAuth } from '../contexts/AuthContext';
-import { formatTime, intlLocale, weekStartsOn } from '../i18n/format';
+import { useHouseholdPreferences } from '../contexts/HouseholdPreferencesContext';
+import { formatHour, formatTime, intlLocale, weekStartsOn } from '../i18n/format';
 import { cn } from '../lib/utils';
+import { formatKitchenQuantity, toTemperature } from '../lib/units';
+import { isQuietTime } from '../lib/quietHours';
 import FamilyNotes, { type FamilyNote } from '../components/app/FamilyNotes';
 import KioskScreensaver, { type ScreensaverStyle } from '../components/app/KioskScreensaver';
 import { Emblem } from '../components/ui/Emblem';
@@ -35,11 +38,9 @@ const hhmm = (iso: string) => formatTime(iso);
 // ── Per-device kiosk settings (localStorage — the right scope for a wall display) ──
 
 interface KioskLocation { name: string; lat: number; lon: number }
-type TemperatureUnit = 'celsius' | 'fahrenheit';
 interface KioskSettings {
     location: KioskLocation | null;
     photoBackground: boolean;
-    temperatureUnit: TemperatureUnit;
     /** Minutes without a touch before the screensaver starts; 0 = never. */
     screensaverMinutes: number;
     screensaverStyle: ScreensaverStyle;
@@ -50,19 +51,8 @@ const SCREENSAVER_DELAYS = [0, 1, 5, 15, 30, 60];
 
 const SETTINGS_KEY = 'openfamily.kioskSettings';
 
-// Where the weather is read in Fahrenheit: the United States and its territories,
-// the Bahamas, Belize, the Cayman Islands, Palau, Micronesia, the Marshall Islands
-// and Liberia. A device set to one of these regions starts in °F; every other one,
-// and any device whose language names no region, starts in °C. After that the
-// display settings decide.
-const FAHRENHEIT_REGIONS = new Set(['US', 'PR', 'GU', 'VI', 'AS', 'MP', 'UM', 'BS', 'BZ', 'KY', 'PW', 'FM', 'MH', 'LR']);
-
-const defaultTemperatureUnit = (): TemperatureUnit => {
-    const tag = typeof navigator !== 'undefined' ? navigator.language || '' : '';
-    const region = /[-_]([A-Za-z]{2})(?:[-_]|$)/.exec(tag)?.[1].toUpperCase();
-    return region && FAHRENHEIT_REGIONS.has(region) ? 'fahrenheit' : 'celsius';
-};
-
+// The temperature unit used to be chosen here, per device; it is the
+// household's now (Settings > Household units), like every other unit.
 const loadKioskSettings = (): KioskSettings => {
     try {
         const raw = localStorage.getItem(SETTINGS_KEY);
@@ -72,9 +62,6 @@ const loadKioskSettings = (): KioskSettings => {
             return {
                 location: loc && typeof loc.lat === 'number' && typeof loc.lon === 'number' && typeof loc.name === 'string' ? loc : null,
                 photoBackground: Boolean(parsed.photoBackground),
-                temperatureUnit: parsed.temperatureUnit === 'celsius' || parsed.temperatureUnit === 'fahrenheit'
-                    ? parsed.temperatureUnit
-                    : defaultTemperatureUnit(),
                 screensaverMinutes: SCREENSAVER_DELAYS.includes(parsed.screensaverMinutes as number)
                     ? (parsed.screensaverMinutes as number)
                     : 0,
@@ -85,7 +72,6 @@ const loadKioskSettings = (): KioskSettings => {
     return {
         location: null,
         photoBackground: false,
-        temperatureUnit: defaultTemperatureUnit(),
         screensaverMinutes: 0,
         screensaverStyle: 'photos',
     };
@@ -96,10 +82,11 @@ const loadKioskSettings = (): KioskSettings => {
 interface WeatherHour { time: string; temp: number; code: number }
 interface WeatherState { temp: number; code: number; isDay: boolean; min: number; max: number; hours: WeatherHour[] }
 
-// Open-Meteo answers in Celsius and the display converts: switching units needs
-// no new request, and what is on screen is never still in the unit just left.
-const inUnit = (celsius: number, unit: TemperatureUnit): number =>
-    Math.round(unit === 'fahrenheit' ? (celsius * 9) / 5 + 32 : celsius);
+// Open-Meteo answers in Celsius and the display converts (lib/units.ts
+// toTemperature): switching units needs no new request.
+
+/** The side cards in the order the Kiosk shows them, and how many columns they take without the schedule. */
+const SIDE_COLUMNS: Record<number, string> = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-2' };
 
 // WMO weather codes → lucide icon
 const weatherIcon = (code: number, isDay: boolean, className: string): React.ReactElement => {
@@ -166,8 +153,12 @@ const PhotoLayer: React.FC<{ url: string }> = ({ url }) => {
 };
 
 const Kiosk: React.FC = () => {
-    const { t, i18n } = useTranslation(['kiosk', 'meals', 'notes', 'common']);
+    const { t, i18n } = useTranslation(['kiosk', 'meals', 'notes', 'common', 'household']);
     const { isModuleEnabled } = useAuth();
+    // Family-wide: units, which cards show, night quiet hours (Settings).
+    const { preferences } = useHouseholdPreferences();
+    const { units } = preferences;
+    const { cards, quietHours } = preferences.kiosk;
     const [now, setNow] = useState(new Date());
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [tasks, setTasks] = useState<Task[]>([]);
@@ -411,6 +402,11 @@ const Kiosk: React.FC = () => {
 
     const clock = formatTime(now);
     const dateLabel = new Intl.DateTimeFormat(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
+    // Night quiet hours: checked with the clock (every 15 s).
+    const quiet = isQuietTime(quietHours, now);
+    // Cards switched off in Settings collapse; the others reflow.
+    const sideCount = [cards.meals, cards.whereabouts, cards.tasks, cards.shopping].filter(Boolean).length;
+    const showNotes = cards.notes && isModuleEnabled('notes') && (visibleNotes.length > 0 || dismissedNotes.length > 0);
 
     const mealLabel = (v: string) => t(`meals:mealTypes.${v}`, { defaultValue: v });
 
@@ -456,10 +452,10 @@ const Kiosk: React.FC = () => {
                         {weatherIcon(weather.code, weather.isDay, 'icon-glow h-10 w-10 shrink-0 text-hearth')}
                         <div>
                             <div className="font-serif text-[clamp(1.6rem,3vw,2.4rem)] font-semibold leading-none tabular-nums">
-                                {inUnit(weather.temp, settings.temperatureUnit)}°
+                                {toTemperature(weather.temp, units)}°
                             </div>
                             <p className="mt-1 whitespace-nowrap text-caption text-muted-foreground">
-                                {settings.location.name} · ↑ {inUnit(weather.max, settings.temperatureUnit)}° ↓ {inUnit(weather.min, settings.temperatureUnit)}°
+                                {settings.location.name} · ↑ {toTemperature(weather.max, units)}° ↓ {toTemperature(weather.min, units)}°
                             </p>
                         </div>
                         {weather.hours.length > 0 && (
@@ -467,10 +463,10 @@ const Kiosk: React.FC = () => {
                                 {weather.hours.map((h) => (
                                     <div key={h.time} className="flex flex-col items-center gap-1">
                                         <span className="whitespace-nowrap text-micro text-muted-foreground">
-                                            {new Intl.DateTimeFormat(intlLocale(), { hour: 'numeric' }).format(new Date(h.time))}
+                                            {formatHour(new Date(h.time))}
                                         </span>
                                         {weatherIcon(h.code, true, 'h-4 w-4 text-muted-foreground')}
-                                        <span className="text-caption tabular-nums">{inUnit(h.temp, settings.temperatureUnit)}°</span>
+                                        <span className="text-caption tabular-nums">{toTemperature(h.temp, units)}°</span>
                                     </div>
                                 ))}
                             </div>
@@ -518,8 +514,16 @@ const Kiosk: React.FC = () => {
             </header>
 
             <main className="grid grid-cols-1 gap-5 px-6 pb-10 pt-6 lg:grid-cols-3 lg:gap-6 lg:px-12">
-                {/* Schedule — wide column */}
-                <section className={cn(panelClass, 'lg:col-span-2 lg:p-8')}>
+                {/* Every card switched off in Settings: say where they went. */}
+                {!cards.schedule && sideCount === 0 && !showNotes && (
+                    <section className={cn(panelClass, 'lg:col-span-3')}>
+                        <p className="py-10 text-center text-h2 text-muted-foreground">{t('household:kiosk.allHidden')}</p>
+                    </section>
+                )}
+
+                {/* Schedule — wide column, the whole width when it stands alone */}
+                {cards.schedule && (
+                <section className={cn(panelClass, sideCount > 0 ? 'lg:col-span-2' : 'lg:col-span-3', 'lg:p-8')}>
                     <h2 className="mb-5 flex items-center gap-3 font-serif text-h1">
                         <Emblem name="sundial" className="icon-glow h-8 w-8" /> {t('kiosk:schedule')}
                     </h2>
@@ -551,10 +555,17 @@ const Kiosk: React.FC = () => {
                         </div>
                     )}
                 </section>
+                )}
 
-                {/* Right column */}
-                <div className="flex flex-col gap-5 lg:gap-6">
+                {/* Right column beside the schedule; without it, the cards
+                    share the full width in a grid, with no gaps left behind. */}
+                {sideCount > 0 && (
+                <div className={cards.schedule
+                    ? 'flex flex-col gap-5 lg:gap-6'
+                    : cn('grid grid-cols-1 items-start gap-5 lg:col-span-3 lg:gap-6', sideCount > 1 && 'sm:grid-cols-2', SIDE_COLUMNS[sideCount])}
+                >
                     {/* Meals */}
+                    {cards.meals && (
                     <section className={panelClass}>
                         <h2 className="mb-4 flex items-center gap-2.5 font-serif text-h2">
                             <Emblem name={SECTION_EMBLEMS['/meal-planning']} className="icon-glow h-7 w-7" /> {t('kiosk:meals')}
@@ -572,8 +583,10 @@ const Kiosk: React.FC = () => {
                             </ul>
                         )}
                     </section>
+                    )}
 
                     {/* Who's where */}
+                    {cards.whereabouts && (
                     <section className={panelClass}>
                         <h2 className="mb-4 flex items-center gap-2.5 font-serif text-h2">
                             <Emblem name="compass" className="icon-glow h-7 w-7" /> {t('kiosk:whereabouts')}
@@ -593,8 +606,10 @@ const Kiosk: React.FC = () => {
                             </ul>
                         )}
                     </section>
+                    )}
 
                     {/* Tasks — tap to complete (large hit areas, no hover needed) */}
+                    {cards.tasks && (
                     <section className={panelClass}>
                         <h2 className="mb-3 flex items-center gap-2.5 font-serif text-h2">
                             <Emblem name={SECTION_EMBLEMS['/tasks']} className="icon-glow h-7 w-7" /> {t('kiosk:tasks')}
@@ -640,8 +655,10 @@ const Kiosk: React.FC = () => {
                             </ul>
                         )}
                     </section>
+                    )}
 
                     {/* Shopping — top unchecked items, tap to check off */}
+                    {cards.shopping && (
                     <section className={panelClass}>
                         <h2 className="mb-3 flex items-center gap-2.5 font-serif text-h2">
                             <Emblem name={SECTION_EMBLEMS['/shopping']} className="icon-glow h-7 w-7" /> {t('kiosk:shopping')}
@@ -674,7 +691,7 @@ const Kiosk: React.FC = () => {
                                             <span className="min-w-0 flex-1 truncate">{item.name}</span>
                                             {item.quantity ? (
                                                 <span className="shrink-0 text-caption text-muted-foreground">
-                                                    {item.quantity}{item.unit ? ` ${item.unit}` : ''}
+                                                    {formatKitchenQuantity(item.quantity, item.unit, units)}
                                                 </span>
                                             ) : null}
                                         </button>
@@ -683,10 +700,12 @@ const Kiosk: React.FC = () => {
                             </ul>
                         )}
                     </section>
+                    )}
                 </div>
+                )}
 
                 {/* Family notes — post-its, shown only when there's something on the fridge */}
-                {isModuleEnabled('notes') && (visibleNotes.length > 0 || dismissedNotes.length > 0) && (
+                {showNotes && (
                     <section className={cn(panelClass, 'lg:col-span-3')}>
                         <h2 className="mb-5 flex items-center gap-3 font-serif text-h1">
                             <Emblem name={SECTION_EMBLEMS['/posts']} className="icon-glow h-8 w-8" /> {t('notes:title')}
@@ -786,32 +805,10 @@ const Kiosk: React.FC = () => {
                             )}
                         </div>
 
-                        {/* Temperature unit */}
-                        <div className="mt-6 flex items-center justify-between gap-4">
-                            <p className="text-caption font-medium">{t('kiosk:displaySettings.temperatureUnit')}</p>
-                            <div
-                                role="group"
-                                aria-label={t('kiosk:displaySettings.temperatureUnit')}
-                                className="flex shrink-0 items-center gap-1 rounded-input border border-border p-0.5"
-                            >
-                                {(['celsius', 'fahrenheit'] as const).map((unit) => (
-                                    <button
-                                        key={unit}
-                                        type="button"
-                                        aria-pressed={settings.temperatureUnit === unit}
-                                        onClick={() => setSettings((s) => ({ ...s, temperatureUnit: unit }))}
-                                        className={cn(
-                                            'min-w-[3rem] rounded px-3 py-2 text-body transition-colors',
-                                            settings.temperatureUnit === unit
-                                                ? 'bg-primary-soft font-medium text-primary'
-                                                : 'text-muted-foreground active:bg-surface-2'
-                                        )}
-                                    >
-                                        {unit === 'celsius' ? '°C' : '°F'}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
+                        {/* Units, cards and quiet hours are the household's, in Settings. */}
+                        <p className="mt-6 rounded-input border border-border bg-surface-2/40 px-3 py-2.5 text-micro text-muted-foreground">
+                            {t('household:kiosk.sheetHint')}
+                        </p>
 
                         {/* Photo background toggle */}
                         <div className="mt-6 flex items-start justify-between gap-4">
@@ -901,9 +898,25 @@ const Kiosk: React.FC = () => {
 
             {idle && <KioskScreensaver style={settings.screensaverStyle} onWake={() => setIdle(false)} />}
 
+            {/* Night quiet hours: the whole display, screensaver included, sinks
+                into the dark; lifted while the display settings are open. */}
+            {quietHours.enabled && (
+                <div
+                    className="kiosk-quiet-dim"
+                    data-active={quiet && !settingsOpen ? 'true' : 'false'}
+                    style={{ '--kiosk-dim': String(quietHours.dimLevel) } as React.CSSProperties}
+                    aria-hidden="true"
+                />
+            )}
+
             {/* Overhead flyover: aircraft outlines gliding over the Kiosk (tap one
-                for its card), hearth-gold veil and glass banner in the alert zone. */}
-            <FlightOverlay snapshot={flights.snapshot} receivedAt={flights.receivedAt} />
+                for its card), a hearth-gold veil in the alert zone, and the clear
+                glass flight card (Settings: size, timing, quiet hours). */}
+            <FlightOverlay
+                snapshot={flights.snapshot}
+                receivedAt={flights.receivedAt}
+                quiet={{ active: quiet, pauseFlyover: quietHours.pauseFlyover, dimLevel: quietHours.dimLevel }}
+            />
         </div>
     );
 };

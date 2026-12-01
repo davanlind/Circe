@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { useAuth } from '../contexts/AuthContext';
+import { useUnits } from '../contexts/HouseholdPreferencesContext';
 import { api } from '../lib/api';
 import { formatCurrency } from '../lib/utils';
 import {
@@ -162,7 +163,7 @@ const Rewards: React.FC = () => {
     useWebSocketUpdates('rewards', () => void load());
     useWebSocketUpdates('tasks', () => void load());
 
-    const currency = summary?.currency || user?.currency || 'EUR';
+    const currency = useUnits().currency; // the household's (Settings > Household units)
     const pointsValue = summary?.points_value ?? 0.1;
 
     // Show every member with reward activity, plus all children (the target

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { api } from '../lib/api';
 import { useAuth, DEFAULT_DASHBOARD_PREFS, type DashboardPrefs, type DashboardWidget } from '../contexts/AuthContext';
+import { useUnits } from '../contexts/HouseholdPreferencesContext';
 import { formatCurrency } from '../lib/utils';
 import { dateLocale, formatDateTime, formatTime, intlLocale, isoWeekdayAtOffset, weekStartsOn, datePattern } from '../i18n/format';
 import {
@@ -117,8 +118,8 @@ interface LatestFamilyPost {
 
 const Dashboard: React.FC = () => {
     const { t } = useTranslation(['dashboard', 'common', 'notes', 'meals', 'pantry', 'calendar']);
-    const { user, isModuleEnabled, dashboardPrefs, updateDashboardPrefs } = useAuth();
-    const currency = user?.currency || 'EUR';
+    const { isModuleEnabled, dashboardPrefs, updateDashboardPrefs } = useAuth();
+    const currency = useUnits().currency; // the household's (Settings > Household units)
     const [stats, setStats] = useState<DashboardStats | null>(null);
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [planning, setPlanning] = useState<PlanningEntry[]>([]);

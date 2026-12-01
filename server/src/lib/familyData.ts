@@ -57,6 +57,8 @@ export const FAMILY_USER_COLUMNS: ReadonlyArray<{ column: string; reset: string 
     { column: 'timezone', reset: 'NULL' },
     // Circe: the flight tracker's home and alert radius.
     { column: 'flight_tracker', reset: 'NULL' },
+    // Circe: household units, currency, Kiosk cards and quiet hours.
+    { column: 'household_prefs', reset: 'NULL' },
 ];
 
 /**

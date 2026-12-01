@@ -16,7 +16,9 @@ export type WsEntity =
     | 'posts'
     | 'pantry'
     // The flight tracker's settings or a test flyover (never sent to webhooks).
-    | 'flights';
+    | 'flights'
+    // Household units, currency, Kiosk cards and quiet hours (never sent to webhooks).
+    | 'household';
 
 export type WsAction = 'created' | 'updated' | 'deleted' | 'synced';
 

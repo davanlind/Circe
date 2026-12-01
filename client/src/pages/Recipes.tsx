@@ -7,6 +7,8 @@ import { Card, CardContent, Button, Dialog, Input, Select, Textarea, Badge, useT
 import { useCategories } from '../hooks/useCategories';
 import { cn } from '../lib/utils';
 import { cleanIngredientForShopping } from '../lib/ingredientParser';
+import { convertIngredientLine } from '../lib/units';
+import { useUnits } from '../contexts/HouseholdPreferencesContext';
 import { foldText, matchesWords } from '../lib/textSearch';
 
 /** Recipe returned by POST /api/ai/refine-recipe — a subset of ImportedRecipe:
@@ -124,6 +126,8 @@ const RecipeImage: React.FC<{ src?: string | null; alt: string }> = ({ src, alt 
 
 const Recipes: React.FC = () => {
     const { t } = useTranslation(['recipes', 'common']);
+    // Ingredient weights and volumes read in the household's kitchen units.
+    const units = useUnits();
     // Family-customizable list (Settings → Categories); defaults are translated,
     // custom names are shown as-is.
     const { categories: familyCategories } = useCategories();
@@ -993,7 +997,7 @@ const Recipes: React.FC = () => {
                                         {group.items.map((ingredient, index) => (
                                             <li key={index} className="flex items-start gap-2 text-body-sm">
                                                 <span className="text-nexus-blue mt-1">•</span>
-                                                <span>{ingredient}</span>
+                                                <span>{convertIngredientLine(ingredient, units)}</span>
                                             </li>
                                         ))}
                                     </ul>

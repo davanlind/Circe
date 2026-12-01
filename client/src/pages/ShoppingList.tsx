@@ -2,8 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { api } from '../lib/api';
-import { useAuth } from '../contexts/AuthContext';
+import { useUnits } from '../contexts/HouseholdPreferencesContext';
 import { formatCurrency } from '../lib/utils';
+import { kitchenQuantity } from '../lib/units';
 import { intlLocale } from '../i18n/format';
 import { Plus, Trash2, Check, ShoppingBag, Save, ListChecks, Store, ChevronLeft, Minus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
@@ -16,6 +17,12 @@ import { SHOPPING_CATALOG } from '../lib/shoppingCatalog';
 // Quantities come back from the database as "2.00": show 2, 1,5, 0,25.
 const formatQty = (q: number | string) =>
     new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: 2 }).format(Number(q));
+
+// A quantity in the household's kitchen units (500 g reads 17.6 oz in an imperial kitchen).
+const showQty = (q: number | string, unit?: string | null) => {
+    const shown = kitchenQuantity(q, unit);
+    return `${formatQty(shown.quantity)}${shown.unit ? ` ${shown.unit}` : ''}`;
+};
 
 interface ShoppingItem {
     id: string;
@@ -54,8 +61,7 @@ const parseOptionalPositiveNumber = (value: string): number | undefined => {
 const ShoppingList: React.FC = () => {
     const { t } = useTranslation(['shopping', 'common']);
     const categoryLabel = (value: string) => t(`shopping:categories.${value}`, { defaultValue: value });
-    const { user } = useAuth();
-    const currency = user?.currency || 'EUR';
+    const currency = useUnits().currency; // the household's (Settings > Household units)
     // Family-customizable category list (Settings → Categories).
     const { categories: familyCategories } = useCategories();
     const categories = familyCategories.shopping;
@@ -484,7 +490,7 @@ const ShoppingList: React.FC = () => {
                                             </span>
                                             {(item.quantity || item.price) && (
                                                 <span className="mt-0.5 flex items-center gap-2 text-micro text-muted-foreground">
-                                                    {item.quantity ? <span>{t('shopping:qty')}: {formatQty(item.quantity)}{item.unit ? ` ${item.unit}` : ''}</span> : null}
+                                                    {item.quantity ? <span>{t('shopping:qty')}: {showQty(item.quantity, item.unit)}</span> : null}
                                                     {item.price ? <span>{formatCurrency(Number(item.price), currency)}</span> : null}
                                                 </span>
                                             )}
@@ -695,7 +701,7 @@ const ShoppingList: React.FC = () => {
                                                 className="min-h-8 rounded-pill border border-dashed border-border px-2.5 py-1 text-muted-foreground transition-colors hover:border-primary hover:text-primary"
                                             >
                                                 {item.quantity
-                                                    ? `${t('shopping:qty')}: ${formatQty(item.quantity)}${item.unit ? ` ${item.unit}` : ''}`
+                                                    ? `${t('shopping:qty')}: ${showQty(item.quantity, item.unit)}`
                                                     : t('shopping:quantity.unset')}
                                             </button>
                                         )}
@@ -880,7 +886,7 @@ const ShoppingList: React.FC = () => {
                                                     />
                                                     <span className={`text-body-sm ${item.is_checked ? 'line-through text-muted-foreground' : 'text-foreground'}`}>
                                                         {item.name}
-                                                        {item.quantity ? ` · ${formatQty(item.quantity)}${item.unit ? ' ' + item.unit : ''}` : ''}
+                                                        {item.quantity ? ` · ${showQty(item.quantity, item.unit)}` : ''}
                                                     </span>
                                                 </label>
                                             ))}

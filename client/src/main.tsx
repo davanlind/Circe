@@ -4,6 +4,7 @@ import { BrowserRouter, HashRouter } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { WebSocketProvider } from './contexts/WebSocketContext';
+import { HouseholdPreferencesProvider } from './contexts/HouseholdPreferencesContext';
 import { AppToastProvider } from './components/ui';
 import { EmblemDefs } from './components/ui/Emblem';
 import App from './App';
@@ -52,7 +53,10 @@ void initServerConfig().finally(() => {
                     <AppToastProvider>
                         <AuthProvider>
                             <WebSocketProvider>
-                                <App />
+                                {/* Units, currency, Kiosk cards and quiet hours, family-wide. */}
+                                <HouseholdPreferencesProvider>
+                                    <App />
+                                </HouseholdPreferencesProvider>
                             </WebSocketProvider>
                         </AuthProvider>
                     </AppToastProvider>

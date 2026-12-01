@@ -1,0 +1,113 @@
+{
+  "parentOnly": "Només els pares poden canviar aquests ajustos.",
+  "saveError": "No s'ha pogut desar el canvi.",
+  "regions": {
+    "AU": "Austràlia",
+    "US": "Estats Units",
+    "GB": "Regne Unit",
+    "EU": "Europa"
+  },
+  "currencies": {
+    "AUD": "Dòlar australià",
+    "USD": "Dòlar dels EUA",
+    "EUR": "Euro",
+    "GBP": "Lliura esterlina",
+    "NZD": "Dòlar neozelandès",
+    "CAD": "Dòlar canadenc",
+    "JPY": "Ien japonès"
+  },
+  "units": {
+    "title": "Unitats i moneda de la llar",
+    "subtitle": "Com llegeix tota la família els diners, les temperatures, els vols, les hores i les receptes. El quiosc i cada telèfon les segueixen.",
+    "presets": "Ajustos regionals",
+    "presetActive": "Coincideix amb l'ajust {{region}}.",
+    "presetCustom": "Personalitzat: algunes unitats difereixen de tots els ajustos.",
+    "currency": "Moneda",
+    "symbol": "Símbol de moneda",
+    "temperature": "Temperatura",
+    "altitude": "Altitud de vol",
+    "flightHint": "Sobrevol del quiosc i pàgina Vols",
+    "speed": "Velocitat de vol",
+    "distance": "Distància",
+    "clock": "Rellotge",
+    "clock12": "12 hores",
+    "clock24": "24 hores",
+    "date": "Data",
+    "kitchen": "Cuina",
+    "kitchenHint": "Rebost, compres i receptes",
+    "metric": "Mètric (g, kg, ml, L)",
+    "imperial": "Imperial (oz, lb, fl oz)",
+    "sample": "Es llegeix així"
+  },
+  "kiosk": {
+    "cardsTitle": "Targetes del quiosc",
+    "cardsHint": "Una targeta amagada es plega i les altres tanquen el buit.",
+    "cards": {
+      "schedule": "Agenda d'avui",
+      "meals": "Àpats d'avui",
+      "whereabouts": "Qui és on avui",
+      "tasks": "Per fer avui",
+      "shopping": "Llista de la compra"
+    },
+    "allHidden": "Totes les targetes del quiosc estan apagades. Torna-les a activar als Ajustos.",
+    "sheetHint": "Les unitats, les targetes que es veuen aquí i les hores de calma nocturnes s'ajusten per a tota la llar als Ajustos."
+  },
+  "quiet": {
+    "title": "Hores de calma nocturnes",
+    "now": "En calma ara",
+    "enabled": "Enfosquir el quiosc a la nit",
+    "enabledHint": "De l'hora d'inici a l'hora de fi, la pantalla de paret s'enfonsa en la foscor.",
+    "start": "Comença",
+    "end": "Acaba",
+    "dim": "Nivell d'enfosquiment",
+    "pauseFlyover": "Pausar la lluentor i les finestres de sobrevol",
+    "pauseFlyoverHint": "Els avions continuen passant, atenuats, però sense vel daurat ni targeta de vol automàtica."
+  },
+  "flyover": {
+    "title": "Sobrevol al quiosc",
+    "subtitle": "Com apareixen els avions i la seva targeta de vol a la pantalla de paret. Les previsualitzacions segueixen cada canvi.",
+    "previewAircraft": "Avions al quiosc",
+    "previewCard": "Targeta de vol al quiosc",
+    "aircraft": "Avions",
+    "size": "Mida dels avions",
+    "glow": "Opacitat i lluentor",
+    "minAltitude": "Altitud mínima mostrada",
+    "minAltitudeHint": "Els avions més baixos (aterrant, rodant, helicòpters baixos) no es dibuixen.",
+    "anyAltitude": "Qualsevol altitud",
+    "callsign": "Etiqueta del vol",
+    "callsignHint": "El petit número de vol al costat de cada avió.",
+    "card": "Targeta de vol",
+    "cardSize": "Mida de la targeta",
+    "sizes": {
+      "compact": "Compacta",
+      "medium": "Mitjana",
+      "large": "Gran"
+    },
+    "display": "Quan apareix",
+    "modes": {
+      "peek": {
+        "label": "Ullada breu",
+        "hint": "Apareix sola quan un avió passa per sobre, durant {{seconds}} segons, i després s'esvaeix."
+      },
+      "timed": {
+        "label": "Durada personalitzada",
+        "hint": "Apareix sola durant el temps escollit, amb una línia daurada que s'apaga."
+      },
+      "overhead": {
+        "label": "Mentre sobrevola",
+        "hint": "Es queda mentre l'avió és a la zona d'alerta i després s'esvaeix."
+      },
+      "dismiss": {
+        "label": "Fins que es tanqui",
+        "hint": "Es queda fins que algú toqui ×."
+      },
+      "tap": {
+        "label": "Només en tocar un avió",
+        "hint": "Mai sola: toca un avió o la seva etiqueta per veure el vol."
+      }
+    },
+    "duration": "Temps en pantalla",
+    "seconds_one": "{{count}} segon",
+    "seconds_other": "{{count}} segons"
+  }
+}

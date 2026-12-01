@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { FlightAircraft } from '../../lib/flights';
 import {
     advanceHeading,
+    FLYOVER_MIN_ALTITUDE_FT,
     flyoverLabel,
     opacityAt,
     pixelsPerKm,
@@ -30,13 +31,19 @@ import { AircraftOutline, FlyoverContrail, hasContrail, outlineKind, type Outlin
  * transparency mode the loop draws at about 30 frames a second).
  */
 
-const SIZE: Record<OutlineKind, string> = {
+/**
+ * Each outline's size at scale 1 (Dave's 2026-12-01 size); Settings multiplies
+ * it by the aircraft size slider (0.5 to 4) through --flyover-scale.
+ */
+export const FLYOVER_SIZE: Record<OutlineKind, string> = {
     heavy: 'clamp(9.75rem, 22.5vmin, 14.25rem)',
     jet: 'clamp(8.25rem, 18vmin, 12rem)',
     prop: 'clamp(6.75rem, 14.4vmin, 9.75rem)',
     helicopter: 'clamp(7.5rem, 16.2vmin, 10.8rem)',
     unknown: 'clamp(6rem, 13.2vmin, 9rem)',
 };
+
+export const flyoverSize = (kind: OutlineKind): string => `calc(${FLYOVER_SIZE[kind]} * var(--flyover-scale, 1))`;
 
 interface Nodes {
     craft: HTMLDivElement | null;
@@ -64,19 +71,32 @@ export interface FlyoverSkyProps {
     radiusKm: number;
     selectedHex: string | null;
     onSelect: (aircraft: FlightAircraft) => void;
+    /** Outline size multiplier (Settings, 0.5 to 4). */
+    scale?: number;
+    /** Outline opacity and glow (Settings, 0.2 to 1), times any quiet-hours dimming. */
+    intensity?: number;
+    /** Aircraft below this altitude are not drawn (Settings, default 500 ft). */
+    minAltitudeFt?: number;
+    /** The flight-number pill beside each aircraft. */
+    showTags?: boolean;
 }
 
-export const FlyoverSky: React.FC<FlyoverSkyProps> = ({ aircraft, receivedAt, radiusKm, selectedHex, onSelect }) => {
+export const FlyoverSky: React.FC<FlyoverSkyProps> = ({
+    aircraft, receivedAt, radiusKm, selectedHex, onSelect,
+    scale = 1, intensity = 1, minAltitudeFt = FLYOVER_MIN_ALTITUDE_FT, showTags = true,
+}) => {
     const { t } = useTranslation('flights');
     const tracks = useRef(new Map<string, FlyoverTrack>());
     const nodes = useRef(new Map<string, Nodes>());
     const viewport = useRef({ width: window.innerWidth, height: window.innerHeight });
     const radius = useRef(radiusKm);
+    const brightness = useRef(intensity);
     const frame = useRef(0);
     const lastDrawAt = useRef(0);
     const [entries, setEntries] = useState<Entry[]>([]);
 
     radius.current = radiusKm;
+    brightness.current = intensity;
 
     const draw = useCallback(() => {
         frame.current = 0;
@@ -95,7 +115,7 @@ export const FlyoverSky: React.FC<FlyoverSkyProps> = ({ aircraft, receivedAt, ra
                 }
                 const { east, north } = positionAt(track, now);
                 const heading = advanceHeading(track, now);
-                const opacity = opacityAt(track, now, Math.hypot(east, north), radius.current);
+                const opacity = opacityAt(track, now, Math.hypot(east, north), radius.current) * brightness.current;
                 const node = nodes.current.get(track.key);
                 if (!node?.craft || !node.rotor) continue;
                 const x = width / 2 + east * scale;
@@ -118,7 +138,7 @@ export const FlyoverSky: React.FC<FlyoverSkyProps> = ({ aircraft, receivedAt, ra
     // A new answer: start, update or let go of each aircraft.
     useEffect(() => {
         const now = Date.now();
-        const chosen = selectFlyoverAircraft(aircraft, radiusKm);
+        const chosen = selectFlyoverAircraft(aircraft, radiusKm, undefined, minAltitudeFt);
         const chosenKeys = new Set(chosen.map((plane) => plane.hex));
         const reported = new Map(aircraft.map((plane) => [plane.hex, plane]));
         for (const plane of chosen) {
@@ -139,7 +159,10 @@ export const FlyoverSky: React.FC<FlyoverSkyProps> = ({ aircraft, receivedAt, ra
         }
         setEntries(entriesOf(tracks.current));
         run();
-    }, [aircraft, receivedAt, radiusKm, run]);
+    }, [aircraft, receivedAt, radiusKm, minAltitudeFt, run]);
+
+    // A new brightness (Settings, quiet hours) shows on the next frame.
+    useEffect(() => { run(); }, [intensity, run]);
 
     // New elements get their first position before they are painted.
     useEffect(() => { run(); }, [entries, run]);
@@ -164,11 +187,16 @@ export const FlyoverSky: React.FC<FlyoverSkyProps> = ({ aircraft, receivedAt, ra
     if (entries.length === 0) return null;
 
     return (
-        <div className="flyover-sky" role="group" aria-label={t('flyover.label')}>
+        <div
+            className="flyover-sky"
+            role="group"
+            aria-label={t('flyover.label')}
+            style={{ '--flyover-scale': String(scale), '--flyover-intensity': String(intensity) } as React.CSSProperties}
+        >
             {entries.map(({ key, aircraft: plane, leaving }) => {
                 const kind = outlineKind(plane.category);
-                const label = flyoverLabel(plane);
-                const name = label ?? plane.aircraftType ?? t('flyover.unknown');
+                const label = showTags ? flyoverLabel(plane) : null;
+                const name = flyoverLabel(plane) ?? plane.aircraftType ?? t('flyover.unknown');
                 const select = () => onSelect(plane);
                 return (
                     <div
@@ -178,7 +206,7 @@ export const FlyoverSky: React.FC<FlyoverSkyProps> = ({ aircraft, receivedAt, ra
                         data-kind={kind}
                         data-selected={selectedHex === key ? 'true' : 'false'}
                         data-leaving={leaving ? 'true' : 'false'}
-                        style={{ '--flyover-size': SIZE[kind], opacity: 0 } as React.CSSProperties}
+                        style={{ '--flyover-size': flyoverSize(kind), opacity: 0 } as React.CSSProperties}
                     >
                         <div ref={bind(key, 'rotor')} className="flyover-rotor">
                             {hasContrail(kind) && <FlyoverContrail kind={kind} />}

@@ -1,7 +1,10 @@
 import type {
     FlightAircraft,
     FlightAirport,
+    FlightCardDisplay,
+    FlightCardSize,
     FlightFeedStatus,
+    FlightOverlaySettings,
     FlightSimulationPreset,
     FlightTrackerSettings,
     FlightsSnapshot,
@@ -45,6 +48,21 @@ import {
 
 // ── Settings ──────────────────────────────────────────────────────────────────
 
+/**
+ * The flyover overlay as it looks before anyone changes it: outlines at the
+ * size Dave chose (scale 1), fully lit, from 500 ft up, with their tag; a slim
+ * glass card that peeks for 5 s when an aircraft enters the alert zone.
+ */
+export const FLIGHT_OVERLAY_DEFAULTS: Readonly<FlightOverlaySettings> = Object.freeze({
+    aircraftScale: 1,
+    aircraftOpacity: 1,
+    minAltitudeFt: 500,
+    showCallsign: true,
+    cardSize: 'compact',
+    cardDisplay: 'peek',
+    cardDurationSec: 10,
+});
+
 /** Noble Park, VIC, with a 3 km Kiosk alert zone and an 8 km flyover overlay. */
 export const FLIGHT_TRACKER_DEFAULTS: Readonly<FlightTrackerSettings> = Object.freeze({
     enabled: true,
@@ -52,7 +70,17 @@ export const FLIGHT_TRACKER_DEFAULTS: Readonly<FlightTrackerSettings> = Object.f
     longitude: 145.1833,
     radiusKm: 3,
     overlayRadiusKm: 8,
+    overlay: FLIGHT_OVERLAY_DEFAULTS,
 });
+
+export const OVERLAY_LIMITS = Object.freeze({
+    aircraftScale: { min: 0.5, max: 4 },
+    aircraftOpacity: { min: 0.2, max: 1 },
+    minAltitudeFt: { min: 0, max: 10_000 },
+    cardDurationSec: { min: 3, max: 60 },
+});
+const CARD_SIZES: readonly FlightCardSize[] = ['compact', 'medium', 'large'];
+const CARD_DISPLAYS: readonly FlightCardDisplay[] = ['peek', 'timed', 'overhead', 'dismiss', 'tap'];
 
 /** The Flights page lists everything within this radius of home. */
 export const BROWSE_RADIUS_KM = 25;
@@ -75,6 +103,30 @@ const validRadius = (value: unknown): value is number =>
     isFiniteNumber(value) && value >= MIN_ALERT_RADIUS_KM && value <= MAX_ALERT_RADIUS_KM;
 const validOverlayRadius = (value: unknown): value is number =>
     isFiniteNumber(value) && value >= MIN_OVERLAY_RADIUS_KM && value <= MAX_OVERLAY_RADIUS_KM;
+const within = (limit: { min: number; max: number }) => (value: unknown): value is number =>
+    isFiniteNumber(value) && value >= limit.min && value <= limit.max;
+const validScale = within(OVERLAY_LIMITS.aircraftScale);
+const validOpacity = within(OVERLAY_LIMITS.aircraftOpacity);
+const validMinAltitude = within(OVERLAY_LIMITS.minAltitudeFt);
+const validDuration = (value: unknown): value is number =>
+    within(OVERLAY_LIMITS.cardDurationSec)(value) && Number.isInteger(value);
+const isCardSize = (value: unknown): value is FlightCardSize => CARD_SIZES.includes(value as FlightCardSize);
+const isCardDisplay = (value: unknown): value is FlightCardDisplay => CARD_DISPLAYS.includes(value as FlightCardDisplay);
+
+/** The overlay part of the stored settings, field by field, defaults for anything missing or damaged. */
+const parseOverlaySettings = (raw: unknown): FlightOverlaySettings => {
+    const stored = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+    const d = FLIGHT_OVERLAY_DEFAULTS;
+    return {
+        aircraftScale: validScale(stored.aircraftScale) ? stored.aircraftScale : d.aircraftScale,
+        aircraftOpacity: validOpacity(stored.aircraftOpacity) ? stored.aircraftOpacity : d.aircraftOpacity,
+        minAltitudeFt: validMinAltitude(stored.minAltitudeFt) ? stored.minAltitudeFt : d.minAltitudeFt,
+        showCallsign: typeof stored.showCallsign === 'boolean' ? stored.showCallsign : d.showCallsign,
+        cardSize: isCardSize(stored.cardSize) ? stored.cardSize : d.cardSize,
+        cardDisplay: isCardDisplay(stored.cardDisplay) ? stored.cardDisplay : d.cardDisplay,
+        cardDurationSec: validDuration(stored.cardDurationSec) ? stored.cardDurationSec : d.cardDurationSec,
+    };
+};
 
 /**
  * The settings stored on the family owner's row (users.flight_tracker, JSON
@@ -98,6 +150,7 @@ export const parseFlightSettings = (raw: unknown): FlightTrackerSettings => {
         overlayRadiusKm: validOverlayRadius(stored.overlayRadiusKm)
             ? stored.overlayRadiusKm
             : FLIGHT_TRACKER_DEFAULTS.overlayRadiusKm,
+        overlay: parseOverlaySettings(stored.overlay),
     };
 };
 
@@ -106,7 +159,9 @@ export type FlightSettingsUpdate =
     | {
         ok: false;
         error: 'invalid_payload' | 'invalid_enabled' | 'invalid_latitude' | 'invalid_longitude' | 'invalid_radius'
-            | 'invalid_overlay_radius';
+            | 'invalid_overlay_radius' | 'invalid_overlay' | 'invalid_aircraft_scale' | 'invalid_aircraft_opacity'
+            | 'invalid_min_altitude' | 'invalid_show_callsign' | 'invalid_card_size' | 'invalid_card_display'
+            | 'invalid_card_duration';
     };
 
 /** A number, or a string holding one (form fields): anything else is refused. */
@@ -145,6 +200,45 @@ export const applyFlightSettingsUpdate = (current: FlightTrackerSettings, body: 
         const overlayRadiusKm = asNumber(input.overlayRadiusKm);
         if (!validOverlayRadius(overlayRadiusKm)) return { ok: false, error: 'invalid_overlay_radius' };
         next.overlayRadiusKm = round(overlayRadiusKm, 2);
+    }
+    if ('overlay' in input) {
+        const raw = input.overlay;
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, error: 'invalid_overlay' };
+        const overlay = raw as Record<string, unknown>;
+        const nextOverlay: FlightOverlaySettings = { ...current.overlay };
+        if ('aircraftScale' in overlay) {
+            const value = asNumber(overlay.aircraftScale);
+            if (!validScale(value)) return { ok: false, error: 'invalid_aircraft_scale' };
+            nextOverlay.aircraftScale = round(value, 2);
+        }
+        if ('aircraftOpacity' in overlay) {
+            const value = asNumber(overlay.aircraftOpacity);
+            if (!validOpacity(value)) return { ok: false, error: 'invalid_aircraft_opacity' };
+            nextOverlay.aircraftOpacity = round(value, 2);
+        }
+        if ('minAltitudeFt' in overlay) {
+            const value = asNumber(overlay.minAltitudeFt);
+            if (!validMinAltitude(value)) return { ok: false, error: 'invalid_min_altitude' };
+            nextOverlay.minAltitudeFt = Math.round(value);
+        }
+        if ('showCallsign' in overlay) {
+            if (typeof overlay.showCallsign !== 'boolean') return { ok: false, error: 'invalid_show_callsign' };
+            nextOverlay.showCallsign = overlay.showCallsign;
+        }
+        if ('cardSize' in overlay) {
+            if (!isCardSize(overlay.cardSize)) return { ok: false, error: 'invalid_card_size' };
+            nextOverlay.cardSize = overlay.cardSize;
+        }
+        if ('cardDisplay' in overlay) {
+            if (!isCardDisplay(overlay.cardDisplay)) return { ok: false, error: 'invalid_card_display' };
+            nextOverlay.cardDisplay = overlay.cardDisplay;
+        }
+        if ('cardDurationSec' in overlay) {
+            const value = asNumber(overlay.cardDurationSec);
+            if (!validDuration(value)) return { ok: false, error: 'invalid_card_duration' };
+            nextOverlay.cardDurationSec = value;
+        }
+        next.overlay = nextOverlay;
     }
     return { ok: true, settings: next };
 };

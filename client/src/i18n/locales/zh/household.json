@@ -1,0 +1,112 @@
+{
+  "parentOnly": "只有家长可以更改这些设置。",
+  "saveError": "无法保存此更改。",
+  "regions": {
+    "AU": "澳大利亚",
+    "US": "美国",
+    "GB": "英国",
+    "EU": "欧洲"
+  },
+  "currencies": {
+    "AUD": "澳元",
+    "USD": "美元",
+    "EUR": "欧元",
+    "GBP": "英镑",
+    "NZD": "新西兰元",
+    "CAD": "加元",
+    "JPY": "日元"
+  },
+  "units": {
+    "title": "家庭单位与货币",
+    "subtitle": "全家查看金额、温度、航班、时间和食谱的方式。展示屏和每部手机都会遵循。",
+    "presets": "地区预设",
+    "presetActive": "与「{{region}}」预设一致。",
+    "presetCustom": "自定义：部分单位与所有预设都不同。",
+    "currency": "货币",
+    "symbol": "货币符号",
+    "temperature": "温度",
+    "altitude": "飞行高度",
+    "flightHint": "展示屏飞越和航班页面",
+    "speed": "飞行速度",
+    "distance": "距离",
+    "clock": "时钟",
+    "clock12": "12 小时制",
+    "clock24": "24 小时制",
+    "date": "日期",
+    "kitchen": "厨房",
+    "kitchenHint": "储藏室、购物和食谱",
+    "metric": "公制（g、kg、ml、L）",
+    "imperial": "英制（oz、lb、fl oz）",
+    "sample": "显示效果"
+  },
+  "kiosk": {
+    "cardsTitle": "展示屏上的卡片",
+    "cardsHint": "隐藏的卡片会收起，其余卡片自动补位。",
+    "cards": {
+      "schedule": "今日日程",
+      "meals": "今日餐食",
+      "whereabouts": "今天谁在哪里",
+      "tasks": "今日待办",
+      "shopping": "购物清单"
+    },
+    "allHidden": "所有展示屏卡片都已关闭。请在设置中重新开启。",
+    "sheetHint": "单位、这里显示的卡片和夜间安静时段，都在设置中为全家统一设定。"
+  },
+  "quiet": {
+    "title": "夜间安静时段",
+    "now": "正在安静时段",
+    "enabled": "夜间调暗展示屏",
+    "enabledHint": "从开始时间到结束时间，墙上的展示屏会沉入黑暗。",
+    "start": "开始",
+    "end": "结束",
+    "dim": "调暗程度",
+    "pauseFlyover": "暂停飞越光晕和弹出卡片",
+    "pauseFlyoverHint": "飞机仍会以较暗的样子飞过，但不会出现金色光幕，也不会自动弹出航班卡片。"
+  },
+  "flyover": {
+    "title": "展示屏飞越",
+    "subtitle": "飞机及其航班卡片在墙上展示屏中的样子。预览会随每次更改而变化。",
+    "previewAircraft": "展示屏上的飞机",
+    "previewCard": "展示屏上的航班卡片",
+    "aircraft": "飞机",
+    "size": "飞机大小",
+    "glow": "不透明度与光晕",
+    "minAltitude": "显示的最低高度",
+    "minAltitudeHint": "更低的飞机（降落、滑行、低空直升机）不会绘制。",
+    "anyAltitude": "任意高度",
+    "callsign": "航班标签",
+    "callsignHint": "每架飞机旁的小航班号。",
+    "card": "航班卡片",
+    "cardSize": "卡片大小",
+    "sizes": {
+      "compact": "紧凑",
+      "medium": "中等",
+      "large": "大"
+    },
+    "display": "何时出现",
+    "modes": {
+      "peek": {
+        "label": "短暂一瞥",
+        "hint": "飞机飞过头顶时自动出现 {{seconds}} 秒，然后淡出。"
+      },
+      "timed": {
+        "label": "自定义时长",
+        "hint": "自动出现所选的时长，底部的金线会逐渐消失。"
+      },
+      "overhead": {
+        "label": "飞越期间",
+        "hint": "飞机在提醒范围内时一直显示，然后淡出。"
+      },
+      "dismiss": {
+        "label": "直到关闭",
+        "hint": "一直显示，直到有人点按 ×。"
+      },
+      "tap": {
+        "label": "仅点按飞机时",
+        "hint": "从不自动出现：点按飞机或其标签即可查看航班。"
+      }
+    },
+    "duration": "显示时长",
+    "seconds_other": "{{count}} 秒"
+  }
+}

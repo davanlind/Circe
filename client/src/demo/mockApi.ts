@@ -3,6 +3,8 @@
 // of the real API responses ({ success, data }).
 import { createSeed, type DemoStore } from './seed';
 import { demoFlights } from './flights';
+import type { HouseholdPreferences } from '@openfamily/shared';
+import { DEFAULT_PREFERENCES } from '../lib/units';
 
 let store: DemoStore = createSeed();
 
@@ -23,6 +25,7 @@ type Json = Record<string, unknown>;
 // The member's dashboard layout (mirrors /api/auth/dashboard-prefs). Reset on
 // reload, like everything else. Without this route the fallback below answered
 // an empty array and the dashboard crashed on `prefs.order`.
+let demoHousehold: HouseholdPreferences = DEFAULT_PREFERENCES;
 let demoDashboardPrefs: Json = { order: ['stats', 'agenda', 'tasks', 'meals', 'shopping', 'birthdays', 'pantry', 'planning', 'quick', 'notes'], hidden: ['quick'], agendaView: 'day' };
 
 const ok = <T,>(data: T) => ({ success: true, data });
@@ -899,6 +902,23 @@ async function route(method: string, path: string, q: Record<string, string>, bo
         scope: 'family',
     });
     if (path === '/api/data/import') return ok({ format: 'openfamily-portable', version: '2.0', imported: {} });
+
+    // ── Circe: household units, currency, Kiosk cards and quiet hours ─────────
+    if (path === '/api/household/preferences') {
+        if (method === 'PUT') {
+            const units = (body.units ?? {}) as Partial<HouseholdPreferences['units']>;
+            const kiosk = (body.kiosk ?? {}) as { cards?: Partial<HouseholdPreferences['kiosk']['cards']>; quietHours?: Partial<HouseholdPreferences['kiosk']['quietHours']> };
+            demoHousehold = {
+                units: { ...demoHousehold.units, ...units },
+                kiosk: {
+                    cards: { ...demoHousehold.kiosk.cards, ...kiosk.cards },
+                    quietHours: { ...demoHousehold.kiosk.quietHours, ...kiosk.quietHours },
+                },
+            };
+            store.user = { ...store.user, currency: demoHousehold.units.currency };
+        }
+        return ok(demoHousehold);
+    }
 
     // ── Circe: overhead flight tracker ─────────────────────────────────────────
     if (seg[1] === 'flights') {

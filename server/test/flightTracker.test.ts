@@ -62,6 +62,35 @@ describe('flight tracker settings', () => {
             .toEqual({ ok: true, settings: { ...HOME, overlayRadiusKm: 12 } });
         expect(applyFlightSettingsUpdate(HOME, { overlayRadiusKm: 30 })).toEqual({ ok: false, error: 'invalid_overlay_radius' });
     });
+
+    it('keeps the overlay look at today\'s size, a 500 ft floor and a slim peeking card unless told otherwise', () => {
+        expect(HOME.overlay).toEqual({
+            aircraftScale: 1, aircraftOpacity: 1, minAltitudeFt: 500, showCallsign: true,
+            cardSize: 'compact', cardDisplay: 'peek', cardDurationSec: 10,
+        });
+        // A damaged field falls back alone; settings saved before the overlay existed get the defaults.
+        expect(parseFlightSettings(JSON.stringify({ overlay: { aircraftScale: 9, cardSize: 'large' } })).overlay)
+            .toEqual({ ...HOME.overlay, cardSize: 'large' });
+        expect(parseFlightSettings(JSON.stringify({ radiusKm: 4 })).overlay).toEqual(HOME.overlay);
+    });
+
+    it('merges a partial overlay update and refuses what is out of range', () => {
+        const update = applyFlightSettingsUpdate(HOME, { overlay: { aircraftScale: '2.5', cardDisplay: 'timed', cardDurationSec: 30 } });
+        expect(update).toEqual({
+            ok: true,
+            settings: { ...HOME, overlay: { ...HOME.overlay, aircraftScale: 2.5, cardDisplay: 'timed', cardDurationSec: 30 } },
+        });
+        expect(applyFlightSettingsUpdate(HOME, { overlay: { aircraftScale: 0.4 } })).toEqual({ ok: false, error: 'invalid_aircraft_scale' });
+        expect(applyFlightSettingsUpdate(HOME, { overlay: { aircraftScale: 4.1 } })).toEqual({ ok: false, error: 'invalid_aircraft_scale' });
+        expect(applyFlightSettingsUpdate(HOME, { overlay: { aircraftOpacity: 0.1 } })).toEqual({ ok: false, error: 'invalid_aircraft_opacity' });
+        expect(applyFlightSettingsUpdate(HOME, { overlay: { minAltitudeFt: -1 } })).toEqual({ ok: false, error: 'invalid_min_altitude' });
+        expect(applyFlightSettingsUpdate(HOME, { overlay: { showCallsign: 'no' } })).toEqual({ ok: false, error: 'invalid_show_callsign' });
+        expect(applyFlightSettingsUpdate(HOME, { overlay: { cardSize: 'huge' } })).toEqual({ ok: false, error: 'invalid_card_size' });
+        expect(applyFlightSettingsUpdate(HOME, { overlay: { cardDisplay: 'always' } })).toEqual({ ok: false, error: 'invalid_card_display' });
+        expect(applyFlightSettingsUpdate(HOME, { overlay: { cardDurationSec: 61 } })).toEqual({ ok: false, error: 'invalid_card_duration' });
+        expect(applyFlightSettingsUpdate(HOME, { overlay: { cardDurationSec: 4.5 } })).toEqual({ ok: false, error: 'invalid_card_duration' });
+        expect(applyFlightSettingsUpdate(HOME, { overlay: [] })).toEqual({ ok: false, error: 'invalid_overlay' });
+    });
 });
 
 describe('the ADS-B feed', () => {

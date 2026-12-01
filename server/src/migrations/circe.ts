@@ -16,4 +16,13 @@ export const circeMigrations: readonly Migration[] = [
             'ALTER TABLE users ADD COLUMN flight_tracker TEXT',
         ],
     },
+    {
+        // Household preferences (lib/householdPreferences): currency, units,
+        // clock and date order, Kiosk cards and night quiet hours, as JSON
+        // text on the family owner's row. NULL means the Australian defaults.
+        id: 'circe/0002-household-preferences',
+        statements: [
+            'ALTER TABLE users ADD COLUMN household_prefs TEXT',
+        ],
+    },
 ];

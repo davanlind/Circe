@@ -9,7 +9,6 @@ import type {
 } from '@openfamily/shared';
 import { api } from './api';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
-import { formatNumber } from '../i18n/format';
 
 export type {
     AircraftCategory,
@@ -101,21 +100,10 @@ export function useFlights(zone: FlightZone, active = true): FlightFeed {
 
 // ── Formatting ────────────────────────────────────────────────────────────────
 
-const FT_TO_M = 0.3048;
+// Altitude, speed and distance in the household's units (Settings > Household units).
+export { formatAltitude, formatDistance, formatSpeed } from './units';
+
 const KTS_TO_KMH = 1.852;
-
-export const formatAltitude = (altitudeFt: number | null): string | null => {
-    if (altitudeFt === null) return null;
-    return `${formatNumber(Math.round(altitudeFt))} ft · ${formatNumber(Math.round(altitudeFt * FT_TO_M))} m`;
-};
-
-export const formatSpeed = (knots: number | null): string | null => {
-    if (knots === null) return null;
-    return `${formatNumber(Math.round(knots))} kn · ${formatNumber(Math.round(knots * KTS_TO_KMH))} km/h`;
-};
-
-export const formatDistance = (km: number): string =>
-    km < 1 ? `${formatNumber(Math.round(km * 100) * 10)} m` : `${formatNumber(km, { maximumFractionDigits: 1 })} km`;
 
 /** "MEL → SYD", "MEL →", "→ SYD", or null when the route is unknown. */
 export const routeCodes = (aircraft: Pick<FlightAircraft, 'origin' | 'destination'>): string | null => {

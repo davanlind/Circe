@@ -1,0 +1,113 @@
+{
+  "parentOnly": "Nur Eltern können diese Einstellungen ändern.",
+  "saveError": "Die Änderung konnte nicht gespeichert werden.",
+  "regions": {
+    "AU": "Australien",
+    "US": "Vereinigte Staaten",
+    "GB": "Vereinigtes Königreich",
+    "EU": "Europa"
+  },
+  "currencies": {
+    "AUD": "Australischer Dollar",
+    "USD": "US-Dollar",
+    "EUR": "Euro",
+    "GBP": "Pfund Sterling",
+    "NZD": "Neuseeland-Dollar",
+    "CAD": "Kanadischer Dollar",
+    "JPY": "Japanischer Yen"
+  },
+  "units": {
+    "title": "Einheiten und Währung des Haushalts",
+    "subtitle": "Wie die ganze Familie Geld, Temperaturen, Flüge, Uhrzeiten und Rezepte liest. Der Kiosk und jedes Handy folgen ihnen.",
+    "presets": "Regionale Vorgaben",
+    "presetActive": "Entspricht der Vorgabe {{region}}.",
+    "presetCustom": "Eigene: Einige Einheiten weichen von allen Vorgaben ab.",
+    "currency": "Währung",
+    "symbol": "Währungssymbol",
+    "temperature": "Temperatur",
+    "altitude": "Flughöhe",
+    "flightHint": "Kiosk-Überflug und Seite Flüge",
+    "speed": "Fluggeschwindigkeit",
+    "distance": "Entfernung",
+    "clock": "Uhr",
+    "clock12": "12 Stunden",
+    "clock24": "24 Stunden",
+    "date": "Datum",
+    "kitchen": "Küche",
+    "kitchenHint": "Vorräte, Einkauf und Rezepte",
+    "metric": "Metrisch (g, kg, ml, L)",
+    "imperial": "Imperial (oz, lb, fl oz)",
+    "sample": "Liest sich so"
+  },
+  "kiosk": {
+    "cardsTitle": "Karten auf dem Kiosk",
+    "cardsHint": "Eine ausgeblendete Karte klappt weg, die anderen schließen die Lücke.",
+    "cards": {
+      "schedule": "Heutiger Ablauf",
+      "meals": "Heutige Mahlzeiten",
+      "whereabouts": "Wer ist heute wo",
+      "tasks": "Heute zu tun",
+      "shopping": "Einkaufsliste"
+    },
+    "allHidden": "Alle Kiosk-Karten sind ausgeschaltet. In den Einstellungen wieder einschalten.",
+    "sheetHint": "Einheiten, die hier gezeigten Karten und die nächtlichen Ruhezeiten werden für den ganzen Haushalt in den Einstellungen festgelegt."
+  },
+  "quiet": {
+    "title": "Nächtliche Ruhezeiten",
+    "now": "Gerade Ruhezeit",
+    "enabled": "Kiosk nachts abdunkeln",
+    "enabledHint": "Von der Start- bis zur Endzeit versinkt die Wandanzeige im Dunkeln.",
+    "start": "Beginn",
+    "end": "Ende",
+    "dim": "Abdunkelung",
+    "pauseFlyover": "Überflug-Leuchten und Einblendungen pausieren",
+    "pauseFlyoverHint": "Flugzeuge ziehen weiter gedämpft vorbei, aber ohne goldenen Schleier und ohne automatische Flugkarte."
+  },
+  "flyover": {
+    "title": "Kiosk-Überflug",
+    "subtitle": "Wie Flugzeuge und ihre Flugkarte auf der Wandanzeige erscheinen. Die Vorschauen folgen jeder Änderung.",
+    "previewAircraft": "Flugzeuge auf dem Kiosk",
+    "previewCard": "Flugkarte auf dem Kiosk",
+    "aircraft": "Flugzeuge",
+    "size": "Flugzeuggröße",
+    "glow": "Deckkraft und Leuchten",
+    "minAltitude": "Niedrigste gezeigte Höhe",
+    "minAltitudeHint": "Tiefer fliegende Flugzeuge (Landung, Rollen, tief fliegende Hubschrauber) werden nicht gezeichnet.",
+    "anyAltitude": "Jede Höhe",
+    "callsign": "Flugschild",
+    "callsignHint": "Die kleine Flugnummer neben jedem Flugzeug.",
+    "card": "Flugkarte",
+    "cardSize": "Kartengröße",
+    "sizes": {
+      "compact": "Kompakt",
+      "medium": "Mittel",
+      "large": "Groß"
+    },
+    "display": "Wann sie erscheint",
+    "modes": {
+      "peek": {
+        "label": "Kurzer Blick",
+        "hint": "Erscheint von selbst, wenn ein Flugzeug überfliegt, für {{seconds}} Sekunden, und verblasst dann."
+      },
+      "timed": {
+        "label": "Eigene Dauer",
+        "hint": "Erscheint von selbst für die gewählte Zeit, mit einer verblassenden goldenen Linie."
+      },
+      "overhead": {
+        "label": "Solange es überfliegt",
+        "hint": "Bleibt, solange das Flugzeug in der Alarmzone ist, und verblasst dann."
+      },
+      "dismiss": {
+        "label": "Bis zum Schließen",
+        "hint": "Bleibt, bis jemand auf × tippt."
+      },
+      "tap": {
+        "label": "Nur beim Antippen",
+        "hint": "Nie von selbst: Flugzeug oder sein Schild antippen, um den Flug zu sehen."
+      }
+    },
+    "duration": "Anzeigedauer",
+    "seconds_one": "{{count}} Sekunde",
+    "seconds_other": "{{count}} Sekunden"
+  }
+}
