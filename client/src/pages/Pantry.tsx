@@ -9,6 +9,8 @@ import SmartRestockCard from '../components/pantry/SmartRestockCard';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { api, ApiError } from '../lib/api';
 import { dateLocale, datePattern } from '../i18n/format';
+import { formatKitchenQuantity } from '../lib/units';
+import { useUnits } from '../contexts/HouseholdPreferencesContext';
 
 // The pantry: what the family has at home, where it is kept, and until when it
 // is good. What must be eaten first comes first.
@@ -62,6 +64,8 @@ const daysLeft = (item: PantryItem): number | null =>
 
 const Pantry: React.FC = () => {
     const { t } = useTranslation(['pantry', 'common']);
+    // Re-render in the household's kitchen units when they change.
+    useUnits();
     const { showToast } = useToast();
     const [items, setItems] = useState<PantryItem[]>([]);
     const [loading, setLoading] = useState(true);
@@ -383,7 +387,7 @@ const Pantry: React.FC = () => {
                                                 <Minus className="h-4 w-4" />
                                             </Button>
                                             <span className="min-w-[3.5rem] text-center text-body-sm text-foreground">
-                                                {item.quantity === null ? '·' : `${Number(item.quantity)}${item.unit ? ` ${item.unit}` : ''}`}
+                                                {item.quantity === null ? '·' : formatKitchenQuantity(Number(item.quantity), item.unit)}
                                             </span>
                                             <Button type="button" variant="ghost" size="sm" aria-label={t('pantry:actions.more')} onClick={() => { void changeQuantity(item, 1); }}>
                                                 <Plus className="h-4 w-4" />

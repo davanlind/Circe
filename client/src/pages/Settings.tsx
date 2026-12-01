@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../lib/api';
-import { Download, Upload, CheckCircle, AlertCircle, Loader2, Bell, BellOff, Globe, Languages, Camera, Trash2, MonitorPlay, Sparkles, LayoutGrid, Server, Tags, ArrowUp, ArrowDown, Plus, Heart, Star } from 'lucide-react';
+import { Download, Upload, CheckCircle, AlertCircle, Loader2, Bell, BellOff, Languages, Camera, Trash2, Sparkles, LayoutGrid, Server, Tags, ArrowUp, ArrowDown, Plus, Heart, Star } from 'lucide-react';
 import { Card, CardContent, Button, Input, Select } from '../components/ui';
 import { LanguageSwitcher } from '../components/ui/LanguageSwitcher';
 import RegionalPreferences from '../components/app/RegionalPreferences';
@@ -12,6 +11,9 @@ import AppearanceCard from '../components/app/AppearanceCard';
 import ApiTokensCard from '../components/app/ApiTokensCard';
 import TimeZoneCard from '../components/app/TimeZoneCard';
 import WebhooksCard from '../components/app/WebhooksCard';
+import HouseholdUnitsCard from '../components/app/HouseholdUnitsCard';
+import KioskPreferencesCard from '../components/app/KioskPreferencesCard';
+import FlightOverlaySettingsCard from '../components/flights/FlightOverlaySettingsCard';
 import { useNotifications } from '../hooks/useNotifications';
 import { useAuth } from '../contexts/AuthContext';
 import { isNative, getServerUrl, clearServerUrl } from '../lib/serverConfig';
@@ -45,20 +47,6 @@ interface ImportCounts {
     family_posts?: number;
     family_post_seen?: number;
 }
-
-const CURRENCIES = [
-    { code: 'EUR', label: 'Euro (€)' },
-    { code: 'USD', label: 'US Dollar ($)' },
-    { code: 'GBP', label: 'British Pound (£)' },
-    { code: 'CHF', label: 'Swiss Franc (CHF)' },
-    { code: 'CAD', label: 'Canadian Dollar ($)' },
-    { code: 'AUD', label: 'Australian Dollar ($)' },
-    { code: 'JPY', label: 'Japanese Yen (¥)' },
-    { code: 'CNY', label: 'Chinese Yuan (¥)' },
-    { code: 'RUB', label: 'Russian Ruble (₽)' },
-    { code: 'INR', label: 'Indian Rupee (₹)' },
-    { code: 'BRL', label: 'Brazilian Real (R$)' },
-];
 
 type AiProvider = 'ollama' | 'openai' | 'anthropic' | 'gemini';
 
@@ -699,13 +687,11 @@ const Settings: React.FC = () => {
     const [importSuccess, setImportSuccess] = useState<ImportCounts | null>(null);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [notifError, setNotifError] = useState('');
-    const [currencyLoading, setCurrencyLoading] = useState(false);
-    const [currencyError, setCurrencyError] = useState('');
     const avatarInputRef = useRef<HTMLInputElement>(null);
     const [avatarLoading, setAvatarLoading] = useState(false);
     const [avatarError, setAvatarError] = useState('');
 
-    const { user, updateCurrency, updateProfile } = useAuth();
+    const { user, updateProfile, isModuleEnabled } = useAuth();
     const { isSupported, permission, isSubscribed, isLoading: notifLoading, subscribe, unsubscribe } = useNotifications();
     const isParent = Boolean(user?.is_owner) || (user?.role ?? '').toLowerCase() !== 'enfant';
 
@@ -719,18 +705,6 @@ const Settings: React.FC = () => {
             }
         } catch (err) {
             setNotifError(err instanceof Error ? err.message : t('settings:errors.notif'));
-        }
-    };
-
-    const handleCurrencyChange = async (currency: string) => {
-        setCurrencyLoading(true);
-        setCurrencyError('');
-        try {
-            await updateCurrency(currency);
-        } catch (err) {
-            setCurrencyError(err instanceof Error ? err.message : t('settings:errors.currency'));
-        } finally {
-            setCurrencyLoading(false);
         }
     };
 
@@ -913,26 +887,15 @@ const Settings: React.FC = () => {
                 </Card>
             )}
 
-            {/* Kiosk display */}
-            <Card>
-                <CardContent className="p-6">
-                    <div className="flex items-start gap-4">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-card bg-primary-soft text-primary">
-                            <MonitorPlay className="h-5 w-5" />
-                        </div>
-                        <div className="flex-1">
-                            <h3 className="text-caption font-semibold text-foreground">{t('kiosk:settings.title')}</h3>
-                            <p className="mt-1 text-micro text-muted-foreground">{t('kiosk:settings.subtitle')}</p>
-                            <Link to="/kiosk">
-                                <Button variant="secondary" size="sm" className="mt-4">
-                                    <MonitorPlay className="mr-2 h-4 w-4" />
-                                    {t('kiosk:settings.open')}
-                                </Button>
-                            </Link>
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
+            {/* Household units and currency: family-wide, the Kiosk follows them. */}
+            <HouseholdUnitsCard isParent={isParent} />
+
+            {/* Kiosk display: which cards it shows, night quiet hours. */}
+            {isModuleEnabled('kiosk') && <KioskPreferencesCard isParent={isParent} />}
+
+            {/* The Kiosk flyover: aircraft size and glow, the flight card's size
+                and timing, with live previews of the wall display. */}
+            {isModuleEnabled('kiosk') && <FlightOverlaySettingsCard isParent={isParent} />}
 
             {/* Display links: the same day, for a screen that cannot sign in.
                 Parents only; the demo has no server to render the page. */}
@@ -1084,46 +1047,7 @@ const Settings: React.FC = () => {
             {/* Sign-in: SSO link, sign out everywhere */}
             <SignInCard />
 
-            {/* Currency */}
-            <Card>
-                <CardContent className="p-6">
-                    <div className="flex items-start gap-4">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-card bg-primary-soft text-primary">
-                            <Globe className="h-5 w-5" />
-                        </div>
-                        <div className="flex-1">
-                            <h3 className="text-caption font-semibold text-foreground">{t('settings:currency.title')}</h3>
-                            <p className="mt-1 text-micro text-muted-foreground">
-                                {t('settings:currency.subtitle')}
-                            </p>
-
-                            {currencyError && (
-                                <p className="mt-2 flex items-center gap-1 text-micro text-destructive">
-                                    <AlertCircle className="h-4 w-4" />
-                                    {currencyError}
-                                </p>
-                            )}
-
-                            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                                {CURRENCIES.map((curr) => (
-                                    <button
-                                        key={curr.code}
-                                        onClick={() => void handleCurrencyChange(curr.code)}
-                                        disabled={currencyLoading}
-                                        className={`rounded-input border px-3 py-2 text-micro font-medium transition-colors ${
-                                            user?.currency === curr.code
-                                                ? 'border-primary bg-primary text-primary-foreground'
-                                                : 'border-border bg-card text-foreground hover:bg-surface-2'
-                                        } ${currencyLoading ? 'opacity-50' : ''}`}
-                                    >
-                                        {curr.label}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
+            {/* The currency is the household's now: Household units, above. */}
 
             {/* AI assistant */}
             <AiAssistantCard isParent={isParent} />

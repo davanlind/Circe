@@ -11,9 +11,11 @@ import type {
 import { Button, DatePicker, Dialog, Input, Select, useToast } from '../ui';
 import { Emblem } from '../ui/Emblem';
 import { useAuth } from '../../contexts/AuthContext';
+import { useUnits } from '../../contexts/HouseholdPreferencesContext';
 import { useCategories } from '../../hooks/useCategories';
 import { api, ApiError } from '../../lib/api';
-import { cn, formatCurrency } from '../../lib/utils';
+import { cn } from '../../lib/utils';
+import { currencySymbol, formatMoney } from '../../lib/units';
 import { MAX_RECEIPT_BYTES, prepareReceiptFile, RECEIPT_ACCEPT } from './receiptFile';
 
 // Circe: Scan Receipt. A photo (the phone's camera) or a photo/PDF from the
@@ -79,8 +81,10 @@ export const ReceiptScanner: React.FC<ReceiptScannerProps> = ({ onApplied, class
     const [budgetCategory, setBudgetCategory] = useState('');
 
     const canBudget = Boolean(user?.is_owner) || (user?.role ?? '').toLowerCase() !== 'enfant';
-    const currency = (user as { currency?: string } | null)?.currency || 'AUD';
-    const money = (amount: number) => formatCurrency(amount, currency);
+    // Receipt prices and the budget total in the household's currency and
+    // style (Settings > Household units), like the Budget page.
+    const units = useUnits();
+    const money = (amount: number) => formatMoney(amount, units);
 
     const errorText = (error: unknown): string => {
         if (error instanceof ApiError) {
@@ -287,7 +291,7 @@ export const ReceiptScanner: React.FC<ReceiptScannerProps> = ({ onApplied, class
                             <DatePicker label={t('receipts:review.date')} type="date" value={date} onChange={setDate} />
                             <Input
                                 id="receipt-total"
-                                label={t('receipts:review.total')}
+                                label={`${t('receipts:review.total')} (${currencySymbol(units)})`}
                                 value={total}
                                 onChange={(e) => setTotal(e.target.value)}
                                 inputMode="decimal"

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AircraftSilhouette } from './AircraftSilhouette';
-import { COMPASS_POINTS, type FlightAircraft } from '../../lib/flights';
+import { COMPASS_POINTS, formatDistance, type FlightAircraft } from '../../lib/flights';
 
 interface SkyRadarProps {
     aircraft: FlightAircraft[];
@@ -26,7 +26,7 @@ export const SkyRadar: React.FC<SkyRadarProps> = ({ aircraft, alertRadiusKm, bro
     const alertRing = ring(alertRadiusKm);
     const middle = ring(browseRadiusKm / 2.5);
 
-    const label = t('radar.label', { radius: alertRadiusKm, browse: browseRadiusKm });
+    const label = t('radar.label', { radius: formatDistance(alertRadiusKm), browse: formatDistance(browseRadiusKm) });
     return (
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={label} className={className}>
             <defs>
@@ -61,10 +61,10 @@ export const SkyRadar: React.FC<SkyRadarProps> = ({ aircraft, alertRadiusKm, bro
                 );
             })}
             <text x={CENTRE + alertRing + 3} y={CENTRE - 4} className="fill-hearth font-serif" fontSize="10">
-                {alertRadiusKm} km
+                {formatDistance(alertRadiusKm)}
             </text>
             <text x={CENTRE + OUTER - 4} y={CENTRE + 14} textAnchor="end" className="fill-muted-foreground font-serif" fontSize="10">
-                {browseRadiusKm} km
+                {formatDistance(browseRadiusKm)}
             </text>
             {/* Home */}
             <circle cx={CENTRE} cy={CENTRE} r="4" style={{ fill: 'rgb(var(--hearth))' }} />

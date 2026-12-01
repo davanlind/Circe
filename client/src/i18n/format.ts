@@ -26,10 +26,58 @@ const YEAR_MONTH_DAY: Record<string, string> = {
     'dd/MM': 'M/d',
 };
 
-/** A date-fns pattern of the pages, in the order of the active language. */
+// The same patterns for a household that writes the month first (11/23/2026,
+// "Nov 23, 2026") or the year first (2026-11-23). Settings > Household units.
+const MONTH_FIRST: Record<string, string> = {
+    'd MMM': 'MMM d',
+    'dd MMM': 'MMM dd',
+    'd MMM yyyy': 'MMM d, yyyy',
+    'dd MMM yyyy': 'MMM dd, yyyy',
+    'dd MMMM yyyy': 'MMMM dd, yyyy',
+    'EEEE d MMMM': 'EEEE, MMMM d',
+    'EEEE dd MMM': 'EEEE, MMM dd',
+    'EEE dd MMM': 'EEE, MMM dd',
+    'dd/MM': 'MM/dd',
+};
+const YEAR_FIRST: Record<string, string> = {
+    ...MONTH_FIRST,
+    'd MMM yyyy': 'yyyy-MM-dd',
+    'dd MMM yyyy': 'yyyy-MM-dd',
+    'dd MMMM yyyy': 'yyyy-MM-dd',
+    'dd/MM': 'MM-dd',
+};
+
+type HouseholdClock = '12h' | '24h';
+type HouseholdDateOrder = 'DMY' | 'MDY' | 'YMD';
+let householdClock: HouseholdClock | null = null;
+let householdDateOrder: HouseholdDateOrder | null = null;
+
+/**
+ * The family's clock (12 or 24 hours) and date order, from its household
+ * preferences (lib/units.ts setActiveUnits). Until they are known, times and
+ * dates follow the reader's language and region as before.
+ */
+export function applyClockAndDate(clock: HouseholdClock | null, dateOrder: HouseholdDateOrder | null): void {
+    householdClock = clock;
+    householdDateOrder = dateOrder;
+}
+
+/** `hour12` for Intl.DateTimeFormat when the family chose a clock. */
+export function hourCycle(): { hour12?: boolean } {
+    return householdClock ? { hour12: householdClock === '12h' } : {};
+}
+
+/**
+ * A date-fns pattern of the pages, in the order of the active language
+ * (Chinese and Japanese write the year first), otherwise in the household's
+ * date order (the pages are written day first).
+ */
 export function datePattern(pattern: string): string {
     const active = lang();
-    return (active === 'ja' || active === 'zh') ? YEAR_MONTH_DAY[pattern] ?? pattern : pattern;
+    if (active === 'ja' || active === 'zh') return YEAR_MONTH_DAY[pattern] ?? pattern;
+    if (householdDateOrder === 'MDY') return MONTH_FIRST[pattern] ?? pattern;
+    if (householdDateOrder === 'YMD') return YEAR_FIRST[pattern] ?? pattern;
+    return pattern;
 }
 
 /** date-fns locale matching the active UI language. */
@@ -125,14 +173,19 @@ export function formatTime(value: Date | string | null | undefined): string {
         date = new Date(value);
     }
     if (Number.isNaN(date.getTime())) return typeof value === 'string' ? value.slice(0, 5) : '';
-    return new Intl.DateTimeFormat(intlLocale(), { hour: 'numeric', minute: '2-digit' }).format(date);
+    return new Intl.DateTimeFormat(intlLocale(), { hour: 'numeric', minute: '2-digit', ...hourCycle() }).format(date);
+}
+
+/** An hour alone ("3 PM", "15"), on the household's clock: the Kiosk's forecast. */
+export function formatHour(value: Date): string {
+    return new Intl.DateTimeFormat(intlLocale(), { hour: 'numeric', ...hourCycle() }).format(value);
 }
 
 /** Date and time together, in the member's language and region ("21 Oct 2026, 2:30 PM"). */
 export function formatDateTime(value: Date | string, dateStyle: 'short' | 'medium' | 'long' = 'medium'): string {
     const date = value instanceof Date ? value : new Date(value);
     if (Number.isNaN(date.getTime())) return typeof value === 'string' ? value : '';
-    return new Intl.DateTimeFormat(intlLocale(), { dateStyle, timeStyle: 'short' }).format(date);
+    return new Intl.DateTimeFormat(intlLocale(), { dateStyle, timeStyle: 'short', ...hourCycle() }).format(date);
 }
 
 export function formatNumber(value: number, options?: Intl.NumberFormatOptions): string {

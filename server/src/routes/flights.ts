@@ -13,6 +13,7 @@ import {
     MAX_OVERLAY_RADIUS_KM,
     MIN_ALERT_RADIUS_KM,
     MIN_OVERLAY_RADIUS_KM,
+    OVERLAY_LIMITS,
     parseFlightSettings,
     startSimulation,
     stopSimulation,
@@ -98,6 +99,7 @@ router.get('/settings', async (req: AuthRequest, res) => {
                     maxRadiusKm: MAX_ALERT_RADIUS_KM,
                     minOverlayRadiusKm: MIN_OVERLAY_RADIUS_KM,
                     maxOverlayRadiusKm: MAX_OVERLAY_RADIUS_KM,
+                    overlay: OVERLAY_LIMITS,
                 },
             },
         });
@@ -106,7 +108,8 @@ router.get('/settings', async (req: AuthRequest, res) => {
     }
 });
 
-// PUT /api/flights/settings - body: { enabled?, latitude?, longitude?, radiusKm?, overlayRadiusKm? } (parents)
+// PUT /api/flights/settings (parents) - body: { enabled?, latitude?, longitude?, radiusKm?, overlayRadiusKm?,
+//   overlay?: { aircraftScale?, aircraftOpacity?, minAltitudeFt?, showCallsign?, cardSize?, cardDisplay?, cardDurationSec? } }
 router.put('/settings', requireParent, async (req: AuthRequest, res) => {
     try {
         const current = await loadSettings(req.userId!);

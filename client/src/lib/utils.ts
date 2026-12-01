@@ -1,6 +1,7 @@
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { intlLocale, formatTime as formatClockTime } from '../i18n/format';
+import { activeUnits, formatMoney } from './units';
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
@@ -19,9 +20,11 @@ export function formatTime(date: Date | string): string {
     return formatClockTime(date);
 }
 
-export function formatCurrency(amount: number, currency: string = 'EUR'): string {
-    return new Intl.NumberFormat(intlLocale(), {
-        style: 'currency',
-        currency: currency.toUpperCase()
-    }).format(amount);
+/**
+ * An amount of money in the household's currency and symbol style (Settings >
+ * Household units, lib/units.ts); `currency` names another currency explicitly.
+ */
+export function formatCurrency(amount: number, currency?: string): string {
+    const units = activeUnits();
+    return formatMoney(amount, units, (currency || units.currency).toUpperCase());
 }

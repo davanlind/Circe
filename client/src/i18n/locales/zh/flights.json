@@ -6,6 +6,7 @@
   "moreOverhead": "头顶还有 {{number}} 架",
   "unknownAirline": "私人飞行",
   "unknownRoute": "航线未知",
+  "localFlight": "本地/私人航班",
   "onGround": "在地面",
   "labels": {
     "route": "航线",
@@ -25,11 +26,11 @@
     "nw": "西北"
   },
   "overheadNow": "此刻在头顶",
-  "alertZoneHint": "飞机进入家周围 {{radius}} 公里内时，展示屏会亮起并显示航班。",
-  "nothingOverhead": "{{radius}} 公里提醒范围内暂时没有飞机。",
+  "alertZoneHint": "飞机进入家周围 {{radius}}内时，展示屏会亮起并显示航班。",
+  "nothingOverhead": "{{radius}}提醒范围内暂时没有飞机。",
   "nearby": "周边天空",
-  "nearbyHint": "家周围 {{radius}} 公里内的所有飞行器。",
-  "nothingNearby": "{{radius}} 公里内的天空此刻很安静。",
+  "nearbyHint": "家周围 {{radius}}内的所有飞行器。",
+  "nothingNearby": "{{radius}}内的天空此刻很安静。",
   "status": {
     "ok": "实时 · {{seconds}} 秒前更新 · {{source}}",
     "stale": "航班数据源没有响应，显示的是最后的位置。",
@@ -63,10 +64,10 @@
     "locating": "正在定位此设备…",
     "locationError": "此设备无法提供位置。",
     "radius": "展示屏提醒半径",
-    "radiusValue": "{{radius}} 公里",
-    "radiusHint": "航班页面始终显示 25 公里内的所有飞行器。",
+    "radiusValue": "{{radius}}",
+    "radiusHint": "航班页面始终显示 {{browse}}内的所有飞行器。",
     "overlayRadius": "展示屏天空半径",
-    "overlayRadiusHint": "展示屏会画出距家此范围内、高度 500 英尺以上的最多 4 架飞机。点按一架即可查看航班。",
+    "overlayRadiusHint": "展示屏会画出距家此范围内的最多 4 架飞机。点按一架即可查看航班；大小、光晕和卡片可在设置中调整。",
     "homeAssistantHint": "在“集成”中连接 Home Assistant 并安装其 Flightradar24 集成后，航班数据来自 Flightradar24；它无响应时，由免费的 ADS-B 数据源接替。",
     "save": "保存设置",
     "saved": "航班追踪设置已保存",
@@ -74,7 +75,7 @@
     "invalid": "请检查坐标：纬度 -90 到 90，经度 -180 到 180。"
   },
   "radar": {
-    "label": "家周围的飞机。金色圆环是 {{radius}} 公里提醒范围，外圈为 {{browse}} 公里。"
+    "label": "家周围的飞机。金色圆环是 {{radius}}提醒范围，外圈为 {{browse}}。"
   },
   "flyover": {
     "label": "家附近天空中的飞机",

@@ -451,37 +451,6 @@
     box-shadow: inset 0 0 160px rgb(var(--circe-gold) / 0.2);
   }
 
-  /* The banner is control-tier glass lit by the hearth, like the brand badge. */
-  .flight-banner-wrap {
-    position: fixed;
-    z-index: 67;
-    left: 50%;
-    bottom: max(1.5rem, env(safe-area-inset-bottom));
-    width: min(44rem, calc(100vw - 2rem));
-    pointer-events: none;
-    opacity: 0;
-    transform: translate(-50%, 1.25rem);
-    transition: opacity 1.2s var(--ease-soft), transform 1.2s var(--ease-soft);
-  }
-
-  .flight-banner-wrap[data-shown='true'] {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-
-  .flight-banner {
-    @apply glass;
-    border-radius: var(--glass-radius-outer);
-    border-color: rgb(var(--hearth-glow) / 0.45);
-    box-shadow:
-      inset 0 1px 0 var(--glass-specular),
-      inset 0 -1px 0 var(--card-edge-glow),
-      0 0 0 1px rgb(var(--hearth-glow) / 0.12),
-      0 0 40px rgb(var(--hearth-glow) / 0.3),
-      0 28px 60px -26px var(--card-under),
-      var(--glass-shadow);
-    text-shadow: var(--card-text-glow);
-  }
 }
 
 /* The tablet: no inner glow to composite, a calmer veil. */
@@ -489,10 +458,203 @@
   box-shadow: none;
 }
 
+/* Kiosk night quiet hours (Settings): the display sinks into midnight, over
+   the screensaver too, below the flyover layers. One opacity change, no
+   filter, so the Galaxy Tab A pays nothing for it. */
+.kiosk-quiet-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 62;
+  pointer-events: none;
+  background: rgb(3 5 16);
+  opacity: 0;
+  transition: opacity 2.4s ease;
+}
+
+.kiosk-quiet-dim[data-active='true'] {
+  opacity: var(--kiosk-dim, 0.6);
+}
+
+/* ── The flight card: clear, faintly refractive glass (components/flights/FlightCard)
+   A sheer pane over the Kiosk, so Today's Schedule stays readable through it
+   while the glass is plainly there: a whisper of midnight tint, a 1px
+   specular bevel along the top and left edges, a hearth-gold rim, a soft
+   shadow beneath, and text with a quiet shadow so it reads over anything.
+   In Chromium the backdrop also bends a little through an SVG displacement
+   filter (#circe-glass-refraction, drawn inside the card); Firefox and Safari
+   keep the plain light blur. The card itself is the fixed element that fades
+   and rises: never animate a wrapper around it, since an ancestor with
+   opacity would cut its backdrop-filter off from the page behind. */
+@layer components {
+  .flight-glass {
+    --flight-glass-tint: 11 18 46;
+    --flight-glass-alpha: 0.22;
+    --flight-glass-text-shadow: 0 1px 2px rgb(3 6 20 / 0.95), 0 0 6px rgb(3 6 20 / 0.8), 0 0 16px rgb(3 6 20 / 0.5);
+    position: fixed;
+    z-index: 68;
+    left: 50%;
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    width: min(44rem, calc(100vw - 2rem));
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--glass-radius-outer);
+    border: 1px solid rgb(var(--hearth-glow) / 0.42);
+    background:
+      linear-gradient(135deg, rgb(255 255 255 / 0.1) 0%, rgb(255 255 255 / 0.025) 38%, rgb(255 255 255 / 0) 60%),
+      rgb(var(--flight-glass-tint) / var(--flight-glass-alpha));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      inset 1px 0 0 rgb(255 255 255 / 0.16),
+      inset 0 -1px 0 rgb(var(--hearth-glow) / 0.26),
+      0 0 0 1px rgb(var(--hearth-glow) / 0.1),
+      0 0 26px rgb(var(--hearth-glow) / 0.2),
+      0 18px 44px -18px rgb(3 6 20 / 0.6);
+    color: rgb(var(--foreground));
+    text-shadow: var(--flight-glass-text-shadow);
+    -webkit-backdrop-filter: blur(2px) saturate(140%);
+    backdrop-filter: blur(2px) saturate(140%);
+    pointer-events: auto;
+    opacity: 0;
+    transform: translate(-50%, 0.9rem) scale(0.985);
+    transition: opacity 0.65s var(--ease-soft), transform 0.65s var(--ease-soft);
+    will-change: opacity, transform;
+  }
+
+  .flight-glass[data-shown='true'] {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  .flight-glass[data-shown='true'][data-gone='true'] {
+    opacity: 0.8;
+  }
+
+  /* A slim glass bar: one line, a capsule. */
+  /* max-content, not auto: a fixed box at left: 50% would only get half
+     the screen to shrink into. */
+  .flight-glass[data-size='compact'] {
+    width: max-content;
+    max-width: min(48rem, calc(100vw - 2rem));
+    min-width: min(22rem, calc(100vw - 2rem));
+    padding: 0.4rem 0.45rem 0.4rem 0.65rem;
+    border-radius: var(--glass-radius-control);
+  }
+
+  .flight-glass[data-size='medium'] {
+    width: min(30rem, calc(100vw - 2rem));
+    padding: 1rem 1.15rem;
+  }
+
+  /* Light mode: frost instead of midnight, a light halo behind the letters
+     (not inside a dark box such as the Settings preview of the Kiosk). */
+  :root:not(.dark) .flight-glass:not(.dark *) {
+    --flight-glass-tint: 255 255 255;
+    --flight-glass-alpha: 0.22;
+    --flight-glass-text-shadow: 0 1px 1px rgb(255 255 255 / 0.95), 0 0 6px rgb(255 255 255 / 0.85), 0 0 14px rgb(255 255 255 / 0.6);
+    border-color: rgb(var(--hearth) / 0.4);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.85),
+      inset 1px 0 0 rgb(255 255 255 / 0.5),
+      inset 0 -1px 0 rgb(var(--hearth) / 0.2),
+      0 0 0 1px rgb(var(--hearth) / 0.08),
+      0 0 22px rgb(var(--circe-gold) / 0.16),
+      0 16px 38px -18px rgb(14 22 56 / 0.35);
+  }
+
+  /* Inside the Settings preview: placed in its 1280 x 800 miniature Kiosk,
+     sized for it rather than for this screen. */
+  .flight-glass[data-preview='true'] {
+    position: absolute;
+    pointer-events: none;
+    width: 44rem;
+  }
+
+  .flight-glass[data-preview='true'][data-size='compact'] {
+    width: max-content;
+    max-width: 48rem;
+    min-width: 22rem;
+  }
+
+  .flight-glass[data-preview='true'][data-size='medium'] {
+    width: 30rem;
+  }
+
+  /* The SVG holding the refraction filter takes no room. */
+  .flight-glass-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* A timed card: a hearth hairline drains along its lower edge. */
+  .flight-glass-timer {
+    position: absolute;
+    left: 1.25rem;
+    right: 1.25rem;
+    bottom: 0;
+    height: 1.5px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, rgb(var(--hearth-glow) / 0), rgb(var(--hearth-glow) / 0.85) 30%, rgb(var(--hearth-glow) / 0.85) 70%, rgb(var(--hearth-glow) / 0));
+    transform-origin: left center;
+    animation: flight-glass-drain var(--flight-card-ms, 10000ms) linear forwards;
+    pointer-events: none;
+  }
+
+  .flight-glass[data-preview='true'] .flight-glass-timer {
+    animation-iteration-count: infinite;
+  }
+}
+
+@keyframes flight-glass-drain {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+/* Chromium only (Safari answers to -apple-system-body, Firefox to
+   -moz-appearance): the backdrop bends a touch through the SVG filter, then
+   the same light blur. Elsewhere the blur alone stays. */
+@supports (backdrop-filter: url(#circe-glass-refraction)) and (not (font: -apple-system-body)) and (not (-moz-appearance: none)) {
+  /* :root for weight: Tailwind moves the base rule after this block. */
+  :root .flight-glass {
+    backdrop-filter: url(#circe-glass-refraction) blur(2.5px) saturate(140%);
+  }
+}
+
+/* The Galaxy Tab A and "Reduce transparency": no displacement filter and no
+   blur to composite, a calm tinted pane that stays readable on its own. */
+:root[data-transparency='reduced'] .flight-glass {
+  --flight-glass-alpha: 0.88;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 0 0 1px rgb(var(--hearth-glow) / 0.12), 0 12px 28px -16px rgb(3 6 20 / 0.6);
+  text-shadow: none;
+}
+
+:root[data-transparency='reduced']:not(.dark) .flight-glass:not(.dark *) {
+  --flight-glass-alpha: 0.92;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html:root .flight-glass {
+    --flight-glass-alpha: 0.88;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    text-shadow: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html:root .flight-glass {
+    --flight-glass-alpha: 0.88;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .flight-banner-wrap {
+  html .flight-glass,
+  html .flight-glass[data-shown='true'] {
     transform: translate(-50%, 0);
-    transition: opacity 1.2s ease;
+    transition: opacity 0.6s ease;
   }
 }
 
@@ -523,7 +685,9 @@
        (large) outline, so the Kiosk around a big aircraft stays tappable. */
     --flyover-hit: max(2.75rem, calc(var(--flyover-size) * 0.55));
     --flyover-line: rgb(var(--hearth));
-    --flyover-glow: rgb(var(--hearth-glow) / 0.55);
+    /* The Settings glow slider (0.2 to 1) dims the glow with the outline. */
+    --flyover-glow: rgb(var(--hearth-glow) / calc(0.55 * var(--flyover-intensity, 1)));
+    --flyover-halo: rgb(var(--hearth-glow) / calc(0.22 * var(--flyover-intensity, 1)));
     --flyover-casing: rgb(var(--background) / 0.6);
   }
 
@@ -563,7 +727,7 @@
     overflow: visible;
     /* Only the button around it takes taps, never the empty corners. */
     pointer-events: none;
-    filter: drop-shadow(0 0 4px var(--flyover-glow)) drop-shadow(0 0 14px rgb(var(--hearth-glow) / 0.22));
+    filter: drop-shadow(0 0 4px var(--flyover-glow)) drop-shadow(0 0 14px var(--flyover-halo));
   }
 
   .flyover-outline path,
@@ -663,7 +827,7 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  :root:not(.dark) .flyover-tag {
+  :root:not(.dark) .flyover-tag:not(.dark *) {
     background: rgb(var(--card) / 0.92);
     border-color: rgb(var(--hearth) / 0.45);
     box-shadow: 0 2px 10px rgb(14 22 56 / 0.12);
@@ -674,23 +838,6 @@
     box-shadow: 0 0 16px rgb(var(--hearth-glow) / 0.5);
   }
 
-  /* The tapped aircraft's card sits where the banner does, above it. */
-  .flight-card-wrap {
-    position: fixed;
-    z-index: 68;
-    left: 50%;
-    bottom: max(1.5rem, env(safe-area-inset-bottom));
-    width: min(44rem, calc(100vw - 2rem));
-    transform: translateX(-50%);
-    pointer-events: auto;
-    /* backwards, not both: once risen, nothing of the animation remains on
-       the wrapper, so the card's glass blurs what is behind it. */
-    animation: flight-card-rise 0.45s var(--ease-soft) backwards;
-  }
-
-  .flight-card-wrap [data-gone='true'] {
-    opacity: 0.78;
-  }
 }
 
 @keyframes flyover-rotor-spin {
@@ -699,11 +846,6 @@
 
 @keyframes flyover-contrail-drift {
   to { stroke-dashoffset: -12; }
-}
-
-@keyframes flight-card-rise {
-  from { opacity: 0; transform: translate(-50%, 0.75rem); }
-  to { opacity: 1; transform: translate(-50%, 0); }
 }
 
 /* The tablet: no glow to composite, a solid tag. */
@@ -723,8 +865,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .flyover-rotor-blades,
-  .flyover-contrail-puffs,
-  .flight-card-wrap {
+  .flyover-contrail-puffs {
     animation: none;
   }
 }

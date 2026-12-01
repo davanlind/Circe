@@ -10,10 +10,13 @@ import type {
     FlightsSnapshot,
 } from '@openfamily/shared';
 
+import { FLIGHT_OVERLAY_DEFAULTS, OVERLAY_LIMITS } from '../lib/flightOverlay';
+
 type Json = Record<string, unknown>;
 
 let settings: FlightTrackerSettings = {
     enabled: true, latitude: -37.9667, longitude: 145.1833, radiusKm: 3, overlayRadiusKm: 8,
+    overlay: { ...FLIGHT_OVERLAY_DEFAULTS },
 };
 let simulation: { preset: Preset; startedAt: number; endsAt: number; pathKm: number; offsetKm: number } | null = null;
 
@@ -160,12 +163,18 @@ export const demoFlights = (method: string, path: string, q: Record<string, stri
                 const value = Number(body[key]);
                 if (body[key] !== undefined && Number.isFinite(value)) next[key] = value;
             }
+            if (body.overlay && typeof body.overlay === 'object') {
+                next.overlay = { ...next.overlay, ...(body.overlay as Partial<FlightTrackerSettings['overlay']>) };
+            }
             settings = next;
         }
         return ok({
             settings,
             browseRadiusKm: 25,
-            limits: { minRadiusKm: 0.5, maxRadiusKm: 20, minOverlayRadiusKm: 1, maxOverlayRadiusKm: 25 },
+            limits: {
+                minRadiusKm: 0.5, maxRadiusKm: 20, minOverlayRadiusKm: 1, maxOverlayRadiusKm: 25,
+                overlay: OVERLAY_LIMITS,
+            },
         });
     }
     if (path === '/api/flights/simulate') {

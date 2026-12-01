@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Crosshair, Plane, Radio, Square } from 'lucide-react';
 import { api } from '../lib/api';
 import { cn } from '../lib/utils';
-import { formatNumber, formatTime } from '../i18n/format';
+import { formatTime } from '../i18n/format';
 import { useAuth } from '../contexts/AuthContext';
+import { useUnits } from '../contexts/HouseholdPreferencesContext';
 import { Button, Card, CardContent, CardHeader, CardTitle, Input, Select, useToast } from '../components/ui';
 import { Emblem } from '../components/ui/Emblem';
 import { SECTION_EMBLEMS } from '../design/sectionEmblems';
@@ -13,6 +14,7 @@ import { FlightDetails } from '../components/flights/FlightDetails';
 import { SkyRadar } from '../components/flights/SkyRadar';
 import {
     compassPoint,
+    formatAltitude,
     formatDistance,
     loadSightings,
     recordSightings,
@@ -66,14 +68,14 @@ const AircraftRow: React.FC<{ aircraft: FlightAircraft }> = ({ aircraft }) => {
                     )}
                 </p>
                 <p className="truncate text-caption text-muted-foreground">
-                    {[aircraft.aircraftType, route].filter(Boolean).join(' · ') || t('unknownRoute')}
+                    {[aircraft.aircraftType, route ?? t('localFlight')].filter(Boolean).join(' · ')}
                 </p>
             </div>
             <div className="shrink-0 text-right">
                 <p className="font-serif text-caption tabular-nums text-foreground">
                     {aircraft.onGround
                         ? t('onGround')
-                        : aircraft.altitudeFt !== null ? `${formatNumber(aircraft.altitudeFt)} ft` : '—'}
+                        : formatAltitude(aircraft.altitudeFt) ?? '—'}
                 </p>
                 <p className="text-micro tabular-nums text-muted-foreground">
                     {formatDistance(aircraft.distanceKm)} {t(`compass.${compassPoint(aircraft.bearingDeg)}`)}
@@ -86,6 +88,8 @@ const AircraftRow: React.FC<{ aircraft: FlightAircraft }> = ({ aircraft }) => {
 const Flights: React.FC = () => {
     const { t } = useTranslation(['flights', 'nav']);
     const { user } = useAuth();
+    // Distances and altitudes in the household's units; re-render when they change.
+    useUnits();
     const { showToast } = useToast();
     const canEdit = Boolean(user?.is_owner) || (user?.role ?? '').toLowerCase() !== 'enfant';
     const { snapshot, receivedAt, error, reload, accept } = useFlights('browse');
@@ -225,7 +229,7 @@ const Flights: React.FC = () => {
                     <Card hover={false}>
                         <CardHeader>
                             <CardTitle className="font-serif">{t('overheadNow')}</CardTitle>
-                            <p className="text-caption text-muted-foreground">{t('alertZoneHint', { radius: radiusKm })}</p>
+                            <p className="text-caption text-muted-foreground">{t('alertZoneHint', { radius: formatDistance(radiusKm) })}</p>
                         </CardHeader>
                         <CardContent>
                             {overhead.length > 0 ? (
@@ -238,7 +242,7 @@ const Flights: React.FC = () => {
                                     )}
                                 </div>
                             ) : (
-                                <p className="py-6 text-center text-body text-muted-foreground">{t('nothingOverhead', { radius: radiusKm })}</p>
+                                <p className="py-6 text-center text-body text-muted-foreground">{t('nothingOverhead', { radius: formatDistance(radiusKm) })}</p>
                             )}
                         </CardContent>
                     </Card>
@@ -247,7 +251,7 @@ const Flights: React.FC = () => {
                     <Card hover={false}>
                         <CardHeader>
                             <CardTitle className="font-serif">{t('nearby')}</CardTitle>
-                            <p className="text-caption text-muted-foreground">{t('nearbyHint', { radius: browseRadiusKm })}</p>
+                            <p className="text-caption text-muted-foreground">{t('nearbyHint', { radius: formatDistance(browseRadiusKm) })}</p>
                         </CardHeader>
                         <CardContent>
                             <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[minmax(0,18rem)_1fr]">
@@ -263,7 +267,7 @@ const Flights: React.FC = () => {
                                     </ul>
                                 ) : (
                                     <p className="py-6 text-center text-body text-muted-foreground md:text-left">
-                                        {t('nothingNearby', { radius: browseRadiusKm })}
+                                        {t('nothingNearby', { radius: formatDistance(browseRadiusKm) })}
                                     </p>
                                 )}
                             </div>
@@ -410,9 +414,9 @@ const Flights: React.FC = () => {
                                         <Select
                                             value={draft.radiusKm}
                                             onValueChange={(value) => change({ radiusKm: value })}
-                                            options={radiusChoices(RADIUS_OPTIONS, draft.radiusKm, (km) => t('settings.radiusValue', { radius: km }))}
+                                            options={radiusChoices(RADIUS_OPTIONS, draft.radiusKm, (km) => t('settings.radiusValue', { radius: formatDistance(km) }))}
                                         />
-                                        <p className="mt-1.5 text-micro text-muted-foreground">{t('settings.radiusHint')}</p>
+                                        <p className="mt-1.5 text-micro text-muted-foreground">{t('settings.radiusHint', { browse: formatDistance(browseRadiusKm) })}</p>
                                     </div>
 
                                     <div>
@@ -420,7 +424,7 @@ const Flights: React.FC = () => {
                                         <Select
                                             value={draft.overlayRadiusKm}
                                             onValueChange={(value) => change({ overlayRadiusKm: value })}
-                                            options={radiusChoices(OVERLAY_RADIUS_OPTIONS, draft.overlayRadiusKm, (km) => t('settings.radiusValue', { radius: km }))}
+                                            options={radiusChoices(OVERLAY_RADIUS_OPTIONS, draft.overlayRadiusKm, (km) => t('settings.radiusValue', { radius: formatDistance(km) }))}
                                         />
                                         <p className="mt-1.5 text-micro text-muted-foreground">{t('settings.overlayRadiusHint')}</p>
                                     </div>

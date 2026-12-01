@@ -17,6 +17,15 @@ export const circeMigrations: readonly Migration[] = [
         ],
     },
     {
+        // Household preferences (lib/householdPreferences): currency, units,
+        // clock and date order, Kiosk cards and night quiet hours, as JSON
+        // text on the family owner's row. NULL means the Australian defaults.
+        id: 'circe/0002-household-preferences',
+        statements: [
+            'ALTER TABLE users ADD COLUMN household_prefs TEXT',
+        ],
+    },
+    {
         // Smart Restock (lib/restock): every purchase the family records, from
         // an applied receipt, a product added or restocked in the pantry, or a
         // shopping item ticked off, plus 'consumed' when a pantry product runs
@@ -25,8 +34,6 @@ export const circeMigrations: readonly Migration[] = [
         // dismissing a suggestion marks the product's latest purchase row, so
         // the next purchase starts a fresh cycle. recorded_by is the account that
         // recorded it (D / M attribution), kept when that account leaves.
-        // (0002 is the household preferences migration of the Kiosk settings
-        // branch; each id stands on its own, the numbers only keep the order.)
         id: 'circe/0003-pantry-purchase-history',
         statements: [
             `CREATE TABLE pantry_purchase_history (

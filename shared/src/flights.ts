@@ -9,6 +9,35 @@
  */
 export type AircraftCategory = 'heavy' | 'narrowbody' | 'light' | 'helicopter' | 'unknown';
 
+/** How big the flight card is: a slim glass bar, a balanced card, or the full detail card. */
+export type FlightCardSize = 'compact' | 'medium' | 'large';
+
+/**
+ * When the flight card appears on the Kiosk, and for how long:
+ * - `peek`: by itself when an aircraft enters the alert zone, for 5 s, then fades.
+ * - `timed`: the same, for `cardDurationSec` (3 to 60 s), with a draining hairline.
+ * - `overhead`: by itself, for as long as the aircraft stays inside the alert zone.
+ * - `dismiss`: by itself, until someone closes it.
+ * - `tap`: never by itself; only when an aircraft or its tag is tapped.
+ */
+export type FlightCardDisplay = 'peek' | 'timed' | 'overhead' | 'dismiss' | 'tap';
+
+/** How the Kiosk's flyover overlay draws aircraft and their card, family-wide. */
+export interface FlightOverlaySettings {
+    /** Multiplies the outlines' size (0.5 to 4, default 1: the size Dave chose on 2026-12-01). */
+    aircraftScale: number;
+    /** Opacity and glow of the outlines (0.2 to 1, default 1). */
+    aircraftOpacity: number;
+    /** Aircraft lower than this are not drawn (0 to 10,000 ft, default 500). */
+    minAltitudeFt: number;
+    /** The small flight-number pill beside each aircraft. */
+    showCallsign: boolean;
+    cardSize: FlightCardSize;
+    cardDisplay: FlightCardDisplay;
+    /** For `timed` (3 to 60 s, default 10). */
+    cardDurationSec: number;
+}
+
 /** The household's flight-tracker settings, family-wide. */
 export interface FlightTrackerSettings {
     /** Master switch: no polling and no Kiosk alerts while false. */
@@ -23,6 +52,8 @@ export interface FlightTrackerSettings {
      * and draws the closest aircraft inside it (km, default 8).
      */
     overlayRadiusKm: number;
+    /** Aircraft size, glow, altitude filter and the flight card's size and timing. */
+    overlay: FlightOverlaySettings;
 }
 
 /** An airport of a route, as complete as hexdb.io knows it. */

@@ -6,6 +6,7 @@
   "moreOverhead": "+{{number}} més a sobre",
   "unknownAirline": "Vol privat",
   "unknownRoute": "Ruta desconeguda",
+  "localFlight": "Vol local / privat",
   "onGround": "A terra",
   "labels": {
     "route": "Ruta",
@@ -25,11 +26,11 @@
     "nw": "NO"
   },
   "overheadNow": "A sobre ara mateix",
-  "alertZoneHint": "A menys de {{radius}} km de casa, el quiosc s'il·lumina i mostra el vol.",
-  "nothingOverhead": "Ara mateix no hi ha res dins la zona d'alerta de {{radius}} km.",
+  "alertZoneHint": "A menys de {{radius}} de casa, el quiosc s'il·lumina i mostra el vol.",
+  "nothingOverhead": "Ara mateix no hi ha res dins la zona d'alerta de {{radius}}.",
   "nearby": "El cel del voltant",
-  "nearbyHint": "Tot el que vola a menys de {{radius}} km de casa.",
-  "nothingNearby": "El cel és clar en {{radius}} km a la rodona.",
+  "nearbyHint": "Tot el que vola a menys de {{radius}} de casa.",
+  "nothingNearby": "El cel és clar en {{radius}} a la rodona.",
   "status": {
     "ok": "En directe · actualitzat fa {{seconds}} s · {{source}}",
     "stale": "El servei de vols no respon; es mostren les últimes posicions.",
@@ -63,10 +64,10 @@
     "locating": "S'està localitzant el dispositiu…",
     "locationError": "Aquest dispositiu no ha pogut compartir la seva ubicació.",
     "radius": "Radi d'alerta del quiosc",
-    "radiusValue": "{{radius}} km",
-    "radiusHint": "La pàgina Vols sempre mostra tot el que hi ha a menys de 25 km.",
+    "radiusValue": "{{radius}}",
+    "radiusHint": "La pàgina Vols sempre mostra tot el que hi ha a menys de {{browse}}.",
     "overlayRadius": "Radi del cel del quiosc",
-    "overlayRadiusHint": "El quiosc dibuixa fins a 4 avions que volen per sobre de 500 ft dins d'aquesta distància de casa. Toca'n un per veure el vol.",
+    "overlayRadiusHint": "El quiosc dibuixa fins a 4 avions dins d'aquesta distància de casa. Toca'n un per veure'n el vol; la mida, la lluentor i la targeta són als Ajustos.",
     "homeAssistantHint": "Amb Home Assistant connectat a Integracions i la seva integració Flightradar24 instal·lada, els vols vénen de Flightradar24; quan no respon, prenen el relleu els feeds ADS-B gratuïts.",
     "save": "Desa",
     "saved": "S'han desat els ajustos del seguiment de vols",
@@ -74,7 +75,7 @@
     "invalid": "Revisa les coordenades: latitud de -90 a 90, longitud de -180 a 180."
   },
   "radar": {
-    "label": "Avions al voltant de casa. L'anell daurat és la zona d'alerta de {{radius}} km; l'exterior, {{browse}} km."
+    "label": "Avions al voltant de casa. L'anell daurat és la zona d'alerta de {{radius}}; l'exterior, {{browse}}."
   },
   "flyover": {
     "label": "Avions al cel al voltant de casa",

@@ -1,0 +1,113 @@
+{
+  "parentOnly": "Somente os pais podem alterar estas configurações.",
+  "saveError": "Não foi possível salvar a alteração.",
+  "regions": {
+    "AU": "Austrália",
+    "US": "Estados Unidos",
+    "GB": "Reino Unido",
+    "EU": "Europa"
+  },
+  "currencies": {
+    "AUD": "Dólar australiano",
+    "USD": "Dólar americano",
+    "EUR": "Euro",
+    "GBP": "Libra esterlina",
+    "NZD": "Dólar neozelandês",
+    "CAD": "Dólar canadense",
+    "JPY": "Iene japonês"
+  },
+  "units": {
+    "title": "Unidades e moeda da casa",
+    "subtitle": "Como toda a família lê dinheiro, temperaturas, voos, horários e receitas. O quiosque e cada celular seguem essas escolhas.",
+    "presets": "Predefinições regionais",
+    "presetActive": "Corresponde à predefinição {{region}}.",
+    "presetCustom": "Personalizado: algumas unidades diferem de todas as predefinições.",
+    "currency": "Moeda",
+    "symbol": "Símbolo da moeda",
+    "temperature": "Temperatura",
+    "altitude": "Altitude dos voos",
+    "flightHint": "Sobrevoo do quiosque e página Voos",
+    "speed": "Velocidade dos voos",
+    "distance": "Distância",
+    "clock": "Relógio",
+    "clock12": "12 horas",
+    "clock24": "24 horas",
+    "date": "Data",
+    "kitchen": "Cozinha",
+    "kitchenHint": "Despensa, compras e receitas",
+    "metric": "Métrico (g, kg, ml, L)",
+    "imperial": "Imperial (oz, lb, fl oz)",
+    "sample": "Fica assim"
+  },
+  "kiosk": {
+    "cardsTitle": "Cartões do quiosque",
+    "cardsHint": "Um cartão oculto se recolhe e os outros fecham o espaço.",
+    "cards": {
+      "schedule": "Agenda de hoje",
+      "meals": "Refeições de hoje",
+      "whereabouts": "Quem está onde hoje",
+      "tasks": "A fazer hoje",
+      "shopping": "Lista de compras"
+    },
+    "allHidden": "Todos os cartões do quiosque estão desligados. Ative-os de novo nas Configurações.",
+    "sheetHint": "As unidades, os cartões mostrados aqui e as horas de silêncio noturnas são definidos para toda a casa nas Configurações."
+  },
+  "quiet": {
+    "title": "Horas de silêncio noturnas",
+    "now": "Em silêncio agora",
+    "enabled": "Escurecer o quiosque à noite",
+    "enabledHint": "Do horário de início ao de término, a tela de parede mergulha no escuro.",
+    "start": "Começa",
+    "end": "Termina",
+    "dim": "Nível de escurecimento",
+    "pauseFlyover": "Pausar o brilho e as janelas de sobrevoo",
+    "pauseFlyoverHint": "Os aviões continuam passando, atenuados, mas sem véu dourado nem cartão de voo automático."
+  },
+  "flyover": {
+    "title": "Sobrevoo no quiosque",
+    "subtitle": "Como os aviões e o cartão de voo aparecem na tela de parede. As prévias acompanham cada mudança.",
+    "previewAircraft": "Aviões no quiosque",
+    "previewCard": "Cartão de voo no quiosque",
+    "aircraft": "Aviões",
+    "size": "Tamanho dos aviões",
+    "glow": "Opacidade e brilho",
+    "minAltitude": "Altitude mínima exibida",
+    "minAltitudeHint": "Aviões mais baixos (pousando, taxiando, helicópteros baixos) não são desenhados.",
+    "anyAltitude": "Qualquer altitude",
+    "callsign": "Etiqueta do voo",
+    "callsignHint": "O pequeno número do voo ao lado de cada avião.",
+    "card": "Cartão de voo",
+    "cardSize": "Tamanho do cartão",
+    "sizes": {
+      "compact": "Compacto",
+      "medium": "Médio",
+      "large": "Grande"
+    },
+    "display": "Quando aparece",
+    "modes": {
+      "peek": {
+        "label": "Espiada rápida",
+        "hint": "Aparece sozinho quando um avião passa por cima, por {{seconds}} segundos, e depois some."
+      },
+      "timed": {
+        "label": "Duração personalizada",
+        "hint": "Aparece sozinho pelo tempo escolhido, com uma linha dourada que se apaga."
+      },
+      "overhead": {
+        "label": "Enquanto sobrevoa",
+        "hint": "Fica enquanto o avião está na zona de alerta e depois some."
+      },
+      "dismiss": {
+        "label": "Até ser fechado",
+        "hint": "Fica até alguém tocar em ×."
+      },
+      "tap": {
+        "label": "Só ao tocar no avião",
+        "hint": "Nunca sozinho: toque em um avião ou na etiqueta para ver o voo."
+      }
+    },
+    "duration": "Tempo na tela",
+    "seconds_one": "{{count}} segundo",
+    "seconds_other": "{{count}} segundos"
+  }
+}

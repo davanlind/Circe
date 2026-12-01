@@ -40,16 +40,17 @@ const EDGE_FADE = 0.12;
 
 const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 
-/** Airborne, at or above 500 ft, inside the radius: the closest four. */
+/** Airborne, at or above the altitude floor (500 ft unless Settings says otherwise), inside the radius: the closest four. */
 export const selectFlyoverAircraft = (
     aircraft: readonly FlightAircraft[],
     radiusKm: number,
-    max: number = FLYOVER_MAX_AIRCRAFT
+    max: number = FLYOVER_MAX_AIRCRAFT,
+    minAltitudeFt: number = FLYOVER_MIN_ALTITUDE_FT
 ): FlightAircraft[] =>
     aircraft
         .filter((plane) => !plane.onGround
             && plane.altitudeFt !== null
-            && plane.altitudeFt >= FLYOVER_MIN_ALTITUDE_FT
+            && plane.altitudeFt >= minAltitudeFt
             && plane.distanceKm <= radiusKm)
         .sort((a, b) => a.distanceKm - b.distanceKm)
         .slice(0, max);

@@ -71,6 +71,12 @@ Glass needs colour behind it to refract, so every page sits on the **ambient can
 - The quick-add FAB is a solid hearth-gold button with a soft glow, not glass.
 - Hearth gold is for active states, primary CTAs, focus rings, section icons and the brand badge glow. Do not use it for large fills or body text.
 
+### Clear glass: the flight card only
+- The Kiosk flight card (`.flight-glass`, `components/flights/FlightCard.tsx`) is deliberately **clear**, not tinted: a 22 % midnight (or white) wash, `blur(2px) saturate(140%)`, a 1px top/left specular bevel, a hearth-gold rim, and text shadows so it reads over anything. In Chromium only it also bends the backdrop through the inline SVG filter `#circe-glass-refraction`, behind `@supports (backdrop-filter: url(#…)) and (not (font: -apple-system-body)) and (not (-moz-appearance: none))`. Reduced transparency: near-opaque, no filter.
+- Animate opacity/transform on the glass element itself, never on a wrapper: an ancestor with opacity or a filter becomes the backdrop root and the blur loses the page behind it.
+- Tailwind v3 moves `@layer components` rules after the file's unlayered rules: an override outside the layer needs more specificity (`:root .flight-glass`).
+- Do not spread this clear material to other cards; content cards stay tinted glass.
+
 ### Concentric radii
 `innerRadius = outerRadius - padding` (`--glass-radius-outer` 28px, `--glass-padding` 8px). Tailwind `rounded-glass-outer` / `rounded-glass-inner`.
 

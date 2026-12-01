@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { api } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
+import { useUnits } from '../contexts/HouseholdPreferencesContext';
 import { formatCurrency } from '../lib/utils';
 import {
     Plus, ChevronLeft, ChevronRight, Check, RefreshCw,
@@ -188,7 +189,7 @@ const Budget: React.FC = () => {
     const { t } = useTranslation(['budget', 'kakeibo', 'common']);
     const categoryLabel = (v: string) => t(`budget:categories.${v}`, { defaultValue: v });
     const { user } = useAuth();
-    const currency = user?.currency || 'EUR';
+    const currency = useUnits().currency; // the household's (Settings > Household units)
     const canEdit = Boolean(user?.is_owner) || (user?.role ?? '').toLowerCase() !== 'enfant';
 
     // Classic budget, analytics, or kakeibo. Persisted per browser so the choice sticks.

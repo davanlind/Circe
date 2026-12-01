@@ -6,6 +6,7 @@
   "moreOverhead": "+{{number}} más encima",
   "unknownAirline": "Vuelo privado",
   "unknownRoute": "Ruta desconocida",
+  "localFlight": "Vuelo local / privado",
   "onGround": "En tierra",
   "labels": {
     "route": "Ruta",
@@ -25,11 +26,11 @@
     "nw": "NO"
   },
   "overheadNow": "Encima ahora",
-  "alertZoneHint": "A menos de {{radius}} km de casa, el quiosco se ilumina y muestra el vuelo.",
-  "nothingOverhead": "Nada dentro de la zona de alerta de {{radius}} km ahora mismo.",
+  "alertZoneHint": "A menos de {{radius}} de casa, el quiosco se ilumina y muestra el vuelo.",
+  "nothingOverhead": "Nada dentro de la zona de alerta de {{radius}} ahora mismo.",
   "nearby": "El cielo alrededor",
-  "nearbyHint": "Todo lo que vuela a menos de {{radius}} km de casa.",
-  "nothingNearby": "El cielo está despejado en {{radius}} km a la redonda.",
+  "nearbyHint": "Todo lo que vuela a menos de {{radius}} de casa.",
+  "nothingNearby": "El cielo está despejado en {{radius}} a la redonda.",
   "status": {
     "ok": "En directo · actualizado hace {{seconds}} s · {{source}}",
     "stale": "El servicio de vuelos no responde; se muestran las últimas posiciones.",
@@ -63,10 +64,10 @@
     "locating": "Localizando el dispositivo…",
     "locationError": "Este dispositivo no pudo compartir su ubicación.",
     "radius": "Radio de alerta del quiosco",
-    "radiusValue": "{{radius}} km",
-    "radiusHint": "La página Vuelos siempre muestra todo lo que está a menos de 25 km.",
+    "radiusValue": "{{radius}}",
+    "radiusHint": "La página Vuelos siempre muestra todo lo que está a menos de {{browse}}.",
     "overlayRadius": "Radio del cielo del quiosco",
-    "overlayRadiusHint": "El quiosco dibuja hasta 4 aviones que vuelan por encima de 500 ft dentro de esta distancia de casa. Toca uno para ver su vuelo.",
+    "overlayRadiusHint": "El quiosco dibuja hasta 4 aviones dentro de esta distancia de casa. Toca uno para ver su vuelo; su tamaño, resplandor y tarjeta están en Ajustes.",
     "homeAssistantHint": "Con Home Assistant conectado en Integraciones y su integración Flightradar24 instalada, los vuelos vienen de Flightradar24; cuando no responde, toman el relevo los feeds ADS-B gratuitos.",
     "save": "Guardar",
     "saved": "Ajustes del seguimiento de vuelos guardados",
@@ -74,7 +75,7 @@
     "invalid": "Revisa las coordenadas: latitud de -90 a 90, longitud de -180 a 180."
   },
   "radar": {
-    "label": "Aviones alrededor de casa. El anillo dorado es la zona de alerta de {{radius}} km; el exterior, {{browse}} km."
+    "label": "Aviones alrededor de casa. El anillo dorado es la zona de alerta de {{radius}}; el exterior, {{browse}}."
   },
   "flyover": {
     "label": "Aviones en el cielo alrededor de casa",

@@ -1,0 +1,113 @@
+{
+  "parentOnly": "Only parents can change these settings.",
+  "saveError": "The change could not be saved.",
+  "regions": {
+    "AU": "Australia",
+    "US": "United States",
+    "GB": "United Kingdom",
+    "EU": "Europe"
+  },
+  "currencies": {
+    "AUD": "Australian dollar",
+    "USD": "US dollar",
+    "EUR": "Euro",
+    "GBP": "Pound sterling",
+    "NZD": "New Zealand dollar",
+    "CAD": "Canadian dollar",
+    "JPY": "Japanese yen"
+  },
+  "units": {
+    "title": "Household units and currency",
+    "subtitle": "How the whole family reads money, temperatures, flights, times and recipes. The Kiosk and every phone follow them.",
+    "presets": "Regional presets",
+    "presetActive": "Matches the {{region}} preset.",
+    "presetCustom": "Custom: some units differ from every preset.",
+    "currency": "Currency",
+    "symbol": "Currency symbol",
+    "temperature": "Temperature",
+    "altitude": "Flight altitude",
+    "flightHint": "Kiosk flyover and Flights page",
+    "speed": "Flight speed",
+    "distance": "Distance",
+    "clock": "Clock",
+    "clock12": "12-hour",
+    "clock24": "24-hour",
+    "date": "Date",
+    "kitchen": "Kitchen",
+    "kitchenHint": "Pantry, shopping and recipes",
+    "metric": "Metric (g, kg, ml, L)",
+    "imperial": "Imperial (oz, lb, fl oz)",
+    "sample": "Reads as"
+  },
+  "kiosk": {
+    "cardsTitle": "Cards on the Kiosk",
+    "cardsHint": "A hidden card folds away and the others close the gap.",
+    "cards": {
+      "schedule": "Today's schedule",
+      "meals": "Today's meals",
+      "whereabouts": "Who's where today",
+      "tasks": "To do today",
+      "shopping": "Shopping list"
+    },
+    "allHidden": "Every Kiosk card is switched off. Turn them back on in Settings.",
+    "sheetHint": "Units, the cards shown here and night quiet hours are set for the whole household in Settings."
+  },
+  "quiet": {
+    "title": "Night quiet hours",
+    "now": "Quiet now",
+    "enabled": "Dim the Kiosk at night",
+    "enabledHint": "From the start time to the end time, the wall display sinks into the dark.",
+    "start": "Starts",
+    "end": "Ends",
+    "dim": "Dim level",
+    "pauseFlyover": "Pause the flyover glow and pop-ups",
+    "pauseFlyoverHint": "Aircraft still drift across, dimmed, but no golden veil and no flight card by itself."
+  },
+  "flyover": {
+    "title": "Kiosk flyover",
+    "subtitle": "How aircraft and their flight card appear on the wall display. The previews follow every change.",
+    "previewAircraft": "Aircraft on the Kiosk",
+    "previewCard": "Flight card on the Kiosk",
+    "aircraft": "Aircraft",
+    "size": "Aircraft size",
+    "glow": "Opacity and glow",
+    "minAltitude": "Lowest altitude shown",
+    "minAltitudeHint": "Aircraft flying lower (landing, taxiing, low helicopters) are not drawn.",
+    "anyAltitude": "Any altitude",
+    "callsign": "Flight tag",
+    "callsignHint": "The small flight number beside each aircraft.",
+    "card": "Flight card",
+    "cardSize": "Card size",
+    "sizes": {
+      "compact": "Compact",
+      "medium": "Medium",
+      "large": "Large"
+    },
+    "display": "When it appears",
+    "modes": {
+      "peek": {
+        "label": "Brief peek",
+        "hint": "Shows by itself when an aircraft comes overhead, for {{seconds}} seconds, then fades."
+      },
+      "timed": {
+        "label": "Custom duration",
+        "hint": "Shows by itself for the time you choose, with a fading gold line."
+      },
+      "overhead": {
+        "label": "While overhead",
+        "hint": "Stays while the aircraft is inside the alert zone, then fades."
+      },
+      "dismiss": {
+        "label": "Stay until dismissed",
+        "hint": "Stays until someone taps ×."
+      },
+      "tap": {
+        "label": "Tap aircraft only",
+        "hint": "Never by itself: tap an aircraft or its tag to see its flight."
+      }
+    },
+    "duration": "Display time",
+    "seconds_one": "{{count}} second",
+    "seconds_other": "{{count}} seconds"
+  }
+}
