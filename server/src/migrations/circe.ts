@@ -58,4 +58,74 @@ export const circeMigrations: readonly Migration[] = [
             'CREATE INDEX idx_pantry_purchase_history_item ON pantry_purchase_history(user_id, normalized_name, occurred_at DESC)',
         ],
     },
+    {
+        // Circe Spells (lib/spells, lib/beachDay): the household's automation
+        // rules, every time one was cast, and its Favourite Beaches.
+        //
+        // spell_rules: user_id is the family. config holds the trigger's
+        // thresholds (°C, km/h, %, days ahead) and the to-do title; the
+        // cooldown keeps a rule quiet for that many hours after a cast.
+        //
+        // spell_casts: one row per cast. (rule_id, occurrence_key) is unique
+        // for real casts, so the same rain day or beach day is announced, and
+        // its to-do added, once only, even if two evaluations overlap. Test
+        // casts ("Test Rule Now") never add a to-do and expire in minutes.
+        // A banner is dismissed for the whole family.
+        //
+        // favourite_beaches: facing_direction is where the beach looks out to
+        // sea, for the wind-shelter ranking; popularity_tier drives the crowd
+        // estimate. created_by / dismissed_by name the account (D / M).
+        id: 'circe/0004-spells-and-beaches',
+        statements: [
+            `CREATE TABLE spell_rules (
+                id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                enabled BOOLEAN NOT NULL DEFAULT true,
+                name VARCHAR(120) NOT NULL,
+                trigger_type VARCHAR(30) NOT NULL CHECK (trigger_type IN ('rain', 'heat', 'cold', 'wind', 'pantry_expiring', 'beach_day')),
+                config JSONB NOT NULL DEFAULT '{}'::jsonb,
+                action_type VARCHAR(20) NOT NULL DEFAULT 'banner' CHECK (action_type IN ('banner', 'task', 'banner_and_task')),
+                cooldown_hours INTEGER NOT NULL DEFAULT 12 CHECK (cooldown_hours BETWEEN 0 AND 720),
+                last_triggered_at TIMESTAMPTZ,
+                created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )`,
+            'CREATE INDEX idx_spell_rules_user ON spell_rules(user_id)',
+            `CREATE TABLE spell_casts (
+                id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                rule_id UUID REFERENCES spell_rules(id) ON DELETE CASCADE,
+                rule_name VARCHAR(120) NOT NULL,
+                trigger_type VARCHAR(30) NOT NULL,
+                occurrence_key VARCHAR(80) NOT NULL,
+                day DATE,
+                details JSONB NOT NULL DEFAULT '{}'::jsonb,
+                show_banner BOOLEAN NOT NULL DEFAULT true,
+                is_test BOOLEAN NOT NULL DEFAULT false,
+                task_id UUID REFERENCES tasks(id) ON DELETE SET NULL,
+                cast_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                expires_at TIMESTAMPTZ NOT NULL,
+                dismissed_at TIMESTAMPTZ,
+                dismissed_by UUID REFERENCES users(id) ON DELETE SET NULL
+            )`,
+            'CREATE UNIQUE INDEX idx_spell_casts_once ON spell_casts(rule_id, occurrence_key) WHERE is_test = false',
+            'CREATE INDEX idx_spell_casts_active ON spell_casts(user_id, expires_at)',
+            `CREATE TABLE favourite_beaches (
+                id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                name VARCHAR(120) NOT NULL,
+                region VARCHAR(120),
+                facing_direction VARCHAR(2) NOT NULL CHECK (facing_direction IN ('N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW')),
+                vibe_notes TEXT,
+                popularity_tier VARCHAR(20) NOT NULL DEFAULT 'local_favourite' CHECK (popularity_tier IN ('hidden_gem', 'local_favourite', 'popular_hub')),
+                epa_site_slug VARCHAR(120),
+                custom_link TEXT,
+                created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )`,
+            'CREATE INDEX idx_favourite_beaches_user ON favourite_beaches(user_id)',
+        ],
+    },
 ];

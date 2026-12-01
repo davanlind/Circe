@@ -28,7 +28,9 @@ export type WsEntity =
     | 'posts'
     | 'pantry'
     | 'flights'
-    | 'household';
+    | 'household'
+    // Circe Spells: rules, Kiosk banners, Favourite Beaches.
+    | 'spells';
 
 export type WsAction = 'created' | 'updated' | 'deleted';
 

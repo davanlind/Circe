@@ -10,6 +10,7 @@ import { api } from '../lib/api';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { useAuth } from '../contexts/AuthContext';
 import RestockDueStrip from '../components/pantry/RestockDueStrip';
+import SpellBanner from '../components/spells/SpellBanner';
 import { useHouseholdPreferences } from '../contexts/HouseholdPreferencesContext';
 import { formatHour, formatTime, intlLocale, weekStartsOn } from '../i18n/format';
 import { cn } from '../lib/utils';
@@ -515,6 +516,9 @@ const Kiosk: React.FC = () => {
             </header>
 
             <main className="grid grid-cols-1 gap-5 px-6 pb-10 pt-6 lg:grid-cols-3 lg:gap-6 lg:px-12">
+                {/* Circe Spells: a hearth-gold banner while a spell is cast; hidden in the night quiet hours. */}
+                {cards.spells && <SpellBanner className="lg:col-span-3" quiet={quiet} />}
+
                 {/* Circe: Smart Restock, a slim strip only while something is due. */}
                 {isModuleEnabled('pantry') && cards.restock && <RestockDueStrip className="lg:col-span-3" />}
 

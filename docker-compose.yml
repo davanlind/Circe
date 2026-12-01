@@ -80,6 +80,8 @@ services:
       # any. Empty model = gemini-3.5-flash-lite. The key stays on the server.
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_RECEIPT_MODEL: ${GEMINI_RECEIPT_MODEL:-}
+      # Circe Spells: "Suggest Similar Beaches" (same key). Empty = the receipt model.
+      GEMINI_BEACH_MODEL: ${GEMINI_BEACH_MODEL:-}
     ports:
       - "3001:3001"
     depends_on:

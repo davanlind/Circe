@@ -1,0 +1,279 @@
+{
+    "title": "Sortilèges & jour de plage",
+    "subtitle": "De petits sortilèges domestiques lancés d'après la météo et le garde-manger, et le prochain bon jour pour la plage.",
+    "forecastFor": "Prévisions pour la maison · {{lat}}, {{lon}}",
+    "forecastHint": "La maison est le lieu réglé sur la page Vols.",
+    "loading": "Chargement",
+    "parentOnly": "Seuls les parents peuvent lancer ou modifier les sortilèges.",
+    "kioskCard": "Bandeaux de sortilège",
+    "tabs": {
+        "spells": "Sortilèges",
+        "beach": "Jour de plage"
+    },
+    "starters": {
+        "title": "Sortilèges de départ",
+        "hint": "Un appui ajoute un sortilège prêt à l'emploi ; ajustez-le ci-dessous.",
+        "add": "Ajouter",
+        "again": "En ajouter un autre",
+        "beach": {
+            "name": "Prochain bon jour de plage",
+            "blurb": "Guette dans la semaine les journées chaudes, calmes et sèches pour la plage.",
+            "task": "Préparer le sac de plage"
+        },
+        "rain": {
+            "name": "Alerte pluie & linge",
+            "blurb": "Prévient avant la pluie pour rentrer le linge.",
+            "task": "Rentrer le linge avant la pluie"
+        },
+        "heat": {
+            "name": "Rappel jour de chaleur",
+            "blurb": "Signale une canicule pour préparer le jardin et les animaux.",
+            "task": "Forte chaleur : arroser le jardin et veiller sur les animaux"
+        },
+        "pantry": {
+            "name": "Coup de pouce anti-gaspi",
+            "blurb": "Nomme les aliments à finir avant leur date.",
+            "task": "À consommer vite"
+        }
+    },
+    "triggers": {
+        "rain": "Pluie",
+        "heat": "Forte chaleur",
+        "cold": "Coup de froid",
+        "wind": "Vent fort",
+        "pantry_expiring": "Garde-manger bientôt périmé",
+        "beach_day": "Prochain bon jour de plage"
+    },
+    "actions": {
+        "banner": "Bandeau du kiosque",
+        "banner_and_task": "Bandeau + tâche",
+        "task": "Tâche seule"
+    },
+    "defaultTask": {
+        "rain": "Rentrer le linge avant la pluie",
+        "heat": "Forte chaleur : arroser le jardin et veiller sur les animaux",
+        "cold": "Coup de froid : couvrir les plantes et vérifier le chauffage",
+        "wind": "Vent fort : attacher le mobilier de jardin et les poubelles",
+        "pantry_expiring": "À consommer vite",
+        "beach_day": "Préparer le sac de plage"
+    },
+    "fields": {
+        "thresholdPct": "Risque de pluie d'au moins",
+        "thresholdC_heat": "Maximale d'au moins",
+        "thresholdC_cold": "Minimale nocturne d'au plus",
+        "thresholdKmh": "Vent d'au moins",
+        "withinDays": "Regarder",
+        "pantryWithinDays": "Périmé d'ici",
+        "minTempC": "Maximale d'au moins",
+        "maxTempC": "Maximale d'au plus",
+        "maxRainChancePct": "Risque de pluie d'au plus",
+        "maxWindKmh": "Vent d'au plus",
+        "postRainMm": "Prudence après la pluie au-delà de",
+        "days": "Jours",
+        "action": "Une fois lancé",
+        "taskTitle": "Tâche",
+        "cooldown": "Repos après un lancement"
+    },
+    "lookAhead": {
+        "today": "Aujourd'hui seulement",
+        "days_one": "Aujourd'hui et demain",
+        "days_other": "Aujourd'hui et les {{count}} jours suivants"
+    },
+    "expiringWithin": {
+        "today": "Aujourd'hui",
+        "days_one": "Sous {{count}} jour",
+        "days_other": "Sous {{count}} jours"
+    },
+    "daysPref": {
+        "any": "Tous les jours",
+        "weekends": "Week-ends",
+        "weekdays": "En semaine"
+    },
+    "cooldown": {
+        "none": "Aucun repos",
+        "hours_one": "{{count}} heure",
+        "hours_other": "{{count}} heures",
+        "days_one": "{{count}} jour",
+        "days_other": "{{count}} jours",
+        "hint": "Après un lancement, le sortilège se repose ce temps-là. Il ne lance jamais deux fois le même jour, ni une deuxième tâche tant qu'une est ouverte."
+    },
+    "status": {
+        "off": "Éteint",
+        "matched": "Se lancerait maintenant",
+        "watching": "En veille",
+        "resting": "Au repos jusqu'à {{time}}",
+        "unavailable": "Prévisions indisponibles",
+        "pantryUnavailable": "Garde-manger indisponible",
+        "lastCast": "Dernier lancement {{when}}",
+        "neverCast": "Jamais lancé",
+        "addedBy": "Ajouté par {{name}}"
+    },
+    "rules": {
+        "title": "Sortilèges de la maison",
+        "empty": "Aucun sortilège pour l'instant. Commencez par un sortilège de départ ci-dessus.",
+        "enabled": "Sortilège actif",
+        "created": "Sortilège ajouté",
+        "deleted": "Sortilège supprimé",
+        "delete": "Supprimer le sortilège",
+        "deleteConfirm": "Supprimer le sortilège « {{name}} » ?",
+        "saveError": "Le sortilège n'a pas pu être enregistré"
+    },
+    "test": {
+        "button": "Tester maintenant",
+        "sent": "Bandeau de test sur le kiosque pendant 10 minutes",
+        "sentNotNow": "Ne se lancerait pas maintenant : un aperçu est sur le kiosque pendant 10 minutes",
+        "taskWould": "Lancé pour de vrai, il ajoute aussi la tâche « {{title}} ».",
+        "error": "Le test n'a pas pu se faire"
+    },
+    "when": {
+        "today": "aujourd'hui",
+        "tomorrow": "demain",
+        "on": "{{day}}"
+    },
+    "windFrom": "{{speed}} {{from}}",
+    "compass": {
+        "N": "du nord",
+        "NE": "du nord-est",
+        "E": "d'est",
+        "SE": "du sud-est",
+        "S": "du sud",
+        "SW": "du sud-ouest",
+        "W": "d'ouest",
+        "NW": "du nord-ouest"
+    },
+    "compassShort": {
+        "N": "N",
+        "NE": "NE",
+        "E": "E",
+        "SE": "SE",
+        "S": "S",
+        "SW": "SO",
+        "W": "O",
+        "NW": "NO"
+    },
+    "message": {
+        "rain": "Risque de pluie de {{chance}} % {{when}}",
+        "heat": "Jusqu'à {{temp}} {{when}}",
+        "cold": "Jusqu'à {{temp}} au plus bas {{when}}",
+        "wind": "Vent jusqu'à {{wind}} {{when}}",
+        "pantry_one": "{{count}} aliment à finir : {{names}}",
+        "pantry_other": "{{count}} aliments à finir : {{names}}",
+        "pantryNone_one": "Rien ne périme sous {{count}} jour",
+        "pantryNone_other": "Rien ne périme sous {{count}} jours",
+        "beach": "Bon pour la plage {{when}} :",
+        "beachNearest": "Le plus proche d'un jour de plage {{when}} :",
+        "beachFacts": "{{temp}}, {{chance}} % de pluie, vent {{wind}}",
+        "bestBeach": "la meilleure : {{beach}}",
+        "unavailable": "Les prévisions sont illisibles pour le moment",
+        "pantryUnavailable": "Le garde-manger est illisible pour le moment"
+    },
+    "banner": {
+        "test": "Test",
+        "testNotNow": "Test · pas lancé maintenant",
+        "dismiss": "Fermer",
+        "more_one": "+{{count}} autre sortilège",
+        "more_other": "+{{count}} autres sortilèges"
+    },
+    "beach": {
+        "next": "Prochain bon jour de plage",
+        "none_one": "Aucun bon jour de plage dans le prochain {{count}} jour",
+        "none_other": "Aucun bon jour de plage dans les {{count}} prochains jours",
+        "noneHint": "Le plus proche {{when}} : {{reasons}}.",
+        "reasons": {
+            "too_cool": "trop frais",
+            "too_hot": "trop chaud",
+            "rain": "pluie probable",
+            "wind": "trop de vent",
+            "day": "jour non choisi"
+        },
+        "goodDay": "Bon jour de plage",
+        "rainChance": "{{chance}} % de pluie",
+        "uv": "UV {{uv}}",
+        "week": "La semaine à venir",
+        "criteria": "De {{min}} à {{max}}, pluie {{rain}} % au plus, vent {{wind}} au plus, {{days}}",
+        "editCriteria": "Ajuster les critères",
+        "castSpell": "Lancer le sortilège jour de plage",
+        "castSpellHint": "Sans le sortilège Prochain bon jour de plage, le panneau utilise les critères par défaut.",
+        "rankedFor": "Vos plages {{when}}",
+        "rankedHint": "D'abord à l'abri du vent du jour, puis les plus calmes.",
+        "forecastUnavailable": "Les prévisions sont illisibles pour le moment ; les plages sont classées selon la foule attendue seulement.",
+        "favourites": "Plages favorites",
+        "empty": "Pas encore de plage favorite. Ajoutez-en une, ou laissez Circe en suggérer ci-dessous.",
+        "add": "Ajouter une plage",
+        "edit": "Modifier la plage",
+        "delete": "Retirer la plage",
+        "deleteConfirm": "Retirer {{name}} de vos plages favorites ?",
+        "saved": "Plage enregistrée",
+        "saveError": "La plage n'a pas pu être enregistrée",
+        "faces": "Orientée {{dir}}",
+        "epa": "Rapport de plage EPA",
+        "maps": "Voir en direct sur Google Maps",
+        "link": "Lien de la plage",
+        "epaSite": "Site EPA : {{site}}",
+        "quietAnyTime": "Calme toute la journée",
+        "quietWindow": "Plus calme avant {{before}} ou après {{after}}",
+        "rank": "Rang {{rank}}"
+    },
+    "shelter": {
+        "sheltered": "À l'abri (vent de terre)",
+        "calm": "Vent faible",
+        "cross_shore": "Vent de travers",
+        "exposed": "Exposée (vent de mer)",
+        "unknown": "Vent inconnu"
+    },
+    "crowd": {
+        "badge": "Foule attendue : {{level}}",
+        "quiet": "Calme",
+        "moderate": "Modérée",
+        "busy": "Animée",
+        "packed": "Bondée"
+    },
+    "water": {
+        "post_rain_caution": "Prudence 48 h après la pluie",
+        "dry_check_epa": "Temps sec : vérifiez l'EPA avant de vous baigner",
+        "rainBefore": "{{mm}} mm de pluie les deux jours d'avant"
+    },
+    "tiers": {
+        "hidden_gem": "Perle cachée",
+        "local_favourite": "Favorite des locaux",
+        "popular_hub": "Lieu très fréquenté"
+    },
+    "form": {
+        "titleAdd": "Ajouter une plage favorite",
+        "titleEdit": "Modifier {{name}}",
+        "name": "Plage",
+        "namePlaceholder": "Half Moon Bay",
+        "region": "Quartier ou région",
+        "regionPlaceholder": "Black Rock",
+        "facing": "Regarde la mer vers",
+        "facingHint": "La direction que vous regardez, debout sur le sable face à l'eau. Circe s'en sert pour trouver les plages à l'abri du vent du jour.",
+        "tier": "Fréquentation",
+        "vibe": "Ambiance",
+        "vibePlaceholder": "calme, rivage rocheux, eau calme de la baie",
+        "epaSite": "Site du rapport de plage EPA (facultatif)",
+        "epaSitePlaceholder": "Black Rock",
+        "link": "Lien (facultatif)",
+        "linkHint": "Un lien vers la page EPA de la plage s'ouvre depuis le bouton EPA ; toute autre page https a son propre bouton.",
+        "invalid": "Donnez un nom à la plage, et un lien qui commence par https://",
+        "save": "Enregistrer la plage",
+        "cancel": "Annuler"
+    },
+    "suggest": {
+        "title": "Des plages qui pourraient vous plaire",
+        "button": "Suggérer des plages similaires",
+        "loading": "On longe la côte…",
+        "ai": "Suggérées par Gemini d'après vos favorites et les prévisions.",
+        "builtIn": "Tirées de la liste de plages du Victoria de Circe.",
+        "notConfigured": "Ajoutez une clé Gemini (GEMINI_API_KEY sur le serveur, ou Réglages › Assistant IA) pour des suggestions faites pour votre famille.",
+        "failed": "Gemini n'a pas répondu ; celles-ci viennent de la liste de plages du Victoria de Circe.",
+        "save": "Ajouter aux favorites",
+        "saved": "Ajoutée",
+        "savedOne": "{{name}} ajoutée à vos favorites",
+        "error": "Pas de suggestion pour le moment",
+        "reasons": {
+            "sheltered": "À l'abri du vent prévu.",
+            "similar_vibe": "Une ambiance proche de vos favorites.",
+            "local_classic": "Un classique local qui vaut le détour."
+        }
+    }
+}

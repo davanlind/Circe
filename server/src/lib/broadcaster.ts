@@ -18,7 +18,9 @@ export type WsEntity =
     // The flight tracker's settings or a test flyover (never sent to webhooks).
     | 'flights'
     // Household units, currency, Kiosk cards and quiet hours (never sent to webhooks).
-    | 'household';
+    | 'household'
+    // Circe Spells: rules, banners cast or dismissed, Favourite Beaches (never sent to webhooks).
+    | 'spells';
 
 export type WsAction = 'created' | 'updated' | 'deleted' | 'synced';
 

@@ -5,8 +5,65 @@
 - **Phase 1 (Active):** Scaffolding done. Circe Icon Pack v1.0 is wired into Web/PWA and Android (merged in PR #1). The first **Celestial Liquid Glass** pass (commit `e52ea75`) is on `main`. The follow-up (hearth-gold card illumination, Cinzel + Alegreya Sans typography, core principle) is on `feat/circe-celestial-glass-theme`, pushed, no PR yet. Device verification (checklist below) is outstanding.
 - **Core design principle (Dave, 2026-11-30): magic, glowing, mythical.** Circe is named after the enchantress; the app is the household's spellbook. See `.agents/skills/ui-design-system/SKILL.md` §0 before any UI work.
 - **First custom vertical slice (2026-12-01):** AI Receipt OCR (3-in-1 Pantry + Shopping + Budget) and Smart Restock on `feat/pantry-receipt-ocr-restock`, pushed, no PR yet. Device testing (checklist below) is outstanding.
+- **Circe Spells + Next Good Beach Day (2026-12-01):** on `feat/circe-spells-beach-rules` (from `origin/main` 44d52bf, which already holds the receipt and units branches), pushed, no PR. Device testing (checklist below) is outstanding.
 
-## Last Session (2026-12-01, branch `feat/pantry-receipt-ocr-restock`): Receipt OCR and Smart Restock
+## Last Session (2026-12-01, branch `feat/circe-spells-beach-rules`): Circe Spells (weather & pantry rules) + Next Good Beach Day
+Built in its own worktree (`.worktrees/circe-spells-beach-rules`). Extends the existing Pantry, Tasks, Kiosk, household preferences, flight-tracker home and Gemini client; nothing upstream (`core/`) touched.
+
+### What it does
+- **Spells page** (`/spells`, sidebar/More grid "Spells", emblem `spellbook`; tabs **Spells** and **Beach Day**, `?tab=beach` deep link). Header shows the forecast location (the flight tracker's home).
+  - **Starter spells**, one tap each: Next Good Beach Day, Rain & Laundry Alert, Hot Day Reminder, Use-It-Up Pantry Nudge. Name, to-do title written in the reader's language when added.
+  - **Rule cards**: on/off switch, what the rule sees right now ("65% chance of rain today · 4.2 mm"), status badge (Would cast now / Watching / Resting until … / Forecast unavailable), sliders in household units (°C/°F, km/h/kt/mph; stored as °C and km/h), preferred days for the beach, action (Kiosk banner / Banner + to-do / To-do only), to-do title, cooldown (none, 6 h … 7 days), last cast and the author's initial (D / M), **Test Rule Now**, delete. Saves by itself (sliders after 0.6 s); read-only for children.
+  - Triggers also available through the API (no starter): **cold snap** (forecast min ≤ threshold) and **high wind** (max wind ≥ threshold).
+- **Beach Day panel**: the next good beach day (Cinzel date, "In 3 days", temperature, rain chance, wind arrow + direction, UV), the water badge for that day (**48-hour post-rain caution** when the two days before had more than the threshold, default 2 mm, else **Dry spell: check EPA before swimming**, with the mm), the week at a glance (good days lit gold), the criteria line with "Tune the criteria" (jumps to the beach rule card) or "Cast the beach day spell" when there is none (default criteria meanwhile).
+  - **Favourite beaches ranked for that day**: sheltered from the day's wind first (offshore = sheltered, onshore = exposed, under 12 km/h = light wind), then the quietest. Each card: rank, name, region, author initial, Faces X, shelter badge, **Expected crowd** (Quiet / Moderate / Busy / Packed), the quiet window ("Quietest before 10 AM or after 4 PM", any time when quiet), vibe notes, **EPA Beach Report** (the beach's own EPA page when its link is on epa.vic.gov.au, else `https://www.epa.vic.gov.au/check-air-and-water-quality?tab=map`), **Check live on Google Maps** (`https://www.google.com/maps/search/?api=1&query=<name region>`), an extra button for any other https link, and the EPA site name. Post-rain caution is repeated on each card; the dry-spell note only at the top. Add/edit in a sheet (compass-rose picker for the facing direction, tier, vibe, EPA site, link).
+  - **Suggest Similar Beaches**: 3 suggestions with shelter, tier, reason and vibe, each with **Save to Favourites**. Gemini when a key exists; otherwise (or when Gemini fails) Circe's own list of 15 well-known Victorian beaches, ranked by shelter and shared vibe words, with a note saying so.
+- **Kiosk spell banner** (`components/spells/SpellBanner.tsx`, top of the Kiosk grid): one slim hearth-gold glass card per cast spell (at most 2, "+n more"), rule name in Cinzel, one line of facts, × dismisses for the whole family. Nothing shows when nothing is cast. Hidden during night quiet hours (a test banner still shows). Kiosk card **Spell banners** in Settings > Kiosk display (on by default). `?transparency=reduced`: solid, `backdrop-filter: none` (checked).
+
+### Server
+- `server/src/lib/spells.ts`: config parsing/validation per trigger, pure `evaluateSpell` and `planCast` (once per occurrence, cooldown, link an open to-do instead of adding one), `castExpiry` (end of the day it is about at home, a day for the pantry, at least an hour), DB casting in a transaction (`INSERT … ON CONFLICT (rule_id, occurrence_key) WHERE is_test = false DO NOTHING` is the claim), stale banners taken down when the forecast changes, test casts, active banners, dismiss, Beach Day overview, scheduler (`*/30 * * * *`, first pass a minute after start; prune casts older than 60 days at 03:41). Started in `index.ts`.
+- `server/src/lib/weather.ts`: Open-Meteo daily forecast (max/min, rain sum and max chance, wind max/gust/dominant direction, UV, sunshine), `past_days=2`, `timezone=auto`; cached 30 min per home (5 min rest after a failure); today is the home's date. CSP unchanged (server-side fetch).
+- `server/src/lib/beachDay.ts`: wind shelter, crowd estimate + quiet window, 48-hour rain, day assessment with reasons (too cool / too hot / rain / wind / day), links, ranking.
+- `server/src/services/ai/beaches.ts`: Gemini prompt + strict schema, validation (real compass points and tiers only, no beach already saved, at most 3), built-in fallback list. `resolveGeminiAi` factored out of `receipt.ts`.
+- Routes (`server/src/routes/spells.ts`, mounted at `/api/spells`): `GET/POST /rules`, `PUT/DELETE /rules/:id`, `POST /rules/:id/test` (parents for writes and tests); `GET /banners`, `POST /banners/:id/dismiss` (any member); `GET /forecast`, `GET /beach-day`; `GET/POST /beaches`, `PUT/DELETE /beaches/:id` (any member); `POST /beaches/suggest` `{ language }` (outbound rate limit). Errors name the field (`invalid_thresholdPct`, `invalid_temperature_range`, `invalid_customLink`…). WebSocket entity `spells` (not sent to webhooks); casting a to-do also broadcasts `tasks`.
+- To-dos are plain household tasks (`tasks`, due the day the spell is about), titled with the family's text (pantry: "Use it up: Milk, Spinach, Eggs +2"), description "<rule name> (Circe Spells)".
+
+### Database (`circe/0004-spells-and-beaches` in `server/src/migrations/circe.ts`)
+- `spell_rules`: `user_id` (family), `enabled`, `name`, `trigger_type` (rain/heat/cold/wind/pantry_expiring/beach_day), `config` JSONB (°C, km/h, %, days ahead, beach criteria, `taskTitle`), `action_type` (banner/task/banner_and_task), `cooldown_hours` (0–720), `last_triggered_at`, `created_by`.
+- `spell_casts`: one row per cast: `rule_id`, `rule_name`, `trigger_type`, `occurrence_key` (unique per rule for real casts), `day`, `details` JSONB (metric facts the client words), `show_banner`, `is_test`, `task_id`, `cast_at`, `expires_at`, `dismissed_at`, `dismissed_by`.
+- `favourite_beaches`: `name`, `region`, `facing_direction` (N…NW, where the beach looks out to sea), `vibe_notes`, `popularity_tier` (hidden_gem/local_favourite/popular_hub), `epa_site_slug`, `custom_link` (https only), `created_by`.
+- All three in `FAMILY_TABLES`; `created_by` / `dismissed_by` in `ACCOUNT_REFERENCES` (ownership transfer).
+- Household preferences: new Kiosk card `spells` (shared type, server list, client defaults, Settings switch).
+
+### Config
+- `GEMINI_BEACH_MODEL` (optional; empty = `GEMINI_RECEIPT_MODEL`, then `gemini-3.5-flash-lite`) added to `docker-compose.yml` and `.env.example`; same `GEMINI_API_KEY`.
+
+### Verification
+- `npm run build` passes (shared, server, i18n check, client `tsc`, Vite). New namespace `spells` in all 8 complete languages; `nav.items.spells` in all nine.
+- `cd server; npx vitest run test/spells.test.ts` passes: 28 tests (rule evaluation for every trigger, cooldown and once-per-occurrence casting, open to-do linking, banner expiry at home, to-do titles, config and beach validation, wind-shelter ranking, crowd levels and quiet windows, the 48-hour rain sum, Open-Meteo parsing, Gemini answer validation and the built-in fallback). With the other database-free suites: 73 tests. The casting SQL (claim, retraction, scheduler) is **not** run locally (no PostgreSQL on Dave's PC).
+- Demo build (`VITE_DEMO=true`, `client/src/demo/spells.ts`: four spells, a week with a good Friday, four beaches, a beach banner) screenshotted with Playwright (Edge): Spells tab, Beach Day (dark, light, phone 390 px), suggestions, the beach sheet, Kiosk dark with the beach banner, Kiosk after Test Rule Now (TEST chip), Kiosk light + `?transparency=reduced`. No page errors.
+- Not yet run against the live Open-Meteo or Gemini APIs.
+
+### Testing checklist (iMac deploy, then phones and the Tab A)
+1. Deploy the branch; the server applies `circe/0004-spells-and-beaches` and logs `spells.scheduler_started`.
+2. Open **Spells** on a phone: the header reads "Forecast for home · -37.97, 145.18" (or the home set on the Flights page). Tap the four starter spells; each card shows what it sees right now.
+3. Rain & Laundry Alert: drag the chance down to 10% so it matches, choose Banner + to-do; within a second the Kiosk shows the banner and Tasks has "Bring the washing in before the rain" due that day. Drag it again (no second to-do: the same day is cast once, and the rule rests 12 h).
+4. **Test Rule Now** on Hot Day Reminder: the Kiosk shows a TEST banner for 10 minutes (it says "not cast now" when it would not cast); no to-do is added.
+5. Dismiss a banner on the Kiosk with ×: it disappears on every screen.
+6. Settings > Kiosk display: switch off **Spell banners**; the banner goes. Set quiet hours to cover now: real banners hide, a test banner still shows.
+7. **Beach Day** tab: add Mordialloc (SW), Half Moon Bay (W), Mills Beach (NW), Portarlington (N); on a day with an easterly the west-facing beaches rank first as Sheltered (offshore). Check the EPA and Google Maps buttons open the right pages on the iPhone and the Pixel.
+8. After a wet day, the badge reads **48-hour post-rain caution** on the panel and on each beach.
+9. **Suggest Similar Beaches** with `GEMINI_API_KEY` set: three Victorian beaches not already saved, Save to Favourites adds one. Without a key: Circe's own list and a note saying how to add a key.
+10. Galaxy Tab A with `?transparency=reduced`: banner solid, legible from across the room, no animation jank.
+11. Child account: Spells read-only (no starters, sliders disabled, no Test button); beaches still editable.
+
+### Follow-ups
+- The spells, casts and beaches are not in the family export/import (`dataTransfer.ts`) nor in the OpenAPI document.
+- Weather location = flight tracker home; a separate forecast location (or per-beach forecasts) would need a setting.
+- Victorian public holidays are not counted in the crowd estimate (weekends and the summer school holidays are).
+- Push notifications for a cast spell (the reminder scheduler's `sendPushToUser`) would be a small addition.
+
+## Previous Session (2026-12-01, branch `feat/pantry-receipt-ocr-restock`): Receipt OCR and Smart Restock
 Extends the existing Pantry, Shopping, Budget and AI modules (no duplicate pages or tables).
 
 ### What it does
@@ -249,6 +306,7 @@ Dave's feedback on part 1: soft golden glow like the icon under each card, card 
 ## Up Next
 1. Review `feat/kiosk-flight-settings-units` and run its testing checklist on the Galaxy Tab A Kiosk and a phone.
 2. Review `feat/pantry-receipt-ocr-restock` (Receipt OCR + Smart Restock; it already contains the units branch) and run its mobile test checklist above.
+2a. Review `feat/circe-spells-beach-rules` (Circe Spells + Next Good Beach Day) and run its testing checklist above.
 3. Run the verification checklist on each device (check scrolling smoothness with the card glows on the Pixel and iPhone, and the kiosk in reduced mode).
 4. Re-skin the server-rendered pieces (emails, native return page) and the server colour defaults in the Celestial palette.
 5. Next slice: Shared Notes with `D`/`M` author badges.

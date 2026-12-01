@@ -3,6 +3,7 @@
 // of the real API responses ({ success, data }).
 import { createSeed, type DemoStore } from './seed';
 import { demoFlights } from './flights';
+import { demoSpells } from './spells';
 import type { HouseholdPreferences } from '@openfamily/shared';
 import { DEFAULT_PREFERENCES } from '../lib/units';
 
@@ -928,6 +929,12 @@ async function route(method: string, path: string, q: Record<string, string>, bo
     // ── Circe: overhead flight tracker ─────────────────────────────────────────
     if (seg[1] === 'flights') {
         const answer = demoFlights(method, path, q, body);
+        if (answer !== undefined) return answer;
+    }
+
+    // ── Circe Spells and the Beach Day panel ───────────────────────────────────
+    if (seg[1] === 'spells') {
+        const answer = demoSpells(method, path, body);
         if (answer !== undefined) return answer;
     }
 

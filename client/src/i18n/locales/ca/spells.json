@@ -1,0 +1,279 @@
+{
+    "title": "Encanteris i dia de platja",
+    "subtitle": "Petits encanteris domèstics llançats segons la previsió i el rebost, i el proper bon dia per anar a la platja.",
+    "forecastFor": "Previsió per a casa · {{lat}}, {{lon}}",
+    "forecastHint": "Casa és el lloc configurat a la pàgina Vols.",
+    "loading": "Carregant",
+    "parentOnly": "Només els pares poden llançar o canviar encanteris.",
+    "kioskCard": "Avisos d'encanteris",
+    "tabs": {
+        "spells": "Encanteris",
+        "beach": "Dia de platja"
+    },
+    "starters": {
+        "title": "Encanteris inicials",
+        "hint": "Un toc afegeix un encanteri a punt; ajusta'l a sota.",
+        "add": "Afegir",
+        "again": "Afegir-ne un altre",
+        "beach": {
+            "name": "Proper bon dia de platja",
+            "blurb": "Busca a la setmana dies càlids, tranquils i secs per a la platja.",
+            "task": "Preparar la bossa de platja"
+        },
+        "rain": {
+            "name": "Avís de pluja i roba estesa",
+            "blurb": "Avisa abans de la pluja perquè es reculli la roba.",
+            "task": "Recollir la roba abans de la pluja"
+        },
+        "heat": {
+            "name": "Recordatori de dia calorós",
+            "blurb": "Assenyala un dia de molta calor perquè el jardí i les mascotes estiguin a punt.",
+            "task": "Dia calorós: regar el jardí i vigilar les mascotes"
+        },
+        "pantry": {
+            "name": "Avís per aprofitar el rebost",
+            "blurb": "Anomena els aliments que cal fer servir abans que caduquin.",
+            "task": "Aprofitar"
+        }
+    },
+    "triggers": {
+        "rain": "Pluja",
+        "heat": "Calor intensa",
+        "cold": "Onada de fred",
+        "wind": "Vent fort",
+        "pantry_expiring": "Rebost a punt de caducar",
+        "beach_day": "Proper bon dia de platja"
+    },
+    "actions": {
+        "banner": "Avís al quiosc",
+        "banner_and_task": "Avís + tasca",
+        "task": "Només tasca"
+    },
+    "defaultTask": {
+        "rain": "Recollir la roba abans de la pluja",
+        "heat": "Dia calorós: regar el jardí i vigilar les mascotes",
+        "cold": "Onada de fred: tapar les plantes i revisar la calefacció",
+        "wind": "Vent fort: lligar els mobles d'exterior i els contenidors",
+        "pantry_expiring": "Aprofitar",
+        "beach_day": "Preparar la bossa de platja"
+    },
+    "fields": {
+        "thresholdPct": "Probabilitat de pluja d'almenys",
+        "thresholdC_heat": "Màxima d'almenys",
+        "thresholdC_cold": "Mínima nocturna com a molt",
+        "thresholdKmh": "Vent d'almenys",
+        "withinDays": "Mirar",
+        "pantryWithinDays": "Caduca en",
+        "minTempC": "Màxima d'almenys",
+        "maxTempC": "Màxima com a molt",
+        "maxRainChancePct": "Probabilitat de pluja com a molt",
+        "maxWindKmh": "Vent com a molt",
+        "postRainMm": "Precaució després de la pluja a partir de",
+        "days": "Dies",
+        "action": "Quan es llança",
+        "taskTitle": "Tasca",
+        "cooldown": "Descans després de llançar-se"
+    },
+    "lookAhead": {
+        "today": "Només avui",
+        "days_one": "Avui i demà",
+        "days_other": "Avui i els propers {{count}} dies"
+    },
+    "expiringWithin": {
+        "today": "Avui",
+        "days_one": "En {{count}} dia",
+        "days_other": "En {{count}} dies"
+    },
+    "daysPref": {
+        "any": "Qualsevol dia",
+        "weekends": "Caps de setmana",
+        "weekdays": "Entre setmana"
+    },
+    "cooldown": {
+        "none": "Sense descans",
+        "hours_one": "{{count}} hora",
+        "hours_other": "{{count}} hores",
+        "days_one": "{{count}} dia",
+        "days_other": "{{count}} dies",
+        "hint": "Després de llançar-se, l'encanteri descansa aquest temps. Mai no es llança dues vegades pel mateix dia ni afegeix una segona tasca mentre n'hi ha una d'oberta."
+    },
+    "status": {
+        "off": "Apagat",
+        "matched": "Es llançaria ara",
+        "watching": "Vigilant",
+        "resting": "Descansa fins a les {{time}}",
+        "unavailable": "Previsió no disponible",
+        "pantryUnavailable": "Rebost no disponible",
+        "lastCast": "Darrer llançament {{when}}",
+        "neverCast": "Encara no s'ha llançat",
+        "addedBy": "Afegit per {{name}}"
+    },
+    "rules": {
+        "title": "Encanteris de casa",
+        "empty": "Encara no hi ha encanteris. Comença amb un dels encanteris inicials de dalt.",
+        "enabled": "Encanteri actiu",
+        "created": "Encanteri afegit",
+        "deleted": "Encanteri eliminat",
+        "delete": "Eliminar l'encanteri",
+        "deleteConfirm": "Vols eliminar l'encanteri «{{name}}»?",
+        "saveError": "No s'ha pogut desar l'encanteri"
+    },
+    "test": {
+        "button": "Provar ara",
+        "sent": "Avís de prova al quiosc durant 10 minuts",
+        "sentNotNow": "Ara no es llançaria: hi ha una vista prèvia al quiosc durant 10 minuts",
+        "taskWould": "Llançat de debò, també afegeix la tasca «{{title}}».",
+        "error": "No s'ha pogut fer la prova"
+    },
+    "when": {
+        "today": "avui",
+        "tomorrow": "demà",
+        "on": "el {{day}}"
+    },
+    "windFrom": "{{speed}} {{from}}",
+    "compass": {
+        "N": "del nord",
+        "NE": "del nord-est",
+        "E": "de l'est",
+        "SE": "del sud-est",
+        "S": "del sud",
+        "SW": "del sud-oest",
+        "W": "de l'oest",
+        "NW": "del nord-oest"
+    },
+    "compassShort": {
+        "N": "N",
+        "NE": "NE",
+        "E": "E",
+        "SE": "SE",
+        "S": "S",
+        "SW": "SO",
+        "W": "O",
+        "NW": "NO"
+    },
+    "message": {
+        "rain": "{{chance}} % de probabilitat de pluja {{when}}",
+        "heat": "Fins a {{temp}} {{when}}",
+        "cold": "Mínima de {{temp}} {{when}}",
+        "wind": "Vent de fins a {{wind}} {{when}}",
+        "pantry_one": "{{count}} cosa per aprofitar: {{names}}",
+        "pantry_other": "{{count}} coses per aprofitar: {{names}}",
+        "pantryNone_one": "No caduca res en {{count}} dia",
+        "pantryNone_other": "No caduca res en {{count}} dies",
+        "beach": "Bo per a la platja {{when}}:",
+        "beachNearest": "El més semblant a un dia de platja {{when}}:",
+        "beachFacts": "{{temp}}, {{chance}} % de pluja, vent {{wind}}",
+        "bestBeach": "la millor: {{beach}}",
+        "unavailable": "Ara no es pot llegir la previsió",
+        "pantryUnavailable": "Ara no es pot llegir el rebost"
+    },
+    "banner": {
+        "test": "Prova",
+        "testNotNow": "Prova · ara no es llançaria",
+        "dismiss": "Tancar",
+        "more_one": "+{{count}} encanteri més",
+        "more_other": "+{{count}} encanteris més"
+    },
+    "beach": {
+        "next": "Proper bon dia de platja",
+        "none_one": "Cap bon dia de platja el proper {{count}} dia",
+        "none_other": "Cap bon dia de platja els propers {{count}} dies",
+        "noneHint": "El més proper {{when}}: {{reasons}}.",
+        "reasons": {
+            "too_cool": "massa fresc",
+            "too_hot": "massa calor",
+            "rain": "pluja probable",
+            "wind": "massa vent",
+            "day": "no és un dia triat"
+        },
+        "goodDay": "Bon dia de platja",
+        "rainChance": "{{chance}} % de pluja",
+        "uv": "UV {{uv}}",
+        "week": "La setmana vinent",
+        "criteria": "De {{min}} a {{max}}, pluja com a molt {{rain}} %, vent com a molt {{wind}}, {{days}}",
+        "editCriteria": "Ajustar els criteris",
+        "castSpell": "Llançar l'encanteri de dia de platja",
+        "castSpellHint": "Sense l'encanteri Proper bon dia de platja, el plafó fa servir els criteris per defecte.",
+        "rankedFor": "Les vostres platges {{when}}",
+        "rankedHint": "Primer les arrecerades del vent del dia, després les més tranquil·les.",
+        "forecastUnavailable": "Ara no es pot llegir la previsió; les platges s'ordenen només per l'afluència esperada.",
+        "favourites": "Platges preferides",
+        "empty": "Encara no hi ha platges preferides. Afegeix-ne una, o deixa que Circe en suggereixi a sota.",
+        "add": "Afegir una platja",
+        "edit": "Editar la platja",
+        "delete": "Treure la platja",
+        "deleteConfirm": "Vols treure {{name}} de les platges preferides?",
+        "saved": "Platja desada",
+        "saveError": "No s'ha pogut desar la platja",
+        "faces": "Orientada al {{dir}}",
+        "epa": "Informe de platges de l'EPA",
+        "maps": "Veure en directe a Google Maps",
+        "link": "Enllaç de la platja",
+        "epaSite": "Punt EPA: {{site}}",
+        "quietAnyTime": "Tranquil·la tot el dia",
+        "quietWindow": "Més tranquil·la abans de les {{before}} o després de les {{after}}",
+        "rank": "Posició {{rank}}"
+    },
+    "shelter": {
+        "sheltered": "Arrecerada (vent de terra)",
+        "calm": "Vent fluix",
+        "cross_shore": "Vent lateral",
+        "exposed": "Exposada (vent de mar)",
+        "unknown": "Vent desconegut"
+    },
+    "crowd": {
+        "badge": "Afluència esperada: {{level}}",
+        "quiet": "Tranquil·la",
+        "moderate": "Moderada",
+        "busy": "Concorreguda",
+        "packed": "Plena de gom a gom"
+    },
+    "water": {
+        "post_rain_caution": "Precaució 48 hores després de la pluja",
+        "dry_check_epa": "Temps sec: consulta l'EPA abans de banyar-te",
+        "rainBefore": "{{mm}} mm de pluja els dos dies abans"
+    },
+    "tiers": {
+        "hidden_gem": "Joia amagada",
+        "local_favourite": "Preferida local",
+        "popular_hub": "Molt concorreguda"
+    },
+    "form": {
+        "titleAdd": "Afegir una platja preferida",
+        "titleEdit": "Editar {{name}}",
+        "name": "Platja",
+        "namePlaceholder": "Half Moon Bay",
+        "region": "Barri o regió",
+        "regionPlaceholder": "Black Rock",
+        "facing": "Mira al mar cap a",
+        "facingHint": "La direcció cap on mires des de la sorra, de cara a l'aigua. Circe la fa servir per trobar les platges arrecerades del vent del dia.",
+        "tier": "Popularitat",
+        "vibe": "Ambient",
+        "vibePlaceholder": "tranquil·la, costa rocosa, aigua calma de la badia",
+        "epaSite": "Punt de l'informe de platges de l'EPA (opcional)",
+        "epaSitePlaceholder": "Black Rock",
+        "link": "Enllaç (opcional)",
+        "linkHint": "Un enllaç a la pàgina de l'EPA de la platja s'obre des del botó EPA; qualsevol altra pàgina https té el seu propi botó.",
+        "invalid": "Posa un nom a la platja i un enllaç que comenci per https://",
+        "save": "Desar la platja",
+        "cancel": "Cancel·lar"
+    },
+    "suggest": {
+        "title": "Platges que us podrien agradar",
+        "button": "Suggerir platges semblants",
+        "loading": "Resseguint la costa…",
+        "ai": "Suggerides per Gemini a partir de les vostres preferides i la previsió.",
+        "builtIn": "De la llista pròpia de platges de Victòria de Circe.",
+        "notConfigured": "Afegeix una clau de Gemini (GEMINI_API_KEY al servidor, o Configuració › Assistent d'IA) per a suggeriments pensats per a la vostra família.",
+        "failed": "Gemini no ha respost; aquestes vénen de la llista pròpia de platges de Victòria de Circe.",
+        "save": "Desar a preferides",
+        "saved": "Desada",
+        "savedOne": "{{name}} desada a les preferides",
+        "error": "Ara no hi ha suggeriments",
+        "reasons": {
+            "sheltered": "Arrecerada del vent previst.",
+            "similar_vibe": "Un ambient com el de les vostres preferides.",
+            "local_classic": "Un clàssic local que val la pena."
+        }
+    }
+}

@@ -22,6 +22,8 @@ export const SECTION_EMBLEMS: Record<string, EmblemName> = {
     '/family': 'familyHouse',
     // A winged compass (drawn for Circe, design/emblemComposed.tsx).
     '/flights': 'wingedCompass',
+    // An open spellbook under the crescent (drawn for Circe): Circe Spells.
+    '/spells': 'spellbook',
     '/integrations': 'linkedRings',
     '/settings': 'cog',
     '/kiosk': 'crystalBall',

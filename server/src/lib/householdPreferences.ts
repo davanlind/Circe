@@ -26,8 +26,9 @@ export const HOUSEHOLD_UNITS_DEFAULTS: Readonly<HouseholdUnits> = Object.freeze(
     kitchen: 'metric',
 });
 
-// 'restock' is Smart Restock's "Restock due" strip (only shown while something is due).
-export const KIOSK_CARDS: readonly KioskCard[] = ['schedule', 'meals', 'whereabouts', 'tasks', 'shopping', 'notes', 'restock'];
+// 'restock' is Smart Restock's "Restock due" strip (only shown while something is due);
+// 'spells' is the Circe Spells banner (only shown while a spell is cast).
+export const KIOSK_CARDS: readonly KioskCard[] = ['schedule', 'meals', 'whereabouts', 'tasks', 'shopping', 'notes', 'restock', 'spells'];
 
 export const QUIET_HOURS_DEFAULTS: Readonly<KioskQuietHours> = Object.freeze({
     enabled: false,

@@ -6,6 +6,7 @@ import { broadcast } from './lib/broadcaster';
 import { attachWebSocketServer } from './lib/wsServer';
 import { startReminderScheduler } from './lib/reminderScheduler';
 import { startCalendarSubscriptionScheduler } from './lib/calendarSources';
+import { startSpellScheduler } from './lib/spells';
 import { getAuthConfig } from './config/authConfig';
 
 export { broadcast };
@@ -31,6 +32,8 @@ const startServer = async () => {
 
         startReminderScheduler();
         startCalendarSubscriptionScheduler();
+        // Circe Spells: weather and pantry rules, every 30 minutes.
+        startSpellScheduler();
 
         server.listen(PORT, () => {
             logger.info('server.started', {
