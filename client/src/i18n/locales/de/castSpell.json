@@ -1,0 +1,111 @@
+{
+    "title": "Zauber wirken",
+    "open": "Zauber wirken: Circe fragen",
+    "close": "Schließen",
+    "conversation": "Gespräch mit Circe",
+    "newSpell": "Neuer Zauber",
+    "newSpellHint": "Dieses Gespräch löschen und neu beginnen",
+    "speakReplies": "Antworten vorlesen",
+    "speakSample": "Ich lese meine Antworten vor.",
+    "thinking": "Circe befragt die Sterne…",
+    "retry": "Erneut versuchen",
+    "sources": "Quellen:",
+    "fallback": "Beantwortet von {{model}}: Das Hauptmodell ist ausgelastet.",
+    "welcome": {
+        "title": "Was zaubern wir?",
+        "text": "Tippen oder sprechen. Ich schaue sofort nach; nichts ändert sich, bevor du auf Wirken tippst."
+    },
+    "examples": {
+        "butterChicken": "Was fehlt uns noch für Butter Chicken?",
+        "useUp": "Was sollten wir diese Woche aufbrauchen?",
+        "event": "Trag ein Abendessen mit Freunden am Samstag um 19 Uhr ein",
+        "beach": "Wann ist der nächste gute Strandtag?"
+    },
+    "input": {
+        "label": "Deine Nachricht an Circe",
+        "placeholder": "Circe fragen…",
+        "send": "Senden",
+        "speak": "Mit Circe sprechen",
+        "stop": "Fertig gesprochen",
+        "cancel": "Zuhören abbrechen",
+        "listening": "Ich höre zu, sprich jetzt…",
+        "unsupported": "Dieser Browser kann nicht zuhören. Sprache funktioniert in Chrome, Edge und Safari, über HTTPS."
+    },
+    "voiceErrors": {
+        "not-allowed": "Das Mikrofon ist blockiert. Erlaube es für Circe in den Website-Einstellungen des Browsers.",
+        "no-speech": "Ich habe nichts gehört. Tippe auf das Mikrofon und versuche es noch einmal.",
+        "no-microphone": "Auf diesem Gerät wurde kein Mikrofon gefunden.",
+        "network": "Der Sprachdienst des Browsers ist nicht erreichbar. Prüfe die Verbindung.",
+        "unavailable": "Sprache ist hier nicht verfügbar. Öffne Circe auf dem iPhone in Safari statt über den Home-Bildschirm."
+    },
+    "failures": {
+        "offline": "Circe ist nicht erreichbar. Prüfe die Verbindung.",
+        "notConfigured": "Zauber wirken braucht einen Gemini-Schlüssel: Setze GEMINI_API_KEY auf dem Server.",
+        "unauthorized": "Google hat den Gemini-Schlüssel abgelehnt. Prüfe GEMINI_API_KEY auf dem Server.",
+        "modelNotFound": "Google kennt dieses Gemini-Modell nicht. Prüfe GEMINI_SPELL_MODEL auf dem Server.",
+        "unreachable": "Google Gemini ist nicht erreichbar. Versuche es gleich noch einmal.",
+        "busy": "Zu viele Fragen auf einmal. Gib den Sternen eine Minute und versuche es dann erneut.",
+        "wait": "Zu viele Fragen auf einmal. Versuche es in {{seconds}} Sekunden erneut.",
+        "daily": "Das kostenlose Gemini-Kontingent für heute ist aufgebraucht. Morgen ist es wieder da.",
+        "other": "Der Zauber ist verpufft. Versuche es noch einmal."
+    },
+    "card": {
+        "titles": {
+            "add_shopping_items": "Auf die Einkaufsliste",
+            "update_pantry": "Vorrat aktualisieren",
+            "create_calendar_event": "In den Kalender",
+            "create_task": "Aufgabe hinzufügen",
+            "complete_task": "Aufgabe abhaken"
+        },
+        "done": {
+            "add_shopping_items": "Gewirkt: auf der Einkaufsliste",
+            "update_pantry": "Gewirkt: Der Vorrat ist aktuell",
+            "create_calendar_event": "Gewirkt: im Kalender",
+            "create_task": "Gewirkt: Aufgabe hinzugefügt",
+            "complete_task": "Gewirkt: abgehakt"
+        },
+        "reasons": {
+            "new": "Neu",
+            "restocked": "Aufgefüllt",
+            "used": "Verbraucht",
+            "used_up": "Aufgebraucht",
+            "low": "Geht zur Neige"
+        },
+        "conflicts": {
+            "pantry_item_missing": "Nicht mehr im Vorrat.",
+            "pantry_item_changed": "Hat sich im Vorrat geändert, seit diese Karte erstellt wurde.",
+            "task_missing": "Diese Aufgabe gibt es nicht mehr.",
+            "task_already_done": "Diese Aufgabe ist schon erledigt."
+        },
+        "errors": {
+            "offline": "Circe ist nicht erreichbar. Nichts ist verloren: Tippe noch einmal auf Wirken.",
+            "conflict": "Seit dieser Karte hat sich etwas geändert, darum wurde nichts gespeichert.",
+            "invalid": "Auf dieser Karte fehlt etwas. Prüfe jede Zeile.",
+            "other": "Das konnte nicht gespeichert werden. Versuche es noch einmal."
+        },
+        "cast": "Wirken",
+        "dismiss": "Verwerfen",
+        "dismissed": "Verworfen, nichts geändert",
+        "waitingApproval": "Erledigt: wartet auf die Freigabe durch ein Elternteil",
+        "view": "Ansehen",
+        "refresh": "Neue Karte erstellen",
+        "refreshAsk": "Schau noch einmal nach und zeig mir dafür eine aktuelle Karte.",
+        "alreadyOnList": "Schon auf der Liste",
+        "name": "Name",
+        "quantity": "Menge",
+        "unit": "Einheit",
+        "where": "Aufbewahrungsort",
+        "useBy": "Haltbar bis",
+        "useByDay": "haltbar bis {{day}}",
+        "title": "Titel",
+        "allDay": "Ganztägig",
+        "starts": "Beginn",
+        "ends": "Ende",
+        "location": "Ort",
+        "notes": "Notizen",
+        "due": "Fällig",
+        "dueDay": "Fällig am {{day}}",
+        "priority": "Priorität",
+        "noPriority": "Keine"
+    }
+}

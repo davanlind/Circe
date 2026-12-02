@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './contexts/AuthContext';
+import { CastSpellProvider } from './contexts/CastSpellContext';
+import { CastSpellDrawer } from './components/castSpell/CastSpellDrawer';
 import { isNative, isServerConfigured } from './lib/serverConfig';
 import Layout from './components/layout/Layout';
 import Login from './pages/Login';
@@ -30,7 +32,7 @@ import Flights from './pages/Flights';
 import Spells from './pages/Spells';
 
 function App() {
-    const { isAuthenticated, loading, isModuleEnabled } = useAuth();
+    const { isAuthenticated, loading, isModuleEnabled, user } = useAuth();
     const { t } = useTranslation('common');
     const location = useLocation();
     const navigate = useNavigate();
@@ -73,11 +75,10 @@ function App() {
     }
 
     // Kiosk is a full-screen, chrome-less display — render it outside the Layout.
-    if (location.pathname === '/kiosk') {
-        return isModuleEnabled('kiosk') ? <Kiosk /> : <Navigate to="/" replace />;
-    }
-
-    return (
+    const onKiosk = location.pathname === '/kiosk';
+    const page = onKiosk ? (
+        isModuleEnabled('kiosk') ? <Kiosk /> : <Navigate to="/" replace />
+    ) : (
         <Layout>
             <Routes>
                 <Route path="/" element={<Dashboard />} />
@@ -101,6 +102,15 @@ function App() {
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
         </Layout>
+    );
+
+    // Cast a Spell sits above both, so a conversation goes on from page to
+    // page. One per person: another account in the same tab starts its own.
+    return (
+        <CastSpellProvider key={user?.id ?? ''} userId={user?.id ?? ''}>
+            {page}
+            <CastSpellDrawer onKiosk={onKiosk} />
+        </CastSpellProvider>
     );
 }
 

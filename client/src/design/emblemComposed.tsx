@@ -222,9 +222,44 @@ const SunOverWaves: React.FC = () => (
     </>
 );
 
+// ── Circe's rod (Cast a Spell) ───────────────────────────────────────────
+// The staff the enchantress of the Odyssey touches her guests with: a plain
+// turned rod with bound grip and pommel, and one star of hearth light struck
+// at its tip. The only wand in Circe: it marks Cast a Spell and nothing else.
+
+const glint = (x: number, y: number, r: number): string => {
+    const k = r * 0.13;
+    return `M${x} ${y - r}Q${x + k} ${y - k} ${x + r} ${y}Q${x + k} ${y + k} ${x} ${y + r}Q${x - k} ${y + k} ${x - r} ${y}Q${x - k} ${y - k} ${x} ${y - r}Z`;
+};
+
+const CirceRod: React.FC<{ id: string }> = ({ id }) => (
+    <>
+        <defs>
+            {/* The bindings of the grip, and a sheen down the length of the rod. */}
+            <mask id={`${id}-rod`} maskUnits="userSpaceOnUse" x="-64" y="-64" width="640" height="640">
+                <rect x="-64" y="-64" width="640" height="640" fill="white" />
+                <g fill="none" stroke="black" strokeWidth="9">
+                    <path d="M224 366H288M224 392H288M224 450H288" />
+                </g>
+                <path d="M250 246L247 348" fill="none" stroke="black" strokeWidth="6" strokeLinecap="round" />
+            </mask>
+        </defs>
+        <g transform="rotate(42 256 256)">
+            <g mask={`url(#${id}-rod)`}>
+                <path d="M244 208Q256 198 268 208L276 366L281 452L231 452L236 366Z" />
+                <path d="M256 448a30 30 0 1 0 0.01 0z" />
+            </g>
+            <path d={glint(256, 98, 112)} />
+        </g>
+        <path d={glint(146, 118, 50)} />
+        <path d={glint(424, 322, 40)} />
+    </>
+);
+
 export const COMPOSED_EMBLEMS = {
     feastPlatter: FeastPlatter,
     wingedCompass: WingedCompass,
     spellbook: Spellbook,
     sunOverWaves: SunOverWaves,
+    circeRod: CirceRod,
 } satisfies Record<string, React.FC<{ id: string }>>;

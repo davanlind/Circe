@@ -1,0 +1,111 @@
+{
+    "title": "Lancer un sort",
+    "open": "Lancer un sort : demander à Circé",
+    "close": "Fermer",
+    "conversation": "Conversation avec Circé",
+    "newSpell": "Nouveau sort",
+    "newSpellHint": "Effacer cette conversation et recommencer",
+    "speakReplies": "Lire les réponses à voix haute",
+    "speakSample": "Je lirai mes réponses à voix haute.",
+    "thinking": "Circé consulte les étoiles…",
+    "retry": "Réessayer",
+    "sources": "Sources :",
+    "fallback": "Réponse de {{model}} : le modèle principal est occupé.",
+    "welcome": {
+        "title": "Que faire apparaître ?",
+        "text": "Écrivez ou parlez. Je consulte tout de suite ; rien ne change avant d'appuyer sur Lancer."
+    },
+    "examples": {
+        "butterChicken": "Que nous manque-t-il pour un butter chicken ?",
+        "useUp": "Que faut-il finir cette semaine ?",
+        "event": "Ajoute un dîner entre amis samedi à 19 h",
+        "beach": "C'est quand, la prochaine belle journée de plage ?"
+    },
+    "input": {
+        "label": "Votre message à Circé",
+        "placeholder": "Demander à Circé…",
+        "send": "Envoyer",
+        "speak": "Parler à Circé",
+        "stop": "J'ai fini de parler",
+        "cancel": "Annuler l'écoute",
+        "listening": "J'écoute, parlez…",
+        "unsupported": "Ce navigateur ne peut pas écouter. La voix fonctionne dans Chrome, Edge et Safari, en HTTPS."
+    },
+    "voiceErrors": {
+        "not-allowed": "Le micro est bloqué. Autorisez-le pour Circe dans les réglages du site.",
+        "no-speech": "Je n'ai rien entendu. Touchez le micro et réessayez.",
+        "no-microphone": "Aucun micro trouvé sur cet appareil.",
+        "network": "Le service vocal du navigateur est injoignable. Vérifiez la connexion.",
+        "unavailable": "La voix n'est pas disponible ici. Sur iPhone, essayez Circe dans Safari plutôt que depuis l'écran d'accueil."
+    },
+    "failures": {
+        "offline": "Circe est injoignable. Vérifiez la connexion.",
+        "notConfigured": "Lancer un sort a besoin d'une clé Gemini : définissez GEMINI_API_KEY sur le serveur.",
+        "unauthorized": "Google a refusé la clé Gemini. Vérifiez GEMINI_API_KEY sur le serveur.",
+        "modelNotFound": "Google ne connaît pas ce modèle Gemini. Vérifiez GEMINI_SPELL_MODEL sur le serveur.",
+        "unreachable": "Google Gemini est injoignable. Réessayez dans un instant.",
+        "busy": "Trop de questions à la fois. Laissez une minute aux étoiles, puis réessayez.",
+        "wait": "Trop de questions à la fois. Réessayez dans {{seconds}} secondes.",
+        "daily": "Le quota Gemini gratuit du jour est épuisé. Il revient demain.",
+        "other": "Le sort a fait long feu. Réessayez."
+    },
+    "card": {
+        "titles": {
+            "add_shopping_items": "Ajouter aux courses",
+            "update_pantry": "Mettre à jour le garde-manger",
+            "create_calendar_event": "Ajouter au calendrier",
+            "create_task": "Ajouter une tâche",
+            "complete_task": "Cocher une tâche"
+        },
+        "done": {
+            "add_shopping_items": "Sort lancé : sur la liste de courses",
+            "update_pantry": "Sort lancé : le garde-manger est à jour",
+            "create_calendar_event": "Sort lancé : dans le calendrier",
+            "create_task": "Sort lancé : la tâche est ajoutée",
+            "complete_task": "Sort lancé : tâche cochée"
+        },
+        "reasons": {
+            "new": "Nouveau",
+            "restocked": "Réapprovisionné",
+            "used": "Utilisé",
+            "used_up": "Terminé",
+            "low": "Bientôt fini"
+        },
+        "conflicts": {
+            "pantry_item_missing": "N'est plus dans le garde-manger.",
+            "pantry_item_changed": "A changé dans le garde-manger depuis cette carte.",
+            "task_missing": "Cette tâche n'existe plus.",
+            "task_already_done": "Cette tâche est déjà faite."
+        },
+        "errors": {
+            "offline": "Circe est injoignable. Rien n'est perdu : appuyez de nouveau sur Lancer.",
+            "conflict": "Quelque chose a changé depuis cette carte, rien n'a donc été enregistré.",
+            "invalid": "Cette carte est incomplète. Vérifiez chaque ligne.",
+            "other": "L'enregistrement a échoué. Réessayez."
+        },
+        "cast": "Lancer",
+        "dismiss": "Ignorer",
+        "dismissed": "Ignoré, rien n'a changé",
+        "waitingApproval": "Fait : en attente de l'accord d'un parent",
+        "view": "Voir",
+        "refresh": "Refaire la carte",
+        "refreshAsk": "Regarde de nouveau et montre-moi une carte à jour.",
+        "alreadyOnList": "Déjà sur la liste",
+        "name": "Nom",
+        "quantity": "Qté",
+        "unit": "Unité",
+        "where": "Où c'est rangé",
+        "useBy": "Date limite",
+        "useByDay": "à consommer avant le {{day}}",
+        "title": "Titre",
+        "allDay": "Toute la journée",
+        "starts": "Début",
+        "ends": "Fin",
+        "location": "Lieu",
+        "notes": "Notes",
+        "due": "Échéance",
+        "dueDay": "Pour le {{day}}",
+        "priority": "Priorité",
+        "noPriority": "Aucune"
+    }
+}

@@ -28,6 +28,7 @@ import { Button } from '../ui/Button';
 import { NotificationBell } from '../ui/NotificationBell';
 import { DemoBanner } from '../app/DemoBanner';
 import { MagicInputButton } from '../app/MagicInput';
+import { CastSpellButton } from '../castSpell/CastSpellButton';
 import WelcomeSetup from '../app/WelcomeSetup';
 import { NAVIGATION, MOBILE_TABS, MORE_TAB, isOnMobileTab, isRouteActive } from './navigation';
 
@@ -307,7 +308,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                     </div>
                 </header>
 
-                <main className={cn('mx-auto w-full max-w-[1760px] px-4 pb-28 pt-6 lg:px-8 lg:pt-8 2xl:px-10', dock && dockSide === 'bottom' ? 'md:pb-32' : 'md:pb-10')}>
+                {/* The room at the end lets the last row scroll clear of the floating stack. */}
+                <main className={cn('mx-auto w-full max-w-[1760px] px-4 pb-[calc(14rem+env(safe-area-inset-bottom))] pt-6 lg:px-8 lg:pt-8 2xl:px-10 md:pb-44', !dock && 'lg:pb-28')}>
                     {isOffline && (
                         <div className="mb-4 flex items-center gap-2 rounded-card border border-warning/40 bg-warning/10 px-4 py-2.5 text-caption text-warning">
                             <WifiOff className="h-4 w-4 flex-shrink-0" />
@@ -318,55 +320,70 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 </main>
             </div>
 
-            {/* Nothing to add from the grid of sections: the button would only sit on its last row. */}
-            {!onMoreGrid && (
-                <button
-                    type="button"
-                    onClick={() => {
-                        setSidebarOpen(false);
-                        setQuickActionsOpen((open) => !open);
-                    }}
-                    className={cn(
-                        // Solid hearth-gold action with a soft glow: not glass.
-                        'glow-hearth fixed bottom-24 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground transition-all duration-fast ease-soft hover:bg-primary-hover active:scale-[0.98]',
-                        // Beside the bar when it is on the right, never under it.
-                        !dock ? 'md:bottom-6 lg:hidden' : dockSide === 'right' ? 'md:bottom-8 md:right-32' : 'md:bottom-8 md:right-8'
-                    )}
-                    aria-label={t('quickActions.title')}
-                >
-                    <Plus className="h-6 w-6" />
-                </button>
-            )}
-
+            {/* The floating stack, bottom right: Cast a Spell on every page and
+                width, with Quick Actions directly above it. One column with a
+                gap, so the two touch targets can never overlap; clear of the
+                phone's tab bar, its safe area, and the dock. */}
             <div
                 className={cn(
-                    'glass-sheet fixed inset-x-4 bottom-44 z-50 rounded-card p-4 md:inset-x-auto md:bottom-24 md:right-4 md:w-72',
-                    'transition-all duration-base ease-soft',
-                    !dock ? 'lg:hidden' : dockSide === 'right' ? 'md:bottom-28 md:right-32' : 'md:bottom-28 md:right-8',
-                    quickActionsOpen
-                        ? 'pointer-events-auto translate-y-0 opacity-100'
-                        : 'pointer-events-none translate-y-3 opacity-0'
+                    'pointer-events-none fixed right-4 z-50 flex flex-col items-center gap-3',
+                    'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]',
+                    !dock ? 'md:bottom-6 md:right-6' : dockSide === 'right' ? 'md:bottom-8 md:right-32' : 'md:bottom-8 md:right-8'
                 )}
             >
-                <p className="mb-3 text-caption font-semibold text-foreground">{t('quickActions.title')}</p>
-                <div className="grid grid-cols-1 gap-2">
-                    {visibleQuickActions.map((action) => {
-                        const Icon = action.icon;
-                        return (
-                            <Link
-                                key={action.labelKey}
-                                to={action.href}
-                                onClick={closeMenus}
-                                className="flex items-center gap-2 rounded-input px-3 py-2 text-caption text-foreground hover:bg-surface-2"
-                            >
-                                <Icon className="h-4 w-4 text-primary" />
-                                <span>{t(action.labelKey)}</span>
-                            </Link>
-                        );
-                    })}
+                {/* Opens above the stack, and scrolls when the screen is short. */}
+                <div
+                    className={cn(
+                        'glass-sheet absolute bottom-full right-0 mb-3 w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-card p-4',
+                        'max-h-[calc(100dvh-15.5rem-env(safe-area-inset-bottom)-env(safe-area-inset-top))]',
+                        'transition-all duration-base ease-soft',
+                        !dock && 'lg:hidden',
+                        quickActionsOpen
+                            ? 'pointer-events-auto translate-y-0 opacity-100'
+                            : 'pointer-events-none invisible translate-y-3 opacity-0'
+                    )}
+                >
+                    <p className="mb-3 text-caption font-semibold text-foreground">{t('quickActions.title')}</p>
+                    <div className="grid grid-cols-1 gap-2">
+                        {visibleQuickActions.map((action) => {
+                            const Icon = action.icon;
+                            return (
+                                <Link
+                                    key={action.labelKey}
+                                    to={action.href}
+                                    onClick={closeMenus}
+                                    className="flex items-center gap-2 rounded-input px-3 py-2 text-caption text-foreground hover:bg-surface-2"
+                                >
+                                    <Icon className="h-4 w-4 text-primary" />
+                                    <span>{t(action.labelKey)}</span>
+                                </Link>
+                            );
+                        })}
+                    </div>
                 </div>
-            </div>
 
+                {/* Nothing to add from the grid of sections: the button would only sit on its last row. */}
+                {!onMoreGrid && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setSidebarOpen(false);
+                            setQuickActionsOpen((open) => !open);
+                        }}
+                        className={cn(
+                            // Quieter than Cast a Spell below it: the same glass, without the light.
+                            'glass-button focus-circe-gold pointer-events-auto flex h-12 w-12 items-center justify-center text-hearth transition-transform duration-fast ease-soft active:scale-[0.96]',
+                            !dock && 'lg:hidden'
+                        )}
+                        aria-label={t('quickActions.title')}
+                        aria-expanded={quickActionsOpen}
+                    >
+                        <Plus className={cn('h-6 w-6 transition-transform duration-fast ease-soft', quickActionsOpen && 'rotate-45')} />
+                    </button>
+                )}
+
+                <CastSpellButton className="pointer-events-auto" onOpen={closeMenus} />
+            </div>
             {/* On a phone, a bar across the bottom. On a wide screen the same
                 bar floats where the person put it: along the bottom, or down
                 the left or the right edge. */}

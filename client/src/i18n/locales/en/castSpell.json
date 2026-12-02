@@ -1,0 +1,111 @@
+{
+    "title": "Cast a Spell",
+    "open": "Cast a Spell: ask Circe",
+    "close": "Close",
+    "conversation": "Conversation with Circe",
+    "newSpell": "New Spell",
+    "newSpellHint": "Clear this conversation and start again",
+    "speakReplies": "Speak replies aloud",
+    "speakSample": "I will read my replies aloud.",
+    "thinking": "Circe is consulting the stars…",
+    "retry": "Try again",
+    "sources": "Sources:",
+    "fallback": "Answered by {{model}}: the main model is busy.",
+    "welcome": {
+        "title": "What shall we conjure?",
+        "text": "Type or speak. I look things up at once; nothing changes until you tap Cast."
+    },
+    "examples": {
+        "butterChicken": "What else do we need to make butter chicken?",
+        "useUp": "What should we use up this week?",
+        "event": "Add dinner with friends on Saturday at 7 PM",
+        "beach": "When is the next good beach day?"
+    },
+    "input": {
+        "label": "Your message to Circe",
+        "placeholder": "Ask Circe…",
+        "send": "Send",
+        "speak": "Speak to Circe",
+        "stop": "Finish speaking",
+        "cancel": "Cancel listening",
+        "listening": "Listening, speak now…",
+        "unsupported": "This browser cannot listen. Voice works in Chrome, Edge and Safari, over HTTPS."
+    },
+    "voiceErrors": {
+        "not-allowed": "The microphone is blocked. Allow it for Circe in the browser's site settings.",
+        "no-speech": "I did not hear anything. Tap the microphone and try again.",
+        "no-microphone": "No microphone was found on this device.",
+        "network": "The browser's speech service could not be reached. Check the connection.",
+        "unavailable": "Voice is not available here. On an iPhone, try Circe in Safari instead of the home screen app."
+    },
+    "failures": {
+        "offline": "Circe could not be reached. Check the connection.",
+        "notConfigured": "Cast a Spell needs a Gemini key: set GEMINI_API_KEY on the server.",
+        "unauthorized": "Google refused the Gemini key. Check GEMINI_API_KEY on the server.",
+        "modelNotFound": "Google does not know this Gemini model. Check GEMINI_SPELL_MODEL on the server.",
+        "unreachable": "Google Gemini could not be reached. Try again in a moment.",
+        "busy": "Too many questions at once. Give the stars a minute, then try again.",
+        "wait": "Too many questions at once. Try again in {{seconds}} seconds.",
+        "daily": "Today's free Gemini allowance is used up. It comes back tomorrow.",
+        "other": "The spell fizzled. Try again."
+    },
+    "card": {
+        "titles": {
+            "add_shopping_items": "Add to the shopping list",
+            "update_pantry": "Update the pantry",
+            "create_calendar_event": "Add to the calendar",
+            "create_task": "Add a to-do",
+            "complete_task": "Tick off a to-do"
+        },
+        "done": {
+            "add_shopping_items": "Cast: on the shopping list",
+            "update_pantry": "Cast: the pantry is up to date",
+            "create_calendar_event": "Cast: in the calendar",
+            "create_task": "Cast: the to-do is added",
+            "complete_task": "Cast: ticked off"
+        },
+        "reasons": {
+            "new": "New",
+            "restocked": "Restocked",
+            "used": "Used",
+            "used_up": "Used up",
+            "low": "Running low"
+        },
+        "conflicts": {
+            "pantry_item_missing": "No longer in the pantry.",
+            "pantry_item_changed": "Changed in the pantry since this card was made.",
+            "task_missing": "This to-do no longer exists.",
+            "task_already_done": "This to-do is already done."
+        },
+        "errors": {
+            "offline": "Circe could not be reached. Nothing was lost: tap Cast again.",
+            "conflict": "Something changed since this card was made, so nothing was saved.",
+            "invalid": "Something on this card is not complete. Check each line.",
+            "other": "This could not be saved. Try again."
+        },
+        "cast": "Cast",
+        "dismiss": "Dismiss",
+        "dismissed": "Dismissed, nothing changed",
+        "waitingApproval": "Done: waiting for a parent to approve it",
+        "view": "View",
+        "refresh": "Make a fresh card",
+        "refreshAsk": "Look again and show me a fresh card for that.",
+        "alreadyOnList": "Already on the list",
+        "name": "Name",
+        "quantity": "Qty",
+        "unit": "Unit",
+        "where": "Where it is kept",
+        "useBy": "Use-by date",
+        "useByDay": "use by {{day}}",
+        "title": "Title",
+        "allDay": "All day",
+        "starts": "Starts",
+        "ends": "Ends",
+        "location": "Where",
+        "notes": "Notes",
+        "due": "Due",
+        "dueDay": "Due {{day}}",
+        "priority": "Priority",
+        "noPriority": "None"
+    }
+}

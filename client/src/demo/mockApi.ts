@@ -1,6 +1,7 @@
 // In-browser mock backend for the static GitHub Pages demo. No network, no
 // persistence: the store is recreated on every page load. It mirrors the shape
 // of the real API responses ({ success, data }).
+import { demoCastSpell } from './castSpell';
 import { demoReceiptScanner } from './receiptScanner';
 import { createSeed, type DemoStore } from './seed';
 import { demoFlights } from './flights';
@@ -947,6 +948,17 @@ async function route(method: string, path: string, q: Record<string, string>, bo
     // ── Circe Spells and the Beach Day panel ───────────────────────────────────
     if (seg[1] === 'spells') {
         const answer = demoSpells(method, path, body);
+        if (answer !== undefined) return answer;
+    }
+
+    // ── Cast a Spell (scripted) ────────────────────────────────────────────
+    if (seg[1] === 'circe') {
+        const answer = await demoCastSpell(method, path, body, {
+            pantry: store.pantry as Json[],
+            tasks: store.tasks as Json[],
+            create,
+            update: (collection, id, patch) => { update(collection, id, patch); },
+        });
         if (answer !== undefined) return answer;
     }
 

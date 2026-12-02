@@ -807,7 +807,8 @@ const ShoppingList: React.FC = () => {
                 </CardContent>
             </Card>
 
-            <div className="glass-sheet sticky bottom-20 z-20 rounded-card px-4 py-3 lg:bottom-4 xl:col-start-2 xl:row-start-4">
+            {/* pr-20: the floating Cast a Spell button sits over this corner, never over the total. */}
+            <div className="glass-sheet sticky bottom-20 z-20 rounded-card py-3 pl-4 pr-20 lg:bottom-4 xl:col-start-2 xl:row-start-4">
                 <div className="flex items-center justify-between text-caption">
                     <span className="text-muted-foreground">{t('shopping:footer.estimatedTotal')}</span>
                     <span className="text-body font-semibold text-foreground">{formatCurrency(totalPrice, currency)}</span>

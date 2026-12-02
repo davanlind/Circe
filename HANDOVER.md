@@ -6,9 +6,98 @@
 - **Core design principle (Dave, 2026-11-30): magic, glowing, mythical.** Circe is named after the enchantress; the app is the household's spellbook. See `.agents/skills/ui-design-system/SKILL.md` §0 before any UI work.
 - **First custom vertical slice (2026-12-01):** AI Receipt OCR (3-in-1 Pantry + Shopping + Budget) and Smart Restock on `feat/pantry-receipt-ocr-restock`, merged into `main` (`44d52bf`).
 - **Circe Spells + Next Good Beach Day (2026-12-01):** on `feat/circe-spells-beach-rules`, now on `main` (`d18502b`). Device testing (checklist below) is outstanding.
-- **Circe Receipt Scanner (2026-12-02):** the staged successor of that receipt flow on `feat/circe-receipt-scanner`, pushed, no PR yet. Device testing (checklist below) is outstanding.
+- **Circe Receipt Scanner (2026-12-02):** the staged successor of that receipt flow on `feat/circe-receipt-scanner`, now on `main` (`a50457c`). Device testing (checklist below) is outstanding.
+- **Cast a Spell (2026-12-02):** the voice and text command centre on `feat/circe-cast-a-spell` (from `main` a50457c), pushed, no PR yet. Not yet run against the live Gemini API, PostgreSQL or real devices (checklist below).
 
-## Last Session (2026-12-02, branch `feat/circe-receipt-scanner`, from `origin/main` 44d52bf): Circe Receipt Scanner (Pantry & Budget Stager)
+## Last Session (2026-12-02, branch `feat/circe-cast-a-spell`, from `origin/main` a50457c): Cast a Spell, the voice and text command centre
+A floating button on every page opens a conversation with Circe. It looks things up by itself and offers changes as cards; nothing is saved until someone taps **Cast**. Pushed to `davanlind/Circe`, no PR.
+
+### What it does
+- **Floating stack, bottom right:** **Cast a Spell** (60px glass button with a hearth-gold glow, Circe's rod) where Quick Actions used to be, on every page, on phone, desktop and Kiosk. **Quick Actions** (48px) sits directly above it and keeps its old visibility (hidden on the More grid and beside the wide sidebar). It went from solid gold to quiet glass so that the primary button is clear. Both stay clear of the tab bar, the dock and the safe areas; pages got more room at the end, and the shopping total leaves space for the button.
+- **Kiosk:** the button is under the night quiet-hours dim. Opening the drawer lifts the dim and holds the screensaver off; the drawer closes by itself after 3 minutes without a touch.
+- **Drawer:** slide-over from 640px up, bottom sheet on a phone. The conversation is kept for the session (per person, per tab, also across a reload); **New Spell** clears it. Four example questions when empty.
+- **Type or speak:** Enter sends, Shift+Enter makes a new line. The microphone uses the browser's speech recognition (`en-AU`, `continuous = false`), shows the words as they are heard with a pulsing gold ring, and sends when the person stops. No speech support: the microphone is disabled with an explanation, typing still works.
+- **Speak replies aloud:** switch in the header, off by default, `window.speechSynthesis` in `en-AU`. It stops when the microphone opens.
+- **Cast cards:** shopping items, pantry changes ("6 → 0", Used up / Running low / New), a calendar event (the day spelled out first), a new to-do, a to-do to complete. Every line can be unticked or edited. After Cast the card shrinks to one line with a View link. Stock or a to-do that changed in the meantime: nothing is saved, the line says why, and **Make a fresh card** asks Circe again.
+
+### Tools Gemini has
+| Tool | Kind | What it does |
+| --- | --- | --- |
+| `get_pantry_items` | read, runs at once | Stock, quantities, places, use-by dates |
+| `get_shopping_list` | read | Current items |
+| `get_recipes` | read | Saved recipes and their ingredients |
+| `get_calendar_events` | read | Events in a date range |
+| `get_tasks` | read | Pending or completed to-dos |
+| `get_spells_and_beach_day` | read | Spell rules, what is cast, the next good beach day |
+| `propose_add_shopping_items` | write, card only | Items for the list; what is already on it starts unticked |
+| `propose_update_pantry` | write, card only | Add items, or set what is left of one (used, used up, low, restocked) |
+| `propose_create_calendar_event` | write, card only | Title, start and end, all day, place, notes |
+| `propose_create_task` | write, card only | Title, due date, priority, notes |
+| `propose_complete_task` | write, card only | Matches a to-do by id or title |
+
+Budget has no tool, on purpose.
+
+### Server
+- `POST /api/circe/spells/chat` (auth; 60 per 15 min): `{ messages, cards?, language? }` → `{ reply, proposals, toolsUsed, model, fallbackUsed, sources }`. Changes nothing. Errors: `invalid_request` 400, `SPELL_AI_NOT_CONFIGURED` 400, `AI_RATE_LIMITED` 429 (`daily`, `retryAfterSeconds`), other `AI_*` 502.
+- `POST /api/circe/spells/execute` (auth): `{ proposalId, action }` → `{ kind, saved, ids, pendingApproval }`. One transaction, WebSocket update after the commit. `invalid_request` 400 with field paths, `cast_conflict` 409 with `conflicts[]`. The same `proposalId` is saved once.
+- Files: `services/castSpell/{schemas,readTools,proposals,prompt,chat,execute}.ts`, `routes/castSpell.ts`, `shared/src/castSpell.ts`. `services/ai/gemini.ts` gained `geminiChat` (tools, thought signatures returned unchanged) and `AiRateLimitError`. Limits per turn: 6 requests to Gemini, 24 tool calls, 6 cards, 150 s. No database migration.
+- The chat's database handle accepts only `SELECT`. Event notes and to-do descriptions get "Cast by D".
+
+### Config (`.env`, passed through `docker-compose.yml`)
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | (already set on the iMac) | Same key as the receipt scanner, server only. Without it, the family's saved Gemini key |
+| `GEMINI_SPELL_MODEL` | `gemini-4-hydrogen` | The model that answers |
+| `GEMINI_SPELL_FALLBACK_MODEL` | `gemini-3.8-flash` | Used when the first answers HTTP 429. Empty = no fallback |
+| `GEMINI_ENABLE_SEARCH_GROUNDING` | `false` | Google Search in the answers. Not part of the free tier: leave it off with a free key |
+
+### Client
+- `components/castSpell/{CastSpellButton,CastSpellDrawer,CastCard,SpellText}.tsx`, `contexts/CastSpellContext.tsx`, `hooks/useSpeech.ts`, `lib/castSpell.ts`, the `.spell-*` block at the end of `design/liquid-glass.css`, `circeRod` in `design/emblemComposed.tsx`. Wiring: `App.tsx` (provider and drawer around both the Kiosk and the Layout), `Layout.tsx`, `Kiosk.tsx`, `ShoppingList.tsx` (one class).
+- i18n: new `castSpell` namespace in the 8 complete languages (ja falls back to English). Speech recognition stays `en-AU` in every language.
+- Demo: `demo/castSpell.ts` (scripted answers, real cards).
+
+### Verification
+- `npm run build` passes (shared, server, i18n check, client `tsc`, Vite).
+- `server/test/castSpell.test.ts`: 54 tests, no database, all pass. Tool and execute schemas; proposals never touch the database (a spy fails on anything but `SELECT`, and the read-only handle refuses writes); execute commits, rolls back on a conflict and broadcasts only after the commit, through a fake PostgreSQL client; 429 restarts on the fallback model, no fallback when it is empty, both models busy; the request carries `thinkingLevel: "MEDIUM"` and no temperature, topP, topK or output cap. The scanner's 45 tests still pass.
+- Demo build driven with Playwright (Edge) at 393×760, 780×340, 834×900, 1280×800 and 1440×900: the stack with every navigation style, drawer, cards, Cast, reload, New Spell, Kiosk with quiet hours, listening and spoken replies (with a stand-in for the browser's speech), light theme, `?transparency=reduced` (`backdrop-filter: none` on the button, drawer and card). No page errors.
+- **Not tested:** a real Gemini answer (including the `"MEDIUM"` spelling, which Google's own pages write in lower case, and search grounding), the SQL against PostgreSQL (none on Dave's PC), and real microphones, voices and phones.
+
+### Test checklist: phones (over Tailscale HTTPS; speech needs HTTPS)
+1. Deploy: pull the branch on the iMac, check `GEMINI_API_KEY` in `.env`, rebuild the server and client containers. Close and reopen Circe on each phone so the new version loads.
+2. Pixel 8 Pro and iPhone 15: the gold button is at the bottom right above the tab bar, Quick Actions right above it. Tap each one ten times quickly: never the wrong one. On the iPhone nothing touches the home indicator.
+3. Ask "What else do we need to make butter chicken?": Circe names what is in the pantry and what is missing, and asks. **Check the shopping list: nothing was added.** Answer "yes, add them": a card appears. Untick one, change a quantity, **Cast**. The list updates on the other phone by itself.
+4. "Add dinner with Mum on Saturday at 7 PM": the card spells out the right Saturday, 7:00 PM. Cast, then check the Calendar; the notes say "Cast by D" (or M).
+5. "We used the last of the milk": the pantry card shows 1 → 0. Before casting, change the milk on the other phone, then Cast: nothing is saved and the line says the pantry changed. Make a fresh card.
+6. "Remind me to call the plumber tomorrow", then "I called the plumber": a new to-do, then a card that completes it. "When is the next good beach day?" matches the Spells page.
+7. **iPhone, Safari tab:** tap the microphone, allow the microphone and speech recognition, say "What should we use up this week?" and stop. The words appear while you speak, and are sent once, whole, a moment after you stop. Repeat five times, also with a long sentence and a pause.
+8. **iPhone, home-screen app:** do the same. iOS has not always offered speech there; if it does not work, Circe says to open it in Safari, and typing still works.
+9. iPhone: refuse the microphone once (Settings > Apps > Safari > Microphone) and check the message. Say nothing: "I did not hear anything". Lock the phone while it listens: the microphone is off afterwards.
+10. Turn on **Speak replies aloud**: the next answer is read in an Australian voice, also on the iPhone (silent switch off). Tap the microphone while it talks: it stops talking first.
+11. Keyboard: the input bar stays visible above the on-screen keyboard on both phones, and the page does not zoom.
+12. Close and reopen the drawer: the conversation is still there. **New Spell** clears it.
+
+### Test checklist: desktop and Kiosk
+1. iMac, Safari and Chrome: the drawer slides in from the right; Esc closes it; Tab stays inside; Enter sends. Try dock, dock-left, dock-right and sidebar (Settings > Appearance), dark and light.
+2. Galaxy Tab A Kiosk with `?transparency=reduced`: solid drawer and cards, no lag while typing or listening. Use Chrome for speech.
+3. Kiosk during quiet hours: the button is dimmed with the rest. Opening it brightens the screen; leave it alone for 3 minutes and it closes and dims again.
+4. Child account: completing a chore worth points says it waits for a parent.
+5. Fallback: set `GEMINI_SPELL_FALLBACK_MODEL=` (empty) and ask quickly until the limit: the message says how long to wait. Put it back: the answer says the fallback model answered. `docker logs openfamily-server` shows `cast_spell.rate_limited`.
+6. If every answer fails with a 502, look for `cast_spell.ai_failed` in the server log: the reason is Google's own. If it complains about `thinking_level`, change `'MEDIUM'` in `services/castSpell/chat.ts`.
+
+### Privacy
+- The Gemini key stays on the server. What people type, and the pantry, list, recipes, calendar and to-dos that a question needs, go to Google. On the free tier Google may use them to improve its products.
+- Speech is turned into text by the browser's own service (Apple on the iPhone, Google in Chrome). Circe receives only the text. The server logs tool names and timings, never the words.
+
+### Sources checked
+- Models and free tier: https://aistudio.google.com/docs/models/gemini-4-hydrogen , https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen , https://aistudio.google.com/docs/pricing , https://ai.google.dev/gemini-api/docs/generate-content/whats-new-gemini-3.8
+- Function calling, thought signatures, search beside functions: https://aistudio.google.com/docs/function-calling?generate-content=true , https://aistudio.google.com/docs/thought-signatures?generate-content=true , https://aistudio.google.com/docs/tool-combination?generate-content=true
+
+### Follow-ups
+- OpenAPI (`lib/openapi.ts`, `API.md`) does not list the two endpoints.
+- The replay guard is in memory: a server restart between a lost answer and the retry could save a card twice.
+- An integration test of `/execute` against PostgreSQL for CI.
+
+## Previous Session (2026-12-02, branch `feat/circe-receipt-scanner`, from `origin/main` 44d52bf, merged): Circe Receipt Scanner (Pantry & Budget Stager)
 Built in its own worktree (`.worktrees/circe-receipt-scanner`). `main` already had the receipt OCR flow below, so this is its successor rather than a second scanner: the Pantry page's **Scan receipt / Upload receipt** buttons now open the new staging sheet, and it reuses that flow's Gemini key and model resolution, file sniffing, name matching (`lib/itemNames`), Smart Restock history and shopping-list matching. The old `ReceiptScanner.tsx` and `/api/pantry/receipts/scan|apply` stay in place (unused by the UI) so phones still on the previous PWA bundle keep working; delete them once the new scanner is verified on the phones.
 
 ### What it does
@@ -351,11 +440,12 @@ Dave's feedback on part 1: soft golden glow like the icon under each card, card 
 | Native splash | Android app launch shows the Circe tile on midnight (portrait and landscape) |
 
 ## Up Next
-1. Review `feat/circe-receipt-scanner` (it has `main` with Spells merged in) and run its mobile test checklist above (it supersedes the receipt sheet of the merged OCR flow).
-2. Run the Kiosk flight settings, Smart Restock and Circe Spells / Beach Day checklists above on the Galaxy Tab A Kiosk and a phone (all are on `main`).
-3. Run the verification checklist on each device (check scrolling smoothness with the card glows on the Pixel and iPhone, and the kiosk in reduced mode).
-4. Re-skin the server-rendered pieces (emails, native return page) and the server colour defaults in the Celestial palette.
-5. Next slice: Shared Notes with `D`/`M` author badges.
+1. Review `feat/circe-cast-a-spell`, deploy it, and run its phone, desktop and Kiosk checklist above.
+2. Run the Receipt Scanner mobile test checklist above (it is on `main` and supersedes the first receipt sheet).
+3. Run the Kiosk flight settings, Smart Restock and Circe Spells / Beach Day checklists above on the Galaxy Tab A Kiosk and a phone (all are on `main`).
+4. Run the verification checklist on each device (check scrolling smoothness with the card glows on the Pixel and iPhone, and the kiosk in reduced mode).
+5. Re-skin the server-rendered pieces (emails, native return page) and the server colour defaults in the Celestial palette.
+6. Next slice: Shared Notes with `D`/`M` author badges.
 
 ## Open Notes / Constraints
 - Do not modify `POSTGRES_PASSWORD` on the iMac `.env` without resetting the Postgres volume.

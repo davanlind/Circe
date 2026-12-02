@@ -1,0 +1,111 @@
+{
+    "title": "Llança un encanteri",
+    "open": "Llança un encanteri: pregunta a Circe",
+    "close": "Tanca",
+    "conversation": "Conversa amb Circe",
+    "newSpell": "Nou encanteri",
+    "newSpellHint": "Esborra aquesta conversa i torna a començar",
+    "speakReplies": "Llegeix les respostes en veu alta",
+    "speakSample": "Llegiré les meves respostes en veu alta.",
+    "thinking": "Circe consulta les estrelles…",
+    "retry": "Torna-ho a provar",
+    "sources": "Fonts:",
+    "fallback": "Resposta de {{model}}: el model principal està ocupat.",
+    "welcome": {
+        "title": "Què conjurem?",
+        "text": "Escriu o parla. Ho consulto de seguida; res no canvia fins que toques Llança."
+    },
+    "examples": {
+        "butterChicken": "Què ens falta per fer butter chicken?",
+        "useUp": "Què hauríem de gastar aquesta setmana?",
+        "event": "Afegeix un sopar amb amics dissabte a les 19:00",
+        "beach": "Quan és el proper bon dia de platja?"
+    },
+    "input": {
+        "label": "El teu missatge per a Circe",
+        "placeholder": "Pregunta a Circe…",
+        "send": "Envia",
+        "speak": "Parla amb Circe",
+        "stop": "He acabat de parlar",
+        "cancel": "Cancel·la l'escolta",
+        "listening": "T'escolto, parla ara…",
+        "unsupported": "Aquest navegador no pot escoltar. La veu funciona a Chrome, Edge i Safari, amb HTTPS."
+    },
+    "voiceErrors": {
+        "not-allowed": "El micròfon està bloquejat. Permet-lo per a Circe a la configuració del lloc.",
+        "no-speech": "No he sentit res. Toca el micròfon i torna-ho a provar.",
+        "no-microphone": "No s'ha trobat cap micròfon en aquest dispositiu.",
+        "network": "No s'ha pogut contactar amb el servei de veu del navegador. Comprova la connexió.",
+        "unavailable": "La veu no està disponible aquí. En un iPhone, prova Circe a Safari en lloc de l'app de la pantalla d'inici."
+    },
+    "failures": {
+        "offline": "No s'ha pogut contactar amb Circe. Comprova la connexió.",
+        "notConfigured": "Llança un encanteri necessita una clau de Gemini: defineix GEMINI_API_KEY al servidor.",
+        "unauthorized": "Google ha rebutjat la clau de Gemini. Revisa GEMINI_API_KEY al servidor.",
+        "modelNotFound": "Google no coneix aquest model de Gemini. Revisa GEMINI_SPELL_MODEL al servidor.",
+        "unreachable": "No s'ha pogut contactar amb Google Gemini. Torna-ho a provar d'aquí a un moment.",
+        "busy": "Massa preguntes alhora. Dona un minut a les estrelles i torna-ho a provar.",
+        "wait": "Massa preguntes alhora. Torna-ho a provar d'aquí a {{seconds}} segons.",
+        "daily": "La quota gratuïta de Gemini d'avui s'ha esgotat. Torna demà.",
+        "other": "L'encanteri s'ha apagat. Torna-ho a provar."
+    },
+    "card": {
+        "titles": {
+            "add_shopping_items": "Afegeix a la llista de la compra",
+            "update_pantry": "Actualitza el rebost",
+            "create_calendar_event": "Afegeix al calendari",
+            "create_task": "Afegeix una tasca",
+            "complete_task": "Marca una tasca"
+        },
+        "done": {
+            "add_shopping_items": "Llançat: a la llista de la compra",
+            "update_pantry": "Llançat: el rebost està al dia",
+            "create_calendar_event": "Llançat: al calendari",
+            "create_task": "Llançat: tasca afegida",
+            "complete_task": "Llançat: tasca marcada"
+        },
+        "reasons": {
+            "new": "Nou",
+            "restocked": "Reposat",
+            "used": "Usat",
+            "used_up": "Esgotat",
+            "low": "En queda poc"
+        },
+        "conflicts": {
+            "pantry_item_missing": "Ja no és al rebost.",
+            "pantry_item_changed": "Ha canviat al rebost des que es va fer aquesta targeta.",
+            "task_missing": "Aquesta tasca ja no existeix.",
+            "task_already_done": "Aquesta tasca ja està feta."
+        },
+        "errors": {
+            "offline": "No s'ha pogut contactar amb Circe. No s'ha perdut res: torna a tocar Llança.",
+            "conflict": "Alguna cosa ha canviat des que es va fer aquesta targeta, així que no s'ha desat res.",
+            "invalid": "Falta alguna cosa en aquesta targeta. Revisa cada línia.",
+            "other": "No s'ha pogut desar. Torna-ho a provar."
+        },
+        "cast": "Llança",
+        "dismiss": "Descarta",
+        "dismissed": "Descartat, no ha canviat res",
+        "waitingApproval": "Fet: pendent que un pare o una mare ho aprovi",
+        "view": "Mostra",
+        "refresh": "Fes una targeta nova",
+        "refreshAsk": "Torna-ho a mirar i mostra'm una targeta actualitzada.",
+        "alreadyOnList": "Ja és a la llista",
+        "name": "Nom",
+        "quantity": "Quant.",
+        "unit": "Unitat",
+        "where": "On es guarda",
+        "useBy": "Data de caducitat",
+        "useByDay": "consumir abans del {{day}}",
+        "title": "Títol",
+        "allDay": "Tot el dia",
+        "starts": "Comença",
+        "ends": "Acaba",
+        "location": "Lloc",
+        "notes": "Notes",
+        "due": "Venç",
+        "dueDay": "Venç el {{day}}",
+        "priority": "Prioritat",
+        "noPriority": "Cap"
+    }
+}

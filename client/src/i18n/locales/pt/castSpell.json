@@ -1,0 +1,111 @@
+{
+    "title": "Lançar um feitiço",
+    "open": "Lançar um feitiço: perguntar à Circe",
+    "close": "Fechar",
+    "conversation": "Conversa com Circe",
+    "newSpell": "Novo feitiço",
+    "newSpellHint": "Limpar esta conversa e começar de novo",
+    "speakReplies": "Ler as respostas em voz alta",
+    "speakSample": "Vou ler minhas respostas em voz alta.",
+    "thinking": "Circe está consultando as estrelas…",
+    "retry": "Tentar de novo",
+    "sources": "Fontes:",
+    "fallback": "Respondido por {{model}}: o modelo principal está ocupado.",
+    "welcome": {
+        "title": "O que vamos conjurar?",
+        "text": "Escreva ou fale. Eu consulto na hora; nada muda até você tocar em Lançar."
+    },
+    "examples": {
+        "butterChicken": "O que falta para fazermos butter chicken?",
+        "useUp": "O que devemos consumir esta semana?",
+        "event": "Adicione um jantar com amigos no sábado às 19h",
+        "beach": "Quando é o próximo bom dia de praia?"
+    },
+    "input": {
+        "label": "Sua mensagem para Circe",
+        "placeholder": "Pergunte à Circe…",
+        "send": "Enviar",
+        "speak": "Falar com Circe",
+        "stop": "Terminei de falar",
+        "cancel": "Cancelar a escuta",
+        "listening": "Ouvindo, pode falar…",
+        "unsupported": "Este navegador não consegue ouvir. A voz funciona no Chrome, Edge e Safari, com HTTPS."
+    },
+    "voiceErrors": {
+        "not-allowed": "O microfone está bloqueado. Permita-o para a Circe nas configurações do site.",
+        "no-speech": "Não ouvi nada. Toque no microfone e tente de novo.",
+        "no-microphone": "Nenhum microfone foi encontrado neste dispositivo.",
+        "network": "Não foi possível acessar o serviço de voz do navegador. Verifique a conexão.",
+        "unavailable": "A voz não está disponível aqui. No iPhone, tente a Circe no Safari em vez do app da tela de início."
+    },
+    "failures": {
+        "offline": "Não foi possível acessar a Circe. Verifique a conexão.",
+        "notConfigured": "Lançar um feitiço precisa de uma chave do Gemini: defina GEMINI_API_KEY no servidor.",
+        "unauthorized": "O Google recusou a chave do Gemini. Verifique GEMINI_API_KEY no servidor.",
+        "modelNotFound": "O Google não conhece este modelo do Gemini. Verifique GEMINI_SPELL_MODEL no servidor.",
+        "unreachable": "Não foi possível acessar o Google Gemini. Tente de novo em instantes.",
+        "busy": "Perguntas demais ao mesmo tempo. Dê um minuto às estrelas e tente de novo.",
+        "wait": "Perguntas demais ao mesmo tempo. Tente de novo em {{seconds}} segundos.",
+        "daily": "A cota gratuita do Gemini de hoje acabou. Ela volta amanhã.",
+        "other": "O feitiço falhou. Tente de novo."
+    },
+    "card": {
+        "titles": {
+            "add_shopping_items": "Adicionar à lista de compras",
+            "update_pantry": "Atualizar a despensa",
+            "create_calendar_event": "Adicionar ao calendário",
+            "create_task": "Adicionar uma tarefa",
+            "complete_task": "Concluir uma tarefa"
+        },
+        "done": {
+            "add_shopping_items": "Lançado: na lista de compras",
+            "update_pantry": "Lançado: a despensa está em dia",
+            "create_calendar_event": "Lançado: no calendário",
+            "create_task": "Lançado: tarefa adicionada",
+            "complete_task": "Lançado: tarefa concluída"
+        },
+        "reasons": {
+            "new": "Novo",
+            "restocked": "Reposto",
+            "used": "Usado",
+            "used_up": "Acabou",
+            "low": "Acabando"
+        },
+        "conflicts": {
+            "pantry_item_missing": "Não está mais na despensa.",
+            "pantry_item_changed": "Mudou na despensa desde que este cartão foi feito.",
+            "task_missing": "Esta tarefa não existe mais.",
+            "task_already_done": "Esta tarefa já está concluída."
+        },
+        "errors": {
+            "offline": "Não foi possível acessar a Circe. Nada se perdeu: toque em Lançar de novo.",
+            "conflict": "Algo mudou desde que este cartão foi feito, então nada foi salvo.",
+            "invalid": "Falta algo neste cartão. Verifique cada linha.",
+            "other": "Não foi possível salvar. Tente de novo."
+        },
+        "cast": "Lançar",
+        "dismiss": "Dispensar",
+        "dismissed": "Dispensado, nada mudou",
+        "waitingApproval": "Feito: aguardando a aprovação de um responsável",
+        "view": "Ver",
+        "refresh": "Fazer um novo cartão",
+        "refreshAsk": "Olhe de novo e me mostre um cartão atualizado.",
+        "alreadyOnList": "Já está na lista",
+        "name": "Nome",
+        "quantity": "Qtd.",
+        "unit": "Unidade",
+        "where": "Onde fica guardado",
+        "useBy": "Validade",
+        "useByDay": "consumir até {{day}}",
+        "title": "Título",
+        "allDay": "O dia todo",
+        "starts": "Início",
+        "ends": "Fim",
+        "location": "Local",
+        "notes": "Notas",
+        "due": "Prazo",
+        "dueDay": "Prazo: {{day}}",
+        "priority": "Prioridade",
+        "noPriority": "Nenhuma"
+    }
+}

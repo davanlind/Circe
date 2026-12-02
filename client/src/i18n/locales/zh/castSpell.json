@@ -1,0 +1,111 @@
+{
+    "title": "施展魔法",
+    "open": "施展魔法：询问 Circe",
+    "close": "关闭",
+    "conversation": "与 Circe 的对话",
+    "newSpell": "新魔法",
+    "newSpellHint": "清除此对话并重新开始",
+    "speakReplies": "朗读回复",
+    "speakSample": "我会朗读我的回复。",
+    "thinking": "Circe 正在询问星辰…",
+    "retry": "重试",
+    "sources": "来源：",
+    "fallback": "由 {{model}} 回答：主模型正忙。",
+    "welcome": {
+        "title": "今天施什么魔法？",
+        "text": "输入或说话都可以。我会立即查询；在您点按“施展”之前，什么都不会改变。"
+    },
+    "examples": {
+        "butterChicken": "做黄油鸡还缺什么？",
+        "useUp": "这周应该先吃掉什么？",
+        "event": "周六晚上 7 点添加和朋友的晚餐",
+        "beach": "下一个适合去海滩的日子是哪天？"
+    },
+    "input": {
+        "label": "给 Circe 的消息",
+        "placeholder": "询问 Circe…",
+        "send": "发送",
+        "speak": "对 Circe 说话",
+        "stop": "说完了",
+        "cancel": "取消聆听",
+        "listening": "正在聆听，请说…",
+        "unsupported": "此浏览器无法聆听。语音可在 Chrome、Edge 和 Safari 中通过 HTTPS 使用。"
+    },
+    "voiceErrors": {
+        "not-allowed": "麦克风已被阻止。请在浏览器的网站设置中允许 Circe 使用。",
+        "no-speech": "没有听到声音。请点按麦克风再试一次。",
+        "no-microphone": "此设备上未找到麦克风。",
+        "network": "无法连接浏览器的语音服务。请检查网络。",
+        "unavailable": "此处无法使用语音。在 iPhone 上，请在 Safari 中打开 Circe，而不是从主屏幕打开。"
+    },
+    "failures": {
+        "offline": "无法连接 Circe。请检查网络。",
+        "notConfigured": "施展魔法需要 Gemini 密钥：请在服务器上设置 GEMINI_API_KEY。",
+        "unauthorized": "Google 拒绝了 Gemini 密钥。请检查服务器上的 GEMINI_API_KEY。",
+        "modelNotFound": "Google 不识别此 Gemini 模型。请检查服务器上的 GEMINI_SPELL_MODEL。",
+        "unreachable": "无法连接 Google Gemini。请稍后再试。",
+        "busy": "问题太多了。给星辰一分钟，然后再试。",
+        "wait": "问题太多了。请在 {{seconds}} 秒后再试。",
+        "daily": "今天的 Gemini 免费额度已用完，明天会恢复。",
+        "other": "魔法失灵了。请再试一次。"
+    },
+    "card": {
+        "titles": {
+            "add_shopping_items": "加入购物清单",
+            "update_pantry": "更新食品储藏",
+            "create_calendar_event": "加入日历",
+            "create_task": "添加待办",
+            "complete_task": "完成待办"
+        },
+        "done": {
+            "add_shopping_items": "已施展：已在购物清单中",
+            "update_pantry": "已施展：食品储藏已更新",
+            "create_calendar_event": "已施展：已在日历中",
+            "create_task": "已施展：待办已添加",
+            "complete_task": "已施展：待办已完成"
+        },
+        "reasons": {
+            "new": "新增",
+            "restocked": "已补货",
+            "used": "已使用",
+            "used_up": "已用完",
+            "low": "快用完"
+        },
+        "conflicts": {
+            "pantry_item_missing": "已不在食品储藏中。",
+            "pantry_item_changed": "自此卡片生成后，食品储藏已有变化。",
+            "task_missing": "此待办已不存在。",
+            "task_already_done": "此待办已完成。"
+        },
+        "errors": {
+            "offline": "无法连接 Circe。内容没有丢失：请再次点按“施展”。",
+            "conflict": "自此卡片生成后有内容发生变化，因此未保存任何内容。",
+            "invalid": "此卡片不完整。请检查每一行。",
+            "other": "无法保存。请再试一次。"
+        },
+        "cast": "施展",
+        "dismiss": "忽略",
+        "dismissed": "已忽略，没有任何改变",
+        "waitingApproval": "已完成：等待家长批准",
+        "view": "查看",
+        "refresh": "重新生成卡片",
+        "refreshAsk": "请重新查看，并给我一张最新的卡片。",
+        "alreadyOnList": "已在清单中",
+        "name": "名称",
+        "quantity": "数量",
+        "unit": "单位",
+        "where": "存放位置",
+        "useBy": "保质期",
+        "useByDay": "请在 {{day}} 前食用",
+        "title": "标题",
+        "allDay": "全天",
+        "starts": "开始",
+        "ends": "结束",
+        "location": "地点",
+        "notes": "备注",
+        "due": "截止",
+        "dueDay": "截止：{{day}}",
+        "priority": "优先级",
+        "noPriority": "无"
+    }
+}

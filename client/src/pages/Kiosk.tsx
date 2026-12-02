@@ -11,6 +11,8 @@ import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { useAuth } from '../contexts/AuthContext';
 import RestockDueStrip from '../components/pantry/RestockDueStrip';
 import SpellBanner from '../components/spells/SpellBanner';
+import { CastSpellButton } from '../components/castSpell/CastSpellButton';
+import { useCastSpell } from '../contexts/CastSpellContext';
 import { useHouseholdPreferences } from '../contexts/HouseholdPreferencesContext';
 import { formatHour, formatTime, intlLocale, weekStartsOn } from '../i18n/format';
 import { cn } from '../lib/utils';
@@ -173,6 +175,8 @@ const Kiosk: React.FC = () => {
     // Per-device settings + weather + photo background
     const [settings, setSettings] = useState<KioskSettings>(loadKioskSettings);
     const [settingsOpen, setSettingsOpen] = useState(false);
+    // Someone talking to Circe: no screensaver, and the night dimming lifts.
+    const { open: castSpellOpen } = useCastSpell();
     const [weather, setWeather] = useState<WeatherState | null>(null);
     const [photos, setPhotos] = useState<{ id: number; url: string }[]>([]);
     const photosRef = useRef(photos);
@@ -259,10 +263,11 @@ const Kiosk: React.FC = () => {
     }, [settings.location]);
 
     // Screensaver: starts after the chosen time without a touch, a key or a
-    // mouse movement. The open settings overlay counts as someone being there.
+    // mouse movement. The open settings overlay or Cast a Spell counts as
+    // someone being there (Cast a Spell closes by itself after three minutes).
     useEffect(() => {
         const delay = settings.screensaverMinutes * 60_000;
-        if (!delay || idle || settingsOpen) return undefined;
+        if (!delay || idle || settingsOpen || castSpellOpen) return undefined;
         let last = Date.now();
         const seen = () => { last = Date.now(); };
         const events = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const;
@@ -272,7 +277,7 @@ const Kiosk: React.FC = () => {
             window.clearInterval(id);
             events.forEach((name) => window.removeEventListener(name, seen));
         };
-    }, [settings.screensaverMinutes, idle, settingsOpen]);
+    }, [settings.screensaverMinutes, idle, settingsOpen, castSpellOpen]);
 
     // Immich photo background — new photo every ~2 min, crossfaded.
     // Errors (no integration, demo mode, server down) silently keep the plain background.
@@ -515,7 +520,7 @@ const Kiosk: React.FC = () => {
                 </div>
             </header>
 
-            <main className="grid grid-cols-1 gap-5 px-6 pb-10 pt-6 lg:grid-cols-3 lg:gap-6 lg:px-12">
+            <main className="grid grid-cols-1 gap-5 px-6 pb-28 pt-6 lg:grid-cols-3 lg:gap-6 lg:px-12">
                 {/* Circe Spells: a hearth-gold banner while a spell is cast; hidden in the night quiet hours. */}
                 {cards.spells && <SpellBanner className="lg:col-span-3" quiet={quiet} />}
 
@@ -737,8 +742,10 @@ const Kiosk: React.FC = () => {
             </main>
             </div>
 
-            {/* Settings overlay (per-device) */}
-            {settingsOpen && (
+            {/* Cast a Spell, under the night dimming (z 62) and the screensaver. */}
+            <CastSpellButton className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-[calc(1.25rem+env(safe-area-inset-right))] z-40" />
+
+            {/* Settings overlay (per-device) */}            {settingsOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                     {/* Plain scrim: the sheet is the glass layer, never glass on glass. */}
                     <div className="absolute inset-0 bg-black/40" onClick={() => setSettingsOpen(false)} />
@@ -907,11 +914,11 @@ const Kiosk: React.FC = () => {
             {idle && <KioskScreensaver style={settings.screensaverStyle} onWake={() => setIdle(false)} />}
 
             {/* Night quiet hours: the whole display, screensaver included, sinks
-                into the dark; lifted while the display settings are open. */}
+                into the dark; lifted while the display settings or Cast a Spell are open. */}
             {quietHours.enabled && (
                 <div
                     className="kiosk-quiet-dim"
-                    data-active={quiet && !settingsOpen ? 'true' : 'false'}
+                    data-active={quiet && !settingsOpen && !castSpellOpen ? 'true' : 'false'}
                     style={{ '--kiosk-dim': String(quietHours.dimLevel) } as React.CSSProperties}
                     aria-hidden="true"
                 />
