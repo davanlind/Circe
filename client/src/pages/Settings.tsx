@@ -13,6 +13,7 @@ import TimeZoneCard from '../components/app/TimeZoneCard';
 import WebhooksCard from '../components/app/WebhooksCard';
 import HouseholdUnitsCard from '../components/app/HouseholdUnitsCard';
 import KioskPreferencesCard from '../components/app/KioskPreferencesCard';
+import SmartHomeSettingsCard from '../components/smartHome/SmartHomeSettingsCard';
 import FlightOverlaySettingsCard from '../components/flights/FlightOverlaySettingsCard';
 import { useNotifications } from '../hooks/useNotifications';
 import { useAuth } from '../contexts/AuthContext';
@@ -892,6 +893,9 @@ const Settings: React.FC = () => {
 
             {/* Kiosk display: which cards it shows, night quiet hours. */}
             {isModuleEnabled('kiosk') && <KioskPreferencesCard isParent={isParent} />}
+
+            {/* Smart Home: which Home Assistant devices Circe shows, and where. */}
+            <SmartHomeSettingsCard isParent={isParent} />
 
             {/* The Kiosk flyover: aircraft size and glow, the flight card's size
                 and timing, with live previews of the wall display. */}

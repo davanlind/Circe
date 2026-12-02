@@ -6,6 +6,7 @@ import { demoReceiptScanner } from './receiptScanner';
 import { createSeed, type DemoStore } from './seed';
 import { demoFlights } from './flights';
 import { demoSpells } from './spells';
+import { demoSmartHome } from './smartHome';
 import type { HouseholdPreferences } from '@openfamily/shared';
 import { DEFAULT_PREFERENCES } from '../lib/units';
 
@@ -948,6 +949,12 @@ async function route(method: string, path: string, q: Record<string, string>, bo
     // ── Circe Spells and the Beach Day panel ───────────────────────────────────
     if (seg[1] === 'spells') {
         const answer = demoSpells(method, path, body);
+        if (answer !== undefined) return answer;
+    }
+
+    // ── Circe Smart Home (a make-believe house) ────────────────────────────
+    if (seg[1] === 'smart-home') {
+        const answer = await demoSmartHome(method, path, body);
         if (answer !== undefined) return answer;
     }
 

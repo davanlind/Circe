@@ -30,6 +30,7 @@ import Join from './pages/Join';
 import Integrations from './pages/Integrations';
 import Flights from './pages/Flights';
 import Spells from './pages/Spells';
+import SmartHome from './pages/SmartHome';
 
 function App() {
     const { isAuthenticated, loading, isModuleEnabled, user } = useAuth();
@@ -95,6 +96,7 @@ function App() {
                 <Route path="/family" element={<Family />} />
                 <Route path="/flights" element={<Flights />} />
                 <Route path="/spells" element={<Spells />} />
+                <Route path="/smart-home" element={<SmartHome />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/more" element={<More />} />
                 <Route path="/integrations" element={moduleRoute('integrations', <Integrations />)} />

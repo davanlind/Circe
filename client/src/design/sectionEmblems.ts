@@ -24,6 +24,8 @@ export const SECTION_EMBLEMS: Record<string, EmblemName> = {
     '/flights': 'wingedCompass',
     // An open spellbook under the crescent (drawn for Circe): Circe Spells.
     '/spells': 'spellbook',
+    // A lit oil lamp (drawn for Circe): the Smart Home page and Quick Controls.
+    '/smart-home': 'oilLamp',
     '/integrations': 'linkedRings',
     '/settings': 'cog',
     '/kiosk': 'crystalBall',

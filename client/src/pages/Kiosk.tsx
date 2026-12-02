@@ -11,6 +11,7 @@ import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { useAuth } from '../contexts/AuthContext';
 import RestockDueStrip from '../components/pantry/RestockDueStrip';
 import SpellBanner from '../components/spells/SpellBanner';
+import KioskQuickControls from '../components/smartHome/KioskQuickControls';
 import { CastSpellButton } from '../components/castSpell/CastSpellButton';
 import { useCastSpell } from '../contexts/CastSpellContext';
 import { useHouseholdPreferences } from '../contexts/HouseholdPreferencesContext';
@@ -527,8 +528,11 @@ const Kiosk: React.FC = () => {
                 {/* Circe: Smart Restock, a slim strip only while something is due. */}
                 {isModuleEnabled('pantry') && cards.restock && <RestockDueStrip className="lg:col-span-3" />}
 
+                {/* Circe Smart Home: the pinned devices, live from Home Assistant. */}
+                {cards.smartHome && <KioskQuickControls className={cn(panelClass, 'lg:col-span-3')} quiet={quiet} />}
+
                 {/* Every card switched off in Settings: say where they went. */}
-                {!cards.schedule && sideCount === 0 && !showNotes && (
+                {!cards.schedule && !cards.smartHome && sideCount === 0 && !showNotes && (
                     <section className={cn(panelClass, 'lg:col-span-3')}>
                         <p className="py-10 text-center text-h2 text-muted-foreground">{t('household:kiosk.allHidden')}</p>
                     </section>

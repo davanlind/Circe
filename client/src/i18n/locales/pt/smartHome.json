@@ -1,0 +1,183 @@
+{
+  "page": {
+    "title": "Casa inteligente",
+    "subtitle": "Luz, calor e portas, à sua palavra.",
+    "choose": "Escolher dispositivos",
+    "loading": "Carregando os dispositivos",
+    "noRoom": "Pela casa",
+    "on_one": "{{count}} ligado",
+    "on_other": "{{count}} ligados"
+  },
+  "kiosk": {
+    "title": "Controles rápidos",
+    "all": "Todos os dispositivos"
+  },
+  "connection": {
+    "online": "Conectado ao Home Assistant, ao vivo",
+    "connecting": "Conectando ao Home Assistant…",
+    "offline": "Sem conexão",
+    "auth_failed": "O Home Assistant recusou o token"
+  },
+  "notices": {
+    "offline": {
+      "title": "O Home Assistant não responde",
+      "text": "Os dispositivos mostram o último estado conhecido. Circe continua tentando sozinha."
+    },
+    "authFailed": {
+      "title": "O Home Assistant recusou o token da Circe",
+      "text": "Salve um novo token de acesso de longa duração em Integrações. Circe não tenta de novo sozinha."
+    },
+    "connecting": {
+      "title": "Chegando ao Home Assistant…",
+      "text": "Os controles despertam assim que ele responder."
+    },
+    "circeAway": {
+      "title": "O servidor da Circe não responde",
+      "text": "O que você vê pode estar desatualizado."
+    },
+    "retryAt": "Próxima tentativa por volta de {{time}}.",
+    "tryAgain": "Tentar de novo"
+  },
+  "empty": {
+    "askParent": "Peça a um dos pais para configurar.",
+    "connect": "Abrir Integrações",
+    "unconfigured": {
+      "title": "A casa ainda dorme",
+      "text": "Conecte o Home Assistant em Integrações e use daqui as luzes, cenas, fechaduras e o clima."
+    },
+    "nothingChosen": {
+      "title": "Nenhum dispositivo ainda",
+      "text": "O Home Assistant está conectado. Escolha em Configurações quais dispositivos a Circe mostra."
+    },
+    "nothingPinned": {
+      "title": "Nada fixado",
+      "text": "Fixe dispositivos no quiosque em Configurações e eles aparecem aqui."
+    }
+  },
+  "demo": {
+    "label": "Dispositivos de demonstração",
+    "text": "Uma casa imaginária. Nada é real e nada é acionado.",
+    "show": "Mostrar dispositivos de demonstração",
+    "hide": "Ocultar dispositivos de demonstração"
+  },
+  "controls": {
+    "brightness": "Brilho de {{name}}",
+    "cast": "Executar {{name}}"
+  },
+  "lockPrompt": {
+    "lock": {
+      "title": "Trancar {{name}}?",
+      "description": "O Home Assistant vai fechar a tranca agora.",
+      "confirm": "Trancar"
+    },
+    "unlock": {
+      "title": "Destrancar {{name}}?",
+      "description": "Qualquer pessoa poderá abrir por fora.",
+      "confirm": "Destrancar"
+    }
+  },
+  "errors": {
+    "title": "{{name}} não respondeu",
+    "home_assistant_offline": "O Home Assistant não está conectado. Nada foi enviado.",
+    "home_assistant_refused": "O Home Assistant não conseguiu fazer isso. Verifique o dispositivo por lá.",
+    "home_assistant_timeout": "Sem resposta a tempo. Ainda pode acontecer, então dê uma olhada.",
+    "not_selected": "Não é mais um dos dispositivos da Circe.",
+    "temperature_out_of_range": "Essa temperatura está fora do permitido.",
+    "confirmation_required": "Uma fechadura só se move depois que você confirma.",
+    "other": "Algo deu errado. Tente de novo."
+  },
+  "states": {
+    "on": "Ligado",
+    "onAt": "Ligado · {{percent}}%",
+    "off": "Desligado",
+    "running": "Em execução",
+    "unknown": "Desconhecido",
+    "unavailable": "Inacessível"
+  },
+  "locks": {
+    "locked": "Trancado",
+    "unlocked": "Destrancado",
+    "locking": "Trancando…",
+    "unlocking": "Destrancando…",
+    "jammed": "Emperrado",
+    "open": "Aberto",
+    "opening": "Abrindo…"
+  },
+  "cameras": {
+    "idle": "Em repouso",
+    "recording": "Gravando",
+    "streaming": "Transmitindo"
+  },
+  "sensors": {
+    "motion": { "on": "Movimento", "off": "Calmo" },
+    "door": { "on": "Aberto", "off": "Fechado" },
+    "doorbell": { "on": "Tocando", "off": "Em silêncio" },
+    "presence": { "on": "Tem alguém", "off": "Ninguém" },
+    "moisture": { "on": "Molhado", "off": "Seco" },
+    "alarm": { "on": "Alerta", "off": "Tudo bem" },
+    "lock": { "on": "Destrancado", "off": "Trancado" },
+    "battery": { "on": "Bateria fraca", "off": "Bateria boa" },
+    "connectivity": { "on": "Conectado", "off": "Desconectado" },
+    "other": { "on": "Ativo", "off": "Inativo" }
+  },
+  "climate": {
+    "now": "Temperatura agora",
+    "target": "Ajustado em",
+    "cooler": "{{name}}: mais fresco",
+    "warmer": "{{name}}: mais quente",
+    "modes": {
+      "off": "Desligado",
+      "heat": "Aquecer",
+      "cool": "Resfriar",
+      "heat_cool": "Aquecer e resfriar",
+      "auto": "Automático",
+      "dry": "Desumidificar",
+      "fan_only": "Só ventilador"
+    },
+    "actions": {
+      "heating": "Aquecendo",
+      "cooling": "Resfriando",
+      "drying": "Desumidificando",
+      "fan": "Ventilando",
+      "idle": "Em repouso",
+      "preheating": "Preaquecendo",
+      "defrosting": "Descongelando"
+    }
+  },
+  "domains": {
+    "light": "Luzes",
+    "switch": "Interruptores",
+    "scene": "Cenas",
+    "script": "Scripts",
+    "lock": "Fechaduras",
+    "binary_sensor": "Sensores",
+    "camera": "Câmeras",
+    "climate": "Clima"
+  },
+  "settings": {
+    "title": "Casa inteligente",
+    "subtitle": "Escolha quais dispositivos do Home Assistant a Circe mostra, dê nomes, organize por cômodo e fixe no quiosque os que quiser.",
+    "tabs": {
+      "chosen": "Na Circe ({{number}})",
+      "all": "Todos ({{number}})"
+    },
+    "search": "Buscar por nome, cômodo ou identificador",
+    "kinds": "Tipo de dispositivo",
+    "newRoom": "Cômodo dos próximos dispositivos adicionados",
+    "newRoomHint": "Opcional. Você pode mudar em cada dispositivo depois.",
+    "roomPlaceholder": "ex.: Sala",
+    "nothingFound": "O Home Assistant ainda não enviou dispositivos.",
+    "noMatch": "Nenhum dispositivo corresponde.",
+    "more": "Mostrar mais (faltam {{number}})",
+    "show": "Mostrar {{name}} na Circe",
+    "pin": "Fixar no quiosque",
+    "edit": "Nome e cômodo",
+    "label": "Nome na Circe",
+    "room": "Cômodo",
+    "moveUp": "Mover {{name}} para cima",
+    "moveDown": "Mover {{name}} para baixo",
+    "saveError": "Não foi possível salvar a alteração.",
+    "tooMany": "A Circe pode mostrar até 200 dispositivos. Remova um primeiro.",
+    "lockHint": "Circe sempre pergunta antes de trancar ou destrancar uma porta. Ela não vê o que há dentro de uma cena ou script: deixe de fora os que destrancam uma porta no Home Assistant."
+  }
+}

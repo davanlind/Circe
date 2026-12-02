@@ -1,0 +1,183 @@
+{
+  "page": {
+    "title": "Smart Home",
+    "subtitle": "Licht, Wärme und Türen, auf dein Wort.",
+    "choose": "Geräte auswählen",
+    "loading": "Geräte werden geladen",
+    "noRoom": "Rund ums Haus",
+    "on_one": "{{count}} an",
+    "on_other": "{{count}} an"
+  },
+  "kiosk": {
+    "title": "Schnellzugriff",
+    "all": "Alle Geräte"
+  },
+  "connection": {
+    "online": "Live mit Home Assistant verbunden",
+    "connecting": "Verbindung zu Home Assistant…",
+    "offline": "Nicht verbunden",
+    "auth_failed": "Home Assistant hat das Token abgelehnt"
+  },
+  "notices": {
+    "offline": {
+      "title": "Home Assistant antwortet nicht",
+      "text": "Die Geräte zeigen ihren letzten bekannten Zustand. Circe versucht es von selbst weiter."
+    },
+    "authFailed": {
+      "title": "Home Assistant hat Circes Token abgelehnt",
+      "text": "Speichere unter Integrationen ein neues langlebiges Zugriffstoken. Circe versucht es nicht von selbst erneut."
+    },
+    "connecting": {
+      "title": "Home Assistant wird erreicht…",
+      "text": "Die Bedienelemente erwachen, sobald es antwortet."
+    },
+    "circeAway": {
+      "title": "Circes Server antwortet nicht",
+      "text": "Was du siehst, ist vielleicht nicht mehr aktuell."
+    },
+    "retryAt": "Nächster Versuch gegen {{time}}.",
+    "tryAgain": "Erneut versuchen"
+  },
+  "empty": {
+    "askParent": "Bitte einen Elternteil, es einzurichten.",
+    "connect": "Integrationen öffnen",
+    "unconfigured": {
+      "title": "Das Haus schläft noch",
+      "text": "Verbinde Home Assistant unter Integrationen, dann lassen sich Lichter, Szenen, Schlösser und Klima von hier aus bedienen."
+    },
+    "nothingChosen": {
+      "title": "Noch keine Geräte",
+      "text": "Home Assistant ist verbunden. Wähle in den Einstellungen, welche Geräte Circe zeigt."
+    },
+    "nothingPinned": {
+      "title": "Nichts angeheftet",
+      "text": "Hefte Geräte in den Einstellungen an den Kiosk, dann erscheinen sie hier."
+    }
+  },
+  "demo": {
+    "label": "Demo-Geräte",
+    "text": "Ein erfundenes Haus. Nichts davon ist echt und nichts wird geschaltet.",
+    "show": "Demo-Geräte anzeigen",
+    "hide": "Demo-Geräte ausblenden"
+  },
+  "controls": {
+    "brightness": "Helligkeit von {{name}}",
+    "cast": "{{name}} ausführen"
+  },
+  "lockPrompt": {
+    "lock": {
+      "title": "{{name}} verriegeln?",
+      "description": "Home Assistant schließt jetzt das Schloss.",
+      "confirm": "Verriegeln"
+    },
+    "unlock": {
+      "title": "{{name}} entriegeln?",
+      "description": "Danach kann von außen jeder öffnen.",
+      "confirm": "Entriegeln"
+    }
+  },
+  "errors": {
+    "title": "{{name}} hat nicht reagiert",
+    "home_assistant_offline": "Home Assistant ist nicht verbunden. Es wurde nichts gesendet.",
+    "home_assistant_refused": "Home Assistant konnte es nicht ausführen. Prüfe das Gerät dort.",
+    "home_assistant_timeout": "Keine rechtzeitige Antwort. Es kann noch passieren, sieh lieber nach.",
+    "not_selected": "Es gehört nicht mehr zu Circes Geräten.",
+    "temperature_out_of_range": "Diese Temperatur liegt außerhalb der Grenzen.",
+    "confirmation_required": "Ein Schloss bewegt sich erst nach deiner Bestätigung.",
+    "other": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+  },
+  "states": {
+    "on": "An",
+    "onAt": "An · {{percent}} %",
+    "off": "Aus",
+    "running": "Läuft",
+    "unknown": "Unbekannt",
+    "unavailable": "Nicht erreichbar"
+  },
+  "locks": {
+    "locked": "Verriegelt",
+    "unlocked": "Entriegelt",
+    "locking": "Verriegelt gerade…",
+    "unlocking": "Entriegelt gerade…",
+    "jammed": "Klemmt",
+    "open": "Offen",
+    "opening": "Öffnet…"
+  },
+  "cameras": {
+    "idle": "Bereit",
+    "recording": "Nimmt auf",
+    "streaming": "Überträgt"
+  },
+  "sensors": {
+    "motion": { "on": "Bewegung", "off": "Ruhig" },
+    "door": { "on": "Offen", "off": "Geschlossen" },
+    "doorbell": { "on": "Es klingelt", "off": "Still" },
+    "presence": { "on": "Jemand da", "off": "Niemand da" },
+    "moisture": { "on": "Nass", "off": "Trocken" },
+    "alarm": { "on": "Alarm", "off": "Alles gut" },
+    "lock": { "on": "Entriegelt", "off": "Verriegelt" },
+    "battery": { "on": "Batterie schwach", "off": "Batterie gut" },
+    "connectivity": { "on": "Verbunden", "off": "Getrennt" },
+    "other": { "on": "An", "off": "Aus" }
+  },
+  "climate": {
+    "now": "Temperatur jetzt",
+    "target": "Eingestellt auf",
+    "cooler": "{{name}}: kühler",
+    "warmer": "{{name}}: wärmer",
+    "modes": {
+      "off": "Aus",
+      "heat": "Heizen",
+      "cool": "Kühlen",
+      "heat_cool": "Heizen und Kühlen",
+      "auto": "Automatik",
+      "dry": "Trocknen",
+      "fan_only": "Nur Lüfter"
+    },
+    "actions": {
+      "heating": "Heizt",
+      "cooling": "Kühlt",
+      "drying": "Trocknet",
+      "fan": "Lüftet",
+      "idle": "Bereit",
+      "preheating": "Heizt vor",
+      "defrosting": "Taut ab"
+    }
+  },
+  "domains": {
+    "light": "Lichter",
+    "switch": "Schalter",
+    "scene": "Szenen",
+    "script": "Skripte",
+    "lock": "Schlösser",
+    "binary_sensor": "Sensoren",
+    "camera": "Kameras",
+    "climate": "Klima"
+  },
+  "settings": {
+    "title": "Smart Home",
+    "subtitle": "Wähle, welche Home-Assistant-Geräte Circe zeigt, benenne sie, ordne sie Räumen zu und hefte die gewünschten an den Kiosk.",
+    "tabs": {
+      "chosen": "In Circe ({{number}})",
+      "all": "Alle Geräte ({{number}})"
+    },
+    "search": "Nach Name, Raum oder Entitäts-ID suchen",
+    "kinds": "Art des Geräts",
+    "newRoom": "Raum für die nächsten hinzugefügten Geräte",
+    "newRoomHint": "Optional. Du kannst ihn später pro Gerät ändern.",
+    "roomPlaceholder": "z. B. Wohnzimmer",
+    "nothingFound": "Home Assistant hat noch keine Geräte gesendet.",
+    "noMatch": "Kein Gerät passt.",
+    "more": "Mehr anzeigen (noch {{number}})",
+    "show": "{{name}} in Circe anzeigen",
+    "pin": "An den Kiosk heften",
+    "edit": "Name und Raum",
+    "label": "Name in Circe",
+    "room": "Raum",
+    "moveUp": "{{name}} nach oben",
+    "moveDown": "{{name}} nach unten",
+    "saveError": "Die Änderung konnte nicht gespeichert werden.",
+    "tooMany": "Circe kann bis zu 200 Geräte zeigen. Entferne zuerst eines.",
+    "lockHint": "Circe fragt immer, bevor eine Tür ver- oder entriegelt wird. In eine Szene oder ein Skript kann Circe nicht hineinsehen: Lass weg, was in Home Assistant eine Tür entriegelt."
+  }
+}

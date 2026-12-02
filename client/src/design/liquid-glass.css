@@ -1230,3 +1230,262 @@
     animation: none;
   }
 }
+
+/* ── Smart Home (components/smartHome) ─────────────────────────────────────
+   Device tiles, scene buttons and status badges. On the Smart Home page each
+   one is a content-tier glass card of its own; inside the Kiosk's Quick
+   Controls card (already glass) they are plain inset fills. What is on is lit
+   by the hearth: a golden rim and light rising from below, never a gold slab.
+   ?transparency=reduced keeps the rim and drops the wide glows. */
+@layer components {
+  .smart-tile,
+  .smart-scene,
+  .smart-badge {
+    position: relative;
+    border: 1px solid rgb(var(--border) / 0.75);
+    color: rgb(var(--foreground));
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      border-color var(--motion-base) var(--ease-soft),
+      box-shadow var(--motion-base) var(--ease-soft),
+      background-color var(--motion-base) var(--ease-soft),
+      opacity var(--motion-base) var(--ease-soft);
+  }
+
+  .smart-tile {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--radius-card);
+  }
+
+  .smart-tile[data-inset='true'],
+  .smart-scene,
+  .smart-badge {
+    background-color: rgb(var(--surface-2-rgb) / 0.42);
+    box-shadow: inset 0 1px 0 var(--card-glass-specular);
+  }
+
+  .smart-tile-tap {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 4.5rem;
+    padding: 0.8rem 0.9rem;
+    border-radius: inherit;
+    text-align: left;
+  }
+
+  .smart-tile-tap:not(:disabled):active {
+    transform: scale(0.985);
+  }
+
+  /* The icon sits in a round niche, like a lamp in a wall. */
+  .smart-niche {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--border));
+    background-color: rgb(var(--surface-2-rgb) / 0.55);
+    color: rgb(var(--muted-foreground));
+    transition: inherit;
+  }
+
+  /* Lit. */
+  :root .smart-tile[data-on='true'],
+  :root .smart-scene[data-cast='true'],
+  :root .smart-badge[data-tone='lit'] {
+    border-color: rgb(var(--hearth) / 0.7);
+    box-shadow:
+      inset 0 1px 0 var(--card-glass-specular),
+      inset 0 -26px 34px -26px rgb(var(--hearth-glow) / 0.62),
+      0 0 20px -3px rgb(var(--hearth-glow) / 0.42);
+  }
+
+  .smart-tile[data-on='true'] .smart-niche {
+    border-color: rgb(var(--circe-gold-glow));
+    background-color: rgb(var(--circe-gold));
+    color: rgb(var(--circe-midnight));
+    box-shadow: 0 0 18px rgb(var(--hearth-glow) / 0.6);
+  }
+
+  .smart-tile[data-off='unreachable'],
+  .smart-scene[data-off='unreachable'],
+  .smart-badge[data-off='unreachable'] {
+    opacity: 0.55;
+  }
+
+  .smart-scene {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    max-width: 100%;
+    padding: 0.55rem 1.1rem 0.55rem 0.85rem;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  .smart-scene:not(:disabled):active {
+    transform: scale(0.97);
+  }
+
+  .smart-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    max-width: 100%;
+    padding: 0.35rem 0.95rem 0.35rem 0.7rem;
+    border-radius: 999px;
+    font-size: 14px;
+    line-height: 1.25;
+    text-align: left;
+  }
+
+  :root .smart-badge[data-tone='alarm'] {
+    border-color: rgb(var(--danger) / 0.8);
+    background-color: rgb(var(--danger) / 0.16);
+  }
+
+  /* Someone is at the door. */
+  .smart-badge[data-ringing='true'] {
+    animation: smart-ring 1.6s ease-in-out infinite;
+  }
+
+  /* Brightness: a channel filled with hearth light. The whole 44px is the
+     target, and a vertical swipe still scrolls the page. */
+  .smart-slider {
+    --fill: 0%;
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .smart-slider::-webkit-slider-runnable-track {
+    height: 0.65rem;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--border));
+    background:
+      linear-gradient(90deg, rgb(var(--circe-gold) / 0.65), rgb(var(--circe-gold-glow))) 0 0 / var(--fill) 100% no-repeat,
+      rgb(var(--surface-2-rgb));
+  }
+
+  .smart-slider::-moz-range-track {
+    height: 0.55rem;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--border));
+    background: rgb(var(--surface-2-rgb));
+  }
+
+  .smart-slider::-moz-range-progress {
+    height: 0.55rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgb(var(--circe-gold) / 0.65), rgb(var(--circe-gold-glow)));
+  }
+
+  .smart-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: calc((0.65rem - 2px - 1.5rem) / 2);
+    border-radius: 999px;
+    border: 2px solid rgb(var(--circe-gold-glow));
+    background: rgb(var(--card));
+    box-shadow: 0 0 12px rgb(var(--hearth-glow) / 0.5);
+  }
+
+  .smart-slider::-moz-range-thumb {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 999px;
+    border: 2px solid rgb(var(--circe-gold-glow));
+    background: rgb(var(--card));
+  }
+
+  .smart-slider:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .smart-slider:focus-visible {
+    outline: 2px solid rgb(var(--circe-gold));
+    outline-offset: -4px;
+    border-radius: 999px;
+  }
+
+  .smart-step {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--border-strong) / 0.8);
+    background-color: rgb(var(--surface-2-rgb) / 0.6);
+  }
+
+  .smart-step:not(:disabled):active {
+    border-color: rgb(var(--circe-gold));
+    background-color: rgb(var(--circe-gold) / 0.25);
+  }
+
+  .smart-step:disabled {
+    opacity: 0.4;
+  }
+}
+
+@keyframes smart-ring {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(var(--circe-gold-glow) / 0.65); }
+  60% { box-shadow: 0 0 0 10px rgb(var(--circe-gold-glow) / 0); }
+}
+
+/* The tablet: solid fills and a tight golden rim in place of the wide glows. */
+:root[data-transparency='reduced'] .smart-tile[data-inset='true'],
+:root[data-transparency='reduced'] .smart-scene,
+:root[data-transparency='reduced'] .smart-badge:not([data-tone='alarm']) {
+  background-color: rgb(var(--surface-2-rgb));
+}
+
+:root[data-transparency='reduced'] .smart-tile[data-on='true'],
+:root[data-transparency='reduced'] .smart-scene[data-cast='true'],
+:root[data-transparency='reduced'] .smart-badge[data-tone='lit'] {
+  box-shadow: 0 0 0 1px rgb(var(--hearth) / 0.7);
+}
+
+:root[data-transparency='reduced'] .smart-niche,
+:root[data-transparency='reduced'] .smart-tile[data-on='true'] .smart-niche,
+:root[data-transparency='reduced'] .smart-slider::-webkit-slider-thumb {
+  box-shadow: none;
+}
+
+:root[data-transparency='reduced'] .smart-badge[data-ringing='true'] {
+  animation: none;
+}
+
+/* Night quiet hours on the Kiosk: the controls stay, the light stays low. */
+:root .smart-quiet :is(.smart-tile, .smart-scene, .smart-badge),
+:root .smart-quiet .smart-niche {
+  box-shadow: none;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smart-badge[data-ringing='true'] {
+    animation: none;
+  }
+}

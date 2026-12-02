@@ -256,10 +256,44 @@ const CirceRod: React.FC<{ id: string }> = ({ id }) => (
     </>
 );
 
+// Oil lamp (Smart Home): the terracotta lamp of a Roman house, lit. Every light
+// in the home answers to it.
+
+const LAMP_FLAME: Point = { x: 112, y: 186 };
+const LAMP_RAYS = [-146, -118, -90, -62, -34].map((degrees) => {
+    const angle = (degrees * Math.PI) / 180;
+    const dir: Point = { x: Math.cos(angle), y: Math.sin(angle) };
+    const across: Point = { x: -dir.y, y: dir.x };
+    const base = add(LAMP_FLAME, dir, 102);
+    return `M${fmt(add(base, across, 8))}L${fmt(add(LAMP_FLAME, dir, 134))}L${fmt(add(base, across, -8))}Z`;
+});
+
+const OilLamp: React.FC<{ id: string }> = ({ id }) => (
+    <>
+        <defs>
+            {/* The heart of the flame, and the filling hole and sheen of the bowl. */}
+            <mask id={`${id}-lamp`} maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+                <rect width="512" height="512" fill="white" />
+                <path d="M114 262C92 240 96 214 116 190C136 214 138 242 114 262Z" fill="black" />
+                <path d="M176 372C214 410 300 416 358 384" fill="none" stroke="black" strokeWidth="11" strokeLinecap="round" />
+                <path d="M196 326H372" fill="none" stroke="black" strokeWidth="10" strokeLinecap="round" />
+            </mask>
+        </defs>
+        {LAMP_RAYS.map((d) => <path key={d} d={d} />)}
+        <g mask={`url(#${id}-lamp)`}>
+            <path d="M112 282C58 250 62 204 92 170C106 152 110 130 104 104C150 132 170 178 164 222C160 252 142 274 112 282Z" />
+            <path d="M74 300Q112 286 150 302C184 314 206 292 236 284Q240 262 270 262Q300 262 304 284C362 292 400 316 400 346C400 396 340 426 272 426C190 426 148 388 110 344Q84 322 74 300Z" />
+            <path d="M206 438L338 438L364 474L180 474Z" />
+        </g>
+        <path fillRule="evenodd" d="M392 262a58 58 0 1 1 8 112L404 344a28 28 0 1 0 -14 -50Z" />
+    </>
+);
+
 export const COMPOSED_EMBLEMS = {
     feastPlatter: FeastPlatter,
     wingedCompass: WingedCompass,
     spellbook: Spellbook,
     sunOverWaves: SunOverWaves,
     circeRod: CirceRod,
+    oilLamp: OilLamp,
 } satisfies Record<string, React.FC<{ id: string }>>;

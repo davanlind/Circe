@@ -6,6 +6,7 @@ import React, {
     useCallback,
     ReactNode,
 } from 'react';
+import type { SmartHomePush } from '@openfamily/shared';
 import { useAuth } from './AuthContext';
 import { api } from '../lib/api';
 import { wsBase } from '../lib/serverConfig';
@@ -30,7 +31,9 @@ export type WsEntity =
     | 'flights'
     | 'household'
     // Circe Spells: rules, Kiosk banners, Favourite Beaches.
-    | 'spells';
+    | 'spells'
+    // Circe Smart Home: the chosen devices changed, or Home Assistant is back.
+    | 'smart-home';
 
 export type WsAction = 'created' | 'updated' | 'deleted';
 
@@ -41,10 +44,13 @@ export interface WsUpdateMessage {
 }
 
 type Subscriber = () => void;
+type PushSubscriber = (push: SmartHomePush) => void;
 
 interface WebSocketContextType {
     /** Subscribe to updates for a given entity. Returns an unsubscribe function. */
     subscribe: (entity: WsEntity, cb: Subscriber) => () => void;
+    /** Live Smart Home states, which come with their content. Returns an unsubscribe function. */
+    subscribePush: (cb: PushSubscriber) => () => void;
 }
 
 // ─── Context ──────────────────────────────────────────────────────────────────
@@ -68,6 +74,7 @@ export const WebSocketProvider: React.FC<{ children: ReactNode }> = ({ children 
 
     // Map entity → set of subscriber callbacks
     const subscribers = useRef<Map<WsEntity, Set<Subscriber>>>(new Map());
+    const pushSubscribers = useRef<Set<PushSubscriber>>(new Set());
 
     const wsRef = useRef<WebSocket | null>(null);
     const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -120,9 +127,13 @@ export const WebSocketProvider: React.FC<{ children: ReactNode }> = ({ children 
 
         ws.onmessage = (event: MessageEvent) => {
             try {
-                const msg = JSON.parse(event.data as string) as WsUpdateMessage | { type: 'auth'; success: boolean };
+                const msg = JSON.parse(event.data as string) as WsUpdateMessage | SmartHomePush | { type: 'auth'; success: boolean };
                 if (msg.type === 'auth') {
                     authenticated = msg.success;
+                    // States pushed while this device was away are gone: read them again.
+                    if (msg.success) notify('smart-home');
+                } else if (msg.type === 'smart-home') {
+                    pushSubscribers.current.forEach((cb) => cb(msg));
                 } else if (msg.type === 'update' && msg.entity) {
                     notify(msg.entity);
                 }
@@ -194,8 +205,15 @@ export const WebSocketProvider: React.FC<{ children: ReactNode }> = ({ children 
         };
     }, []);
 
+    const subscribePush = useCallback((cb: PushSubscriber): (() => void) => {
+        pushSubscribers.current.add(cb);
+        return () => {
+            pushSubscribers.current.delete(cb);
+        };
+    }, []);
+
     return (
-        <WebSocketContext.Provider value={{ subscribe }}>
+        <WebSocketContext.Provider value={{ subscribe, subscribePush }}>
             {children}
         </WebSocketContext.Provider>
     );

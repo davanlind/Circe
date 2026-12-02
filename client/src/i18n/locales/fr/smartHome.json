@@ -1,0 +1,183 @@
+{
+  "page": {
+    "title": "Maison connectée",
+    "subtitle": "Lumière, chaleur et portes, sur un mot de vous.",
+    "choose": "Choisir les appareils",
+    "loading": "Chargement des appareils",
+    "noRoom": "Dans la maison",
+    "on_one": "{{count}} allumé",
+    "on_other": "{{count}} allumés"
+  },
+  "kiosk": {
+    "title": "Commandes rapides",
+    "all": "Tous les appareils"
+  },
+  "connection": {
+    "online": "Relié à Home Assistant, en direct",
+    "connecting": "Connexion à Home Assistant…",
+    "offline": "Non relié",
+    "auth_failed": "Home Assistant a refusé le jeton"
+  },
+  "notices": {
+    "offline": {
+      "title": "Home Assistant ne répond pas",
+      "text": "Les appareils affichent leur dernier état connu. Circe réessaie toute seule."
+    },
+    "authFailed": {
+      "title": "Home Assistant a refusé le jeton de Circe",
+      "text": "Enregistrez un nouveau jeton d'accès longue durée dans Intégrations. Circe ne réessaie pas toute seule."
+    },
+    "connecting": {
+      "title": "Connexion à Home Assistant…",
+      "text": "Les commandes s'éveillent dès qu'il répond."
+    },
+    "circeAway": {
+      "title": "Le serveur de Circe ne répond pas",
+      "text": "Ce que vous voyez n'est peut-être plus à jour."
+    },
+    "retryAt": "Prochain essai vers {{time}}.",
+    "tryAgain": "Réessayer"
+  },
+  "empty": {
+    "askParent": "Demandez à un parent de s'en occuper.",
+    "connect": "Ouvrir les intégrations",
+    "unconfigured": {
+      "title": "La maison dort encore",
+      "text": "Reliez Home Assistant dans Intégrations pour commander d'ici ses lumières, scènes, serrures et climatisations."
+    },
+    "nothingChosen": {
+      "title": "Aucun appareil pour l'instant",
+      "text": "Home Assistant est relié. Choisissez dans les Paramètres les appareils que Circe affiche."
+    },
+    "nothingPinned": {
+      "title": "Rien d'épinglé",
+      "text": "Épinglez des appareils au kiosque dans les Paramètres et ils apparaîtront ici."
+    }
+  },
+  "demo": {
+    "label": "Appareils de démonstration",
+    "text": "Une maison imaginaire. Rien n'est réel et rien n'est actionné.",
+    "show": "Afficher des appareils de démonstration",
+    "hide": "Masquer les appareils de démonstration"
+  },
+  "controls": {
+    "brightness": "Luminosité de {{name}}",
+    "cast": "Lancer {{name}}"
+  },
+  "lockPrompt": {
+    "lock": {
+      "title": "Verrouiller {{name}} ?",
+      "description": "Home Assistant va fermer le verrou maintenant.",
+      "confirm": "Verrouiller"
+    },
+    "unlock": {
+      "title": "Déverrouiller {{name}} ?",
+      "description": "N'importe qui pourra ouvrir de l'extérieur.",
+      "confirm": "Déverrouiller"
+    }
+  },
+  "errors": {
+    "title": "{{name}} n'a pas répondu",
+    "home_assistant_offline": "Home Assistant n'est pas relié. Rien n'a été envoyé.",
+    "home_assistant_refused": "Home Assistant n'a pas pu le faire. Vérifiez l'appareil là-bas.",
+    "home_assistant_timeout": "Pas de réponse à temps. L'action peut encore se faire, allez voir.",
+    "not_selected": "Il ne fait plus partie des appareils de Circe.",
+    "temperature_out_of_range": "Cette température est hors de ses limites.",
+    "confirmation_required": "Une serrure ne bouge qu'après votre confirmation.",
+    "other": "Un problème est survenu. Veuillez réessayer."
+  },
+  "states": {
+    "on": "Allumé",
+    "onAt": "Allumé · {{percent}} %",
+    "off": "Éteint",
+    "running": "En cours",
+    "unknown": "Inconnu",
+    "unavailable": "Injoignable"
+  },
+  "locks": {
+    "locked": "Verrouillé",
+    "unlocked": "Déverrouillé",
+    "locking": "Verrouillage…",
+    "unlocking": "Déverrouillage…",
+    "jammed": "Bloqué",
+    "open": "Ouvert",
+    "opening": "Ouverture…"
+  },
+  "cameras": {
+    "idle": "Au repos",
+    "recording": "Enregistre",
+    "streaming": "Diffuse"
+  },
+  "sensors": {
+    "motion": { "on": "Mouvement", "off": "Calme" },
+    "door": { "on": "Ouvert", "off": "Fermé" },
+    "doorbell": { "on": "Ça sonne", "off": "Silence" },
+    "presence": { "on": "Quelqu'un est là", "off": "Personne" },
+    "moisture": { "on": "Mouillé", "off": "Sec" },
+    "alarm": { "on": "Alerte", "off": "Tout va bien" },
+    "lock": { "on": "Déverrouillé", "off": "Verrouillé" },
+    "battery": { "on": "Pile faible", "off": "Pile correcte" },
+    "connectivity": { "on": "Connecté", "off": "Déconnecté" },
+    "other": { "on": "Actif", "off": "Inactif" }
+  },
+  "climate": {
+    "now": "Température actuelle",
+    "target": "Réglé sur",
+    "cooler": "{{name}} : plus frais",
+    "warmer": "{{name}} : plus chaud",
+    "modes": {
+      "off": "Éteint",
+      "heat": "Chauffage",
+      "cool": "Froid",
+      "heat_cool": "Chaud et froid",
+      "auto": "Automatique",
+      "dry": "Déshumidification",
+      "fan_only": "Ventilation seule"
+    },
+    "actions": {
+      "heating": "Chauffe",
+      "cooling": "Refroidit",
+      "drying": "Déshumidifie",
+      "fan": "Ventile",
+      "idle": "Au repos",
+      "preheating": "Préchauffe",
+      "defrosting": "Dégivre"
+    }
+  },
+  "domains": {
+    "light": "Lumières",
+    "switch": "Interrupteurs",
+    "scene": "Scènes",
+    "script": "Scripts",
+    "lock": "Serrures",
+    "binary_sensor": "Capteurs",
+    "camera": "Caméras",
+    "climate": "Climat"
+  },
+  "settings": {
+    "title": "Maison connectée",
+    "subtitle": "Choisissez les appareils Home Assistant que Circe affiche, nommez-les, rangez-les par pièce et épinglez au kiosque ceux que vous voulez.",
+    "tabs": {
+      "chosen": "Dans Circe ({{number}})",
+      "all": "Tous les appareils ({{number}})"
+    },
+    "search": "Rechercher par nom, pièce ou identifiant",
+    "kinds": "Type d'appareil",
+    "newRoom": "Pièce des prochains appareils ajoutés",
+    "newRoomHint": "Facultatif. Vous pourrez la changer pour chaque appareil.",
+    "roomPlaceholder": "p. ex. Salon",
+    "nothingFound": "Home Assistant n'a encore envoyé aucun appareil.",
+    "noMatch": "Aucun appareil ne correspond.",
+    "more": "En afficher plus ({{number}} restants)",
+    "show": "Afficher {{name}} dans Circe",
+    "pin": "Épingler au kiosque",
+    "edit": "Nom et pièce",
+    "label": "Nom dans Circe",
+    "room": "Pièce",
+    "moveUp": "Monter {{name}}",
+    "moveDown": "Descendre {{name}}",
+    "saveError": "La modification n'a pas pu être enregistrée.",
+    "tooMany": "Circe peut afficher jusqu'à 200 appareils. Retirez-en un d'abord.",
+    "lockHint": "Circe demande toujours avant de verrouiller ou déverrouiller une porte. Elle ne voit pas ce que contient une scène ou un script : écartez ceux qui déverrouillent une porte dans Home Assistant."
+  }
+}

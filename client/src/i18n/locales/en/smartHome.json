@@ -1,0 +1,183 @@
+{
+  "page": {
+    "title": "Smart Home",
+    "subtitle": "Light, warmth and doors, at your word.",
+    "choose": "Choose devices",
+    "loading": "Loading the devices",
+    "noRoom": "Around the house",
+    "on_one": "{{count}} on",
+    "on_other": "{{count}} on"
+  },
+  "kiosk": {
+    "title": "Quick Controls",
+    "all": "All devices"
+  },
+  "connection": {
+    "online": "Connected to Home Assistant, live",
+    "connecting": "Connecting to Home Assistant…",
+    "offline": "Not connected",
+    "auth_failed": "Home Assistant refused the token"
+  },
+  "notices": {
+    "offline": {
+      "title": "Home Assistant is not answering",
+      "text": "The devices show their last known state. Circe keeps trying by itself."
+    },
+    "authFailed": {
+      "title": "Home Assistant refused Circe's token",
+      "text": "Save a new long-lived access token in Integrations. Circe does not try again by itself."
+    },
+    "connecting": {
+      "title": "Reaching Home Assistant…",
+      "text": "The controls wake as soon as it answers."
+    },
+    "circeAway": {
+      "title": "Circe's server is not answering",
+      "text": "What you see may be out of date."
+    },
+    "retryAt": "Next try around {{time}}.",
+    "tryAgain": "Try again"
+  },
+  "empty": {
+    "askParent": "Ask a parent to set it up.",
+    "connect": "Open Integrations",
+    "unconfigured": {
+      "title": "The house is still asleep",
+      "text": "Connect Home Assistant in Integrations and its lights, scenes, locks and climate can be used from here."
+    },
+    "nothingChosen": {
+      "title": "No devices yet",
+      "text": "Home Assistant is connected. Choose in Settings which of its devices Circe shows."
+    },
+    "nothingPinned": {
+      "title": "Nothing pinned",
+      "text": "Pin devices to the Kiosk in Settings and they appear here."
+    }
+  },
+  "demo": {
+    "label": "Demo devices",
+    "text": "A make-believe house. Nothing here is real and nothing is switched.",
+    "show": "Show demo devices",
+    "hide": "Hide demo devices"
+  },
+  "controls": {
+    "brightness": "Brightness of {{name}}",
+    "cast": "Run {{name}}"
+  },
+  "lockPrompt": {
+    "lock": {
+      "title": "Lock {{name}}?",
+      "description": "Home Assistant will turn the bolt now.",
+      "confirm": "Lock"
+    },
+    "unlock": {
+      "title": "Unlock {{name}}?",
+      "description": "Anyone outside will be able to open it.",
+      "confirm": "Unlock"
+    }
+  },
+  "errors": {
+    "title": "{{name}} did not respond",
+    "home_assistant_offline": "Home Assistant is not connected. Nothing was sent.",
+    "home_assistant_refused": "Home Assistant could not do it. Check the device there.",
+    "home_assistant_timeout": "No answer in time. It may still act, so have a look.",
+    "not_selected": "It is no longer one of Circe's devices.",
+    "temperature_out_of_range": "That temperature is outside what it allows.",
+    "confirmation_required": "A lock only moves after you confirm.",
+    "other": "Something went wrong. Please try again."
+  },
+  "states": {
+    "on": "On",
+    "onAt": "On · {{percent}}%",
+    "off": "Off",
+    "running": "Running",
+    "unknown": "Unknown",
+    "unavailable": "Unreachable"
+  },
+  "locks": {
+    "locked": "Locked",
+    "unlocked": "Unlocked",
+    "locking": "Locking…",
+    "unlocking": "Unlocking…",
+    "jammed": "Jammed",
+    "open": "Open",
+    "opening": "Opening…"
+  },
+  "cameras": {
+    "idle": "Idle",
+    "recording": "Recording",
+    "streaming": "Streaming"
+  },
+  "sensors": {
+    "motion": { "on": "Motion", "off": "Still" },
+    "door": { "on": "Open", "off": "Closed" },
+    "doorbell": { "on": "Ringing", "off": "Quiet" },
+    "presence": { "on": "Someone there", "off": "Clear" },
+    "moisture": { "on": "Wet", "off": "Dry" },
+    "alarm": { "on": "Alert", "off": "All well" },
+    "lock": { "on": "Unlocked", "off": "Locked" },
+    "battery": { "on": "Battery low", "off": "Battery fine" },
+    "connectivity": { "on": "Connected", "off": "Disconnected" },
+    "other": { "on": "On", "off": "Off" }
+  },
+  "climate": {
+    "now": "Temperature now",
+    "target": "Set to",
+    "cooler": "{{name}}: cooler",
+    "warmer": "{{name}}: warmer",
+    "modes": {
+      "off": "Off",
+      "heat": "Heat",
+      "cool": "Cool",
+      "heat_cool": "Heat and cool",
+      "auto": "Automatic",
+      "dry": "Dry",
+      "fan_only": "Fan only"
+    },
+    "actions": {
+      "heating": "Heating",
+      "cooling": "Cooling",
+      "drying": "Drying",
+      "fan": "Fan",
+      "idle": "Idle",
+      "preheating": "Warming up",
+      "defrosting": "Defrosting"
+    }
+  },
+  "domains": {
+    "light": "Lights",
+    "switch": "Switches",
+    "scene": "Scenes",
+    "script": "Scripts",
+    "lock": "Locks",
+    "binary_sensor": "Sensors",
+    "camera": "Cameras",
+    "climate": "Climate"
+  },
+  "settings": {
+    "title": "Smart Home",
+    "subtitle": "Choose the Home Assistant devices Circe shows, name them, put them in rooms, and pin the ones you want on the Kiosk.",
+    "tabs": {
+      "chosen": "In Circe ({{number}})",
+      "all": "All devices ({{number}})"
+    },
+    "search": "Search by name, room or entity id",
+    "kinds": "Kind of device",
+    "newRoom": "Room for the devices you add next",
+    "newRoomHint": "Optional. You can change it for each device later.",
+    "roomPlaceholder": "e.g. Lounge",
+    "nothingFound": "Home Assistant has not sent any devices yet.",
+    "noMatch": "No device matches.",
+    "more": "Show more ({{number}} left)",
+    "show": "Show {{name}} in Circe",
+    "pin": "Pin to Kiosk",
+    "edit": "Name and room",
+    "label": "Name in Circe",
+    "room": "Room",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "saveError": "Could not save the change.",
+    "tooMany": "Circe can show up to 200 devices. Remove one first.",
+    "lockHint": "Circe always asks before it locks or unlocks a door. It cannot see inside a scene or script: leave out any that unlock a door in Home Assistant."
+  }
+}

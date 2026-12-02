@@ -1,0 +1,183 @@
+{
+  "page": {
+    "title": "Casa intel·ligent",
+    "subtitle": "Llum, escalfor i portes, a la teva paraula.",
+    "choose": "Tria els dispositius",
+    "loading": "S'estan carregant els dispositius",
+    "noRoom": "Per la casa",
+    "on_one": "{{count}} encès",
+    "on_other": "{{count}} encesos"
+  },
+  "kiosk": {
+    "title": "Controls ràpids",
+    "all": "Tots els dispositius"
+  },
+  "connection": {
+    "online": "Connectat a Home Assistant, en directe",
+    "connecting": "S'està connectant a Home Assistant…",
+    "offline": "Sense connexió",
+    "auth_failed": "Home Assistant ha rebutjat el testimoni"
+  },
+  "notices": {
+    "offline": {
+      "title": "Home Assistant no respon",
+      "text": "Els dispositius mostren l'últim estat conegut. Circe ho continua provant tota sola."
+    },
+    "authFailed": {
+      "title": "Home Assistant ha rebutjat el testimoni de Circe",
+      "text": "Desa un nou testimoni d'accés de llarga durada a Integracions. Circe no ho torna a provar tota sola."
+    },
+    "connecting": {
+      "title": "S'està arribant a Home Assistant…",
+      "text": "Els controls es desperten de seguida que respongui."
+    },
+    "circeAway": {
+      "title": "El servidor de Circe no respon",
+      "text": "El que veus potser no està al dia."
+    },
+    "retryAt": "Proper intent cap a les {{time}}.",
+    "tryAgain": "Torna-ho a provar"
+  },
+  "empty": {
+    "askParent": "Demana al pare o a la mare que ho configuri.",
+    "connect": "Obre Integracions",
+    "unconfigured": {
+      "title": "La casa encara dorm",
+      "text": "Connecta Home Assistant a Integracions i podràs fer servir des d'aquí els llums, les escenes, els panys i el clima."
+    },
+    "nothingChosen": {
+      "title": "Encara no hi ha dispositius",
+      "text": "Home Assistant està connectat. Tria a Configuració quins dispositius mostra Circe."
+    },
+    "nothingPinned": {
+      "title": "Res fixat",
+      "text": "Fixa dispositius al quiosc a Configuració i apareixeran aquí."
+    }
+  },
+  "demo": {
+    "label": "Dispositius de demostració",
+    "text": "Una casa imaginària. Res no és real i no s'acciona res.",
+    "show": "Mostra dispositius de demostració",
+    "hide": "Amaga els dispositius de demostració"
+  },
+  "controls": {
+    "brightness": "Brillantor de {{name}}",
+    "cast": "Executa {{name}}"
+  },
+  "lockPrompt": {
+    "lock": {
+      "title": "Vols tancar amb clau {{name}}?",
+      "description": "Home Assistant tancarà el pany ara.",
+      "confirm": "Tanca amb clau"
+    },
+    "unlock": {
+      "title": "Vols desbloquejar {{name}}?",
+      "description": "Qualsevol podrà obrir des de fora.",
+      "confirm": "Desbloqueja"
+    }
+  },
+  "errors": {
+    "title": "{{name}} no ha respost",
+    "home_assistant_offline": "Home Assistant no està connectat. No s'ha enviat res.",
+    "home_assistant_refused": "Home Assistant no ho ha pogut fer. Revisa-hi el dispositiu.",
+    "home_assistant_timeout": "Cap resposta a temps. Encara pot actuar, així que fes-hi una ullada.",
+    "not_selected": "Ja no és un dels dispositius de Circe.",
+    "temperature_out_of_range": "Aquesta temperatura és fora del que permet.",
+    "confirmation_required": "Un pany només es mou després que ho confirmis.",
+    "other": "Alguna cosa ha anat malament. Torna-ho a provar."
+  },
+  "states": {
+    "on": "Encès",
+    "onAt": "Encès · {{percent}} %",
+    "off": "Apagat",
+    "running": "En marxa",
+    "unknown": "Desconegut",
+    "unavailable": "Inaccessible"
+  },
+  "locks": {
+    "locked": "Tancat amb clau",
+    "unlocked": "Desbloquejat",
+    "locking": "S'està tancant…",
+    "unlocking": "S'està desbloquejant…",
+    "jammed": "Encallat",
+    "open": "Obert",
+    "opening": "S'està obrint…"
+  },
+  "cameras": {
+    "idle": "En repòs",
+    "recording": "Gravant",
+    "streaming": "Transmetent"
+  },
+  "sensors": {
+    "motion": { "on": "Moviment", "off": "En calma" },
+    "door": { "on": "Obert", "off": "Tancat" },
+    "doorbell": { "on": "Truquen", "off": "En silenci" },
+    "presence": { "on": "Hi ha algú", "off": "Ningú" },
+    "moisture": { "on": "Moll", "off": "Sec" },
+    "alarm": { "on": "Alerta", "off": "Tot bé" },
+    "lock": { "on": "Desbloquejat", "off": "Tancat amb clau" },
+    "battery": { "on": "Bateria baixa", "off": "Bateria bé" },
+    "connectivity": { "on": "Connectat", "off": "Desconnectat" },
+    "other": { "on": "Actiu", "off": "Inactiu" }
+  },
+  "climate": {
+    "now": "Temperatura actual",
+    "target": "Fixat a",
+    "cooler": "{{name}}: més fresc",
+    "warmer": "{{name}}: més càlid",
+    "modes": {
+      "off": "Apagat",
+      "heat": "Calor",
+      "cool": "Fred",
+      "heat_cool": "Calor i fred",
+      "auto": "Automàtic",
+      "dry": "Sec",
+      "fan_only": "Només ventilador"
+    },
+    "actions": {
+      "heating": "Escalfant",
+      "cooling": "Refredant",
+      "drying": "Deshumidificant",
+      "fan": "Ventilant",
+      "idle": "En repòs",
+      "preheating": "Preescalfant",
+      "defrosting": "Desglaçant"
+    }
+  },
+  "domains": {
+    "light": "Llums",
+    "switch": "Interruptors",
+    "scene": "Escenes",
+    "script": "Scripts",
+    "lock": "Panys",
+    "binary_sensor": "Sensors",
+    "camera": "Càmeres",
+    "climate": "Clima"
+  },
+  "settings": {
+    "title": "Casa intel·ligent",
+    "subtitle": "Tria quins dispositius de Home Assistant mostra Circe, posa'ls nom, col·loca'ls per habitacions i fixa al quiosc els que vulguis.",
+    "tabs": {
+      "chosen": "A Circe ({{number}})",
+      "all": "Tots ({{number}})"
+    },
+    "search": "Cerca per nom, habitació o identificador",
+    "kinds": "Tipus de dispositiu",
+    "newRoom": "Habitació dels propers que afegeixis",
+    "newRoomHint": "Opcional. La podràs canviar a cada dispositiu.",
+    "roomPlaceholder": "p. ex. Sala",
+    "nothingFound": "Home Assistant encara no ha enviat cap dispositiu.",
+    "noMatch": "Cap dispositiu coincideix.",
+    "more": "Mostra'n més (en queden {{number}})",
+    "show": "Mostra {{name}} a Circe",
+    "pin": "Fixa al quiosc",
+    "edit": "Nom i habitació",
+    "label": "Nom a Circe",
+    "room": "Habitació",
+    "moveUp": "Puja {{name}}",
+    "moveDown": "Baixa {{name}}",
+    "saveError": "No s'ha pogut desar el canvi.",
+    "tooMany": "Circe pot mostrar fins a 200 dispositius. Treu-ne un primer.",
+    "lockHint": "Circe sempre pregunta abans de tancar o desbloquejar una porta. No pot veure dins d'una escena o un script: deixa fora els que desbloquegin una porta a Home Assistant."
+  }
+}

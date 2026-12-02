@@ -1,0 +1,182 @@
+{
+  "page": {
+    "title": "智能家居",
+    "subtitle": "灯光、温度与门锁，听你吩咐。",
+    "choose": "选择设备",
+    "loading": "正在加载设备",
+    "noRoom": "家中各处",
+    "on_other": "{{count}} 个已开启"
+  },
+  "kiosk": {
+    "title": "快捷控制",
+    "all": "所有设备"
+  },
+  "connection": {
+    "online": "已实时连接 Home Assistant",
+    "connecting": "正在连接 Home Assistant…",
+    "offline": "未连接",
+    "auth_failed": "Home Assistant 拒绝了令牌"
+  },
+  "notices": {
+    "offline": {
+      "title": "Home Assistant 没有响应",
+      "text": "设备显示的是最后已知的状态。Circe 会自动继续尝试。"
+    },
+    "authFailed": {
+      "title": "Home Assistant 拒绝了 Circe 的令牌",
+      "text": "请在“集成”中保存新的长期访问令牌。Circe 不会自动重试。"
+    },
+    "connecting": {
+      "title": "正在连接 Home Assistant…",
+      "text": "它一回应，控制就会恢复。"
+    },
+    "circeAway": {
+      "title": "Circe 服务器没有响应",
+      "text": "你看到的内容可能已过时。"
+    },
+    "retryAt": "下次尝试约在 {{time}}。",
+    "tryAgain": "重试"
+  },
+  "empty": {
+    "askParent": "请让家长来设置。",
+    "connect": "打开集成",
+    "unconfigured": {
+      "title": "房子还在沉睡",
+      "text": "在“集成”中连接 Home Assistant，就能在这里使用灯光、场景、门锁和空调。"
+    },
+    "nothingChosen": {
+      "title": "还没有设备",
+      "text": "Home Assistant 已连接。请在“设置”中选择 Circe 显示哪些设备。"
+    },
+    "nothingPinned": {
+      "title": "没有固定的设备",
+      "text": "在“设置”中把设备固定到信息屏，它们就会出现在这里。"
+    }
+  },
+  "demo": {
+    "label": "演示设备",
+    "text": "一座虚构的房子。这里都不是真的，也不会开关任何东西。",
+    "show": "显示演示设备",
+    "hide": "隐藏演示设备"
+  },
+  "controls": {
+    "brightness": "{{name}}的亮度",
+    "cast": "运行{{name}}"
+  },
+  "lockPrompt": {
+    "lock": {
+      "title": "锁上{{name}}？",
+      "description": "Home Assistant 将立即上锁。",
+      "confirm": "上锁"
+    },
+    "unlock": {
+      "title": "解锁{{name}}？",
+      "description": "外面的任何人都将能打开它。",
+      "confirm": "解锁"
+    }
+  },
+  "errors": {
+    "title": "{{name}}没有响应",
+    "home_assistant_offline": "Home Assistant 未连接。没有发送任何指令。",
+    "home_assistant_refused": "Home Assistant 无法执行。请在那里检查该设备。",
+    "home_assistant_timeout": "没有及时收到回应。它仍可能执行，请去看一下。",
+    "not_selected": "它已不在 Circe 的设备中。",
+    "temperature_out_of_range": "该温度超出允许范围。",
+    "confirmation_required": "门锁只有在你确认后才会动作。",
+    "other": "出了点问题，请重试。"
+  },
+  "states": {
+    "on": "开",
+    "onAt": "开 · {{percent}}%",
+    "off": "关",
+    "running": "运行中",
+    "unknown": "未知",
+    "unavailable": "无法连接"
+  },
+  "locks": {
+    "locked": "已上锁",
+    "unlocked": "未上锁",
+    "locking": "正在上锁…",
+    "unlocking": "正在解锁…",
+    "jammed": "卡住",
+    "open": "已打开",
+    "opening": "正在打开…"
+  },
+  "cameras": {
+    "idle": "待机",
+    "recording": "录像中",
+    "streaming": "直播中"
+  },
+  "sensors": {
+    "motion": { "on": "有动静", "off": "安静" },
+    "door": { "on": "打开", "off": "关闭" },
+    "doorbell": { "on": "有人按铃", "off": "无人按铃" },
+    "presence": { "on": "有人", "off": "无人" },
+    "moisture": { "on": "潮湿", "off": "干燥" },
+    "alarm": { "on": "警报", "off": "一切正常" },
+    "lock": { "on": "未上锁", "off": "已上锁" },
+    "battery": { "on": "电量低", "off": "电量正常" },
+    "connectivity": { "on": "已连接", "off": "已断开" },
+    "other": { "on": "开", "off": "关" }
+  },
+  "climate": {
+    "now": "当前温度",
+    "target": "设定为",
+    "cooler": "{{name}}：调低",
+    "warmer": "{{name}}：调高",
+    "modes": {
+      "off": "关",
+      "heat": "制热",
+      "cool": "制冷",
+      "heat_cool": "制热与制冷",
+      "auto": "自动",
+      "dry": "除湿",
+      "fan_only": "仅送风"
+    },
+    "actions": {
+      "heating": "正在制热",
+      "cooling": "正在制冷",
+      "drying": "正在除湿",
+      "fan": "送风中",
+      "idle": "待机",
+      "preheating": "预热中",
+      "defrosting": "除霜中"
+    }
+  },
+  "domains": {
+    "light": "灯",
+    "switch": "开关",
+    "scene": "场景",
+    "script": "脚本",
+    "lock": "门锁",
+    "binary_sensor": "传感器",
+    "camera": "摄像头",
+    "climate": "温控"
+  },
+  "settings": {
+    "title": "智能家居",
+    "subtitle": "选择 Circe 显示哪些 Home Assistant 设备，为它们命名、分配房间，并把需要的固定到信息屏。",
+    "tabs": {
+      "chosen": "Circe 中（{{number}}）",
+      "all": "全部（{{number}}）"
+    },
+    "search": "按名称、房间或实体 ID 搜索",
+    "kinds": "设备类型",
+    "newRoom": "接下来添加的设备所在房间",
+    "newRoomHint": "可选。之后可以为每个设备单独更改。",
+    "roomPlaceholder": "例如：客厅",
+    "nothingFound": "Home Assistant 还没有发来任何设备。",
+    "noMatch": "没有匹配的设备。",
+    "more": "显示更多（还有 {{number}} 个）",
+    "show": "在 Circe 中显示{{name}}",
+    "pin": "固定到信息屏",
+    "edit": "名称和房间",
+    "label": "在 Circe 中的名称",
+    "room": "房间",
+    "moveUp": "上移{{name}}",
+    "moveDown": "下移{{name}}",
+    "saveError": "无法保存更改。",
+    "tooMany": "Circe 最多可显示 200 个设备。请先移除一个。",
+    "lockHint": "Circe 在上锁或解锁前总会先询问。它看不到场景或脚本里的内容：请不要加入会在 Home Assistant 中解锁门的场景或脚本。"
+  }
+}

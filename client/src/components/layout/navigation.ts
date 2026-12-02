@@ -16,6 +16,7 @@ import {
     Refrigerator,
     Plane,
     BookOpen,
+    Lightbulb,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -45,6 +46,8 @@ export const NAVIGATION: NavItem[] = [
     { labelKey: 'items.flights', href: '/flights', icon: Plane },
     // Circe Spells: weather and pantry rules, and the Next Good Beach Day.
     { labelKey: 'items.spells', href: '/spells', icon: BookOpen },
+    // Circe Smart Home: the household's Home Assistant devices.
+    { labelKey: 'items.smartHome', href: '/smart-home', icon: Lightbulb },
     { labelKey: 'items.integrations', href: '/integrations', icon: Plug, module: 'integrations' },
     { labelKey: 'items.settings', href: '/settings', icon: Settings },
 ];
