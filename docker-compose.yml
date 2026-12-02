@@ -82,6 +82,11 @@ services:
       GEMINI_RECEIPT_MODEL: ${GEMINI_RECEIPT_MODEL:-}
       # Circe Spells: "Suggest Similar Beaches" (same key). Empty = the receipt model.
       GEMINI_BEACH_MODEL: ${GEMINI_BEACH_MODEL:-}
+      # Circe: Cast a Spell (same key). The fallback answers when the main model
+      # is rate limited (HTTP 429); set it to nothing for no fallback.
+      GEMINI_SPELL_MODEL: ${GEMINI_SPELL_MODEL:-gemini-4-hydrogen}
+      GEMINI_SPELL_FALLBACK_MODEL: ${GEMINI_SPELL_FALLBACK_MODEL-gemini-3.8-flash}
+      GEMINI_ENABLE_SEARCH_GROUNDING: ${GEMINI_ENABLE_SEARCH_GROUNDING:-false}
     ports:
       - "3001:3001"
     depends_on:

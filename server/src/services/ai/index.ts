@@ -36,12 +36,28 @@ export type AiErrorCode =
     | 'AI_UNAUTHORIZED'
     | 'AI_MODEL_NOT_FOUND'
     | 'AI_INVALID_RESPONSE'
-    | 'AI_PROVIDER_ERROR';
+    | 'AI_PROVIDER_ERROR'
+    // Circe (Cast a Spell): HTTP 429. The other calls keep AI_PROVIDER_ERROR.
+    | 'AI_RATE_LIMITED';
 
 export class AiError extends Error {
     constructor(public code: AiErrorCode, message: string) {
         super(message);
         this.name = 'AiError';
+    }
+}
+
+/** The provider answered HTTP 429: too many requests for now, or for today. */
+export class AiRateLimitError extends AiError {
+    constructor(
+        message: string,
+        /** When to try again, if the provider said so. */
+        readonly retryAfterSeconds: number | null = null,
+        /** The limit is the day's quota, not the minute's. */
+        readonly daily = false,
+    ) {
+        super('AI_RATE_LIMITED', message);
+        this.name = 'AiRateLimitError';
     }
 }
 

@@ -1,0 +1,143 @@
+import { Router, type Response } from 'express';
+import rateLimit from 'express-rate-limit';
+import type { CastExecuteResult } from '@openfamily/shared';
+import { query, withTransaction } from '../db';
+import { authMiddleware, AuthRequest, isParentAccount } from '../middleware/auth';
+import { broadcast } from '../lib/broadcaster';
+import logger from '../lib/logger';
+import { authorOf } from '../lib/spells';
+import { AiError, AiRateLimitError } from '../services/ai';
+import { castChat, SpellNotConfiguredError } from '../services/castSpell/chat';
+import { CastConflictError, executeCast, parseExecuteRequest } from '../services/castSpell/execute';
+import { ChatRequestSchema, issuesOf, type ValidationIssue } from '../services/castSpell/schemas';
+import { getFamilyCategories } from './categories';
+
+// Cast a Spell, Circe's voice and text command centre.
+//
+//   POST /api/circe/spells/chat      CastChatRequest → CastChatResponse. Gemini
+//        answers, looking up the household with read-only tools. Changes
+//        nothing: what it offers to change comes back as proposals.
+//   POST /api/circe/spells/execute   CastExecuteRequest → CastExecuteResult.
+//        Saves the card a person confirmed, in one transaction, and tells the
+//        other screens. 409 cast_conflict when the household changed since.
+//
+// Every member may use both, with the rights they have on the pages: budgets
+// are out of reach, and a child's chore worth points waits for a parent.
+
+const router = Router();
+router.use(authMiddleware);
+
+// Each message can be several requests to Gemini. Looser than the other
+// outbound routes, since a conversation is many short messages.
+const chatLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, error: 'AI_RATE_LIMITED' },
+});
+
+const invalid = (res: Response, issues: ValidationIssue[]) => res.status(400).json({
+    success: false,
+    error: 'invalid_request',
+    message: issues.map((issue) => (issue.path ? `${issue.path}: ${issue.message}` : issue.message)).join('; '),
+    issues,
+});
+
+router.post('/chat', chatLimiter, async (req: AuthRequest, res) => {
+    const startedAt = Date.now();
+    try {
+        const parsed = ChatRequestSchema.safeParse(req.body ?? {});
+        if (!parsed.success) return invalid(res, issuesOf(parsed.error));
+
+        const answer = await castChat(req.userId!, parsed.data);
+        // Never the words themselves: a conversation stays between the family and Gemini.
+        logger.info('cast_spell.answered', {
+            model: answer.model,
+            fallbackUsed: answer.fallbackUsed,
+            tools: answer.toolsUsed,
+            proposals: answer.proposals.map((proposal) => proposal.kind),
+            durationMs: Date.now() - startedAt,
+        });
+        return res.json({ success: true, data: answer });
+    } catch (error) {
+        if (error instanceof SpellNotConfiguredError) {
+            return res.status(400).json({ success: false, error: 'SPELL_AI_NOT_CONFIGURED' });
+        }
+        if (error instanceof AiRateLimitError) {
+            logger.warn('cast_spell.rate_limited', { daily: error.daily, retryAfterSeconds: error.retryAfterSeconds });
+            return res.status(429).json({
+                success: false,
+                error: 'AI_RATE_LIMITED',
+                daily: error.daily,
+                retryAfterSeconds: error.retryAfterSeconds,
+            });
+        }
+        if (error instanceof AiError) {
+            logger.warn('cast_spell.ai_failed', { code: error.code, reason: error.message });
+            return res.status(502).json({ success: false, error: error.code });
+        }
+        logger.error('cast_spell.chat_error', { error: error instanceof Error ? error.message : String(error) });
+        return res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+});
+
+// A card is saved once. A phone that lost its connection and tries again, or a
+// double tap, gets the first answer back instead of a second carton of milk.
+const CAST_MEMORY_MS = 60 * 60 * 1000;
+const CAST_MEMORY_MAX = 500;
+const casts = new Map<string, { at: number; result: Promise<CastExecuteResult> }>();
+
+const castOnce = (key: string, run: () => Promise<CastExecuteResult>): Promise<CastExecuteResult> => {
+    const now = Date.now();
+    for (const [known, cast] of casts) {
+        if (now - cast.at < CAST_MEMORY_MS && casts.size < CAST_MEMORY_MAX) break;
+        casts.delete(known);
+    }
+    const known = casts.get(key);
+    if (known) return known.result;
+    const result = run();
+    casts.set(key, { at: now, result });
+    // Nothing was saved: the same card may be tried again.
+    result.catch(() => casts.delete(key));
+    return result;
+};
+
+router.post('/execute', async (req: AuthRequest, res) => {
+    try {
+        const parsed = parseExecuteRequest(req.body);
+        if (!parsed.ok) return invalid(res, parsed.issues);
+        const { proposalId, action } = parsed.request;
+        const familyId = req.userId!;
+
+        const result = await castOnce(`${familyId}:${proposalId}`, async () => {
+            const [person, isParent, categories] = await Promise.all([
+                query('SELECT name FROM users WHERE id = $1', [req.actualUserId]),
+                isParentAccount(req.actualUserId),
+                getFamilyCategories(familyId),
+            ]);
+            return withTransaction((tx) => executeCast(
+                tx,
+                action,
+                {
+                    familyId,
+                    actorId: req.actualUserId,
+                    initial: authorOf(person.rows[0]?.name)?.initial ?? null,
+                    isParent,
+                    shoppingCategories: categories.shopping,
+                },
+                (entity, change) => broadcast(familyId, { type: 'update', entity, action: change }),
+            ));
+        });
+        logger.info('cast_spell.cast', { kind: result.kind, saved: result.saved });
+        return res.json({ success: true, data: result });
+    } catch (error) {
+        if (error instanceof CastConflictError) {
+            return res.status(409).json({ success: false, error: 'cast_conflict', conflicts: error.conflicts });
+        }
+        logger.error('cast_spell.execute_error', { error: error instanceof Error ? error.message : String(error) });
+        return res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+});
+
+export default router;

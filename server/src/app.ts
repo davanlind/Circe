@@ -37,6 +37,7 @@ import webhooksRoutes from './routes/webhooks';
 import flightsRoutes from './routes/flights';
 import householdRoutes from './routes/household';
 import spellsRoutes from './routes/spells';
+import castSpellRoutes from './routes/castSpell';
 import { startWebhookDispatcher } from './lib/webhooks';
 import { buildOpenApiDocument } from './lib/openapi';
 import { loadEnv } from './config/loadEnv';
@@ -270,6 +271,8 @@ app.use('/api/flights', flightsRoutes);
 app.use('/api/household', householdRoutes);
 // Circe Spells: weather and pantry rules, Kiosk banners, Next Good Beach Day.
 app.use('/api/spells', spellsRoutes);
+// Cast a Spell: the voice and text command centre (Gemini reads, the person confirms).
+app.use('/api/circe/spells', castSpellRoutes);
 
 app.use('/api/posts', postsRoutes);
 // Static client (all-in-one image, native Windows install): serve the built SPA

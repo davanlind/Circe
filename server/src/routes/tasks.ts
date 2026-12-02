@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { query } from '../db';
+import { query, type QueryFn } from '../db';
 import { authMiddleware, AuthRequest, isParentAccount, requireParent } from '../middleware/auth';
 import { toNullIfEmpty } from '../lib/normalize';
 import { broadcast } from '../lib/broadcaster';
@@ -22,7 +22,7 @@ const router = Router();
 router.use(authMiddleware);
 
 // Points are non-negative integers; anything else is treated as 0.
-const sanitizePoints = (value: unknown): number => {
+export const sanitizePoints = (value: unknown): number => {
     const n = typeof value === 'string' ? parseInt(value, 10) : (value as number);
     return Number.isInteger(n) && n > 0 ? n : 0;
 };
@@ -30,10 +30,15 @@ const sanitizePoints = (value: unknown): number => {
 /**
  * Credit one 'earn' transaction per assigned member for a completed task.
  * The note is the task title so the history stays readable on its own.
+ * `run` is the caller's transaction when it has one (Circe: Cast a Spell).
  */
-const awardTaskPoints = async (task: { id: string; title: string; points: number; assigned_to: string[] }, userId: string) => {
+export const awardTaskPoints = async (
+    task: { id: string; title: string; points: number; assigned_to: string[] },
+    userId: string,
+    run: QueryFn = query,
+) => {
     for (const memberId of task.assigned_to) {
-        await query(
+        await run(
             `INSERT INTO reward_transactions (user_id, member_id, task_id, points, type, note)
              VALUES ($1, $2, $3, $4, 'earn', $5)`,
             [userId, memberId, task.id, task.points, task.title]

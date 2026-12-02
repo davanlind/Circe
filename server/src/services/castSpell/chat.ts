@@ -1,0 +1,263 @@
+// Cast a Spell: one turn of the conversation with Gemini.
+//
+// Gemini may call tools several times before it answers. Read tools run here
+// and their results go back to it. Write tools only become proposals: this
+// module holds a read-only handle on the database and never imports the code
+// that saves (execute.ts).
+//
+// When the main model answers HTTP 429, the whole turn starts again on
+// GEMINI_SPELL_FALLBACK_MODEL: a turn cannot be handed over half way, because
+// the thought signatures of one model mean nothing to another. Nothing is lost
+// or doubled, since a turn changes nothing.
+
+import type {
+    CastCardNote,
+    CastChatMessage,
+    CastChatRequest,
+    CastChatResponse,
+    CastProposal,
+    CastReadTool,
+    CastSource,
+} from '@openfamily/shared';
+import { query, type QueryFn } from '../../db';
+import { parseHouseholdPreferences } from '../../lib/householdPreferences';
+import logger from '../../lib/logger';
+import { dayInZone } from '../../lib/timeZone';
+import { getFamilyCategories } from '../../routes/categories';
+import { AiError, AiRateLimitError, type AiSettings } from '../ai';
+import { geminiChat, type GeminiContent, type GeminiPart } from '../ai/gemini';
+import { resolveGeminiAi } from '../ai/receipt';
+import { buildProposal } from './proposals';
+import { buildSpellPrompt, spellTimeZone } from './prompt';
+import { readOnly, runReadTool, type CastContext } from './readTools';
+import { functionDeclarations, isReadTool, isWriteTool, issuesOf, TOOLS, withoutBlanks } from './schemas';
+
+export const DEFAULT_SPELL_MODEL = 'gemini-4-hydrogen';
+export const DEFAULT_SPELL_FALLBACK_MODEL = 'gemini-3.8-flash';
+
+/** Calls to Gemini in one turn: look things up, propose, answer. */
+const MAX_STEPS = 6;
+const MAX_TOOL_CALLS = 24;
+const MAX_PROPOSALS = 6;
+const STEP_TIMEOUT_MS = 60_000;
+/** The whole turn, below the proxy's own 300 s. */
+const TURN_TIMEOUT_MS = 150_000;
+/** The end of a long conversation is what matters, and what is paid for. */
+const HISTORY_MESSAGES = 24;
+
+export interface SpellAiConfig {
+    model: string;
+    /** Null: no fallback, a 429 is told to the person. */
+    fallbackModel: string | null;
+    searchGrounding: boolean;
+}
+
+export const spellAiConfig = (env: NodeJS.ProcessEnv = process.env): SpellAiConfig => {
+    const model = env.GEMINI_SPELL_MODEL?.trim() || DEFAULT_SPELL_MODEL;
+    // Not set at all: the default. Set to nothing: no fallback.
+    const fallback = env.GEMINI_SPELL_FALLBACK_MODEL === undefined ? DEFAULT_SPELL_FALLBACK_MODEL : env.GEMINI_SPELL_FALLBACK_MODEL.trim();
+    return {
+        model,
+        fallbackModel: fallback && fallback !== model ? fallback : null,
+        searchGrounding: /^(?:true|1|yes|on)$/i.test(env.GEMINI_ENABLE_SEARCH_GROUNDING?.trim() ?? ''),
+    };
+};
+
+export class SpellNotConfiguredError extends Error {
+    constructor() {
+        super('SPELL_AI_NOT_CONFIGURED');
+        this.name = 'SpellNotConfiguredError';
+    }
+}
+
+// ─── The conversation, as Gemini reads it ────────────────────────────────────
+
+const cardNotes = (cards: readonly CastCardNote[]): string => [
+    '[From the app, not typed by the person. The cards shown so far:]',
+    ...cards.map((card) => `- ${card.kind} (${card.status === 'waiting' ? 'waiting for the person' : card.status}): ${card.summary}`),
+].join('\n');
+
+/**
+ * The messages as alternating user and model contents. A question that failed
+ * and was asked again makes two user messages in a row: they are joined.
+ */
+export const toContents = (messages: readonly CastChatMessage[], cards: readonly CastCardNote[] = []): GeminiContent[] => {
+    const contents: GeminiContent[] = [];
+    for (const message of messages.slice(-HISTORY_MESSAGES)) {
+        const text = message.text.trim();
+        if (!text) continue;
+        const role = message.role === 'user' ? 'user' : 'model';
+        const last = contents[contents.length - 1];
+        if (last?.role === role) last.parts.push({ text });
+        // The conversation opens with the person.
+        else if (last || role === 'user') contents.push({ role, parts: [{ text }] });
+    }
+    if (cards.length > 0 && contents.length > 0) contents[contents.length - 1].parts.unshift({ text: cardNotes(cards) });
+    return contents;
+};
+
+// ─── One turn on one model ───────────────────────────────────────────────────
+
+interface TurnInput {
+    system: string;
+    contents: readonly GeminiContent[];
+    context: CastContext;
+    shoppingCategories: readonly string[];
+    searchGrounding: boolean;
+    deadline: number;
+}
+
+interface TurnResult {
+    reply: string;
+    proposals: CastProposal[];
+    toolsUsed: CastReadTool[];
+    sources: CastSource[];
+}
+
+const spokenText = (parts: readonly GeminiPart[]): string =>
+    parts.filter((part) => !part.thought && typeof part.text === 'string').map((part) => part.text).join('').trim();
+
+const runTurn = async (settings: AiSettings, input: TurnInput): Promise<TurnResult> => {
+    const contents: GeminiContent[] = [...input.contents];
+    const proposals: CastProposal[] = [];
+    const toolsUsed = new Set<CastReadTool>();
+    const sources: CastSource[] = [];
+    const tools: Array<Record<string, unknown>> = [
+        ...(input.searchGrounding ? [{ googleSearch: {} }] : []),
+        { functionDeclarations: functionDeclarations() },
+    ];
+    let reply = '';
+    let toolCalls = 0;
+
+    const answerCall = async (call: NonNullable<GeminiPart['functionCall']>): Promise<{ response: Record<string, unknown>; proposed: boolean }> => {
+        const name = call.name ?? '';
+        toolCalls += 1;
+        if (toolCalls > MAX_TOOL_CALLS) return { response: { error: 'too_many_tool_calls: answer with what you know' }, proposed: false };
+        if (!isReadTool(name) && !isWriteTool(name)) return { response: { error: 'unknown_tool' }, proposed: false };
+        const args = TOOLS[name].args.safeParse(withoutBlanks(call.args ?? {}));
+        if (!args.success) return { response: { error: 'invalid_arguments', issues: issuesOf(args.error) }, proposed: false };
+
+        if (isReadTool(name)) {
+            toolsUsed.add(name);
+            try {
+                return { response: await runReadTool(name, args.data, input.context), proposed: false };
+            } catch (error) {
+                // One source that cannot be read (the forecast, say) must not end the conversation.
+                logger.warn('cast_spell.tool_failed', { tool: name, error: error instanceof Error ? error.message : String(error) });
+                return { response: { error: 'this information cannot be read right now' }, proposed: false };
+            }
+        }
+
+        if (proposals.length >= MAX_PROPOSALS) return { response: { error: 'too_many_cards: let the person decide on these first' }, proposed: false };
+        const outcome = await buildProposal(name, args.data, input.context, input.shoppingCategories);
+        if (!outcome.ok) return { response: { error: outcome.error, ...outcome.details }, proposed: false };
+        proposals.push(outcome.proposal);
+        return {
+            response: {
+                status: 'waiting_for_the_person',
+                saved: false,
+                card: outcome.proposal,
+                ...(outcome.note ? { note: outcome.note } : {}),
+            },
+            proposed: !outcome.note,
+        };
+    };
+
+    for (let step = 1; step <= MAX_STEPS; step += 1) {
+        const left = input.deadline - Date.now();
+        if (left <= 1000) break;
+        const last = step === MAX_STEPS;
+        const result = await geminiChat(settings, {
+            system: input.system,
+            contents,
+            tools,
+            ...(input.searchGrounding
+                // Google Search beside our own tools: its calls travel in the conversation,
+                // and the function calling mode must be left alone.
+                ? { toolConfig: { includeServerSideToolInvocations: true } }
+                // The last step has to be an answer, not one more look.
+                : last ? { toolConfig: { functionCallingConfig: { mode: 'NONE' } } } : {}),
+            generationConfig: { thinkingConfig: { thinkingLevel: 'MEDIUM' } },
+            timeoutMs: Math.min(STEP_TIMEOUT_MS, left),
+        });
+        for (const source of result.sources) {
+            if (sources.length < 8 && !sources.some((known) => known.url === source.url)) sources.push(source);
+        }
+        if (!result.content) {
+            // A call Gemini could not write properly: ask once more.
+            if (result.finishReason === 'MALFORMED_FUNCTION_CALL' && !last) continue;
+            if (proposals.length > 0) break;
+            throw new AiError('AI_INVALID_RESPONSE', `Gemini gave no answer (${result.blockReason ?? result.finishReason ?? 'empty'})`);
+        }
+
+        const text = spokenText(result.content.parts);
+        if (text) reply = text;
+        const calls = result.content.parts.flatMap((part) => (part.functionCall ? [part.functionCall] : []));
+        if (calls.length === 0) break;
+
+        // The model's message goes back exactly as it came (thought signatures),
+        // then every result together, in the order of the calls.
+        contents.push(result.content);
+        const responses: GeminiPart[] = [];
+        let onlyCards = true;
+        for (const call of calls) {
+            const { response, proposed } = await answerCall(call);
+            if (!proposed) onlyCards = false;
+            responses.push({ functionResponse: { ...(call.id ? { id: call.id } : {}), name: call.name ?? '', response } });
+        }
+        contents.push({ role: 'user', parts: responses });
+        // The cards are made and the words that go with them are written: one
+        // request fewer out of the free tier's daily allowance.
+        if (onlyCards && text) break;
+    }
+
+    if (!reply && proposals.length === 0) {
+        throw new AiError('AI_INVALID_RESPONSE', 'Gemini gave no answer');
+    }
+    return { reply, proposals, toolsUsed: [...toolsUsed], sources };
+};
+
+// ─── The turn, with the fallback model ───────────────────────────────────────
+
+/** Answers the last message of a conversation. Changes nothing. */
+export const castChat = async (
+    familyId: string,
+    request: CastChatRequest,
+    options: { now?: Date; run?: QueryFn } = {},
+): Promise<CastChatResponse> => {
+    const now = options.now ?? new Date();
+    const config = spellAiConfig();
+    const ai = await resolveGeminiAi(familyId, config.model);
+    if (!ai) throw new SpellNotConfiguredError();
+
+    const read = readOnly(options.run ?? query);
+    const [family, categories] = await Promise.all([
+        read('SELECT timezone, household_prefs FROM users WHERE id = $1', [familyId]),
+        getFamilyCategories(familyId),
+    ]);
+    const zone = spellTimeZone(family.rows[0]?.timezone);
+    const input: TurnInput = {
+        system: buildSpellPrompt({
+            now,
+            zone,
+            units: parseHouseholdPreferences(family.rows[0]?.household_prefs).units,
+            language: request.language ?? 'en',
+            shoppingCategories: categories.shopping,
+            searchGrounding: config.searchGrounding,
+        }),
+        contents: toContents(request.messages, request.cards),
+        context: { familyId, read, now, today: dayInZone(now, zone) },
+        shoppingCategories: categories.shopping,
+        searchGrounding: config.searchGrounding,
+        deadline: Date.now() + TURN_TIMEOUT_MS,
+    };
+
+    try {
+        return { ...(await runTurn(ai.settings, input)), model: config.model, fallbackUsed: false };
+    } catch (error) {
+        if (!(error instanceof AiRateLimitError) || !config.fallbackModel) throw error;
+        logger.warn('cast_spell.rate_limited', { model: config.model, fallback: config.fallbackModel, daily: error.daily });
+        const turn = await runTurn({ ...ai.settings, model: config.fallbackModel }, input);
+        return { ...turn, model: config.fallbackModel, fallbackUsed: true };
+    }
+};

@@ -8,6 +8,7 @@
 
 import {
     AiError,
+    AiRateLimitError,
     aiFetch,
     extractJson,
     type AiSettings,
@@ -105,59 +106,16 @@ async function geminiRequest(
     files: readonly GeminiInlineFile[],
     timeoutMs: number | undefined
 ): Promise<GeminiTextResult> {
-    if (!settings.api_key) {
-        throw new AiError('AI_UNAUTHORIZED', 'Clé API Google Gemini manquante');
-    }
-
-    const model = settings.model.trim();
-    if (!model) {
-        throw new AiError('AI_MODEL_NOT_FOUND', 'Modèle Gemini manquant');
-    }
-
-    const url = `${GEMINI_API_BASE}/models/${encodeURIComponent(model)}:generateContent`;
     const fileParts = files.map((file) => ({
         inline_data: { mime_type: file.mimeType, data: file.data.toString('base64') },
     }));
-
-    const response = await aiFetch(url, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': settings.api_key,
-        },
-        body: JSON.stringify({
-            system_instruction: { parts: [{ text: system }] },
-            contents: [{ role: 'user', parts: [...fileParts, { text: user }] }],
-            generationConfig,
-        }),
+    const { response, model } = await postGenerateContent(settings, {
+        system_instruction: { parts: [{ text: system }] },
+        contents: [{ role: 'user', parts: [...fileParts, { text: user }] }],
+        generationConfig,
     }, timeoutMs);
 
-    if (!response.ok) {
-        const { message, status, reason } = await readError(response);
-
-        // A bad key is NOT a 401 on this API: Google answers 400 INVALID_ARGUMENT
-        // with reason API_KEY_INVALID (verified against the live endpoint), so the
-        // structured status and reason are checked before the HTTP code.
-        if (
-            response.status === 401 ||
-            response.status === 403 ||
-            reason === 'API_KEY_INVALID' ||
-            status === 'UNAUTHENTICATED' ||
-            status === 'PERMISSION_DENIED'
-        ) {
-            throw new AiError('AI_UNAUTHORIZED', message || 'Clé API Google Gemini refusée');
-        }
-        // Unknown model: 404 NOT_FOUND, "models/x is not found for API version
-        // v1beta, or is not supported for generateContent".
-        if (
-            response.status === 404 ||
-            status === 'NOT_FOUND' ||
-            (/model/i.test(message) && /not found|not supported|does not exist/i.test(message))
-        ) {
-            throw new AiError('AI_MODEL_NOT_FOUND', message || `Modèle Gemini introuvable: ${model}`);
-        }
-        throw new AiError('AI_PROVIDER_ERROR', message || `Google Gemini a répondu HTTP ${response.status}`);
-    }
+    if (!response.ok) throw geminiFailure(response, model, await readError(response));
 
     const body = (await response.json().catch(() => null)) as {
         candidates?: Array<{ content?: { parts?: Array<{ text?: string }> }; finishReason?: string }>;
@@ -190,24 +148,171 @@ async function geminiRequest(
     return { text: content, finishReason: typeof finishReason === 'string' ? finishReason : null, usage };
 }
 
+/** POSTs to :generateContent with the key in its header. The caller reads the response. */
+async function postGenerateContent(
+    settings: AiSettings,
+    body: Record<string, unknown>,
+    timeoutMs: number | undefined
+): Promise<{ response: Response; model: string }> {
+    if (!settings.api_key) {
+        throw new AiError('AI_UNAUTHORIZED', 'Clé API Google Gemini manquante');
+    }
+    const model = settings.model.trim();
+    if (!model) {
+        throw new AiError('AI_MODEL_NOT_FOUND', 'Modèle Gemini manquant');
+    }
+    const response = await aiFetch(`${GEMINI_API_BASE}/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': settings.api_key,
+        },
+        body: JSON.stringify(body),
+    }, timeoutMs);
+    return { response, model };
+}
+
+/** Google's refusal, as one of the app's AI errors. */
+function geminiFailure(response: Response, model: string, { message, status, reason }: GeminiErrorBody): AiError {
+    // A bad key is NOT a 401 on this API: Google answers 400 INVALID_ARGUMENT
+    // with reason API_KEY_INVALID (verified against the live endpoint), so the
+    // structured status and reason are checked before the HTTP code.
+    if (
+        response.status === 401 ||
+        response.status === 403 ||
+        reason === 'API_KEY_INVALID' ||
+        status === 'UNAUTHENTICATED' ||
+        status === 'PERMISSION_DENIED'
+    ) {
+        return new AiError('AI_UNAUTHORIZED', message || 'Clé API Google Gemini refusée');
+    }
+    // Unknown model: 404 NOT_FOUND, "models/x is not found for API version
+    // v1beta, or is not supported for generateContent".
+    if (
+        response.status === 404 ||
+        status === 'NOT_FOUND' ||
+        (/model/i.test(message) && /not found|not supported|does not exist/i.test(message))
+    ) {
+        return new AiError('AI_MODEL_NOT_FOUND', message || `Modèle Gemini introuvable: ${model}`);
+    }
+    return new AiError('AI_PROVIDER_ERROR', message || `Google Gemini a répondu HTTP ${response.status}`);
+}
+
+// ─── Circe: a conversation with tools (Cast a Spell) ─────────────────────────
+
+/**
+ * One part of a message. Only the fields Circe reads are named: everything
+ * else Google puts on it (thoughtSignature above all) is carried back as it
+ * came, since a changed or missing signature is refused with a 400.
+ */
+export interface GeminiPart {
+    text?: string;
+    /** A summary of the model's thinking, never shown. */
+    thought?: boolean;
+    functionCall?: { id?: string; name?: string; args?: Record<string, unknown> };
+    functionResponse?: { id?: string; name: string; response: Record<string, unknown> };
+    [field: string]: unknown;
+}
+
+export interface GeminiContent {
+    role: 'user' | 'model';
+    parts: GeminiPart[];
+}
+
+export interface GeminiChatRequest {
+    system: string;
+    contents: GeminiContent[];
+    tools: Array<Record<string, unknown>>;
+    toolConfig?: Record<string, unknown>;
+    /** Thinking only: no temperature, topP, topK or output cap (Gemini 4 thinks inside its output budget). */
+    generationConfig: { thinkingConfig: { thinkingLevel: 'LOW' | 'MEDIUM' | 'HIGH' } };
+    timeoutMs?: number;
+}
+
+export interface GeminiChatResult {
+    /** The model's message, untouched, to send back as is; null when it said nothing. */
+    content: GeminiContent | null;
+    finishReason: string | null;
+    /** Why the prompt was refused, or null. */
+    blockReason: string | null;
+    /** The web pages behind a grounded answer. */
+    sources: Array<{ title: string; url: string }>;
+}
+
+/** One step of a conversation with function calling. HTTP 429 is an AiRateLimitError. */
+export async function geminiChat(settings: AiSettings, request: GeminiChatRequest): Promise<GeminiChatResult> {
+    const { response, model } = await postGenerateContent(settings, {
+        systemInstruction: { parts: [{ text: request.system }] },
+        contents: request.contents,
+        tools: request.tools,
+        ...(request.toolConfig ? { toolConfig: request.toolConfig } : {}),
+        generationConfig: request.generationConfig,
+    }, request.timeoutMs);
+
+    if (!response.ok) {
+        const error = await readError(response);
+        if (response.status === 429) {
+            throw new AiRateLimitError(error.message || 'Google Gemini: HTTP 429', error.retryAfterSeconds, error.daily);
+        }
+        throw geminiFailure(response, model, error);
+    }
+
+    const body = (await response.json().catch(() => null)) as {
+        candidates?: Array<{
+            content?: { parts?: GeminiPart[] };
+            finishReason?: string;
+            groundingMetadata?: { groundingChunks?: Array<{ web?: { uri?: string; title?: string } }> };
+        }>;
+        promptFeedback?: { blockReason?: string };
+    } | null;
+    const candidate = body?.candidates?.[0];
+    const parts = Array.isArray(candidate?.content?.parts) ? candidate.content.parts : [];
+    const sources = (candidate?.groundingMetadata?.groundingChunks ?? [])
+        .map((chunk) => ({ title: chunk.web?.title ?? chunk.web?.uri ?? '', url: chunk.web?.uri ?? '' }))
+        .filter((source) => /^https:\/\//i.test(source.url));
+    return {
+        content: parts.length > 0 ? { ...candidate!.content, role: 'model', parts } : null,
+        finishReason: typeof candidate?.finishReason === 'string' ? candidate.finishReason : null,
+        blockReason: typeof body?.promptFeedback?.blockReason === 'string' ? body.promptFeedback.blockReason : null,
+        sources,
+    };
+}
+
+interface GeminiErrorBody {
+    message: string;
+    status: string;
+    reason: string;
+    /** google.rpc.RetryInfo, in whole seconds. */
+    retryAfterSeconds: number | null;
+    /** google.rpc.QuotaFailure about a per-day quota. */
+    daily: boolean;
+}
 /**
  * Google's error envelope: { error: { code, status, message, details: [...] } }
  * where details may carry a google.rpc.ErrorInfo with a machine-readable reason.
  * Everything is optional and the body may not be JSON at all.
  */
-async function readError(response: Response): Promise<{ message: string; status: string; reason: string }> {
+async function readError(response: Response): Promise<GeminiErrorBody> {
     try {
         const body = (await response.json()) as {
-            error?: { message?: string; status?: string; details?: Array<{ reason?: string }> };
+            error?: {
+                message?: string;
+                status?: string;
+                details?: Array<{ reason?: string; retryDelay?: string; violations?: Array<{ quotaId?: string }> }>;
+            };
         };
         const error = body?.error;
-        const info = error?.details?.find((d) => typeof d?.reason === 'string');
+        const details = Array.isArray(error?.details) ? error.details : [];
+        const info = details.find((d) => typeof d?.reason === 'string');
+        const delay = Number.parseFloat(details.find((d) => typeof d?.retryDelay === 'string')?.retryDelay ?? '');
         return {
             message: typeof error?.message === 'string' ? error.message : '',
             status: typeof error?.status === 'string' ? error.status : '',
             reason: info?.reason ?? '',
+            retryAfterSeconds: Number.isFinite(delay) && delay >= 0 ? Math.ceil(delay) : null,
+            daily: details.some((d) => Array.isArray(d?.violations) && d.violations.some((v) => /perday/i.test(v?.quotaId ?? ''))),
         };
     } catch {
-        return { message: '', status: '', reason: '' };
+        return { message: '', status: '', reason: '', retryAfterSeconds: null, daily: false };
     }
 }
