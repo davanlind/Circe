@@ -128,4 +128,28 @@ export const circeMigrations: readonly Migration[] = [
             'CREATE INDEX idx_favourite_beaches_user ON favourite_beaches(user_id)',
         ],
     },
+    {
+        // Smart Home Hub (services/smartHome): the Home Assistant entities the
+        // household chose to see in Circe. user_id is the family; the link to
+        // Home Assistant itself stays in `integrations`. label and room are the
+        // household's own words (NULL shows Home Assistant's name, and no
+        // room); pin_to_kiosk puts it on the Kiosk's Quick Controls. States are
+        // never stored: the server keeps them in memory, live.
+        id: 'circe/0005-smart-home-entities',
+        statements: [
+            `CREATE TABLE smart_home_entities (
+                id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                entity_id VARCHAR(255) NOT NULL CHECK (entity_id ~ '^(light|switch|scene|script|lock|binary_sensor|camera|climate)[.][a-z0-9_]+$'),
+                label VARCHAR(80),
+                room VARCHAR(60),
+                display_order INTEGER NOT NULL DEFAULT 0,
+                pin_to_kiosk BOOLEAN NOT NULL DEFAULT false,
+                created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                UNIQUE (user_id, entity_id)
+            )`,
+        ],
+    },
 ];

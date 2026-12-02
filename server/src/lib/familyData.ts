@@ -29,6 +29,8 @@ export const FAMILY_TABLES: ReadonlyArray<{ table: string; column: string }> = [
     { table: 'spell_rules', column: 'user_id' },
     { table: 'spell_casts', column: 'user_id' },
     { table: 'favourite_beaches', column: 'user_id' },
+    // Circe Smart Home: the Home Assistant entities the household chose.
+    { table: 'smart_home_entities', column: 'user_id' },
     { table: 'appointments', column: 'user_id' },
     { table: 'calendar_subscriptions', column: 'user_id' },
     { table: 'schedule_entries', column: 'user_id' },
@@ -91,6 +93,8 @@ export const ACCOUNT_REFERENCES: ReadonlyArray<string> = [
     'spell_rules.created_by',
     'spell_casts.dismissed_by',
     'favourite_beaches.created_by',
+    // Circe Smart Home: who added the entity.
+    'smart_home_entities.created_by',
 ];
 
 /**

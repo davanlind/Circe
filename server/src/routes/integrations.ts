@@ -14,6 +14,7 @@ import {
     testImmichConnection, syncImmich, fetchImmichRandomPhoto, listImmichAlbums, immichPhotoChoice, parseImmichPhotoChoice,
 } from '../services/integrations/immich';
 import { broadcast } from '../lib/broadcaster';
+import { refreshSmartHome } from '../services/smartHome/hubs';
 
 const router = Router();
 router.use(authMiddleware);
@@ -331,6 +332,8 @@ router.post('/', requireParent, async (req: AuthRequest, res) => {
              RETURNING id, type, display_name, base_url, config, status, last_synced_at, created_at`,
             [req.userId, type, display_name || type, cleanUrl, encrypted, JSON.stringify(config || {})]
         );
+        // Circe Smart Home: its live connection follows the address and token just saved.
+        if (type === 'homeassistant') void refreshSmartHome(req.userId!);
         res.json({ success: true, data: result.rows[0] });
     } catch {
         res.status(500).json({ success: false, error: 'Internal server error' });
@@ -392,12 +395,13 @@ router.post('/:id/sync', requireParent, async (req: AuthRequest, res) => {
 router.delete('/:id', requireParent, async (req: AuthRequest, res) => {
     try {
         const result = await query(
-            'DELETE FROM integrations WHERE id = $1 AND family_id = $2 RETURNING id',
+            'DELETE FROM integrations WHERE id = $1 AND family_id = $2 RETURNING id, type',
             [req.params.id, req.userId]
         );
         if (result.rows.length === 0) {
             return res.status(404).json({ success: false, error: 'Integration introuvable' });
         }
+        if (result.rows[0].type === 'homeassistant') void refreshSmartHome(req.userId!);
         res.json({ success: true });
     } catch {
         res.status(500).json({ success: false, error: 'Internal server error' });

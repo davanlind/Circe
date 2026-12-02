@@ -38,6 +38,7 @@ import flightsRoutes from './routes/flights';
 import householdRoutes from './routes/household';
 import spellsRoutes from './routes/spells';
 import castSpellRoutes from './routes/castSpell';
+import smartHomeRoutes from './routes/smartHome';
 import { startWebhookDispatcher } from './lib/webhooks';
 import { buildOpenApiDocument } from './lib/openapi';
 import { loadEnv } from './config/loadEnv';
@@ -273,6 +274,8 @@ app.use('/api/household', householdRoutes);
 app.use('/api/spells', spellsRoutes);
 // Cast a Spell: the voice and text command centre (Gemini reads, the person confirms).
 app.use('/api/circe/spells', castSpellRoutes);
+// Circe Smart Home Hub: Home Assistant devices, over the server's own live connection.
+app.use('/api/smart-home', smartHomeRoutes);
 
 app.use('/api/posts', postsRoutes);
 // Static client (all-in-one image, native Windows install): serve the built SPA

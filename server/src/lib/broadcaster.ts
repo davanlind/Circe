@@ -1,4 +1,5 @@
 import { WebSocket } from 'ws';
+import type { SmartHomePush } from '@openfamily/shared';
 
 export type WsEntity =
     | 'tasks'
@@ -20,7 +21,9 @@ export type WsEntity =
     // Household units, currency, Kiosk cards and quiet hours (never sent to webhooks).
     | 'household'
     // Circe Spells: rules, banners cast or dismissed, Favourite Beaches (never sent to webhooks).
-    | 'spells';
+    | 'spells'
+    // Circe Smart Home: the chosen entities changed, or Home Assistant is back (never sent to webhooks).
+    | 'smart-home';
 
 export type WsAction = 'created' | 'updated' | 'deleted' | 'synced';
 
@@ -110,6 +113,22 @@ export const broadcast = (userId: string, data: WsUpdatePayload): void => {
     const message = JSON.stringify(data);
     sockets.forEach((client) => {
         if (client.readyState === WebSocket.OPEN) {
+            client.send(message);
+        }
+    });
+};
+
+/**
+ * Pushes a message with its own payload to the family's signed-in apps. Not a
+ * change to the family's data, so no webhook hears of it; and not for API
+ * tokens, which may not read what is in it either (lib/apiTokens).
+ */
+export const pushToFamily = (ownerId: string, data: SmartHomePush): void => {
+    const sockets = familyClients.get(ownerId);
+    if (!sockets) return;
+    const message = JSON.stringify(data);
+    sockets.forEach((client) => {
+        if (client.readyState === WebSocket.OPEN && !registrations.get(client)?.apiTokenId) {
             client.send(message);
         }
     });

@@ -52,6 +52,7 @@ const RESERVED_PATHS = [
     '/api/api-tokens', // a token cannot make or revoke tokens
     '/api/invites', // the family's accounts
     '/api/integrations', // other services' credentials
+    '/api/smart-home', // the family's doors and lights: a program asks Home Assistant itself
     '/api/calendar', // the feed's token and the subscriptions (the feed itself needs no token)
     '/api/display-links', // other credentials
     '/api/webhooks', // where the family's changes are sent, and their signing secrets

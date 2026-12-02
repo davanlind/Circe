@@ -7,6 +7,7 @@ import { attachWebSocketServer } from './lib/wsServer';
 import { startReminderScheduler } from './lib/reminderScheduler';
 import { startCalendarSubscriptionScheduler } from './lib/calendarSources';
 import { startSpellScheduler } from './lib/spells';
+import { startSmartHome, stopSmartHome } from './services/smartHome/hubs';
 import { getAuthConfig } from './config/authConfig';
 
 export { broadcast };
@@ -34,6 +35,8 @@ const startServer = async () => {
         startCalendarSubscriptionScheduler();
         // Circe Spells: weather and pantry rules, every 30 minutes.
         startSpellScheduler();
+        // Circe Smart Home: the live connection to each family's Home Assistant.
+        startSmartHome();
 
         server.listen(PORT, () => {
             logger.info('server.started', {
@@ -54,6 +57,7 @@ const startServer = async () => {
 // Handle graceful shutdown
 process.on('SIGTERM', () => {
     logger.info('server.sigterm_received');
+    stopSmartHome();
     server.close(() => {
         logger.info('server.closed');
         pool.end();
@@ -63,6 +67,7 @@ process.on('SIGTERM', () => {
 
 process.on('SIGINT', () => {
     logger.info('server.sigint_received');
+    stopSmartHome();
     server.close(() => {
         logger.info('server.closed');
         pool.end();

@@ -196,6 +196,8 @@ describe('using an API token', () => {
         ['put', '/api/auth/profile'],
         ['get', '/api/invites/members'],
         ['get', '/api/integrations'],
+        ['get', '/api/smart-home'],
+        ['post', '/api/smart-home/command'],
         ['get', '/api/data/export'],
         ['get', '/api/display-links'],
         ['get', '/api/calendar/token'],

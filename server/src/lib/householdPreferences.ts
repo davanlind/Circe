@@ -27,8 +27,9 @@ export const HOUSEHOLD_UNITS_DEFAULTS: Readonly<HouseholdUnits> = Object.freeze(
 });
 
 // 'restock' is Smart Restock's "Restock due" strip (only shown while something is due);
-// 'spells' is the Circe Spells banner (only shown while a spell is cast).
-export const KIOSK_CARDS: readonly KioskCard[] = ['schedule', 'meals', 'whereabouts', 'tasks', 'shopping', 'notes', 'restock', 'spells'];
+// 'spells' is the Circe Spells banner (only shown while a spell is cast);
+// 'smartHome' is Smart Home Quick Controls (the pinned Home Assistant devices).
+export const KIOSK_CARDS: readonly KioskCard[] = ['schedule', 'meals', 'whereabouts', 'tasks', 'shopping', 'notes', 'restock', 'spells', 'smartHome'];
 
 export const QUIET_HOURS_DEFAULTS: Readonly<KioskQuietHours> = Object.freeze({
     enabled: false,

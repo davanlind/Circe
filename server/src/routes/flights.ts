@@ -3,8 +3,7 @@ import { query } from '../db';
 import { authMiddleware, requireParent, AuthRequest } from '../middleware/auth';
 import { broadcast } from '../lib/broadcaster';
 import logger from '../lib/logger';
-import { decryptCredentials } from '../utils/crypto';
-import { assertSafeIntegrationUrl } from '../utils/urlGuard';
+import { loadHomeAssistantLink } from '../lib/homeAssistantLink';
 import {
     applyFlightSettingsUpdate,
     BROWSE_RADIUS_KM,
@@ -40,25 +39,12 @@ const loadSettings = async (familyId: string) => {
 
 /**
  * The family's Home Assistant, when it is connected on the Integrations page:
- * its Flightradar24 sensor is then the tracker's first source. Its address is
- * checked against the integration URL guard on every read, like the other
- * integrations do (DNS answers can change); a failure of any kind just means
- * the ADS-B feeds answer.
+ * its Flightradar24 sensor is then the tracker's first source. A failure of any
+ * kind just means the ADS-B feeds answer.
  */
 const loadHomeAssistant = async (familyId: string): Promise<HomeAssistantLink | null> => {
     try {
-        const result = await query(
-            `SELECT base_url, encrypted_credentials FROM integrations
-             WHERE family_id = $1 AND type = 'homeassistant'`,
-            [familyId]
-        );
-        const row = result.rows[0] as { base_url: string | null; encrypted_credentials: string | null } | undefined;
-        if (!row?.base_url || !row.encrypted_credentials) return null;
-        const token = decryptCredentials(row.encrypted_credentials).token;
-        if (!token) return null;
-        const baseUrl = row.base_url.trim().replace(/\/+$/, '');
-        await assertSafeIntegrationUrl(baseUrl);
-        return { baseUrl, token };
+        return await loadHomeAssistantLink(familyId);
     } catch (error) {
         logger.warn('flights.home_assistant_unusable', { error: error instanceof Error ? error.message : String(error) });
         return null;

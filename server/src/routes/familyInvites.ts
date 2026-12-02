@@ -12,6 +12,7 @@ import { normalizeEmail } from '../lib/normalize';
 import { isMailEnabled, sendFamilyInviteEmail } from '../lib/mailer';
 import { resolveAppBaseUrl } from '../lib/appUrl';
 import logger from '../lib/logger';
+import { refreshSmartHome } from '../services/smartHome/hubs';
 
 const router = Router();
 
@@ -420,6 +421,10 @@ router.post('/transfer-ownership', guarded('family.transfer_failed', async (req,
 
     const userResult = await query('SELECT name, email, role, currency FROM users WHERE id = $1', [oldOwnerId]);
     const user = userResult.rows[0] as { name: string; email: string; role: string; currency: string };
+
+    // Circe Smart Home: the live connection is keyed by the owner too.
+    void refreshSmartHome(oldOwnerId);
+    void refreshSmartHome(newOwnerId);
 
     broadcast(newOwnerId, { type: 'update', entity: 'family', action: 'updated' });
     broadcast(oldOwnerId, { type: 'update', entity: 'family', action: 'updated' });
