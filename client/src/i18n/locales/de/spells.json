@@ -1,0 +1,279 @@
+{
+    "title": "Zauber & Strandtag",
+    "subtitle": "Kleine Haushaltszauber nach Wetterbericht und Vorratskammer, und der nächste gute Tag für den Strand.",
+    "forecastFor": "Vorhersage für zu Hause · {{lat}}, {{lon}}",
+    "forecastHint": "Zu Hause ist der Ort, der auf der Seite Flüge eingestellt ist.",
+    "loading": "Wird geladen",
+    "parentOnly": "Nur Eltern können Zauber wirken oder ändern.",
+    "kioskCard": "Zauber-Banner",
+    "tabs": {
+        "spells": "Zauber",
+        "beach": "Strandtag"
+    },
+    "starters": {
+        "title": "Startzauber",
+        "hint": "Ein Tippen fügt einen fertigen Zauber hinzu; unten feinjustieren.",
+        "add": "Hinzufügen",
+        "again": "Noch einen hinzufügen",
+        "beach": {
+            "name": "Nächster guter Strandtag",
+            "blurb": "Sucht in der Woche nach warmen, ruhigen, trockenen Strandtagen.",
+            "task": "Strandtasche packen"
+        },
+        "rain": {
+            "name": "Regen- & Wäschealarm",
+            "blurb": "Warnt vor Regen, damit die Wäsche reinkommt.",
+            "task": "Wäsche vor dem Regen reinholen"
+        },
+        "heat": {
+            "name": "Erinnerung heißer Tag",
+            "blurb": "Meldet Hitze, damit Garten und Haustiere bereit sind.",
+            "task": "Heißer Tag: Garten gießen und nach den Haustieren sehen"
+        },
+        "pantry": {
+            "name": "Aufbrauchen-Erinnerung",
+            "blurb": "Nennt die Lebensmittel, die bald ablaufen.",
+            "task": "Aufbrauchen"
+        }
+    },
+    "triggers": {
+        "rain": "Regen",
+        "heat": "Große Hitze",
+        "cold": "Kälteeinbruch",
+        "wind": "Starker Wind",
+        "pantry_expiring": "Vorrat läuft bald ab",
+        "beach_day": "Nächster guter Strandtag"
+    },
+    "actions": {
+        "banner": "Kiosk-Banner",
+        "banner_and_task": "Banner + Aufgabe",
+        "task": "Nur Aufgabe"
+    },
+    "defaultTask": {
+        "rain": "Wäsche vor dem Regen reinholen",
+        "heat": "Heißer Tag: Garten gießen und nach den Haustieren sehen",
+        "cold": "Kälteeinbruch: Pflanzen abdecken und Heizung prüfen",
+        "wind": "Starker Wind: Gartenmöbel und Mülltonnen sichern",
+        "pantry_expiring": "Aufbrauchen",
+        "beach_day": "Strandtasche packen"
+    },
+    "fields": {
+        "thresholdPct": "Regenwahrscheinlichkeit mindestens",
+        "thresholdC_heat": "Höchsttemperatur mindestens",
+        "thresholdC_cold": "Tiefstwert in der Nacht höchstens",
+        "thresholdKmh": "Wind mindestens",
+        "withinDays": "Vorausschauen",
+        "pantryWithinDays": "Läuft ab innerhalb von",
+        "minTempC": "Höchsttemperatur mindestens",
+        "maxTempC": "Höchsttemperatur höchstens",
+        "maxRainChancePct": "Regenwahrscheinlichkeit höchstens",
+        "maxWindKmh": "Wind höchstens",
+        "postRainMm": "Vorsicht nach Regen ab",
+        "days": "Tage",
+        "action": "Wenn gewirkt",
+        "taskTitle": "Aufgabe",
+        "cooldown": "Ruhe nach dem Wirken"
+    },
+    "lookAhead": {
+        "today": "Nur heute",
+        "days_one": "Heute und morgen",
+        "days_other": "Heute und die nächsten {{count}} Tage"
+    },
+    "expiringWithin": {
+        "today": "Heute",
+        "days_one": "Innerhalb von {{count}} Tag",
+        "days_other": "Innerhalb von {{count}} Tagen"
+    },
+    "daysPref": {
+        "any": "Jeder Tag",
+        "weekends": "Wochenenden",
+        "weekdays": "Werktage"
+    },
+    "cooldown": {
+        "none": "Keine Ruhe",
+        "hours_one": "{{count}} Stunde",
+        "hours_other": "{{count}} Stunden",
+        "days_one": "{{count}} Tag",
+        "days_other": "{{count}} Tage",
+        "hint": "Nach dem Wirken ruht der Zauber so lange. Er wirkt nie zweimal für denselben Tag und legt keine zweite Aufgabe an, solange eine offen ist."
+    },
+    "status": {
+        "off": "Aus",
+        "matched": "Würde jetzt wirken",
+        "watching": "Wacht",
+        "resting": "Ruht bis {{time}}",
+        "unavailable": "Vorhersage nicht verfügbar",
+        "pantryUnavailable": "Vorrat nicht verfügbar",
+        "lastCast": "Zuletzt gewirkt {{when}}",
+        "neverCast": "Noch nie gewirkt",
+        "addedBy": "Hinzugefügt von {{name}}"
+    },
+    "rules": {
+        "title": "Zauber des Haushalts",
+        "empty": "Noch keine Zauber. Beginnt mit einem der Startzauber oben.",
+        "enabled": "Zauber an",
+        "created": "Zauber hinzugefügt",
+        "deleted": "Zauber gelöscht",
+        "delete": "Zauber löschen",
+        "deleteConfirm": "Den Zauber „{{name}}“ löschen?",
+        "saveError": "Der Zauber konnte nicht gespeichert werden"
+    },
+    "test": {
+        "button": "Jetzt testen",
+        "sent": "Test-Banner 10 Minuten auf dem Kiosk",
+        "sentNotNow": "Würde jetzt nicht wirken: eine Vorschau ist 10 Minuten auf dem Kiosk",
+        "taskWould": "Wirklich gewirkt, legt er auch die Aufgabe „{{title}}“ an.",
+        "error": "Der Test konnte nicht laufen"
+    },
+    "when": {
+        "today": "heute",
+        "tomorrow": "morgen",
+        "on": "am {{day}}"
+    },
+    "windFrom": "{{speed}} aus {{from}}",
+    "compass": {
+        "N": "Nord",
+        "NE": "Nordost",
+        "E": "Ost",
+        "SE": "Südost",
+        "S": "Süd",
+        "SW": "Südwest",
+        "W": "West",
+        "NW": "Nordwest"
+    },
+    "compassShort": {
+        "N": "N",
+        "NE": "NO",
+        "E": "O",
+        "SE": "SO",
+        "S": "S",
+        "SW": "SW",
+        "W": "W",
+        "NW": "NW"
+    },
+    "message": {
+        "rain": "{{chance}} % Regenwahrscheinlichkeit {{when}}",
+        "heat": "Bis {{temp}} {{when}}",
+        "cold": "Bis hinunter auf {{temp}} {{when}}",
+        "wind": "Wind bis {{wind}} {{when}}",
+        "pantry_one": "{{count}} Sache aufzubrauchen: {{names}}",
+        "pantry_other": "{{count}} Sachen aufzubrauchen: {{names}}",
+        "pantryNone_one": "Nichts läuft innerhalb von {{count}} Tag ab",
+        "pantryNone_other": "Nichts läuft innerhalb von {{count}} Tagen ab",
+        "beach": "Gut für den Strand {{when}}:",
+        "beachNearest": "Am nächsten an einem Strandtag {{when}}:",
+        "beachFacts": "{{temp}}, {{chance}} % Regen, Wind {{wind}}",
+        "bestBeach": "am besten: {{beach}}",
+        "unavailable": "Die Vorhersage kann gerade nicht gelesen werden",
+        "pantryUnavailable": "Der Vorrat kann gerade nicht gelesen werden"
+    },
+    "banner": {
+        "test": "Test",
+        "testNotNow": "Test · jetzt nicht gewirkt",
+        "dismiss": "Schließen",
+        "more_one": "+{{count}} weiterer Zauber",
+        "more_other": "+{{count}} weitere Zauber"
+    },
+    "beach": {
+        "next": "Nächster guter Strandtag",
+        "none_one": "Kein guter Strandtag am nächsten {{count}} Tag",
+        "none_other": "Kein guter Strandtag in den nächsten {{count}} Tagen",
+        "noneHint": "Am nächsten {{when}}: {{reasons}}.",
+        "reasons": {
+            "too_cool": "zu kühl",
+            "too_hot": "zu heiß",
+            "rain": "Regen wahrscheinlich",
+            "wind": "zu windig",
+            "day": "kein gewählter Tag"
+        },
+        "goodDay": "Guter Strandtag",
+        "rainChance": "{{chance}} % Regen",
+        "uv": "UV {{uv}}",
+        "week": "Die kommende Woche",
+        "criteria": "{{min}} bis {{max}}, Regen höchstens {{rain}} %, Wind höchstens {{wind}}, {{days}}",
+        "editCriteria": "Kriterien anpassen",
+        "castSpell": "Strandtag-Zauber wirken",
+        "castSpellHint": "Ohne den Zauber „Nächster guter Strandtag“ nutzt die Ansicht die Standardkriterien.",
+        "rankedFor": "Eure Strände {{when}}",
+        "rankedHint": "Zuerst windgeschützt, dann die ruhigsten.",
+        "forecastUnavailable": "Die Vorhersage kann gerade nicht gelesen werden; die Strände sind nur nach erwartetem Andrang geordnet.",
+        "favourites": "Lieblingsstrände",
+        "empty": "Noch keine Lieblingsstrände. Fügt einen hinzu oder lasst euch unten welche vorschlagen.",
+        "add": "Strand hinzufügen",
+        "edit": "Strand bearbeiten",
+        "delete": "Strand entfernen",
+        "deleteConfirm": "{{name}} aus den Lieblingsstränden entfernen?",
+        "saved": "Strand gespeichert",
+        "saveError": "Der Strand konnte nicht gespeichert werden",
+        "faces": "Blick nach {{dir}}",
+        "epa": "EPA-Strandbericht",
+        "maps": "Live auf Google Maps ansehen",
+        "link": "Strand-Link",
+        "epaSite": "EPA-Messstelle: {{site}}",
+        "quietAnyTime": "Den ganzen Tag ruhig",
+        "quietWindow": "Am ruhigsten vor {{before}} oder nach {{after}}",
+        "rank": "Platz {{rank}}"
+    },
+    "shelter": {
+        "sheltered": "Geschützt (ablandig)",
+        "calm": "Schwacher Wind",
+        "cross_shore": "Seitlicher Wind",
+        "exposed": "Ungeschützt (auflandig)",
+        "unknown": "Wind unbekannt"
+    },
+    "crowd": {
+        "badge": "Erwarteter Andrang: {{level}}",
+        "quiet": "Ruhig",
+        "moderate": "Mäßig",
+        "busy": "Belebt",
+        "packed": "Überfüllt"
+    },
+    "water": {
+        "post_rain_caution": "48 Stunden Vorsicht nach Regen",
+        "dry_check_epa": "Trocken: vor dem Baden die EPA prüfen",
+        "rainBefore": "{{mm}} mm Regen in den zwei Tagen davor"
+    },
+    "tiers": {
+        "hidden_gem": "Geheimtipp",
+        "local_favourite": "Liebling der Einheimischen",
+        "popular_hub": "Beliebter Treffpunkt"
+    },
+    "form": {
+        "titleAdd": "Lieblingsstrand hinzufügen",
+        "titleEdit": "{{name}} bearbeiten",
+        "name": "Strand",
+        "namePlaceholder": "Half Moon Bay",
+        "region": "Ort oder Region",
+        "regionPlaceholder": "Black Rock",
+        "facing": "Blickt aufs Meer Richtung",
+        "facingHint": "Die Richtung, in die man vom Sand aus aufs Wasser schaut. Circe findet damit die Strände, die vor dem Wind des Tages geschützt sind.",
+        "tier": "Wie beliebt",
+        "vibe": "Stimmung",
+        "vibePlaceholder": "ruhig, felsiges Ufer, ruhiges Buchtwasser",
+        "epaSite": "EPA-Strandbericht-Messstelle (optional)",
+        "epaSitePlaceholder": "Black Rock",
+        "link": "Link (optional)",
+        "linkHint": "Ein Link zur EPA-Seite des Strands öffnet sich über die EPA-Schaltfläche; jede andere https-Seite bekommt eine eigene.",
+        "invalid": "Gebt dem Strand einen Namen und einen Link, der mit https:// beginnt",
+        "save": "Strand speichern",
+        "cancel": "Abbrechen"
+    },
+    "suggest": {
+        "title": "Strände, die euch gefallen könnten",
+        "button": "Ähnliche Strände vorschlagen",
+        "loading": "Die Küste entlang…",
+        "ai": "Von Gemini vorgeschlagen, nach euren Lieblingsstränden und der Vorhersage.",
+        "builtIn": "Aus Circes eigener Liste von Stränden in Victoria.",
+        "notConfigured": "Fügt einen Gemini-Schlüssel hinzu (GEMINI_API_KEY auf dem Server oder Einstellungen › KI-Assistent) für Vorschläge, die zu eurer Familie passen.",
+        "failed": "Gemini hat nicht geantwortet; diese stammen aus Circes eigener Liste von Stränden in Victoria.",
+        "save": "Zu Favoriten",
+        "saved": "Gespeichert",
+        "savedOne": "{{name}} zu den Lieblingsstränden hinzugefügt",
+        "error": "Gerade keine Vorschläge",
+        "reasons": {
+            "sheltered": "Geschützt vor dem vorhergesagten Wind.",
+            "similar_vibe": "Eine Stimmung wie bei euren Lieblingsstränden.",
+            "local_classic": "Ein Klassiker vor Ort, der sich lohnt."
+        }
+    }
+}

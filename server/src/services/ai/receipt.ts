@@ -244,7 +244,14 @@ export interface ReceiptAi {
 
 /** The Gemini key and model to read receipts with, or null when there is no key. */
 export async function resolveReceiptAi(familyId: string): Promise<ReceiptAi | null> {
-    const model = process.env.GEMINI_RECEIPT_MODEL?.trim() || DEFAULT_RECEIPT_MODEL;
+    return resolveGeminiAi(familyId, process.env.GEMINI_RECEIPT_MODEL?.trim() || DEFAULT_RECEIPT_MODEL);
+}
+
+/**
+ * Gemini settings for a Circe feature (receipts, beach discovery): the
+ * server's GEMINI_API_KEY, else the family's saved Gemini key; null without one.
+ */
+export async function resolveGeminiAi(familyId: string, model: string): Promise<ReceiptAi | null> {
     const envKey = process.env.GEMINI_API_KEY?.trim();
     if (envKey) {
         return { settings: { provider: 'gemini', base_url: null, api_key: envKey, model }, keySource: 'env' };

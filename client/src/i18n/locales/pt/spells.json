@@ -1,0 +1,279 @@
+{
+    "title": "Feitiços e dia de praia",
+    "subtitle": "Pequenos feitiços da casa lançados pela previsão do tempo e pela despensa, e o próximo bom dia de praia.",
+    "forecastFor": "Previsão para casa · {{lat}}, {{lon}}",
+    "forecastHint": "Casa é o local definido na página Voos.",
+    "loading": "Carregando",
+    "parentOnly": "Só os pais podem lançar ou mudar feitiços.",
+    "kioskCard": "Avisos de feitiço",
+    "tabs": {
+        "spells": "Feitiços",
+        "beach": "Dia de praia"
+    },
+    "starters": {
+        "title": "Feitiços iniciais",
+        "hint": "Um toque adiciona um feitiço pronto; ajuste-o abaixo.",
+        "add": "Adicionar",
+        "again": "Adicionar outro",
+        "beach": {
+            "name": "Próximo bom dia de praia",
+            "blurb": "Procura na semana dias quentes, calmos e secos para a praia.",
+            "task": "Preparar a bolsa de praia"
+        },
+        "rain": {
+            "name": "Alerta de chuva e roupa no varal",
+            "blurb": "Avisa antes da chuva para recolher a roupa.",
+            "task": "Recolher a roupa antes da chuva"
+        },
+        "heat": {
+            "name": "Lembrete de dia quente",
+            "blurb": "Sinaliza um dia de muito calor para preparar o jardim e os animais.",
+            "task": "Dia quente: regar o jardim e cuidar dos animais"
+        },
+        "pantry": {
+            "name": "Lembrete para aproveitar a despensa",
+            "blurb": "Nomeia os alimentos a usar antes de vencerem.",
+            "task": "Aproveitar"
+        }
+    },
+    "triggers": {
+        "rain": "Chuva",
+        "heat": "Calor forte",
+        "cold": "Onda de frio",
+        "wind": "Vento forte",
+        "pantry_expiring": "Despensa perto do vencimento",
+        "beach_day": "Próximo bom dia de praia"
+    },
+    "actions": {
+        "banner": "Aviso no quiosque",
+        "banner_and_task": "Aviso + tarefa",
+        "task": "Só tarefa"
+    },
+    "defaultTask": {
+        "rain": "Recolher a roupa antes da chuva",
+        "heat": "Dia quente: regar o jardim e cuidar dos animais",
+        "cold": "Onda de frio: cobrir as plantas e verificar o aquecedor",
+        "wind": "Vento forte: prender os móveis de fora e as lixeiras",
+        "pantry_expiring": "Aproveitar",
+        "beach_day": "Preparar a bolsa de praia"
+    },
+    "fields": {
+        "thresholdPct": "Chance de chuva de pelo menos",
+        "thresholdC_heat": "Máxima de pelo menos",
+        "thresholdC_cold": "Mínima noturna de no máximo",
+        "thresholdKmh": "Vento de pelo menos",
+        "withinDays": "Olhar",
+        "pantryWithinDays": "Vence em",
+        "minTempC": "Máxima de pelo menos",
+        "maxTempC": "Máxima de no máximo",
+        "maxRainChancePct": "Chance de chuva de no máximo",
+        "maxWindKmh": "Vento de no máximo",
+        "postRainMm": "Cuidado após a chuva a partir de",
+        "days": "Dias",
+        "action": "Ao ser lançado",
+        "taskTitle": "Tarefa",
+        "cooldown": "Descanso após lançar"
+    },
+    "lookAhead": {
+        "today": "Só hoje",
+        "days_one": "Hoje e amanhã",
+        "days_other": "Hoje e os próximos {{count}} dias"
+    },
+    "expiringWithin": {
+        "today": "Hoje",
+        "days_one": "Em {{count}} dia",
+        "days_other": "Em {{count}} dias"
+    },
+    "daysPref": {
+        "any": "Qualquer dia",
+        "weekends": "Fins de semana",
+        "weekdays": "Dias úteis"
+    },
+    "cooldown": {
+        "none": "Sem descanso",
+        "hours_one": "{{count}} hora",
+        "hours_other": "{{count}} horas",
+        "days_one": "{{count}} dia",
+        "days_other": "{{count}} dias",
+        "hint": "Depois de lançado, o feitiço descansa esse tempo. Nunca é lançado duas vezes para o mesmo dia nem cria uma segunda tarefa enquanto houver uma aberta."
+    },
+    "status": {
+        "off": "Desligado",
+        "matched": "Seria lançado agora",
+        "watching": "Vigiando",
+        "resting": "Descansando até {{time}}",
+        "unavailable": "Previsão indisponível",
+        "pantryUnavailable": "Despensa indisponível",
+        "lastCast": "Último lançamento {{when}}",
+        "neverCast": "Ainda não lançado",
+        "addedBy": "Adicionado por {{name}}"
+    },
+    "rules": {
+        "title": "Feitiços da casa",
+        "empty": "Ainda não há feitiços. Comece com um dos feitiços iniciais acima.",
+        "enabled": "Feitiço ativo",
+        "created": "Feitiço adicionado",
+        "deleted": "Feitiço excluído",
+        "delete": "Excluir feitiço",
+        "deleteConfirm": "Excluir o feitiço “{{name}}”?",
+        "saveError": "Não foi possível salvar o feitiço"
+    },
+    "test": {
+        "button": "Testar agora",
+        "sent": "Aviso de teste no quiosque por 10 minutos",
+        "sentNotNow": "Não seria lançado agora: uma prévia fica no quiosque por 10 minutos",
+        "taskWould": "Lançado de verdade, também cria a tarefa “{{title}}”.",
+        "error": "Não foi possível fazer o teste"
+    },
+    "when": {
+        "today": "hoje",
+        "tomorrow": "amanhã",
+        "on": "{{day}}"
+    },
+    "windFrom": "{{speed}} {{from}}",
+    "compass": {
+        "N": "do norte",
+        "NE": "do nordeste",
+        "E": "do leste",
+        "SE": "do sudeste",
+        "S": "do sul",
+        "SW": "do sudoeste",
+        "W": "do oeste",
+        "NW": "do noroeste"
+    },
+    "compassShort": {
+        "N": "N",
+        "NE": "NE",
+        "E": "L",
+        "SE": "SE",
+        "S": "S",
+        "SW": "SO",
+        "W": "O",
+        "NW": "NO"
+    },
+    "message": {
+        "rain": "{{chance}}% de chance de chuva {{when}}",
+        "heat": "Até {{temp}} {{when}}",
+        "cold": "Mínima de {{temp}} {{when}}",
+        "wind": "Vento de até {{wind}} {{when}}",
+        "pantry_one": "{{count}} item para aproveitar: {{names}}",
+        "pantry_other": "{{count}} itens para aproveitar: {{names}}",
+        "pantryNone_one": "Nada vence em {{count}} dia",
+        "pantryNone_other": "Nada vence em {{count}} dias",
+        "beach": "Bom para a praia {{when}}:",
+        "beachNearest": "O mais perto de um dia de praia {{when}}:",
+        "beachFacts": "{{temp}}, {{chance}}% de chuva, vento {{wind}}",
+        "bestBeach": "a melhor: {{beach}}",
+        "unavailable": "Não dá para ler a previsão agora",
+        "pantryUnavailable": "Não dá para ler a despensa agora"
+    },
+    "banner": {
+        "test": "Teste",
+        "testNotNow": "Teste · não seria lançado agora",
+        "dismiss": "Fechar",
+        "more_one": "+{{count}} feitiço",
+        "more_other": "+{{count}} feitiços"
+    },
+    "beach": {
+        "next": "Próximo bom dia de praia",
+        "none_one": "Nenhum bom dia de praia no próximo {{count}} dia",
+        "none_other": "Nenhum bom dia de praia nos próximos {{count}} dias",
+        "noneHint": "O mais próximo {{when}}: {{reasons}}.",
+        "reasons": {
+            "too_cool": "frio demais",
+            "too_hot": "quente demais",
+            "rain": "chuva provável",
+            "wind": "vento demais",
+            "day": "não é um dia escolhido"
+        },
+        "goodDay": "Bom dia de praia",
+        "rainChance": "{{chance}}% de chuva",
+        "uv": "UV {{uv}}",
+        "week": "A semana que vem",
+        "criteria": "De {{min}} a {{max}}, chuva no máximo {{rain}}%, vento no máximo {{wind}}, {{days}}",
+        "editCriteria": "Ajustar os critérios",
+        "castSpell": "Lançar o feitiço do dia de praia",
+        "castSpellHint": "Sem o feitiço Próximo bom dia de praia, o painel usa os critérios padrão.",
+        "rankedFor": "Suas praias {{when}}",
+        "rankedHint": "Primeiro as protegidas do vento do dia, depois as mais tranquilas.",
+        "forecastUnavailable": "Não dá para ler a previsão agora; as praias são ordenadas só pelo movimento esperado.",
+        "favourites": "Praias favoritas",
+        "empty": "Ainda não há praias favoritas. Adicione uma, ou deixe a Circe sugerir algumas abaixo.",
+        "add": "Adicionar uma praia",
+        "edit": "Editar a praia",
+        "delete": "Remover a praia",
+        "deleteConfirm": "Remover {{name}} das suas praias favoritas?",
+        "saved": "Praia salva",
+        "saveError": "Não foi possível salvar a praia",
+        "faces": "Voltada para {{dir}}",
+        "epa": "Relatório de praias da EPA",
+        "maps": "Ver ao vivo no Google Maps",
+        "link": "Link da praia",
+        "epaSite": "Ponto da EPA: {{site}}",
+        "quietAnyTime": "Tranquila o dia todo",
+        "quietWindow": "Mais tranquila antes das {{before}} ou depois das {{after}}",
+        "rank": "Posição {{rank}}"
+    },
+    "shelter": {
+        "sheltered": "Protegida (vento terral)",
+        "calm": "Vento fraco",
+        "cross_shore": "Vento lateral",
+        "exposed": "Exposta (vento do mar)",
+        "unknown": "Vento desconhecido"
+    },
+    "crowd": {
+        "badge": "Movimento esperado: {{level}}",
+        "quiet": "Tranquila",
+        "moderate": "Moderada",
+        "busy": "Movimentada",
+        "packed": "Lotada"
+    },
+    "water": {
+        "post_rain_caution": "Cuidado por 48 horas após a chuva",
+        "dry_check_epa": "Tempo seco: confira a EPA antes de nadar",
+        "rainBefore": "{{mm}} mm de chuva nos dois dias anteriores"
+    },
+    "tiers": {
+        "hidden_gem": "Joia escondida",
+        "local_favourite": "Favorita local",
+        "popular_hub": "Muito movimentada"
+    },
+    "form": {
+        "titleAdd": "Adicionar uma praia favorita",
+        "titleEdit": "Editar {{name}}",
+        "name": "Praia",
+        "namePlaceholder": "Half Moon Bay",
+        "region": "Bairro ou região",
+        "regionPlaceholder": "Black Rock",
+        "facing": "Olha para o mar na direção",
+        "facingHint": "A direção para onde você olha da areia, de frente para a água. A Circe a usa para achar as praias protegidas do vento do dia.",
+        "tier": "Popularidade",
+        "vibe": "Clima",
+        "vibePlaceholder": "tranquila, costa rochosa, água calma da baía",
+        "epaSite": "Ponto do relatório de praias da EPA (opcional)",
+        "epaSitePlaceholder": "Black Rock",
+        "link": "Link (opcional)",
+        "linkHint": "Um link para a página da EPA da praia abre pelo botão EPA; qualquer outra página https ganha um botão próprio.",
+        "invalid": "Dê um nome à praia e um link que comece com https://",
+        "save": "Salvar a praia",
+        "cancel": "Cancelar"
+    },
+    "suggest": {
+        "title": "Praias de que vocês podem gostar",
+        "button": "Sugerir praias parecidas",
+        "loading": "Percorrendo a costa…",
+        "ai": "Sugeridas pelo Gemini a partir das suas favoritas e da previsão.",
+        "builtIn": "Da lista própria de praias de Victoria da Circe.",
+        "notConfigured": "Adicione uma chave do Gemini (GEMINI_API_KEY no servidor, ou Configurações › Assistente de IA) para sugestões feitas para sua família.",
+        "failed": "O Gemini não respondeu; estas vêm da lista própria de praias de Victoria da Circe.",
+        "save": "Salvar nas favoritas",
+        "saved": "Salva",
+        "savedOne": "{{name}} salva nas favoritas",
+        "error": "Nenhuma sugestão agora",
+        "reasons": {
+            "sheltered": "Protegida do vento previsto.",
+            "similar_vibe": "Um clima parecido com o das suas favoritas.",
+            "local_classic": "Um clássico local que vale a visita."
+        }
+    }
+}

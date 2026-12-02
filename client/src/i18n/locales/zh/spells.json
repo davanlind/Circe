@@ -1,0 +1,271 @@
+{
+    "title": "咒语与海滩日",
+    "subtitle": "根据天气预报和储藏室施放的家庭小咒语，以及下一个适合去海滩的好日子。",
+    "forecastFor": "家中天气预报 · {{lat}}, {{lon}}",
+    "forecastHint": "“家”是在航班页面设置的位置。",
+    "loading": "加载中",
+    "parentOnly": "只有家长可以施放或修改咒语。",
+    "kioskCard": "咒语横幅",
+    "tabs": {
+        "spells": "咒语",
+        "beach": "海滩日"
+    },
+    "starters": {
+        "title": "入门咒语",
+        "hint": "轻点一下即可添加现成的咒语，再在下方微调。",
+        "add": "添加",
+        "again": "再添加一个",
+        "beach": {
+            "name": "下一个好海滩日",
+            "blurb": "在一周内寻找温暖、风平、干燥的海滩日。",
+            "task": "收拾海滩包"
+        },
+        "rain": {
+            "name": "下雨收衣提醒",
+            "blurb": "下雨前提醒把晾的衣服收进来。",
+            "task": "下雨前把衣服收进来"
+        },
+        "heat": {
+            "name": "高温日提醒",
+            "blurb": "标出酷热天，让花园和宠物提前准备。",
+            "task": "高温天：给花园浇水，照看宠物"
+        },
+        "pantry": {
+            "name": "储藏室“快吃完”提醒",
+            "blurb": "列出快过期、需要尽快吃掉的食物。",
+            "task": "尽快吃掉"
+        }
+    },
+    "triggers": {
+        "rain": "降雨",
+        "heat": "高温",
+        "cold": "寒流",
+        "wind": "大风",
+        "pantry_expiring": "储藏室即将过期",
+        "beach_day": "下一个好海滩日"
+    },
+    "actions": {
+        "banner": "展示屏横幅",
+        "banner_and_task": "横幅 + 待办",
+        "task": "仅待办"
+    },
+    "defaultTask": {
+        "rain": "下雨前把衣服收进来",
+        "heat": "高温天：给花园浇水，照看宠物",
+        "cold": "寒流：给植物盖好，检查暖气",
+        "wind": "大风天：固定户外家具和垃圾桶",
+        "pantry_expiring": "尽快吃掉",
+        "beach_day": "收拾海滩包"
+    },
+    "fields": {
+        "thresholdPct": "降雨概率至少",
+        "thresholdC_heat": "最高气温至少",
+        "thresholdC_cold": "夜间最低气温至多",
+        "thresholdKmh": "风速至少",
+        "withinDays": "向前看",
+        "pantryWithinDays": "过期期限",
+        "minTempC": "最高气温至少",
+        "maxTempC": "最高气温至多",
+        "maxRainChancePct": "降雨概率至多",
+        "maxWindKmh": "风速至多",
+        "postRainMm": "雨后警示阈值",
+        "days": "日子",
+        "action": "施放时",
+        "taskTitle": "待办",
+        "cooldown": "施放后休息"
+    },
+    "lookAhead": {
+        "today": "仅今天",
+        "days_other": "今天及之后 {{count}} 天"
+    },
+    "expiringWithin": {
+        "today": "今天",
+        "days_other": "{{count}} 天内"
+    },
+    "daysPref": {
+        "any": "任何一天",
+        "weekends": "周末",
+        "weekdays": "工作日"
+    },
+    "cooldown": {
+        "none": "不休息",
+        "hours_other": "{{count}} 小时",
+        "days_other": "{{count}} 天",
+        "hint": "施放后，咒语会休息这么久。它绝不会为同一天施放两次，也不会在已有待办未完成时再添加一个。"
+    },
+    "status": {
+        "off": "已关闭",
+        "matched": "现在会施放",
+        "watching": "监视中",
+        "resting": "休息至 {{time}}",
+        "unavailable": "无法获取天气预报",
+        "pantryUnavailable": "无法读取储藏室",
+        "lastCast": "上次施放 {{when}}",
+        "neverCast": "尚未施放",
+        "addedBy": "由 {{name}} 添加"
+    },
+    "rules": {
+        "title": "家庭咒语",
+        "empty": "还没有咒语。从上面的入门咒语开始吧。",
+        "enabled": "咒语开启",
+        "created": "已添加咒语",
+        "deleted": "已删除咒语",
+        "delete": "删除咒语",
+        "deleteConfirm": "删除咒语“{{name}}”？",
+        "saveError": "无法保存咒语"
+    },
+    "test": {
+        "button": "立即测试",
+        "sent": "测试横幅将在展示屏上显示 10 分钟",
+        "sentNotNow": "现在不会施放：预览横幅将在展示屏上显示 10 分钟",
+        "taskWould": "真正施放时，还会添加待办“{{title}}”。",
+        "error": "无法进行测试"
+    },
+    "when": {
+        "today": "今天",
+        "tomorrow": "明天",
+        "on": "{{day}}"
+    },
+    "windFrom": "{{from}}风 {{speed}}",
+    "compass": {
+        "N": "北",
+        "NE": "东北",
+        "E": "东",
+        "SE": "东南",
+        "S": "南",
+        "SW": "西南",
+        "W": "西",
+        "NW": "西北"
+    },
+    "compassShort": {
+        "N": "北",
+        "NE": "东北",
+        "E": "东",
+        "SE": "东南",
+        "S": "南",
+        "SW": "西南",
+        "W": "西",
+        "NW": "西北"
+    },
+    "message": {
+        "rain": "{{when}}降雨概率 {{chance}}%",
+        "heat": "{{when}}最高 {{temp}}",
+        "cold": "{{when}}最低 {{temp}}",
+        "wind": "{{when}}风力可达 {{wind}}",
+        "pantry_other": "{{count}} 样要尽快吃掉：{{names}}",
+        "pantryNone_other": "{{count}} 天内没有过期的东西",
+        "beach": "{{when}}适合去海滩：",
+        "beachNearest": "{{when}}最接近海滩日：",
+        "beachFacts": "{{temp}}，降雨 {{chance}}%，{{wind}}",
+        "bestBeach": "最佳：{{beach}}",
+        "unavailable": "现在无法读取天气预报",
+        "pantryUnavailable": "现在无法读取储藏室"
+    },
+    "banner": {
+        "test": "测试",
+        "testNotNow": "测试 · 现在不会施放",
+        "dismiss": "关闭",
+        "more_other": "还有 {{count}} 个咒语"
+    },
+    "beach": {
+        "next": "下一个好海滩日",
+        "none_other": "未来 {{count}} 天没有好的海滩日",
+        "noneHint": "最接近的是{{when}}：{{reasons}}。",
+        "reasons": {
+            "too_cool": "太凉",
+            "too_hot": "太热",
+            "rain": "可能下雨",
+            "wind": "风太大",
+            "day": "不是选定的日子"
+        },
+        "goodDay": "好海滩日",
+        "rainChance": "降雨 {{chance}}%",
+        "uv": "紫外线 {{uv}}",
+        "week": "未来一周",
+        "criteria": "{{min}} 至 {{max}}，降雨至多 {{rain}}%，风速至多 {{wind}}，{{days}}",
+        "editCriteria": "调整条件",
+        "castSpell": "施放海滩日咒语",
+        "castSpellHint": "没有“下一个好海滩日”咒语时，面板使用默认条件。",
+        "rankedFor": "{{when}}你们的海滩",
+        "rankedHint": "先排避开当天风向的，再排最清静的。",
+        "forecastUnavailable": "现在无法读取天气预报；海滩只按预计人流排序。",
+        "favourites": "喜爱的海滩",
+        "empty": "还没有喜爱的海滩。添加一个，或让 Circe 在下方推荐。",
+        "add": "添加海滩",
+        "edit": "编辑海滩",
+        "delete": "移除海滩",
+        "deleteConfirm": "要从喜爱的海滩中移除 {{name}} 吗？",
+        "saved": "已保存海滩",
+        "saveError": "无法保存海滩",
+        "faces": "朝向{{dir}}",
+        "epa": "EPA 海滩报告",
+        "maps": "在 Google 地图上查看实时情况",
+        "link": "海滩链接",
+        "epaSite": "EPA 监测点：{{site}}",
+        "quietAnyTime": "全天清静",
+        "quietWindow": "{{before}} 前或 {{after}} 后最清静",
+        "rank": "第 {{rank}} 名"
+    },
+    "shelter": {
+        "sheltered": "背风（离岸风）",
+        "calm": "微风",
+        "cross_shore": "侧向风",
+        "exposed": "迎风（向岸风）",
+        "unknown": "风向未知"
+    },
+    "crowd": {
+        "badge": "预计人流：{{level}}",
+        "quiet": "清静",
+        "moderate": "适中",
+        "busy": "热闹",
+        "packed": "拥挤"
+    },
+    "water": {
+        "post_rain_caution": "雨后 48 小时注意",
+        "dry_check_epa": "天气干燥：下水前请查看 EPA",
+        "rainBefore": "前两天降雨 {{mm}} 毫米"
+    },
+    "tiers": {
+        "hidden_gem": "小众秘境",
+        "local_favourite": "本地人最爱",
+        "popular_hub": "热门海滩"
+    },
+    "form": {
+        "titleAdd": "添加喜爱的海滩",
+        "titleEdit": "编辑 {{name}}",
+        "name": "海滩",
+        "namePlaceholder": "Half Moon Bay",
+        "region": "区域或城镇",
+        "regionPlaceholder": "Black Rock",
+        "facing": "面向大海的方向",
+        "facingHint": "站在沙滩上望向海水时所朝的方向。Circe 用它找出避开当天风向的海滩。",
+        "tier": "热门程度",
+        "vibe": "氛围",
+        "vibePlaceholder": "清静、岩石海岸、海湾水面平静",
+        "epaSite": "EPA 海滩报告监测点（可选）",
+        "epaSitePlaceholder": "Black Rock",
+        "link": "链接（可选）",
+        "linkHint": "指向该海滩 EPA 页面的链接会通过 EPA 按钮打开；其他 https 页面会有自己的按钮。",
+        "invalid": "请为海滩填写名称，链接需以 https:// 开头",
+        "save": "保存海滩",
+        "cancel": "取消"
+    },
+    "suggest": {
+        "title": "你们可能会喜欢的海滩",
+        "button": "推荐相似的海滩",
+        "loading": "正沿着海岸寻找…",
+        "ai": "由 Gemini 根据你们喜爱的海滩和天气预报推荐。",
+        "builtIn": "来自 Circe 自带的维多利亚州海滩列表。",
+        "notConfigured": "添加 Gemini 密钥（服务器上的 GEMINI_API_KEY，或 设置 › AI 助手），即可获得为你们家定制的推荐。",
+        "failed": "Gemini 没有回应，以下来自 Circe 自带的维多利亚州海滩列表。",
+        "save": "保存到收藏",
+        "saved": "已保存",
+        "savedOne": "已将 {{name}} 保存到收藏",
+        "error": "暂时没有推荐",
+        "reasons": {
+            "sheltered": "避开预报的风向。",
+            "similar_vibe": "氛围与你们喜爱的海滩相似。",
+            "local_classic": "值得一去的本地经典。"
+        }
+    }
+}

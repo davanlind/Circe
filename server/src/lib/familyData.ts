@@ -25,6 +25,10 @@ export const FAMILY_TABLES: ReadonlyArray<{ table: string; column: string }> = [
     // Circe: Smart Restock's purchase history.
     { table: 'pantry_purchase_history', column: 'user_id' },
     { table: 'tasks', column: 'user_id' },
+    // Circe Spells: rules, their casts, and the Favourite Beaches.
+    { table: 'spell_rules', column: 'user_id' },
+    { table: 'spell_casts', column: 'user_id' },
+    { table: 'favourite_beaches', column: 'user_id' },
     { table: 'appointments', column: 'user_id' },
     { table: 'calendar_subscriptions', column: 'user_id' },
     { table: 'schedule_entries', column: 'user_id' },
@@ -83,6 +87,10 @@ export const ACCOUNT_REFERENCES: ReadonlyArray<string> = [
     'webhooks.created_by',
     // Circe: who recorded a purchase (D / M attribution).
     'pantry_purchase_history.recorded_by',
+    // Circe Spells: who wrote a rule, saved a beach, dismissed a banner.
+    'spell_rules.created_by',
+    'spell_casts.dismissed_by',
+    'favourite_beaches.created_by',
 ];
 
 /**

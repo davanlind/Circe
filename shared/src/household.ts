@@ -36,8 +36,8 @@ export interface HouseholdUnits {
     kitchen: KitchenUnits;
 }
 
-/** The Kiosk dashboard's cards, each of which can be switched off. */
-export type KioskCard = 'schedule' | 'meals' | 'whereabouts' | 'tasks' | 'shopping' | 'notes' | 'restock';
+/** The Kiosk dashboard's cards, each of which can be switched off. `spells`: the Circe Spells banner. */
+export type KioskCard = 'schedule' | 'meals' | 'whereabouts' | 'tasks' | 'shopping' | 'notes' | 'restock' | 'spells';
 
 /** The Kiosk's night: dimmed, and optionally without the flyover glow and pop-ups. */
 export interface KioskQuietHours {

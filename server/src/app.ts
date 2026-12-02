@@ -36,6 +36,7 @@ import apiTokensRoutes from './routes/apiTokens';
 import webhooksRoutes from './routes/webhooks';
 import flightsRoutes from './routes/flights';
 import householdRoutes from './routes/household';
+import spellsRoutes from './routes/spells';
 import { startWebhookDispatcher } from './lib/webhooks';
 import { buildOpenApiDocument } from './lib/openapi';
 import { loadEnv } from './config/loadEnv';
@@ -218,6 +219,8 @@ app.use('/api/recipes/import-url', outboundRateLimiter);
 app.use('/api/pantry/lookup', outboundRateLimiter);
 // Circe: reading a receipt asks Gemini.
 app.use('/api/pantry/receipts/scan', outboundRateLimiter);
+// Circe: "Beaches You Might Like" asks Gemini.
+app.use('/api/spells/beaches/suggest', outboundRateLimiter);
 app.use('/api/integrations', outboundRateLimiter);
 // Only the test call is sent on demand; the others are merged by the dispatcher.
 app.use('/api/webhooks/:id/test', outboundRateLimiter);
@@ -265,6 +268,8 @@ app.use('/api/kakeibo', kakeiboRoutes);
 // Circe: live overhead flight tracker (ADS-B around home, Kiosk flyover alerts).
 app.use('/api/flights', flightsRoutes);
 app.use('/api/household', householdRoutes);
+// Circe Spells: weather and pantry rules, Kiosk banners, Next Good Beach Day.
+app.use('/api/spells', spellsRoutes);
 
 app.use('/api/posts', postsRoutes);
 // Static client (all-in-one image, native Windows install): serve the built SPA

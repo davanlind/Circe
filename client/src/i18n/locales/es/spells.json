@@ -1,0 +1,279 @@
+{
+    "title": "Hechizos y día de playa",
+    "subtitle": "Pequeños hechizos domésticos lanzados según el pronóstico y la despensa, y el próximo buen día para la playa.",
+    "forecastFor": "Pronóstico para casa · {{lat}}, {{lon}}",
+    "forecastHint": "Casa es el lugar configurado en la página Vuelos.",
+    "loading": "Cargando",
+    "parentOnly": "Solo los padres pueden lanzar o cambiar hechizos.",
+    "kioskCard": "Avisos de hechizos",
+    "tabs": {
+        "spells": "Hechizos",
+        "beach": "Día de playa"
+    },
+    "starters": {
+        "title": "Hechizos iniciales",
+        "hint": "Un toque añade un hechizo listo para usar; ajústalo abajo.",
+        "add": "Añadir",
+        "again": "Añadir otro",
+        "beach": {
+            "name": "Próximo buen día de playa",
+            "blurb": "Busca en la semana días cálidos, tranquilos y secos para la playa.",
+            "task": "Preparar la bolsa de playa"
+        },
+        "rain": {
+            "name": "Aviso de lluvia y ropa tendida",
+            "blurb": "Avisa antes de la lluvia para recoger la ropa.",
+            "task": "Recoger la ropa antes de la lluvia"
+        },
+        "heat": {
+            "name": "Recordatorio de día caluroso",
+            "blurb": "Señala un día de mucho calor para preparar el jardín y las mascotas.",
+            "task": "Día caluroso: regar el jardín y cuidar de las mascotas"
+        },
+        "pantry": {
+            "name": "Aviso para aprovechar la despensa",
+            "blurb": "Nombra los alimentos que hay que usar antes de que caduquen.",
+            "task": "Aprovechar"
+        }
+    },
+    "triggers": {
+        "rain": "Lluvia",
+        "heat": "Calor intenso",
+        "cold": "Ola de frío",
+        "wind": "Viento fuerte",
+        "pantry_expiring": "Despensa a punto de caducar",
+        "beach_day": "Próximo buen día de playa"
+    },
+    "actions": {
+        "banner": "Aviso en el quiosco",
+        "banner_and_task": "Aviso + tarea",
+        "task": "Solo tarea"
+    },
+    "defaultTask": {
+        "rain": "Recoger la ropa antes de la lluvia",
+        "heat": "Día caluroso: regar el jardín y cuidar de las mascotas",
+        "cold": "Ola de frío: cubrir las plantas y revisar la calefacción",
+        "wind": "Viento fuerte: sujetar los muebles de exterior y los cubos de basura",
+        "pantry_expiring": "Aprovechar",
+        "beach_day": "Preparar la bolsa de playa"
+    },
+    "fields": {
+        "thresholdPct": "Probabilidad de lluvia de al menos",
+        "thresholdC_heat": "Máxima de al menos",
+        "thresholdC_cold": "Mínima nocturna de como mucho",
+        "thresholdKmh": "Viento de al menos",
+        "withinDays": "Mirar",
+        "pantryWithinDays": "Caduca en",
+        "minTempC": "Máxima de al menos",
+        "maxTempC": "Máxima de como mucho",
+        "maxRainChancePct": "Probabilidad de lluvia de como mucho",
+        "maxWindKmh": "Viento de como mucho",
+        "postRainMm": "Precaución tras la lluvia a partir de",
+        "days": "Días",
+        "action": "Al lanzarse",
+        "taskTitle": "Tarea",
+        "cooldown": "Descanso tras lanzarse"
+    },
+    "lookAhead": {
+        "today": "Solo hoy",
+        "days_one": "Hoy y mañana",
+        "days_other": "Hoy y los próximos {{count}} días"
+    },
+    "expiringWithin": {
+        "today": "Hoy",
+        "days_one": "En {{count}} día",
+        "days_other": "En {{count}} días"
+    },
+    "daysPref": {
+        "any": "Cualquier día",
+        "weekends": "Fines de semana",
+        "weekdays": "Entre semana"
+    },
+    "cooldown": {
+        "none": "Sin descanso",
+        "hours_one": "{{count}} hora",
+        "hours_other": "{{count}} horas",
+        "days_one": "{{count}} día",
+        "days_other": "{{count}} días",
+        "hint": "Tras lanzarse, el hechizo descansa este tiempo. Nunca se lanza dos veces para el mismo día ni añade una segunda tarea mientras haya una abierta."
+    },
+    "status": {
+        "off": "Apagado",
+        "matched": "Se lanzaría ahora",
+        "watching": "Vigilando",
+        "resting": "Descansa hasta las {{time}}",
+        "unavailable": "Pronóstico no disponible",
+        "pantryUnavailable": "Despensa no disponible",
+        "lastCast": "Último lanzamiento {{when}}",
+        "neverCast": "Aún no se ha lanzado",
+        "addedBy": "Añadido por {{name}}"
+    },
+    "rules": {
+        "title": "Hechizos de la casa",
+        "empty": "Todavía no hay hechizos. Empieza con uno de los hechizos iniciales de arriba.",
+        "enabled": "Hechizo activo",
+        "created": "Hechizo añadido",
+        "deleted": "Hechizo eliminado",
+        "delete": "Eliminar hechizo",
+        "deleteConfirm": "¿Eliminar el hechizo «{{name}}»?",
+        "saveError": "No se pudo guardar el hechizo"
+    },
+    "test": {
+        "button": "Probar ahora",
+        "sent": "Aviso de prueba en el quiosco durante 10 minutos",
+        "sentNotNow": "Ahora no se lanzaría: hay una vista previa en el quiosco durante 10 minutos",
+        "taskWould": "Lanzado de verdad, también añade la tarea «{{title}}».",
+        "error": "No se pudo hacer la prueba"
+    },
+    "when": {
+        "today": "hoy",
+        "tomorrow": "mañana",
+        "on": "el {{day}}"
+    },
+    "windFrom": "{{speed}} {{from}}",
+    "compass": {
+        "N": "del norte",
+        "NE": "del noreste",
+        "E": "del este",
+        "SE": "del sureste",
+        "S": "del sur",
+        "SW": "del suroeste",
+        "W": "del oeste",
+        "NW": "del noroeste"
+    },
+    "compassShort": {
+        "N": "N",
+        "NE": "NE",
+        "E": "E",
+        "SE": "SE",
+        "S": "S",
+        "SW": "SO",
+        "W": "O",
+        "NW": "NO"
+    },
+    "message": {
+        "rain": "{{chance}} % de probabilidad de lluvia {{when}}",
+        "heat": "Hasta {{temp}} {{when}}",
+        "cold": "Mínima de {{temp}} {{when}}",
+        "wind": "Viento de hasta {{wind}} {{when}}",
+        "pantry_one": "{{count}} cosa que aprovechar: {{names}}",
+        "pantry_other": "{{count}} cosas que aprovechar: {{names}}",
+        "pantryNone_one": "Nada caduca en {{count}} día",
+        "pantryNone_other": "Nada caduca en {{count}} días",
+        "beach": "Bueno para la playa {{when}}:",
+        "beachNearest": "Lo más parecido a un día de playa {{when}}:",
+        "beachFacts": "{{temp}}, {{chance}} % de lluvia, viento {{wind}}",
+        "bestBeach": "la mejor: {{beach}}",
+        "unavailable": "Ahora no se puede leer el pronóstico",
+        "pantryUnavailable": "Ahora no se puede leer la despensa"
+    },
+    "banner": {
+        "test": "Prueba",
+        "testNotNow": "Prueba · no se lanzaría ahora",
+        "dismiss": "Cerrar",
+        "more_one": "+{{count}} hechizo más",
+        "more_other": "+{{count}} hechizos más"
+    },
+    "beach": {
+        "next": "Próximo buen día de playa",
+        "none_one": "Ningún buen día de playa en el próximo {{count}} día",
+        "none_other": "Ningún buen día de playa en los próximos {{count}} días",
+        "noneHint": "El más cercano {{when}}: {{reasons}}.",
+        "reasons": {
+            "too_cool": "demasiado fresco",
+            "too_hot": "demasiado calor",
+            "rain": "probable lluvia",
+            "wind": "demasiado viento",
+            "day": "no es un día elegido"
+        },
+        "goodDay": "Buen día de playa",
+        "rainChance": "{{chance}} % de lluvia",
+        "uv": "UV {{uv}}",
+        "week": "La semana que viene",
+        "criteria": "De {{min}} a {{max}}, lluvia como mucho {{rain}} %, viento como mucho {{wind}}, {{days}}",
+        "editCriteria": "Ajustar los criterios",
+        "castSpell": "Lanzar el hechizo de día de playa",
+        "castSpellHint": "Sin el hechizo Próximo buen día de playa, el panel usa los criterios predeterminados.",
+        "rankedFor": "Vuestras playas {{when}}",
+        "rankedHint": "Primero las resguardadas del viento del día, luego las más tranquilas.",
+        "forecastUnavailable": "Ahora no se puede leer el pronóstico; las playas se ordenan solo por la afluencia esperada.",
+        "favourites": "Playas favoritas",
+        "empty": "Aún no hay playas favoritas. Añade una, o deja que Circe sugiera algunas abajo.",
+        "add": "Añadir una playa",
+        "edit": "Editar la playa",
+        "delete": "Quitar la playa",
+        "deleteConfirm": "¿Quitar {{name}} de vuestras playas favoritas?",
+        "saved": "Playa guardada",
+        "saveError": "No se pudo guardar la playa",
+        "faces": "Orientada al {{dir}}",
+        "epa": "Informe de playas de la EPA",
+        "maps": "Ver en directo en Google Maps",
+        "link": "Enlace de la playa",
+        "epaSite": "Punto EPA: {{site}}",
+        "quietAnyTime": "Tranquila todo el día",
+        "quietWindow": "Más tranquila antes de las {{before}} o después de las {{after}}",
+        "rank": "Puesto {{rank}}"
+    },
+    "shelter": {
+        "sheltered": "Resguardada (viento de tierra)",
+        "calm": "Viento flojo",
+        "cross_shore": "Viento lateral",
+        "exposed": "Expuesta (viento del mar)",
+        "unknown": "Viento desconocido"
+    },
+    "crowd": {
+        "badge": "Afluencia esperada: {{level}}",
+        "quiet": "Tranquila",
+        "moderate": "Moderada",
+        "busy": "Concurrida",
+        "packed": "Abarrotada"
+    },
+    "water": {
+        "post_rain_caution": "Precaución 48 horas tras la lluvia",
+        "dry_check_epa": "Tiempo seco: consulta la EPA antes de bañarte",
+        "rainBefore": "{{mm}} mm de lluvia en los dos días anteriores"
+    },
+    "tiers": {
+        "hidden_gem": "Joya escondida",
+        "local_favourite": "Favorita local",
+        "popular_hub": "Muy concurrida"
+    },
+    "form": {
+        "titleAdd": "Añadir una playa favorita",
+        "titleEdit": "Editar {{name}}",
+        "name": "Playa",
+        "namePlaceholder": "Half Moon Bay",
+        "region": "Barrio o región",
+        "regionPlaceholder": "Black Rock",
+        "facing": "Mira al mar hacia",
+        "facingHint": "La dirección hacia la que miras desde la arena, de cara al agua. Circe la usa para encontrar las playas resguardadas del viento del día.",
+        "tier": "Popularidad",
+        "vibe": "Ambiente",
+        "vibePlaceholder": "tranquila, orilla rocosa, agua calma de la bahía",
+        "epaSite": "Punto del informe de playas de la EPA (opcional)",
+        "epaSitePlaceholder": "Black Rock",
+        "link": "Enlace (opcional)",
+        "linkHint": "Un enlace a la página de la EPA de la playa se abre desde el botón EPA; cualquier otra página https tiene su propio botón.",
+        "invalid": "Pon un nombre a la playa y un enlace que empiece por https://",
+        "save": "Guardar la playa",
+        "cancel": "Cancelar"
+    },
+    "suggest": {
+        "title": "Playas que os podrían gustar",
+        "button": "Sugerir playas parecidas",
+        "loading": "Recorriendo la costa…",
+        "ai": "Sugeridas por Gemini a partir de vuestras favoritas y el pronóstico.",
+        "builtIn": "De la propia lista de playas de Victoria de Circe.",
+        "notConfigured": "Añade una clave de Gemini (GEMINI_API_KEY en el servidor, o Ajustes › Asistente de IA) para sugerencias pensadas para tu familia.",
+        "failed": "Gemini no respondió; estas vienen de la propia lista de playas de Victoria de Circe.",
+        "save": "Guardar en favoritas",
+        "saved": "Guardada",
+        "savedOne": "{{name}} guardada en vuestras favoritas",
+        "error": "Ahora no hay sugerencias",
+        "reasons": {
+            "sheltered": "Resguardada del viento previsto.",
+            "similar_vibe": "Un ambiente como el de vuestras favoritas.",
+            "local_classic": "Un clásico local que merece la visita."
+        }
+    }
+}

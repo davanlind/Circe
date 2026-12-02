@@ -1,0 +1,279 @@
+{
+    "title": "Spells & Beach Day",
+    "subtitle": "Small household spells cast from the forecast and the pantry, and the next good day for the beach.",
+    "forecastFor": "Forecast for home · {{lat}}, {{lon}}",
+    "forecastHint": "Home is the place set on the Flights page.",
+    "loading": "Loading",
+    "parentOnly": "Only parents can cast or change spells.",
+    "kioskCard": "Spell banners",
+    "tabs": {
+        "spells": "Spells",
+        "beach": "Beach Day"
+    },
+    "starters": {
+        "title": "Starter spells",
+        "hint": "One tap adds a ready-made spell; tune it below.",
+        "add": "Add spell",
+        "again": "Add another",
+        "beach": {
+            "name": "Next Good Beach Day",
+            "blurb": "Watches the week for warm, calm, dry days at the beach.",
+            "task": "Pack for the beach"
+        },
+        "rain": {
+            "name": "Rain & Laundry Alert",
+            "blurb": "Warns before rain so the washing comes in.",
+            "task": "Bring the washing in before the rain"
+        },
+        "heat": {
+            "name": "Hot Day Reminder",
+            "blurb": "Flags a scorcher so the garden and the pets are ready.",
+            "task": "Hot day ahead: water the garden and check on the pets"
+        },
+        "pantry": {
+            "name": "Use-It-Up Pantry Nudge",
+            "blurb": "Names the food to use before it expires.",
+            "task": "Use it up"
+        }
+    },
+    "triggers": {
+        "rain": "Rain",
+        "heat": "High heat",
+        "cold": "Cold snap",
+        "wind": "High wind",
+        "pantry_expiring": "Pantry expiring soon",
+        "beach_day": "Next good beach day"
+    },
+    "actions": {
+        "banner": "Kiosk banner",
+        "banner_and_task": "Banner + to-do",
+        "task": "To-do only"
+    },
+    "defaultTask": {
+        "rain": "Bring the washing in before the rain",
+        "heat": "Hot day ahead: water the garden and check on the pets",
+        "cold": "Cold snap: cover the plants and check the heater",
+        "wind": "Windy day: tie down the outdoor furniture and bins",
+        "pantry_expiring": "Use it up",
+        "beach_day": "Pack for the beach"
+    },
+    "fields": {
+        "thresholdPct": "Chance of rain at least",
+        "thresholdC_heat": "Top temperature at least",
+        "thresholdC_cold": "Overnight low at most",
+        "thresholdKmh": "Wind at least",
+        "withinDays": "Look ahead",
+        "pantryWithinDays": "Expiring within",
+        "minTempC": "Warmest at least",
+        "maxTempC": "Warmest at most",
+        "maxRainChancePct": "Chance of rain at most",
+        "maxWindKmh": "Wind at most",
+        "postRainMm": "Post-rain caution above",
+        "days": "Days",
+        "action": "When cast",
+        "taskTitle": "To-do",
+        "cooldown": "Rest after casting"
+    },
+    "lookAhead": {
+        "today": "Today only",
+        "days_one": "Today and tomorrow",
+        "days_other": "Today and the next {{count}} days"
+    },
+    "expiringWithin": {
+        "today": "Today",
+        "days_one": "Within {{count}} day",
+        "days_other": "Within {{count}} days"
+    },
+    "daysPref": {
+        "any": "Any day",
+        "weekends": "Weekends",
+        "weekdays": "Weekdays"
+    },
+    "cooldown": {
+        "none": "No rest",
+        "hours_one": "{{count}} hour",
+        "hours_other": "{{count}} hours",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days",
+        "hint": "After a cast the spell rests this long. It never casts the same day twice, nor adds a second to-do while one is open."
+    },
+    "status": {
+        "off": "Off",
+        "matched": "Would cast now",
+        "watching": "Watching",
+        "resting": "Resting until {{time}}",
+        "unavailable": "Forecast unavailable",
+        "pantryUnavailable": "Pantry unavailable",
+        "lastCast": "Last cast {{when}}",
+        "neverCast": "Not cast yet",
+        "addedBy": "Added by {{name}}"
+    },
+    "rules": {
+        "title": "Household spells",
+        "empty": "No spells yet. Start with one of the starter spells above.",
+        "enabled": "Spell on",
+        "created": "Spell added",
+        "deleted": "Spell deleted",
+        "delete": "Delete spell",
+        "deleteConfirm": "Delete the spell “{{name}}”?",
+        "saveError": "The spell could not be saved"
+    },
+    "test": {
+        "button": "Test Rule Now",
+        "sent": "Test banner on the Kiosk for 10 minutes",
+        "sentNotNow": "Not cast right now: a preview banner is on the Kiosk for 10 minutes",
+        "taskWould": "Cast for real, it also adds the to-do “{{title}}”.",
+        "error": "The test could not run"
+    },
+    "when": {
+        "today": "today",
+        "tomorrow": "tomorrow",
+        "on": "on {{day}}"
+    },
+    "windFrom": "{{speed}} from the {{from}}",
+    "compass": {
+        "N": "north",
+        "NE": "north-east",
+        "E": "east",
+        "SE": "south-east",
+        "S": "south",
+        "SW": "south-west",
+        "W": "west",
+        "NW": "north-west"
+    },
+    "compassShort": {
+        "N": "N",
+        "NE": "NE",
+        "E": "E",
+        "SE": "SE",
+        "S": "S",
+        "SW": "SW",
+        "W": "W",
+        "NW": "NW"
+    },
+    "message": {
+        "rain": "{{chance}}% chance of rain {{when}}",
+        "heat": "Up to {{temp}} {{when}}",
+        "cold": "Down to {{temp}} {{when}}",
+        "wind": "Wind up to {{wind}} {{when}}",
+        "pantry_one": "{{count}} thing to use up: {{names}}",
+        "pantry_other": "{{count}} things to use up: {{names}}",
+        "pantryNone_one": "Nothing expires within {{count}} day",
+        "pantryNone_other": "Nothing expires within {{count}} days",
+        "beach": "Good for the beach {{when}}:",
+        "beachNearest": "Closest to a beach day {{when}}:",
+        "beachFacts": "{{temp}}, {{chance}}% rain, wind {{wind}}",
+        "bestBeach": "best: {{beach}}",
+        "unavailable": "The forecast cannot be read right now",
+        "pantryUnavailable": "The pantry cannot be read right now"
+    },
+    "banner": {
+        "test": "Test",
+        "testNotNow": "Test · not cast now",
+        "dismiss": "Dismiss",
+        "more_one": "+{{count}} more spell",
+        "more_other": "+{{count}} more spells"
+    },
+    "beach": {
+        "next": "Next good beach day",
+        "none_one": "No good beach day in the next {{count}} day",
+        "none_other": "No good beach day in the next {{count}} days",
+        "noneHint": "Closest {{when}}: {{reasons}}.",
+        "reasons": {
+            "too_cool": "too cool",
+            "too_hot": "too hot",
+            "rain": "rain likely",
+            "wind": "too windy",
+            "day": "not a chosen day"
+        },
+        "goodDay": "Good beach day",
+        "rainChance": "{{chance}}% rain",
+        "uv": "UV {{uv}}",
+        "week": "The week ahead",
+        "criteria": "{{min}} to {{max}}, rain {{rain}}% at most, wind {{wind}} at most, {{days}}",
+        "editCriteria": "Tune the criteria",
+        "castSpell": "Cast the beach day spell",
+        "castSpellHint": "Without the Next Good Beach Day spell, the panel uses the default criteria.",
+        "rankedFor": "Your beaches {{when}}",
+        "rankedHint": "Sheltered from the day's wind first, then the quietest.",
+        "forecastUnavailable": "The forecast cannot be read right now; beaches are ranked by expected crowd only.",
+        "favourites": "Favourite beaches",
+        "empty": "No favourite beaches yet. Add one, or let Circe suggest some below.",
+        "add": "Add a beach",
+        "edit": "Edit beach",
+        "delete": "Remove beach",
+        "deleteConfirm": "Remove {{name}} from your favourite beaches?",
+        "saved": "Beach saved",
+        "saveError": "The beach could not be saved",
+        "faces": "Faces {{dir}}",
+        "epa": "EPA Beach Report",
+        "maps": "Check live on Google Maps",
+        "link": "Beach link",
+        "epaSite": "EPA site: {{site}}",
+        "quietAnyTime": "Quiet all day",
+        "quietWindow": "Quietest before {{before}} or after {{after}}",
+        "rank": "Rank {{rank}}"
+    },
+    "shelter": {
+        "sheltered": "Sheltered (offshore)",
+        "calm": "Light wind",
+        "cross_shore": "Cross-shore wind",
+        "exposed": "Exposed (onshore)",
+        "unknown": "Wind unknown"
+    },
+    "crowd": {
+        "badge": "Expected crowd: {{level}}",
+        "quiet": "Quiet",
+        "moderate": "Moderate",
+        "busy": "Busy",
+        "packed": "Packed"
+    },
+    "water": {
+        "post_rain_caution": "48-hour post-rain caution",
+        "dry_check_epa": "Dry spell: check EPA before swimming",
+        "rainBefore": "{{mm}} mm of rain in the two days before"
+    },
+    "tiers": {
+        "hidden_gem": "Hidden gem",
+        "local_favourite": "Local favourite",
+        "popular_hub": "Popular hub"
+    },
+    "form": {
+        "titleAdd": "Add a favourite beach",
+        "titleEdit": "Edit {{name}}",
+        "name": "Beach",
+        "namePlaceholder": "Half Moon Bay",
+        "region": "Suburb or region",
+        "regionPlaceholder": "Black Rock",
+        "facing": "Looks out to sea towards",
+        "facingHint": "The direction you face standing on the sand looking at the water. Circe uses it to find the beaches sheltered from the day's wind.",
+        "tier": "How popular",
+        "vibe": "Vibe",
+        "vibePlaceholder": "quiet, rocky shoreline, calm bay water",
+        "epaSite": "EPA Beach Report site (optional)",
+        "epaSitePlaceholder": "Black Rock",
+        "link": "Link (optional)",
+        "linkHint": "A link to the beach's EPA page opens from the EPA button; any other https page gets a button of its own.",
+        "invalid": "Give the beach a name, and a link that starts with https://",
+        "save": "Save beach",
+        "cancel": "Cancel"
+    },
+    "suggest": {
+        "title": "Beaches you might like",
+        "button": "Suggest Similar Beaches",
+        "loading": "Looking along the coast…",
+        "ai": "Suggested by Gemini from your favourites and the forecast.",
+        "builtIn": "From Circe's own list of Victorian beaches.",
+        "notConfigured": "Add a Gemini key (GEMINI_API_KEY on the server, or Settings › AI assistant) for suggestions made for your family.",
+        "failed": "Gemini did not answer, so these come from Circe's own list of Victorian beaches.",
+        "save": "Save to Favourites",
+        "saved": "Saved",
+        "savedOne": "{{name}} saved to your favourites",
+        "error": "No suggestions right now",
+        "reasons": {
+            "sheltered": "Sheltered from the forecast wind.",
+            "similar_vibe": "A vibe like your favourites.",
+            "local_classic": "A local classic worth a visit."
+        }
+    }
+}

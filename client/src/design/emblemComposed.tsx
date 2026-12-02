@@ -166,7 +166,65 @@ const WingedCompass: React.FC<{ id: string }> = ({ id }) => (
     </>
 );
 
+// ── Spellbook (Circe Spells) ─────────────────────────────────────────────
+// An open book under the icon's crescent: the household's spellbook. The
+// written lines and the crescent's hollow are cut out with masks, so the
+// emblem stays one gold silhouette.
+
+const PAGE_LINES = [232, 268, 304, 340, 376];
+
+const Spellbook: React.FC<{ id: string }> = ({ id }) => (
+    <>
+        <defs>
+            <mask id={`${id}-pages`} maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+                <rect width="512" height="512" fill="white" />
+                <g fill="none" stroke="black" strokeWidth="9" strokeLinecap="round">
+                    {PAGE_LINES.map((y, i) => (
+                        <React.Fragment key={y}>
+                            <path d={`M84 ${y}C140 ${y - 10} 196 ${y - 6} ${i === PAGE_LINES.length - 1 ? 168 : 226} ${y + (i === PAGE_LINES.length - 1 ? -4 : 8)}`} />
+                            <path d={`M${i === 1 ? 344 : 286} ${y + (i === 1 ? -4 : 8)}C316 ${y - 6} 372 ${y - 10} 428 ${y}`} />
+                        </React.Fragment>
+                    ))}
+                </g>
+            </mask>
+            <mask id={`${id}-moon`} maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+                <rect width="512" height="512" fill="white" />
+                <circle cx="284" cy="86" r="50" fill="black" />
+            </mask>
+        </defs>
+        {/* The cover, a thin band under the pages. */}
+        <path d="M36 188L36 442C130 426 208 434 256 468C304 434 382 426 476 442L476 188L464 188L464 430C382 416 306 422 256 452C206 422 130 416 48 430L48 188Z" />
+        <g mask={`url(#${id}-pages)`}>
+            <path d="M248 196C204 168 132 160 56 176L56 420C132 404 204 412 248 440Z" />
+            <path d="M264 196C308 168 380 160 456 176L456 420C380 404 308 412 264 440Z" />
+        </g>
+        <circle cx="256" cy="106" r="58" mask={`url(#${id}-moon)`} />
+    </>
+);
+
+// ── Sun over the waves (Next Good Beach Day) ─────────────────────────────
+
+const SUN: Point = { x: 256, y: 188 };
+const SUN_RAYS = Array.from({ length: 9 }, (_, i) => {
+    const angle = (i * 22.5 * Math.PI) / 180;
+    const dir: Point = { x: Math.cos(angle), y: -Math.sin(angle) };
+    const across: Point = { x: Math.sin(angle), y: Math.cos(angle) };
+    const base = add(SUN, dir, 94);
+    return `M${fmt(add(base, across, 11))}L${fmt(add(SUN, dir, 138))}L${fmt(add(base, across, -11))}Z`;
+});
+
+const SunOverWaves: React.FC = () => (
+    <>
+        <circle cx={SUN.x} cy={SUN.y} r="74" />
+        {SUN_RAYS.map((d) => <path key={d} d={d} />)}
+        <path d="M16 306Q76 270 136 306T256 306T376 306T496 306L496 346Q436 382 376 346T256 346T136 346T16 346Z" />
+        <path d="M16 378Q76 342 136 378T256 378T376 378T496 378L496 418Q436 454 376 418T256 418T136 418T16 418Z" />
+    </>
+);
+
 export const COMPOSED_EMBLEMS = {
     feastPlatter: FeastPlatter,
     wingedCompass: WingedCompass,
+    spellbook: Spellbook,
+    sunOverWaves: SunOverWaves,
 } satisfies Record<string, React.FC<{ id: string }>>;
