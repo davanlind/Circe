@@ -7,9 +7,81 @@
 - **First custom vertical slice (2026-12-01):** AI Receipt OCR (3-in-1 Pantry + Shopping + Budget) and Smart Restock on `feat/pantry-receipt-ocr-restock`, merged into `main` (`44d52bf`).
 - **Circe Spells + Next Good Beach Day (2026-12-01):** on `feat/circe-spells-beach-rules`, now on `main` (`d18502b`). Device testing (checklist below) is outstanding.
 - **Circe Receipt Scanner (2026-12-02):** the staged successor of that receipt flow on `feat/circe-receipt-scanner`, now on `main` (`a50457c`). Device testing (checklist below) is outstanding.
-- **Cast a Spell (2026-12-02):** the voice and text command centre on `feat/circe-cast-a-spell` (from `main` a50457c), pushed, no PR yet. Not yet run against the live Gemini API, PostgreSQL or real devices (checklist below).
+- **Cast a Spell (2026-12-02):** the voice and text command centre on `feat/circe-cast-a-spell`, now on `main` (`27bd4b1`). Not yet run against the live Gemini API or real devices (checklist below).
+- **Smart Home Hub (2026-12-03):** live Home Assistant controls on `feat/circe-smart-home-hub` (from `main` 27bd4b1), pushed, no PR yet. Not yet run against a real Home Assistant, PostgreSQL or real devices (checklist below).
 
-## Last Session (2026-12-02, branch `feat/circe-cast-a-spell`, from `origin/main` a50457c): Cast a Spell, the voice and text command centre
+## Last Session (2026-12-03, branch `feat/circe-smart-home-hub`, from `origin/main` 27bd4b1): Smart Home Hub and Kiosk Quick Controls
+The server keeps one WebSocket open to Home Assistant and Circe's pages control the household's devices through it. A tap shows at once, and a light switched at the wall changes on the Kiosk and phones without polling. Pushed to `davanlind/Circe`, no PR.
+
+### Set it up (a few minutes)
+1. Deploy the branch on the iMac and rebuild the server and client containers. The migration `circe/0005-smart-home-entities` runs by itself. No new `.env` variables.
+2. **Integrations > Home Assistant:** the address and long-lived access token already saved there are the ones used. Nothing to enter twice. If it is not connected yet: Home Assistant > your profile > Security > Long-lived access tokens, then paste it with the address (for example `http://192.168.1.20:8123`). The iMac's Docker container must be able to reach that address.
+3. **Settings > Smart Home** (parents): tab **All devices**, search or pick a kind, type a room in "Room for the devices you add next", and switch on what Circe should show. Then **Pin to Kiosk** for the few you want on the wall. "Name and room" renames a device in Circe only; the arrows set the order of rooms and devices.
+4. The Kiosk card is a switch among the other Kiosk cards (Settings > Kiosk display > **Quick Controls**), on by default.
+
+### What it does
+- **Smart Home page** (`/smart-home`, in the sidebar and under More; oil lamp emblem): devices by room. Lights and switches are tiles that glow with hearth gold when on; dimmable lights have a brightness slider; a climate tile has − and + for the target; scenes and scripts are one-tap pills; locks, doors, doorbell, motion and cameras are compact badges.
+- **Kiosk Quick Controls:** the pinned devices in one glass card above the schedule. During night quiet hours the glows go out and the display dims as before, but the controls still work.
+- **Optimistic:** the tile changes at the tap, then follows Home Assistant's own `state_changed`. If the command fails it goes back and a message says why. If Home Assistant says yes but the device never changes, the tile goes back to the live state after 3 s (15 s for a lock).
+- **Locks always ask.** Both locking and unlocking need a yes in a dialog. The server checks too: without `confirmed: true` it answers 428 and nothing is sent. A door that moves while the dialog is open cannot turn "Lock" into "Unlock".
+- **Who:** every member can use the devices; parents choose them. API tokens can do neither, and their WebSockets get no device states.
+- **Not connected:** an unconfigured Circe says so, links to Integrations, and has a **Show demo devices** button: a labelled make-believe house that sends nothing and goes away on reload or as soon as Home Assistant is connected. Offline or with a refused token, the last known states stay on show, the controls are disabled, and parents get **Try again**. The demo build always shows the make-believe house ("Shed lamp" always fails, to show a tile going back).
+
+### WebSocket details (`server/src/services/smartHome/`)
+- `haSocket.ts`, one connection per family: `http://` becomes `ws://`, `https://` becomes `wss://`, plus `/api/websocket`. Order: `auth` → `get_config` (for °C or °F) → `subscribe_events` `state_changed` → `get_states` → online. Subscribing comes before reading, so no change is missed.
+- **Keepalive:** `ping` every 30 s; no answer in 10 s counts as lost. **Reconnect:** 1 s, 2 s, 4 s… up to 60 s, each up to a quarter shorter at random, back to 1 s after a good heartbeat. Every new connection signs in, subscribes and reads all states again, which covers Home Assistant restarts. A **refused token is not retried** (Home Assistant can ban an address that keeps failing): save the integration again or press Try again.
+- `familyHub.ts` keeps the states in memory and pushes only chosen devices, and only when something Circe shows changed, as `{type: 'smart-home', event: 'state' | 'removed' | 'status'}` on Circe's own `/ws`. `hubs.ts` starts a hub for each family with Home Assistant at boot, follows changes to the integration at once, and checks the database every 5 minutes.
+- `mapper.ts`: what a state looks like in Circe, and which service a command calls: `light/turn_on` (with `brightness_pct`), `light/turn_off`, `switch/toggle`, `scene/turn_on`, `script/turn_on`, `climate/set_temperature`, `lock/lock`, `lock/unlock`. Nothing else can be called, and only on chosen devices.
+- **Routes** (`/api/smart-home`): `GET /`, `POST /command` (300 a minute), and for parents `GET /discover`, `PUT` and `DELETE /entities/:entityId`, `PUT /order`, `POST /reconnect`. Zod checks every payload.
+- The address and token are read with `lib/homeAssistantLink.ts`, now shared with the flight tracker. They never leave the server.
+- Log lines: `smart_home.connected`, `smart_home.connection_lost` (once per outage), `smart_home.auth_failed`, `smart_home.command_failed`, `smart_home.lock_command` (who moved which lock).
+
+### Client
+- `lib/smartHome.ts` (`useSmartHome`: snapshot, live pushes, optimistic `send`), `lib/smartHomeState.ts` (the pure rules), `components/smartHome/` (tiles, badges, lock dialog, Kiosk card, Settings card), `pages/SmartHome.tsx`, styles at the end of `liquid-glass.css`, text in `smartHome.json` for the eight complete languages.
+- The brightness slider follows the finger, sends at most one command every 220 ms and never a second one before the first is answered, and always sends where it stopped. Taps on − and + are gathered for 0.7 s, so a split system gets one new target.
+
+### Verification
+- `npm run build` passes (shared, server, i18n check, client `tsc`, Vite).
+- `server/test/smartHome.test.ts` and `smartHomeCommand.test.ts`: 35 tests, no database, all pass. They cover the state and service mapper, the handshake, heartbeat, backoff, re-subscribing after a restart, a refused token, the lock guard in the mapper and the route, and the real route and `ws` client against a stand-in Home Assistant. Household preferences, Home Assistant flights, Spells and Cast a Spell tests still pass (129 in all).
+- `server/test/smartHomeEntities.test.ts` needs PostgreSQL, so it has **only been written, not run**: CI runs it on a pull request to `main`.
+- Driven with Playwright (Edge): the demo build at 1366×900, 1280×800, 800×1280, 412 and 390 wide, dark, light and `?transparency=reduced`; tap, failure and message, slider, climate, lock dialog, scenes, Settings picker, Kiosk switch and quiet hours. The real client against a stand-in Circe server: unconfigured, preview, live pushes, a refused command, offline, refused token, a child's Settings. No page errors from the new code.
+- **Not tested:** a real Home Assistant, the migration and SQL on PostgreSQL (none on Dave's PC), and real phones and the Tab A.
+
+### Test checklist: first connection
+1. `docker logs openfamily-server` shows `smart_home.connected` with the number of entities. Settings > Smart Home says "Connected to Home Assistant, live".
+2. Add one light, one switch, one scene, one script, the lock, the doorbell or a motion sensor, a camera and the split system. Give them rooms; pin four or five.
+3. **Restart Home Assistant.** The page says it is not answering, then recovers by itself within about a minute. Switch a light at the wall: Circe shows it.
+4. Save a wrong token in Integrations: "Home Assistant refused the token", and no repeated attempts in the Home Assistant log. Save the right one: connected at once.
+5. Browser developer tools on the iMac, Network: the Home Assistant address and token appear in no answer from Circe.
+
+### Test checklist: Kiosk (Galaxy Tab A, `?transparency=reduced`)
+1. Quick Controls sits above the schedule with the pinned devices only. Tap a light: the tile lights up at once, and the lamp follows with no noticeable wait.
+2. Drag a brightness slider quickly from end to end and let go: the lamp ends at the same place, and the slider does not jump back. Swipe up and down starting on a slider: the page scrolls.
+3. Tap the lock: the question appears. Cancel: nothing moves. Confirm: "Unlocking…", then "Unlocked" once the bolt has turned. Same for locking.
+4. Press the doorbell and walk past a motion sensor: the badges light up (the pulse is off in reduced transparency).
+5. Night quiet hours on: the display dims, the glows are out, a tap still works. Screensaver: the first touch only wakes it.
+6. Settings > Kiosk display: switch Quick Controls off and on; the card leaves and returns without a reload.
+
+### Test checklist: phones (Pixel 8 Pro and iPhone 15, over Tailscale HTTPS)
+1. Open Smart Home on both and the Kiosk. Switch a light on one: the other two follow at once.
+2. Lock the phone for five minutes, switch a light at the wall, unlock the phone: the page is right within a second or two.
+3. Unplug a smart plug that Circe shows: it fades and says "Unreachable". Switch something Home Assistant cannot do: the tile goes back with a message.
+4. Split system: tap + three times quickly; it beeps once, with the right target. Check the target against the remote.
+5. Light theme, and the iPhone in Safari as well as the home-screen app. Child account: can switch a light, cannot change Settings > Smart Home.
+
+### Good to know
+- **Scenes and scripts can contain anything**, also unlocking a door. Circe cannot see inside them, so it runs them without asking. Leave out those that unlock something. Settings says so too.
+- A lock that needs a code in Home Assistant is refused ("could not do it"): set a default code for it there.
+- Cameras show a status badge only, no picture.
+- A climate device set to a range (low to high) is read-only, and its mode (heat, cool, off) is changed in Home Assistant.
+- Rooms are Circe's own. Home Assistant's areas are not read.
+
+### Follow-ups
+- Read Home Assistant's areas to suggest rooms, and group `cover`, `fan` and `media_player` next.
+- A camera snapshot when the doorbell rings, through the server.
+- Smart Home tools for Cast a Spell ("turn off the lounge"), with the same confirmed card for locks.
+
+## Previous Session (2026-12-02, branch `feat/circe-cast-a-spell`, from `origin/main` a50457c, merged): Cast a Spell, the voice and text command centre
 A floating button on every page opens a conversation with Circe. It looks things up by itself and offers changes as cards; nothing is saved until someone taps **Cast**. Pushed to `davanlind/Circe`, no PR.
 
 ### What it does
@@ -440,7 +512,7 @@ Dave's feedback on part 1: soft golden glow like the icon under each card, card 
 | Native splash | Android app launch shows the Circe tile on midnight (portrait and landscape) |
 
 ## Up Next
-1. Review `feat/circe-cast-a-spell`, deploy it, and run its phone, desktop and Kiosk checklist above.
+1. Review `feat/circe-smart-home-hub`, deploy it, connect it to the real Home Assistant and run its Kiosk and phone checklists above. Then deploy `main` with Cast a Spell and run that checklist.
 2. Run the Receipt Scanner mobile test checklist above (it is on `main` and supersedes the first receipt sheet).
 3. Run the Kiosk flight settings, Smart Restock and Circe Spells / Beach Day checklists above on the Galaxy Tab A Kiosk and a phone (all are on `main`).
 4. Run the verification checklist on each device (check scrolling smoothness with the card glows on the Pixel and iPhone, and the kiosk in reduced mode).

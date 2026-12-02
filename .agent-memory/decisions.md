@@ -88,3 +88,13 @@
 - **Decision:** Cast a Spell is always available, also when the older AI assistant (the `ai` module, MagicInput) is off; the two are separate. Budget is out of its reach: no tool reads or writes money.
 - **Decision (branding):** The UI guide says no wands or sparkles. Dave asked for a wand/sparkle icon here, so **Circe's rod** (`circeRod`) is the one exception, used only for Cast a Spell. The app icon is untouched.
 - **Why:** Dave asked for an always-available voice and text command centre on the free tier that can look things up freely but can never change the household without a confirmed tap.
+
+## 2026-12-03 — Smart Home Hub: the server holds the Home Assistant WebSocket
+- **Decision:** One lasting WebSocket per family from Circe's server to Home Assistant (`server/src/services/smartHome/`), with the address and token of the existing integration (`lib/homeAssistantLink.ts`, shared with the flight tracker). Browsers only talk to Circe: commands by `POST /api/smart-home/command`, states pushed on Circe's own `/ws`. No Home Assistant library: `ws` was already there and the protocol is small.
+- **Decision:** States live in memory only, rebuilt from `get_states` at every connection. The database (`circe/0005`, `smart_home_entities`) holds the household's choice: which entities, label, room, order, pinned to the Kiosk. Only chosen entities can be commanded or are pushed, whatever else the token could reach.
+- **Decision:** Reconnecting backs off from 1 s to 60 s with jitter. A refused token is **not** retried by itself, because Home Assistant may ban an address that keeps failing.
+- **Decision:** **Locks never move without a confirmation**, for locking as well as unlocking. The guard is in three places: the dialog, the route (428) and the mapper that builds the service call. Scenes and scripts run on one tap, since Circe cannot see what is in them; Settings warns about those that unlock a door.
+- **Decision:** Every member uses the devices, like switches on a wall; parents choose them. API tokens may not use `/api/smart-home` (a token for a shopping script must not open the door), and their sockets and webhooks get no device states.
+- **Decision:** The client is optimistic with the live state as the last word: the shown state is dropped when Home Assistant reports it, when the command fails, or after 3 s (15 s for a lock).
+- **Decision:** Demo devices appear in the demo build, or on an unconfigured Circe after "Show demo devices", always labelled and never by themselves: a made-up lock must not be mistaken for the front door.
+- **Why:** Dave asked for low-latency button-to-device control on the Kiosk and phones, in sync with no polling, with the token kept on the server and an explicit prompt before a lock moves.
