@@ -9,10 +9,12 @@ import type {
     CastSmartHomeItemProposal,
     CastSource,
 } from '@openfamily/shared';
+import { isWholeLocation } from './spells';
 
 export type {
     CastAction,
     CastActionKind,
+    CastBeachProposal,
     CastChatFailure,
     CastChatRequest,
     CastChatResponse,
@@ -132,6 +134,8 @@ export const summaryOf = ({ proposal, off, status, failed }: CastCardState): str
             case 'create_calendar_event': return `${proposal.event.title}, ${proposal.event.start}${proposal.event.end ? ` to ${proposal.event.end}` : ''}`;
             case 'create_task': return `${proposal.task.title}${proposal.task.dueDate ? `, due ${proposal.task.dueDate}` : ''}`;
             case 'complete_task': return proposal.completion.title;
+            case 'save_favourite_beach': return [proposal.beach.name, proposal.beach.region].filter(Boolean).join(', ');
+            case 'remove_favourite_beach': return proposal.removal.name;
             case 'smart_home_action': return proposal.items
                 .filter((item) => !off.includes(item.ref))
                 .map((item) => [
@@ -203,6 +207,16 @@ export const toAction = ({ proposal, off }: CastCardState): CastAction | null =>
         }
         case 'complete_task':
             return { kind: proposal.kind, completion: { taskId: proposal.completion.taskId, title: proposal.completion.title } };
+        case 'save_favourite_beach': {
+            const { name, region, latitude, longitude, facingDirection, popularityTier, vibeNotes } = proposal.beach;
+            if (!name.trim() || facingDirection === null || !isWholeLocation(latitude, longitude)) return null;
+            return {
+                kind: proposal.kind,
+                beach: { name: name.trim(), region: nullIfBlank(region), latitude, longitude, facingDirection, popularityTier, vibeNotes: nullIfBlank(vibeNotes) },
+            };
+        }
+        case 'remove_favourite_beach':
+            return { kind: proposal.kind, removal: { beachId: proposal.removal.beachId, name: proposal.removal.name } };
         case 'smart_home_action': {
             const items = proposal.items.filter((item) => !off.includes(item.ref));
             if (items.length === 0 || !items.every(isDeviceItemComplete)) return null;
@@ -231,6 +245,8 @@ export const PAGE_OF: Readonly<Record<CastActionKind, string>> = {
     create_calendar_event: '/calendar',
     create_task: '/tasks',
     complete_task: '/tasks',
+    save_favourite_beach: '/spells',
+    remove_favourite_beach: '/spells',
     smart_home_action: '/smart-home',
 };
 

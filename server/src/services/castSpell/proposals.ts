@@ -17,9 +17,19 @@ import type {
 import { itemSimilarity, SAME_ITEM_THRESHOLD } from '../../lib/itemNames';
 import { addDays } from '../../lib/timeZone';
 import { measureOf } from '../receiptScanner/units';
+import { proposeRemoveBeach, proposeSaveBeach } from './beaches';
 import { loadPantry, numberOrNull, type CastContext, type PantryRow, type TaskRow } from './readTools';
 import { PANTRY_LOCATIONS, TOOLS } from './schemas';
-import type { AddShoppingArgs, CompleteTaskArgs, CreateEventArgs, CreateTaskArgs, SmartHomeActionArgs, UpdatePantryArgs } from './schemas';
+import type {
+    AddShoppingArgs,
+    CompleteTaskArgs,
+    CreateEventArgs,
+    CreateTaskArgs,
+    RemoveBeachArgs,
+    SaveBeachArgs,
+    SmartHomeActionArgs,
+    UpdatePantryArgs,
+} from './schemas';
 import { proposeSmartHome } from './smartHome';
 
 export type ProposalOutcome =
@@ -278,6 +288,8 @@ export const buildProposal = async (
         case 'propose_create_calendar_event': return createEvent(checked as z.infer<typeof CreateEventArgs>);
         case 'propose_create_task': return createTask(checked as z.infer<typeof CreateTaskArgs>);
         case 'propose_complete_task': return completeTask(checked as z.infer<typeof CompleteTaskArgs>, context);
+        case 'propose_save_favourite_beach': return proposeSaveBeach(checked as z.infer<typeof SaveBeachArgs>, context);
+        case 'propose_remove_favourite_beach': return proposeRemoveBeach(checked as z.infer<typeof RemoveBeachArgs>, context);
         case 'propose_smart_home_action': return proposeSmartHome(checked as z.infer<typeof SmartHomeActionArgs>, context);
     }
 };

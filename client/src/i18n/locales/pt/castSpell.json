@@ -19,7 +19,7 @@
         "butterChicken": "O que falta para fazermos butter chicken?",
         "useUp": "O que devemos consumir esta semana?",
         "event": "Adicione um jantar com amigos no sábado às 19h",
-        "beach": "Quando é o próximo bom dia de praia?",
+        "beach": "Sugira uma boa praia tranquila para sábado",
         "lights": "Que luzes estão acesas?"
     },
     "input": {
@@ -65,6 +65,8 @@
             "create_calendar_event": "Adicionar ao calendário",
             "create_task": "Adicionar uma tarefa",
             "complete_task": "Concluir uma tarefa",
+            "save_favourite_beach": "Salvar uma praia favorita",
+            "remove_favourite_beach": "Remover uma praia favorita",
             "smart_home_action": "Usar a casa"
         },
         "done": {
@@ -73,6 +75,8 @@
             "create_calendar_event": "Lançado: no calendário",
             "create_task": "Lançado: tarefa adicionada",
             "complete_task": "Lançado: tarefa concluída",
+            "save_favourite_beach": "Lançado: nas suas praias favoritas",
+            "remove_favourite_beach": "Lançado: não é mais praia favorita",
             "smart_home_action": "Lançado: enviado para a casa"
         },
         "reasons": {
@@ -88,7 +92,10 @@
             "task_missing": "Esta tarefa não existe mais.",
             "task_already_done": "Esta tarefa já está concluída.",
             "device_not_selected": "Já não é partilhado com a Circe em Configurações > Casa inteligente.",
-            "device_changed": "Foi acionado desde que este cartão foi feito."
+            "device_changed": "Foi acionado desde que este cartão foi feito.",
+            "beach_missing": "Esta praia não é mais favorita.",
+            "beach_already_saved": "Esta praia já é favorita.",
+            "too_many_beaches": "A lista de praias favoritas está cheia."
         },
         "errors": {
             "offline": "Não foi possível acessar a Circe. Nada se perdeu: toque em Lançar de novo.",
@@ -135,6 +142,15 @@
             "confirm_lock": "Confirmar trancar",
             "confirm_unlock": "Confirmar destrancar",
             "failed": "Não respondeu: {{names}}"
+        },
+        "beach": {
+            "removeHint": "Ela sai das suas favoritas, com as notas.",
+            "pickFacing": "Escolha para onde ela olha para o mar antes de lançar.",
+            "location": {
+                "exact": "O lugar está no cartão. Confira antes de lançar.",
+                "approximate": "Este lugar é só aproximado. Confira o marcador antes de lançar.",
+                "missing": "Nenhum lugar foi encontrado. Sem ele, é classificada com a previsão de casa."
+            }
         }
     }
 }

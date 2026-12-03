@@ -1,4 +1,5 @@
 import { Router, type Response } from 'express';
+import { z } from 'zod';
 import { query } from '../db';
 import { authMiddleware, requireParent, AuthRequest } from '../middleware/auth';
 import { broadcast } from '../lib/broadcaster';
@@ -14,6 +15,7 @@ import {
     endRuleBanners,
     getRule,
     homeForecast,
+    insertBeach,
     listRules,
     loadBeaches,
     loadRuleWrite,
@@ -21,7 +23,8 @@ import {
     validateBeachInput,
     validateRuleInput,
 } from '../lib/spells';
-import { suggestBeaches } from '../services/ai/beaches';
+import { isDay } from '../services/ai/receipt';
+import { suggestForFamily } from '../services/beachSuggestions';
 
 // Circe Spells (lib/spells, lib/beachDay) and Favourite Beaches.
 //
@@ -33,12 +36,16 @@ import { suggestBeaches } from '../services/ai/beaches';
 //   GET    /api/spells/banners               SpellBanner[] live on the Kiosk
 //   POST   /api/spells/banners/:id/dismiss   any member, for the whole family
 //   GET    /api/spells/forecast              SpellForecast at home
-//   GET    /api/spells/beach-day             BeachDayOverview
+//   GET    /api/spells/beach-day             BeachDayOverview, with the live conditions at every beach
+//                                            (?refresh=1 asks Open-Meteo again, once a minute at most)
 //   GET    /api/spells/beaches               FavouriteBeach[]
 //   POST   /api/spells/beaches               FavouriteBeachInput → FavouriteBeach
 //   PUT    /api/spells/beaches/:id           partial FavouriteBeachInput
 //   DELETE /api/spells/beaches/:id
-//   POST   /api/spells/beaches/suggest       { language? } → BeachSuggestionsResult (Gemini, else Circe's list)
+//   POST   /api/spells/beaches/suggest       BeachSuggestionsRequest → BeachSuggestionsResult (Gemini, else
+//                                            Circe's list), each with its live conditions
+//
+// Finding where a beach is: POST /api/circe/beaches/lookup (routes/beachLookup).
 //
 // Rules change what the whole household is told and add to-dos, so parents
 // write them. Beaches are everyone's, like the shopping list.
@@ -181,7 +188,7 @@ router.get('/forecast', async (req: AuthRequest, res) => {
 router.get('/beach-day', async (req: AuthRequest, res) => {
     try {
         res.set('Cache-Control', 'no-store');
-        return res.json({ success: true, data: await beachDayOverview(req.userId!) });
+        return res.json({ success: true, data: await beachDayOverview(req.userId!, new Date(), { refresh: req.query.refresh === '1' }) });
     } catch (error) {
         return failed(res, error, 'beach_day');
     }
@@ -197,12 +204,17 @@ router.get('/beaches', async (req: AuthRequest, res) => {
     }
 });
 
+const SuggestRequestSchema = z.object({
+    vibe: z.string().trim().max(300).optional(),
+    date: z.string().refine(isDay, { error: 'a day, as YYYY-MM-DD' }).optional(),
+    language: z.string().trim().max(10).optional(),
+});
+
 router.post('/beaches/suggest', async (req: AuthRequest, res) => {
     try {
-        const language = typeof req.body?.language === 'string' ? req.body.language.slice(0, 10) : 'en';
-        const [favourites, overview] = await Promise.all([loadBeaches(req.userId!), beachDayOverview(req.userId!)]);
-        const result = await suggestBeaches(req.userId!, { favourites, day: overview.rankedFor?.day ?? null, language });
-        return res.json({ success: true, data: result });
+        const parsed = SuggestRequestSchema.safeParse(req.body ?? {});
+        if (!parsed.success) return res.status(400).json({ success: false, error: `invalid_${String(parsed.error.issues[0]?.path[0] ?? 'payload')}` });
+        return res.json({ success: true, data: (await suggestForFamily(req.userId!, parsed.data)).result });
     } catch (error) {
         return failed(res, error, 'beaches_suggest');
     }
@@ -214,14 +226,9 @@ router.post('/beaches', async (req: AuthRequest, res) => {
         if (!checked.ok) return res.status(400).json({ success: false, error: checked.error });
         const count = await query('SELECT count(*)::int AS n FROM favourite_beaches WHERE user_id = $1', [req.userId]);
         if ((count.rows[0]?.n ?? 0) >= MAX_BEACHES) return res.status(400).json({ success: false, error: 'too_many_beaches' });
-        const b = checked.beach;
-        const created = await query(
-            `INSERT INTO favourite_beaches (user_id, name, region, facing_direction, vibe_notes, popularity_tier, epa_site_slug, custom_link, created_by)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
-            [req.userId, b.name, b.region, b.facingDirection, b.vibeNotes, b.popularityTier, b.epaSiteSlug, b.customLink, req.actualUserId],
-        );
+        const id = await insertBeach(query, req.userId!, checked.beach, req.actualUserId);
         changed(req.userId!);
-        const [beach] = await loadBeaches(req.userId!, created.rows[0].id as string);
+        const [beach] = await loadBeaches(req.userId!, id);
         return res.status(201).json({ success: true, data: beach });
     } catch (error) {
         return failed(res, error, 'beaches_create');
@@ -240,9 +247,9 @@ router.put('/beaches/:id', async (req: AuthRequest, res) => {
         await query(
             `UPDATE favourite_beaches
              SET name = $3, region = $4, facing_direction = $5, vibe_notes = $6, popularity_tier = $7,
-                 epa_site_slug = $8, custom_link = $9, updated_at = now()
+                 epa_site_slug = $8, custom_link = $9, latitude = $10, longitude = $11, updated_at = now()
              WHERE id = $1 AND user_id = $2`,
-            [id, req.userId, b.name, b.region, b.facingDirection, b.vibeNotes, b.popularityTier, b.epaSiteSlug, b.customLink],
+            [id, req.userId, b.name, b.region, b.facingDirection, b.vibeNotes, b.popularityTier, b.epaSiteSlug, b.customLink, b.latitude, b.longitude],
         );
         changed(req.userId!);
         const [beach] = await loadBeaches(req.userId!, id);

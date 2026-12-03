@@ -7,8 +7,8 @@
     "parentOnly": "Solo los padres pueden lanzar o cambiar hechizos.",
     "kioskCard": "Avisos de hechizos",
     "tabs": {
-        "spells": "Hechizos",
-        "beach": "Día de playa"
+        "beaches": "Playas",
+        "rules": "Reglas"
     },
     "starters": {
         "title": "Hechizos iniciales",
@@ -194,12 +194,11 @@
         "editCriteria": "Ajustar los criterios",
         "castSpell": "Lanzar el hechizo de día de playa",
         "castSpellHint": "Sin el hechizo Próximo buen día de playa, el panel usa los criterios predeterminados.",
-        "rankedFor": "Vuestras playas {{when}}",
-        "rankedHint": "Primero las resguardadas del viento del día, luego las más tranquilas.",
-        "forecastUnavailable": "Ahora no se puede leer el pronóstico; las playas se ordenan solo por la afluencia esperada.",
+        "rankedHint": "Primero las resguardadas de su propio viento, luego las mejores condiciones y menos gente.",
+        "forecastUnavailable": "La previsión de casa no se puede leer ahora mismo.",
         "favourites": "Playas favoritas",
-        "empty": "Aún no hay playas favoritas. Añade una, o deja que Circe sugiera algunas abajo.",
-        "add": "Añadir una playa",
+        "empty": "Aún no hay playas favoritas. Añadid una, o dejad que Circe sugiera algunas.",
+        "add": "Añadir playa favorita",
         "edit": "Editar la playa",
         "delete": "Quitar la playa",
         "deleteConfirm": "¿Quitar {{name}} de vuestras playas favoritas?",
@@ -212,7 +211,18 @@
         "epaSite": "Punto EPA: {{site}}",
         "quietAnyTime": "Tranquila todo el día",
         "quietWindow": "Más tranquila antes de las {{before}} o después de las {{after}}",
-        "rank": "Puesto {{rank}}"
+        "rank": "Puesto {{rank}}",
+        "todayTitle": "Hoy en casa",
+        "today": "Hoy",
+        "nextShort": "Próximo día bueno",
+        "showDay": "Mostrar las condiciones de",
+        "todayIsOver": "Un buen día de playa, aunque ya son más de las 17:00: el siguiente está en «Próximo día bueno».",
+        "live": "Condiciones en directo",
+        "forecastFor": "Previsión {{when}}",
+        "refresh": "Actualizar condiciones",
+        "refreshError": "Las condiciones no se pueden leer ahora mismo",
+        "readAt": "Leído a las {{time}}",
+        "credit": "Datos meteorológicos y marinos de Open-Meteo.com"
     },
     "shelter": {
         "sheltered": "Resguardada (viento de tierra)",
@@ -230,8 +240,7 @@
     },
     "water": {
         "post_rain_caution": "Precaución 48 horas tras la lluvia",
-        "dry_check_epa": "Tiempo seco: consulta la EPA antes de bañarte",
-        "rainBefore": "{{mm}} mm de lluvia en los dos días anteriores"
+        "dry_check_epa": "Tiempo seco: consulta la EPA antes de bañarte"
     },
     "tiers": {
         "hidden_gem": "Joya escondida",
@@ -254,26 +263,95 @@
         "epaSitePlaceholder": "Black Rock",
         "link": "Enlace (opcional)",
         "linkHint": "Un enlace a la página de la EPA de la playa se abre desde el botón EPA; cualquier otra página https tiene su propio botón.",
-        "invalid": "Pon un nombre a la playa y un enlace que empiece por https://",
+        "invalid": {
+            "name": "Poned un nombre a la playa.",
+            "location": "Indicad latitud y longitud, como -38.1961 y 145.0662, o ninguna de las dos.",
+            "facing": "Elegid hacia dónde mira la playa al mar.",
+            "link": "El enlace debe empezar por https://"
+        },
         "save": "Guardar la playa",
         "cancel": "Cancelar"
     },
     "suggest": {
-        "title": "Playas que os podrían gustar",
-        "button": "Sugerir playas parecidas",
+        "title": "Playas sugeridas por la IA",
+        "button": "Sugerir playas",
         "loading": "Recorriendo la costa…",
-        "ai": "Sugeridas por Gemini a partir de vuestras favoritas y el pronóstico.",
-        "builtIn": "De la propia lista de playas de Victoria de Circe.",
-        "notConfigured": "Añade una clave de Gemini (GEMINI_API_KEY en el servidor, o Ajustes › Asistente de IA) para sugerencias pensadas para tu familia.",
-        "failed": "Gemini no respondió; estas vienen de la propia lista de playas de Victoria de Circe.",
-        "save": "Guardar en favoritas",
-        "saved": "Guardada",
+        "ai": "Elegidas por Gemini.",
+        "save": "Añadir a favoritas",
+        "saved": "En vuestras favoritas",
         "savedOne": "{{name}} guardada en vuestras favoritas",
-        "error": "Ahora no hay sugerencias",
+        "error": "No hay sugerencias ahora mismo. Probad de nuevo en un momento.",
+        "hint": "Playas que no habéis guardado, con sus condiciones reales. Decid qué os apetece, o dejadlo en blanco.",
+        "vibe": "Qué os apetece",
+        "vibePlaceholder": "tranquila, agua poco profunda para los niños",
+        "conditionsFor": "Condiciones {{when}}, leídas de Open-Meteo.",
+        "none": "No hay ninguna playa que sugerir que no tengáis ya.",
+        "status": {
+            "ok": "De la lista de playas de Victoria de Circe.",
+            "not_configured": "De la lista de playas de Victoria de Circe. Para sugerencias hechas para vuestra familia, definid GEMINI_API_KEY en el servidor o añadid una clave de Gemini en Ajustes › Asistente de IA.",
+            "rate_limited": "Gemini ha llegado a su límite por ahora, así que estas salen de la lista de playas de Victoria de Circe. Probad de nuevo en un minuto, o mañana si se ha agotado la cuota gratuita.",
+            "unauthorized": "Google ha rechazado la clave de Gemini, así que estas salen de la lista de playas de Victoria de Circe. Revisad GEMINI_API_KEY en el servidor.",
+            "failed": "Gemini no ha respondido, así que estas salen de la lista de playas de Victoria de Circe."
+        },
         "reasons": {
             "sheltered": "Resguardada del viento previsto.",
             "similar_vibe": "Un ambiente como el de vuestras favoritas.",
             "local_classic": "Un clásico local que merece la visita."
+        }
+    },
+    "lookup": {
+        "find": "Buscar playa",
+        "searching": "Buscando en el mapa…",
+        "hint": "Rellena dónde está, para que la playa tenga sus propias condiciones en directo.",
+        "found": "Encontrada en el mapa.",
+        "approximate": "Solo se ha encontrado un lugar cercano. Comprobad el marcador antes de guardar.",
+        "none": "No encontrada. Probad otra grafía o la localidad, o escribid la latitud y la longitud.",
+        "error": "El mapa no está disponible ahora mismo. Escribid la latitud y la longitud, o probad de nuevo.",
+        "several": "Se ha encontrado más de una. ¿Cuál es?",
+        "latitude": "Latitud",
+        "longitude": "Longitud",
+        "checkPin": "Comprobar el marcador en el mapa",
+        "credit": "Lugares © colaboradores de OpenStreetMap",
+        "locate": "Buscar su ubicación"
+    },
+    "facts": {
+        "now": "Ahora",
+        "top": "Máxima",
+        "topOf": "máx. {{temp}}",
+        "wind": "Viento",
+        "from": "del {{dir}}",
+        "gusts": "rachas {{speed}}",
+        "rain": "Probabilidad de lluvia",
+        "rain48h": "{{mm}} mm en 48 horas",
+        "rainBefore": "{{mm}} mm en los 2 días anteriores",
+        "uvMax": "UV máx.",
+        "uvNow": "ahora {{uv}}",
+        "waves": "Olas",
+        "period": "cada {{seconds}} s",
+        "swell": "Mar de fondo",
+        "water": "Agua",
+        "sea": {
+            "no_data": "Aquí no hay datos de olas ni del agua: habitual en una bahía resguardada.",
+            "unavailable": "No se ha podido leer el mar ahora mismo."
+        },
+        "no_coordinates": "Aún sin ubicación, así que se clasifica con la previsión de casa.",
+        "unavailable": "No se han podido leer sus propias condiciones ahora mismo, así que se clasifica con la previsión de casa."
+    },
+    "verdict": {
+        "great": "Ideal para bañarse",
+        "good": "Buena",
+        "fair": "Regular",
+        "poor": "Mejor no",
+        "because": "En contra: {{reasons}}.",
+        "reasons": {
+            "storm": "tormentas",
+            "rain": "lluvia",
+            "too_cool": "demasiado fresco",
+            "too_hot": "demasiado calor",
+            "exposed": "viento del mar",
+            "windy": "ventoso",
+            "rough_water": "mar revuelto",
+            "post_rain": "lluvia reciente"
         }
     }
 }

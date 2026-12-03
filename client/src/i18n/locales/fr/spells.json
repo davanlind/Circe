@@ -7,8 +7,8 @@
     "parentOnly": "Seuls les parents peuvent lancer ou modifier les sortilèges.",
     "kioskCard": "Bandeaux de sortilège",
     "tabs": {
-        "spells": "Sortilèges",
-        "beach": "Jour de plage"
+        "beaches": "Plages",
+        "rules": "Règles"
     },
     "starters": {
         "title": "Sortilèges de départ",
@@ -194,12 +194,11 @@
         "editCriteria": "Ajuster les critères",
         "castSpell": "Lancer le sortilège jour de plage",
         "castSpellHint": "Sans le sortilège Prochain bon jour de plage, le panneau utilise les critères par défaut.",
-        "rankedFor": "Vos plages {{when}}",
-        "rankedHint": "D'abord à l'abri du vent du jour, puis les plus calmes.",
-        "forecastUnavailable": "Les prévisions sont illisibles pour le moment ; les plages sont classées selon la foule attendue seulement.",
+        "rankedHint": "D'abord celles à l'abri de leur propre vent, puis les meilleures conditions et le moins de monde.",
+        "forecastUnavailable": "Les prévisions de la maison sont illisibles pour le moment.",
         "favourites": "Plages favorites",
-        "empty": "Pas encore de plage favorite. Ajoutez-en une, ou laissez Circe en suggérer ci-dessous.",
-        "add": "Ajouter une plage",
+        "empty": "Pas encore de plage favorite. Ajoutez-en une, ou laissez Circe en suggérer.",
+        "add": "Ajouter une plage favorite",
         "edit": "Modifier la plage",
         "delete": "Retirer la plage",
         "deleteConfirm": "Retirer {{name}} de vos plages favorites ?",
@@ -212,7 +211,18 @@
         "epaSite": "Site EPA : {{site}}",
         "quietAnyTime": "Calme toute la journée",
         "quietWindow": "Plus calme avant {{before}} ou après {{after}}",
-        "rank": "Rang {{rank}}"
+        "rank": "Rang {{rank}}",
+        "todayTitle": "Aujourd'hui à la maison",
+        "today": "Aujourd'hui",
+        "nextShort": "Prochain bon jour",
+        "showDay": "Montrer les conditions pour",
+        "todayIsOver": "Un bon jour de plage, mais il est plus de 17 h : le suivant est sous « Prochain bon jour ».",
+        "live": "Conditions en direct",
+        "forecastFor": "Prévisions {{when}}",
+        "refresh": "Actualiser les conditions",
+        "refreshError": "Les conditions sont illisibles pour le moment",
+        "readAt": "Relevé à {{time}}",
+        "credit": "Données météo et marines : Open-Meteo.com"
     },
     "shelter": {
         "sheltered": "À l'abri (vent de terre)",
@@ -230,8 +240,7 @@
     },
     "water": {
         "post_rain_caution": "Prudence 48 h après la pluie",
-        "dry_check_epa": "Temps sec : vérifiez l'EPA avant de vous baigner",
-        "rainBefore": "{{mm}} mm de pluie les deux jours d'avant"
+        "dry_check_epa": "Temps sec : vérifiez l'EPA avant de vous baigner"
     },
     "tiers": {
         "hidden_gem": "Perle cachée",
@@ -254,26 +263,95 @@
         "epaSitePlaceholder": "Black Rock",
         "link": "Lien (facultatif)",
         "linkHint": "Un lien vers la page EPA de la plage s'ouvre depuis le bouton EPA ; toute autre page https a son propre bouton.",
-        "invalid": "Donnez un nom à la plage, et un lien qui commence par https://",
+        "invalid": {
+            "name": "Donnez un nom à la plage.",
+            "location": "Donnez une latitude et une longitude, par exemple -38.1961 et 145.0662, ou aucune des deux.",
+            "facing": "Choisissez la direction dans laquelle la plage regarde la mer.",
+            "link": "Le lien doit commencer par https://"
+        },
         "save": "Enregistrer la plage",
         "cancel": "Annuler"
     },
     "suggest": {
-        "title": "Des plages qui pourraient vous plaire",
-        "button": "Suggérer des plages similaires",
+        "title": "Plages suggérées par l'IA",
+        "button": "Suggérer des plages",
         "loading": "On longe la côte…",
-        "ai": "Suggérées par Gemini d'après vos favorites et les prévisions.",
-        "builtIn": "Tirées de la liste de plages du Victoria de Circe.",
-        "notConfigured": "Ajoutez une clé Gemini (GEMINI_API_KEY sur le serveur, ou Réglages › Assistant IA) pour des suggestions faites pour votre famille.",
-        "failed": "Gemini n'a pas répondu ; celles-ci viennent de la liste de plages du Victoria de Circe.",
+        "ai": "Choisies par Gemini.",
         "save": "Ajouter aux favorites",
-        "saved": "Ajoutée",
+        "saved": "Dans vos favorites",
         "savedOne": "{{name}} ajoutée à vos favorites",
-        "error": "Pas de suggestion pour le moment",
+        "error": "Pas de suggestions pour le moment. Réessayez dans un instant.",
+        "hint": "Des plages que vous n'avez pas enregistrées, avec leurs conditions réelles. Dites ce dont vous avez envie, ou laissez vide.",
+        "vibe": "Ce dont vous avez envie",
+        "vibePlaceholder": "calme, eau peu profonde pour les enfants",
+        "conditionsFor": "Conditions {{when}}, relevées sur Open-Meteo.",
+        "none": "Aucune plage à suggérer que vous n'ayez déjà.",
+        "status": {
+            "ok": "Tirées de la liste de plages du Victoria de Circe.",
+            "not_configured": "Tirées de la liste de plages du Victoria de Circe. Pour des suggestions faites pour votre famille, définissez GEMINI_API_KEY sur le serveur ou ajoutez une clé Gemini dans Réglages › Assistant IA.",
+            "rate_limited": "Gemini a atteint sa limite pour le moment : ces plages viennent de la liste du Victoria de Circe. Réessayez dans une minute, ou demain si le quota gratuit est épuisé.",
+            "unauthorized": "Google a refusé la clé Gemini : ces plages viennent de la liste du Victoria de Circe. Vérifiez GEMINI_API_KEY sur le serveur.",
+            "failed": "Gemini n'a pas répondu : ces plages viennent de la liste du Victoria de Circe."
+        },
         "reasons": {
             "sheltered": "À l'abri du vent prévu.",
             "similar_vibe": "Une ambiance proche de vos favorites.",
             "local_classic": "Un classique local qui vaut le détour."
+        }
+    },
+    "lookup": {
+        "find": "Trouver la plage",
+        "searching": "Recherche sur la carte…",
+        "hint": "Remplit son emplacement, pour que la plage ait ses propres conditions en direct.",
+        "found": "Trouvée sur la carte.",
+        "approximate": "Seul un lieu proche a été trouvé. Vérifiez le repère avant d'enregistrer.",
+        "none": "Introuvable. Essayez une autre orthographe ou la commune, ou saisissez la latitude et la longitude.",
+        "error": "La carte est injoignable pour le moment. Saisissez la latitude et la longitude, ou réessayez.",
+        "several": "Plusieurs ont été trouvées. Laquelle est-ce ?",
+        "latitude": "Latitude",
+        "longitude": "Longitude",
+        "checkPin": "Vérifier le repère sur la carte",
+        "credit": "Lieux © les contributeurs OpenStreetMap",
+        "locate": "Trouver son emplacement"
+    },
+    "facts": {
+        "now": "Maintenant",
+        "top": "Maximum",
+        "topOf": "max. {{temp}}",
+        "wind": "Vent",
+        "from": "de {{dir}}",
+        "gusts": "rafales {{speed}}",
+        "rain": "Risque de pluie",
+        "rain48h": "{{mm}} mm en 48 heures",
+        "rainBefore": "{{mm}} mm les 2 jours avant",
+        "uvMax": "UV max.",
+        "uvNow": "maintenant {{uv}}",
+        "waves": "Vagues",
+        "period": "toutes les {{seconds}} s",
+        "swell": "Houle",
+        "water": "Eau",
+        "sea": {
+            "no_data": "Pas de relevé des vagues ni de l'eau ici : habituel dans une baie abritée.",
+            "unavailable": "La mer n'a pas pu être relevée à l'instant."
+        },
+        "no_coordinates": "Pas encore d'emplacement : classée avec les prévisions de la maison.",
+        "unavailable": "Ses propres conditions n'ont pas pu être relevées à l'instant : classée avec les prévisions de la maison."
+    },
+    "verdict": {
+        "great": "Idéale pour se baigner",
+        "good": "Bonne",
+        "fair": "Moyenne",
+        "poor": "À éviter",
+        "because": "Contre : {{reasons}}.",
+        "reasons": {
+            "storm": "orages",
+            "rain": "pluie",
+            "too_cool": "trop frais",
+            "too_hot": "trop chaud",
+            "exposed": "vent du large",
+            "windy": "venteux",
+            "rough_water": "mer agitée",
+            "post_rain": "pluie récente"
         }
     }
 }

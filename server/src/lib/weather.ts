@@ -1,6 +1,6 @@
 import type { ForecastDay, SpellForecast } from '@openfamily/shared';
 import { OPENFAMILY_VERSION } from '../version';
-import { dayInZone, isTimeZone, isoWeekdayOf } from './timeZone';
+import { dayInZone, isTimeZone, isoWeekdayOf, naiveInZone } from './timeZone';
 import logger from './logger';
 
 // Circe Spells: the forecast at home, read by the server from Open-Meteo, the
@@ -37,19 +37,26 @@ export const forecastUrl = (latitude: number, longitude: number): string =>
     + `&daily=${DAILY_FIELDS.join(',')}`
     + `&past_days=${PAST_DAYS}&forecast_days=${FORECAST_DAYS}&timezone=auto&wind_speed_unit=kmh`;
 
-const numberAt = (series: unknown, index: number): number | null => {
+export const numberAt = (series: unknown, index: number): number | null => {
     if (!Array.isArray(series)) return null;
     const value = series[index];
     return typeof value === 'number' && Number.isFinite(value) ? value : null;
 };
 
-const round1 = (value: number): number => Math.round(value * 10) / 10;
+export const round1 = (value: number): number => Math.round(value * 10) / 10;
 
 /** Today at home: from the zone Open-Meteo names, else from its UTC offset. */
 export const homeToday = (body: Record<string, unknown>, now: Date): string => {
     if (isTimeZone(body.timezone)) return dayInZone(now, body.timezone);
     const offset = typeof body.utc_offset_seconds === 'number' ? body.utc_offset_seconds : 0;
     return new Date(now.getTime() + offset * 1000).toISOString().slice(0, 10);
+};
+
+/** What the clocks show where Open-Meteo looked: 'YYYY-MM-DDTHH:mm', as its own times are written. */
+export const localNow = (body: Record<string, unknown>, now: Date): string => {
+    if (isTimeZone(body.timezone)) return naiveInZone(now, body.timezone).slice(0, 16);
+    const offset = typeof body.utc_offset_seconds === 'number' ? body.utc_offset_seconds : 0;
+    return new Date(now.getTime() + offset * 1000).toISOString().slice(0, 16);
 };
 
 /**
@@ -128,6 +135,17 @@ export const setForecastFetcherForTests = (replacement: Fetcher | null): void =>
     cache.clear();
 };
 
+/** One request to Open-Meteo; throws when it does not answer with JSON. */
+export const askOpenMeteo = async (url: string): Promise<unknown> => {
+    const response = await fetcher(url, {
+        headers: { Accept: 'application/json', 'User-Agent': USER_AGENT },
+        redirect: 'error',
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+};
+
 const cacheKey = (latitude: number, longitude: number): string => `${latitude.toFixed(2)},${longitude.toFixed(2)}`;
 
 /** The forecast at home; `status: 'unavailable'` (and no days) when Open-Meteo cannot be read. */
@@ -140,13 +158,7 @@ export const fetchForecast = async (latitude: number, longitude: number, now: Da
 
     if (!fresh) {
         try {
-            const response = await fetcher(forecastUrl(latitude, longitude), {
-                headers: { Accept: 'application/json', 'User-Agent': USER_AGENT },
-                redirect: 'error',
-                signal: AbortSignal.timeout(TIMEOUT_MS),
-            });
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            body = await response.json();
+            body = await askOpenMeteo(forecastUrl(latitude, longitude));
             fetchedAt = now.getTime();
             cache.set(key, { at: fetchedAt, body });
         } catch (error) {

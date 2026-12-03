@@ -7,6 +7,7 @@
 // /api/circe/spells/execute saves what the person confirmed on one of them.
 
 import type { SmartHomeClimate, SmartHomeCommandError, SmartHomeDomain } from './smartHome';
+import type { BeachPopularityTier, CompassPoint } from './spells';
 
 /** What Circe can look up by itself, without asking. */
 export type CastReadTool =
@@ -16,6 +17,7 @@ export type CastReadTool =
     | 'get_calendar_events'
     | 'get_tasks'
     | 'get_spells_and_beach_day'
+    | 'suggest_beaches'
     | 'get_smart_home_devices';
 
 /** What Circe can only propose. */
@@ -25,6 +27,8 @@ export type CastWriteTool =
     | 'propose_create_calendar_event'
     | 'propose_create_task'
     | 'propose_complete_task'
+    | 'propose_save_favourite_beach'
+    | 'propose_remove_favourite_beach'
     | 'propose_smart_home_action';
 
 export type CastActionKind =
@@ -33,6 +37,8 @@ export type CastActionKind =
     | 'create_calendar_event'
     | 'create_task'
     | 'complete_task'
+    | 'save_favourite_beach'
+    | 'remove_favourite_beach'
     | 'smart_home_action';
 
 export type CastPantryLocation = 'fridge' | 'freezer' | 'cupboard' | 'other';
@@ -92,6 +98,22 @@ export interface CastTaskCompletion {
     title: string;
 }
 
+export interface CastBeach {
+    name: string;
+    region: string | null;
+    /** Both or neither: without them the beach has no live conditions of its own. */
+    latitude: number | null;
+    longitude: number | null;
+    facingDirection: CompassPoint;
+    popularityTier: BeachPopularityTier;
+    vibeNotes: string | null;
+}
+
+export interface CastBeachRemoval {
+    beachId: string;
+    name: string;
+}
+
 /** The Home Assistant services Circe may cast, and no others. */
 export type CastSmartHomeService =
     | 'light/turn_on'
@@ -124,6 +146,8 @@ export type CastAction =
     | { kind: 'create_calendar_event'; event: CastCalendarEvent }
     | { kind: 'create_task'; task: CastTask }
     | { kind: 'complete_task'; completion: CastTaskCompletion }
+    | { kind: 'save_favourite_beach'; beach: CastBeach }
+    | { kind: 'remove_favourite_beach'; removal: CastBeachRemoval }
     /** A lock is always the only item of its card. */
     | { kind: 'smart_home_action'; items: CastSmartHomeItem[] };
 
@@ -145,6 +169,17 @@ export interface CastCompletionProposal extends CastTaskCompletion {
     dueDate: string | null;
 }
 
+export interface CastBeachProposal extends Omit<CastBeach, 'facingDirection'> {
+    /** Null when nobody could say: the person picks it before casting. */
+    facingDirection: CompassPoint | null;
+    /** Where the location comes from, and how sure it is. */
+    location: 'exact' | 'approximate' | 'missing';
+}
+
+export interface CastBeachRemovalProposal extends CastBeachRemoval {
+    region: string | null;
+}
+
 /** A device action as shown on its card: the item, with what the person needs to see before saying yes. */
 export interface CastSmartHomeItemProposal extends Omit<CastSmartHomeItem, 'confirmed'> {
     domain: SmartHomeDomain;
@@ -163,6 +198,8 @@ export type CastProposal =
     | { id: string; kind: 'create_calendar_event'; event: CastCalendarEvent }
     | { id: string; kind: 'create_task'; task: CastTask }
     | { id: string; kind: 'complete_task'; completion: CastCompletionProposal }
+    | { id: string; kind: 'save_favourite_beach'; beach: CastBeachProposal }
+    | { id: string; kind: 'remove_favourite_beach'; removal: CastBeachRemovalProposal }
     | { id: string; kind: 'smart_home_action'; items: CastSmartHomeItemProposal[] };
 
 // ─── POST /api/circe/spells/chat ─────────────────────────────────────────────
@@ -268,5 +305,8 @@ export interface CastConflict {
         /** No longer one of the devices the parents chose. */
         | 'device_not_selected'
         /** A switch flipped since the card was made. */
-        | 'device_changed';
+        | 'device_changed'
+        | 'beach_missing'
+        | 'beach_already_saved'
+        | 'too_many_beaches';
 }

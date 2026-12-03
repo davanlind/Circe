@@ -7,8 +7,8 @@
     "parentOnly": "只有家长可以施放或修改咒语。",
     "kioskCard": "咒语横幅",
     "tabs": {
-        "spells": "咒语",
-        "beach": "海滩日"
+        "beaches": "海滩",
+        "rules": "规则"
     },
     "starters": {
         "title": "入门咒语",
@@ -186,12 +186,11 @@
         "editCriteria": "调整条件",
         "castSpell": "施放海滩日咒语",
         "castSpellHint": "没有“下一个好海滩日”咒语时，面板使用默认条件。",
-        "rankedFor": "{{when}}你们的海滩",
-        "rankedHint": "先排避开当天风向的，再排最清静的。",
-        "forecastUnavailable": "现在无法读取天气预报；海滩只按预计人流排序。",
-        "favourites": "喜爱的海滩",
-        "empty": "还没有喜爱的海滩。添加一个，或让 Circe 在下方推荐。",
-        "add": "添加海滩",
+        "rankedHint": "先看各海滩当地的避风情况，再看天气海况和人流。",
+        "forecastUnavailable": "目前无法读取家里的天气预报。",
+        "favourites": "收藏的海滩",
+        "empty": "还没有收藏的海滩。添加一个，或让 Circe 推荐。",
+        "add": "添加收藏海滩",
         "edit": "编辑海滩",
         "delete": "移除海滩",
         "deleteConfirm": "要从喜爱的海滩中移除 {{name}} 吗？",
@@ -204,7 +203,18 @@
         "epaSite": "EPA 监测点：{{site}}",
         "quietAnyTime": "全天清静",
         "quietWindow": "{{before}} 前或 {{after}} 后最清静",
-        "rank": "第 {{rank}} 名"
+        "rank": "第 {{rank}} 名",
+        "todayTitle": "今天家里的天气",
+        "today": "今天",
+        "nextShort": "下一个好日子",
+        "showDay": "显示哪天的情况",
+        "todayIsOver": "今天适合去海滩，但已过下午 5 点：下一个好日子见“下一个好日子”。",
+        "live": "实时情况",
+        "forecastFor": "{{when}}的预报",
+        "refresh": "刷新情况",
+        "refreshError": "目前无法读取海滩情况",
+        "readAt": "读取于 {{time}}",
+        "credit": "天气与海洋数据来自 Open-Meteo.com"
     },
     "shelter": {
         "sheltered": "背风（离岸风）",
@@ -222,8 +232,7 @@
     },
     "water": {
         "post_rain_caution": "雨后 48 小时注意",
-        "dry_check_epa": "天气干燥：下水前请查看 EPA",
-        "rainBefore": "前两天降雨 {{mm}} 毫米"
+        "dry_check_epa": "天气干燥：下水前请查看 EPA"
     },
     "tiers": {
         "hidden_gem": "小众秘境",
@@ -246,26 +255,95 @@
         "epaSitePlaceholder": "Black Rock",
         "link": "链接（可选）",
         "linkHint": "指向该海滩 EPA 页面的链接会通过 EPA 按钮打开；其他 https 页面会有自己的按钮。",
-        "invalid": "请为海滩填写名称，链接需以 https:// 开头",
+        "invalid": {
+            "name": "请填写海滩名称。",
+            "location": "请同时填写纬度和经度，例如 -38.1961 和 145.0662，或都留空。",
+            "facing": "请选择海滩面向大海的方向。",
+            "link": "链接必须以 https:// 开头"
+        },
         "save": "保存海滩",
         "cancel": "取消"
     },
     "suggest": {
-        "title": "你们可能会喜欢的海滩",
-        "button": "推荐相似的海滩",
+        "title": "AI 推荐海滩",
+        "button": "推荐海滩",
         "loading": "正沿着海岸寻找…",
-        "ai": "由 Gemini 根据你们喜爱的海滩和天气预报推荐。",
-        "builtIn": "来自 Circe 自带的维多利亚州海滩列表。",
-        "notConfigured": "添加 Gemini 密钥（服务器上的 GEMINI_API_KEY，或 设置 › AI 助手），即可获得为你们家定制的推荐。",
-        "failed": "Gemini 没有回应，以下来自 Circe 自带的维多利亚州海滩列表。",
-        "save": "保存到收藏",
-        "saved": "已保存",
+        "ai": "由 Gemini 挑选。",
+        "save": "加入收藏",
+        "saved": "已在收藏中",
         "savedOne": "已将 {{name}} 保存到收藏",
-        "error": "暂时没有推荐",
+        "error": "目前没有推荐，请稍后再试。",
+        "hint": "你们还没收藏的海滩，附真实情况。说说想要什么样的，或留空。",
+        "vibe": "想要什么样的",
+        "vibePlaceholder": "安静，水浅，适合孩子",
+        "conditionsFor": "{{when}}的情况，读取自 Open-Meteo。",
+        "none": "没有你们尚未收藏的海滩可推荐。",
+        "status": {
+            "ok": "来自 Circe 自带的维多利亚州海滩列表。",
+            "not_configured": "来自 Circe 自带的维多利亚州海滩列表。想要为你们家定制的推荐，请在服务器上设置 GEMINI_API_KEY，或在“设置 › AI 助手”中添加 Gemini 密钥。",
+            "rate_limited": "Gemini 目前已达上限，所以这些来自 Circe 自带的维多利亚州海滩列表。请一分钟后再试；若免费额度已用完，请明天再试。",
+            "unauthorized": "Google 拒绝了 Gemini 密钥，所以这些来自 Circe 自带的维多利亚州海滩列表。请检查服务器上的 GEMINI_API_KEY。",
+            "failed": "Gemini 没有回应，所以这些来自 Circe 自带的维多利亚州海滩列表。"
+        },
         "reasons": {
             "sheltered": "避开预报的风向。",
             "similar_vibe": "氛围与你们喜爱的海滩相似。",
             "local_classic": "值得一去的本地经典。"
+        }
+    },
+    "lookup": {
+        "find": "查找海滩",
+        "searching": "正在地图上查找…",
+        "hint": "自动填写位置，让海滩有自己的实时情况。",
+        "found": "已在地图上找到。",
+        "approximate": "只找到附近的地点。保存前请核对标记。",
+        "none": "未找到。请换一种写法或填写所在区域，也可以直接输入纬度和经度。",
+        "error": "目前无法访问地图。请输入纬度和经度，或稍后再试。",
+        "several": "找到多个结果，是哪一个？",
+        "latitude": "纬度",
+        "longitude": "经度",
+        "checkPin": "在地图上核对标记",
+        "credit": "地点 © OpenStreetMap 贡献者",
+        "locate": "查找位置"
+    },
+    "facts": {
+        "now": "现在",
+        "top": "最高",
+        "topOf": "最高 {{temp}}",
+        "wind": "风",
+        "from": "来自{{dir}}",
+        "gusts": "阵风 {{speed}}",
+        "rain": "降雨概率",
+        "rain48h": "48 小时内 {{mm}} 毫米",
+        "rainBefore": "前两天 {{mm}} 毫米",
+        "uvMax": "最高紫外线",
+        "uvNow": "现在 {{uv}}",
+        "waves": "浪高",
+        "period": "每 {{seconds}} 秒一浪",
+        "swell": "涌浪",
+        "water": "水温",
+        "sea": {
+            "no_data": "这里没有海浪和水温读数：避风的海湾常常如此。",
+            "unavailable": "目前无法读取海况。"
+        },
+        "no_coordinates": "还没有位置，因此按家里的预报排序。",
+        "unavailable": "目前无法读取当地情况，因此按家里的预报排序。"
+    },
+    "verdict": {
+        "great": "非常适合游泳",
+        "good": "不错",
+        "fair": "一般",
+        "poor": "不建议去",
+        "because": "不利因素：{{reasons}}。",
+        "reasons": {
+            "storm": "雷暴",
+            "rain": "下雨",
+            "too_cool": "偏冷",
+            "too_hot": "太热",
+            "exposed": "海面来风",
+            "windy": "风大",
+            "rough_water": "浪大",
+            "post_rain": "近期下过雨"
         }
     }
 }

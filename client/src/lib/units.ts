@@ -151,6 +151,12 @@ export const formatDistance = (km: number, units: HouseholdUnits = active): stri
     return km < 1 ? `${formatNumber(Math.round(km * 100) * 10)} m` : `${formatNumber(km, tenth)} km`;
 };
 
+/** A wave or a swell: "0.6 m", or "2 ft" where distances are in miles. (The altitude unit is for aircraft.) */
+export const formatWaveHeight = (metres: number, units: HouseholdUnits = active): string =>
+    (units.distance === 'mi'
+        ? `${formatNumber(metres / FT_TO_M, { maximumFractionDigits: 1 })} ft`
+        : `${formatNumber(metres, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m`);
+
 // ── Dates ────────────────────────────────────────────────────────────────────
 
 const two = (n: number) => String(n).padStart(2, '0');

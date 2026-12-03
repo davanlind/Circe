@@ -67,6 +67,7 @@ vi.mock('../src/middleware/auth', async (original) => ({
 import logger from '../src/lib/logger';
 import { setForecastFetcherForTests } from '../src/lib/weather';
 import castSpellRoutes from '../src/routes/castSpell';
+import { setBeachAskerForTests } from '../src/services/ai/beaches';
 import { geminiChatBody } from '../src/services/ai/gemini';
 import { safeDetail } from '../src/services/castSpell/failure';
 import { ExecuteRequestSchema, READ_TOOLS, TOOLS } from '../src/services/castSpell/schemas';
@@ -163,6 +164,7 @@ beforeAll(async () => {
 afterAll(async () => {
     stopSmartHome();
     setForecastFetcherForTests(null);
+    setBeachAskerForTests(null);
     homeAssistant.clients.forEach((client) => client.terminate());
     await new Promise((resolve) => homeAssistant.close(resolve));
 });
@@ -180,6 +182,7 @@ beforeEach(() => {
     fakeDb.failOn = null;
     session.authKind = 'session';
     setForecastFetcherForTests(async () => { throw new Error('no forecast in tests'); });
+    setBeachAskerForTests(async () => { throw new Error('no beaches in tests'); });
 });
 afterEach(() => {
     vi.restoreAllMocks();

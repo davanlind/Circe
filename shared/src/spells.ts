@@ -219,6 +219,9 @@ export interface FavouriteBeach {
     epaSiteSlug: string | null;
     /** Any https page for the beach (its EPA site page, a surf report…). */
     customLink: string | null;
+    /** Where it is, for its own live conditions; both null until it is looked up or typed in. */
+    latitude: number | null;
+    longitude: number | null;
     createdBy: SpellAuthor | null;
     createdAt: string;
 }
@@ -231,6 +234,86 @@ export interface FavouriteBeachInput {
     popularityTier?: BeachPopularityTier;
     epaSiteSlug?: string | null;
     customLink?: string | null;
+    /** Both or neither. */
+    latitude?: number | null;
+    longitude?: number | null;
+}
+
+/** One place found for a beach's name. */
+export interface BeachLookupMatch {
+    name: string;
+    /** Suburb or town. */
+    region: string | null;
+    latitude: number;
+    longitude: number;
+    /** The whole address, to tell two beaches of one name apart. */
+    label: string;
+    /** False when only the suburb or a landmark was found: the pin needs a look. */
+    exact: boolean;
+    /** Known for the beaches on Circe's own list, else null: OpenStreetMap does not record it. */
+    facingDirection: CompassPoint | null;
+    popularityTier: BeachPopularityTier | null;
+}
+
+/** POST /api/circe/beaches/lookup { name, region? } */
+export interface BeachLookupResult {
+    /** Best first, at most five; empty when nothing was found. */
+    matches: BeachLookupMatch[];
+    source: 'openstreetmap' | 'open_meteo' | null;
+}
+
+// ─── Live conditions at a beach ────────────────────────────────────────────
+
+/** What it is like there right now (°C, km/h). */
+export interface BeachNow {
+    /** Local time at the beach, YYYY-MM-DDTHH:mm. */
+    at: string;
+    tempC: number | null;
+    windKmh: number | null;
+    windGustKmh: number | null;
+    /** Where the wind comes from, degrees clockwise from north. */
+    windDirectionDeg: number | null;
+    uvIndex: number | null;
+    weatherCode: number | null;
+}
+
+/** The sea, from Open-Meteo's marine model. A sheltered bay spot may have none of it. */
+export interface BeachMarine {
+    waveHeightM: number | null;
+    swellHeightM: number | null;
+    /** Where the swell comes from. */
+    swellDirectionDeg: number | null;
+    wavePeriodS: number | null;
+    seaTempC: number | null;
+}
+
+export interface BeachConditions {
+    /** `no_coordinates`: the beach has no location yet, so home's forecast stands in for it. */
+    status: 'ok' | 'no_coordinates' | 'unavailable';
+    /** YYYY-MM-DD */
+    date: string;
+    /** The date is today: the wind and the sea are those of now, not the day's forecast. */
+    live: boolean;
+    fetchedAt: string | null;
+    now: BeachNow | null;
+    /** The day's forecast at the beach itself. */
+    day: ForecastDay | null;
+    /** Rain at the beach: the last 48 hours for today, the two days before for a later day. */
+    rainBeforeMm: number | null;
+    /** `no_data`: the marine model has no sea there (common inside the bays). */
+    marineStatus: 'ok' | 'no_data' | 'unavailable';
+    marine: BeachMarine | null;
+}
+
+export type BeachVerdictLevel = 'great' | 'good' | 'fair' | 'poor';
+
+/** What counts against a beach on a day. */
+export type BeachVerdictReason = 'storm' | 'rain' | 'too_cool' | 'too_hot' | 'exposed' | 'windy' | 'rough_water' | 'post_rain';
+
+export interface BeachVerdict {
+    level: BeachVerdictLevel;
+    /** The worst first; empty for a great day. */
+    reasons: BeachVerdictReason[];
 }
 
 /** The quietest hours at a beach: any time, or before `beforeHour` / after `afterHour` (24 h, local). */
@@ -240,18 +323,33 @@ export interface QuietWindow {
     afterHour: number | null;
 }
 
-export interface RankedBeach {
-    beach: FavouriteBeach;
+/** A beach on one day: its own wind, weather and sea where they are known, and what Circe makes of them. */
+export interface BeachOutlook {
     /** Null when the day's wind is not known (no forecast). */
     shelter: WindShelter | null;
     /** 0 (wind straight onshore) to 1 (straight offshore, or calm); 0.5 when unknown. */
     shelterScore: number;
+    /** Null without any forecast. */
+    verdict: BeachVerdict | null;
+    waterQuality: WaterQualityStatus | null;
+    conditions: BeachConditions;
     crowd: CrowdLevel;
     quietWindow: QuietWindow;
     /** The EPA Beach Report link: the beach's own EPA page when saved, else the EPA map. */
     epaUrl: string;
     /** Google Maps search for the beach, where Popular Times show the live crowd. */
     mapsUrl: string;
+}
+
+export interface RankedBeach extends BeachOutlook {
+    beach: FavouriteBeach;
+}
+
+/** The family's beaches for one day, the most sheltered first. */
+export interface BeachRanking {
+    /** The day at home against the family's criteria; null without a forecast. */
+    assessment: BeachDayAssessment | null;
+    beaches: RankedBeach[];
 }
 
 export type BeachMissReason = 'too_cool' | 'too_hot' | 'rain' | 'wind' | 'day';
@@ -266,38 +364,60 @@ export interface BeachDayAssessment {
     rainBeforeMm: number;
 }
 
-/** GET /api/spells/beach-day */
+/** GET /api/spells/beach-day (?refresh=1 asks Open-Meteo again) */
 export interface BeachDayOverview {
     forecastStatus: 'ok' | 'unavailable';
     criteria: BeachCriteria;
     /** The Next Good Beach Day spell whose criteria these are, or null (defaults). */
     ruleId: string | null;
+    /** It is past 5 pm at home: today no longer counts as the next good beach day. */
+    todayIsOver: boolean;
     nextDay: BeachDayAssessment | null;
-    /** The day the beaches are ranked for: the next good day, else today. */
-    rankedFor: BeachDayAssessment | null;
     days: BeachDayAssessment[];
-    beaches: RankedBeach[];
+    /** Every favourite beach as it is now. */
+    today: BeachRanking;
+    /** Every favourite beach on the next good day; null when no day in the forecast is one. */
+    next: BeachRanking | null;
+    /** When the oldest of the live conditions shown was read; null without any. */
+    conditionsFetchedAt: string | null;
     epaMapUrl: string;
 }
 
-export interface BeachSuggestion {
+/** POST /api/spells/beaches/suggest: all of it is optional. */
+export interface BeachSuggestionsRequest {
+    /** What they feel like, in their own words. */
+    vibe?: string;
+    /** YYYY-MM-DD within the forecast; the next good beach day by default. */
+    date?: string;
+    language?: string;
+}
+
+/** What is asked of Gemini, checked. */
+export interface BeachIdea {
     name: string;
     region: string;
+    latitude: number;
+    longitude: number;
     facingDirection: CompassPoint;
     popularityTier: BeachPopularityTier;
     vibeNotes: string;
     /** Gemini's sentence on why it fits (empty for Circe's own list, which gives `reasonKey`). */
-    reason: string;
+    whyItFits: string;
     /** Circe's own list: why it was picked, worded by the app in the reader's language. */
     reasonKey?: 'sheltered' | 'similar_vibe' | 'local_classic';
-    shelter: WindShelter | null;
 }
 
-/** POST /api/spells/beaches/suggest */
+export interface BeachSuggestion extends BeachIdea {
+    /** Its real conditions on the day, read the same way as the favourites'. */
+    outlook: BeachOutlook;
+}
+
 export interface BeachSuggestionsResult {
+    /** The day the conditions are for; null without a forecast. */
+    date: string | null;
     suggestions: BeachSuggestion[];
     /** `ai`: Gemini chose them; `built_in`: Circe's own short list of Victorian beaches (no key, or Gemini failed). */
     source: 'ai' | 'built_in';
-    aiStatus: 'ok' | 'not_configured' | 'failed';
+    aiStatus: 'ok' | 'not_configured' | 'rate_limited' | 'unauthorized' | 'failed';
     model: string | null;
 }

@@ -75,7 +75,9 @@ vi.mock('../src/middleware/auth', async (original) => ({
 
 import castSpellRoutes from '../src/routes/castSpell';
 import { AiRateLimitError } from '../src/services/ai';
+import { setBeachAskerForTests } from '../src/services/ai/beaches';
 import { castChat, spellAiConfig, toContents } from '../src/services/castSpell/chat';
+import { setForecastFetcherForTests } from '../src/lib/weather';
 import { buildSpellPrompt, spellTimeZone } from '../src/services/castSpell/prompt';
 import { buildProposal, lowQuantity, shoppingCategory } from '../src/services/castSpell/proposals';
 import { readOnly, type CastContext } from '../src/services/castSpell/readTools';
@@ -137,6 +139,9 @@ beforeEach(() => {
         ],
         recipes: [],
     };
+    // The beach tools ask Gemini and Open-Meteo themselves: castSpellBeaches.test.ts.
+    setBeachAskerForTests(async () => { throw new Error('no beaches in these tests'); });
+    setForecastFetcherForTests(async () => { throw new Error('no forecast in these tests'); });
     process.env.GEMINI_API_KEY = 'test-key-not-real';
     delete process.env.GEMINI_SPELL_MODEL;
     delete process.env.GEMINI_SPELL_FALLBACK_MODEL;
@@ -150,10 +155,10 @@ afterEach(() => {
 // ─── Tool schemas ────────────────────────────────────────────────────────────
 
 describe('the tools declared to Gemini', () => {
-    it('are the seven read tools and the six write tools, and no others', () => {
+    it('are the eight read tools and the eight write tools, and no others', () => {
         expect(functionDeclarations().map((tool) => tool.name)).toEqual([...READ_TOOLS, ...WRITE_TOOLS]);
-        expect(READ_TOOLS).toHaveLength(7);
-        expect(WRITE_TOOLS).toHaveLength(6);
+        expect(READ_TOOLS).toHaveLength(8);
+        expect(WRITE_TOOLS).toHaveLength(8);
         for (const name of READ_TOOLS) expect(isWriteTool(name)).toBe(false);
         for (const name of WRITE_TOOLS) {
             expect(isReadTool(name)).toBe(false);

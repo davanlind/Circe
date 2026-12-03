@@ -5,7 +5,7 @@ import { demoCastSpell } from './castSpell';
 import { demoReceiptScanner } from './receiptScanner';
 import { createSeed, type DemoStore } from './seed';
 import { demoFlights } from './flights';
-import { demoSpells } from './spells';
+import { demoLookup, demoSpells } from './spells';
 import { demoSmartHome } from './smartHome';
 import type { HouseholdPreferences } from '@openfamily/shared';
 import { DEFAULT_PREFERENCES } from '../lib/units';
@@ -956,6 +956,12 @@ async function route(method: string, path: string, q: Record<string, string>, bo
     if (seg[1] === 'smart-home') {
         const answer = await demoSmartHome(method, path, body);
         if (answer !== undefined) return answer;
+    }
+
+    // ── Find Beach (a map of a few places) ─────────────────────────────────
+    if (path === '/api/circe/beaches/lookup') {
+        await new Promise((resolve) => { window.setTimeout(resolve, 600); });
+        return ok(demoLookup(String(body.name ?? '')));
     }
 
     // ── Cast a Spell (scripted) ────────────────────────────────────────────

@@ -38,6 +38,7 @@ import flightsRoutes from './routes/flights';
 import householdRoutes from './routes/household';
 import spellsRoutes from './routes/spells';
 import castSpellRoutes from './routes/castSpell';
+import beachLookupRoutes from './routes/beachLookup';
 import smartHomeRoutes from './routes/smartHome';
 import { startWebhookDispatcher } from './lib/webhooks';
 import { buildOpenApiDocument } from './lib/openapi';
@@ -221,8 +222,9 @@ app.use('/api/recipes/import-url', outboundRateLimiter);
 app.use('/api/pantry/lookup', outboundRateLimiter);
 // Circe: reading a receipt asks Gemini.
 app.use('/api/pantry/receipts/scan', outboundRateLimiter);
-// Circe: "Beaches You Might Like" asks Gemini.
+// Circe: "Beaches You Might Like" asks Gemini; finding a beach asks OpenStreetMap.
 app.use('/api/spells/beaches/suggest', outboundRateLimiter);
+app.use('/api/circe/beaches', outboundRateLimiter);
 app.use('/api/integrations', outboundRateLimiter);
 // Only the test call is sent on demand; the others are merged by the dispatcher.
 app.use('/api/webhooks/:id/test', outboundRateLimiter);
@@ -274,6 +276,8 @@ app.use('/api/household', householdRoutes);
 app.use('/api/spells', spellsRoutes);
 // Cast a Spell: the voice and text command centre (Gemini reads, the person confirms).
 app.use('/api/circe/spells', castSpellRoutes);
+// Where a beach is (OpenStreetMap, then Open-Meteo), asked for by a tap.
+app.use('/api/circe/beaches', beachLookupRoutes);
 // Circe Smart Home Hub: Home Assistant devices, over the server's own live connection.
 app.use('/api/smart-home', smartHomeRoutes);
 

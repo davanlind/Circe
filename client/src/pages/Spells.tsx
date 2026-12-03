@@ -17,13 +17,14 @@ import { SpellRuleCard } from '../components/spells/SpellRuleCard';
 import { BeachDayPanel } from '../components/spells/BeachDayPanel';
 
 /**
- * Circe Spells & Beach Day: the household's spellbook of small automations
- * (rain on the washing, a hot day, a cold snap, wind, food to use up, the next
- * good beach day), and the Beach Day panel with the Favourite Beaches.
+ * Circe Spells & Beach Day, in two sections. Beaches comes first: the Favourite
+ * Beaches with their live conditions and the AI Suggested Beaches. Rules is the
+ * household's spellbook of small automations (rain on the washing, a hot day, a
+ * cold snap, wind, food to use up, the next good beach day).
  * Parents cast and tune the spells; everyone sees them and the beaches.
  */
 
-type Tab = 'spells' | 'beach';
+type Tab = 'beaches' | 'rules';
 
 const Spells: React.FC = () => {
     const { t } = useTranslation(['spells', 'nav']);
@@ -31,7 +32,7 @@ const Spells: React.FC = () => {
     const { showToast } = useToast();
     const isParent = Boolean(user?.is_owner) || (user?.role ?? '').toLowerCase() !== 'enfant';
     const [params, setParams] = useSearchParams();
-    const tab: Tab = params.get('tab') === 'beach' ? 'beach' : 'spells';
+    const tab: Tab = params.get('tab') === 'rules' ? 'rules' : 'beaches';
     const [rules, setRules] = useState<SpellRule[]>([]);
     const [loading, setLoading] = useState(true);
     const [forecast, setForecast] = useState<SpellForecast | null>(null);
@@ -56,9 +57,9 @@ const Spells: React.FC = () => {
     }, [load]);
     useWebSocketUpdates('spells', () => void load());
 
-    // "Tune the criteria" on the Beach Day tab opens the beach spell here.
+    // "Tune the criteria" under Beaches opens the beach spell here.
     useEffect(() => {
-        if (tab !== 'spells' || !focusRule) return;
+        if (tab !== 'rules' || !focusRule) return;
         const id = window.setTimeout(() => {
             document.getElementById(`spell-${focusRule}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             setFocusRule(null);
@@ -66,7 +67,7 @@ const Spells: React.FC = () => {
         return () => window.clearTimeout(id);
     }, [tab, focusRule]);
 
-    const setTab = (next: Tab) => setParams(next === 'beach' ? { tab: 'beach' } : {}, { replace: true });
+    const setTab = (next: Tab) => setParams(next === 'rules' ? { tab: 'rules' } : {}, { replace: true });
 
     const replace = (rule: SpellRule) => setRules((list) => {
         const found = list.some((r) => r.id === rule.id);
@@ -92,10 +93,10 @@ const Spells: React.FC = () => {
     const tuneCriteria = () => {
         const beachRule = rules.find((rule) => rule.triggerType === 'beach_day');
         if (beachRule) setFocusRule(beachRule.id);
-        setTab('spells');
+        setTab('rules');
     };
 
-    const tabClass = 'inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-pill px-4 py-2 text-caption font-medium text-muted-foreground transition-colors duration-fast ease-soft data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-surface';
+    const tabClass = 'inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-pill px-6 py-2 font-serif text-body font-semibold text-muted-foreground transition-colors duration-fast ease-soft data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-surface';
 
     return (
         <div className="mx-auto max-w-4xl space-y-6 xl:max-w-6xl">
@@ -119,15 +120,15 @@ const Spells: React.FC = () => {
 
             <TabsPrimitive.Root value={tab} onValueChange={(value) => setTab(value as Tab)}>
                 <TabsPrimitive.List className="inline-flex min-h-[44px] w-full gap-1 rounded-[1.375rem] bg-surface-2 p-1 sm:w-auto">
-                    <TabsPrimitive.Trigger value="spells" className={tabClass}>
-                        <Emblem name="spellbook" className="h-5 w-5" />{t('tabs.spells')}
+                    <TabsPrimitive.Trigger value="beaches" className={tabClass}>
+                        <Emblem name="sunOverWaves" className="h-5 w-5" />{t('tabs.beaches')}
                     </TabsPrimitive.Trigger>
-                    <TabsPrimitive.Trigger value="beach" className={tabClass}>
-                        <Emblem name="sunOverWaves" className="h-5 w-5" />{t('tabs.beach')}
+                    <TabsPrimitive.Trigger value="rules" className={tabClass}>
+                        <Emblem name="spellbook" className="h-5 w-5" />{t('tabs.rules')}
                     </TabsPrimitive.Trigger>
                 </TabsPrimitive.List>
 
-                <TabsPrimitive.Content value="spells" className="mt-6 space-y-8 focus:outline-none">
+                <TabsPrimitive.Content value="rules" className="mt-6 space-y-8 focus:outline-none">
                     {!isParent && (
                         <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
                             <AlertCircle className="h-4 w-4 shrink-0" />{t('parentOnly')}
@@ -160,7 +161,7 @@ const Spells: React.FC = () => {
                     </section>
                 </TabsPrimitive.Content>
 
-                <TabsPrimitive.Content value="beach" className="mt-6 focus:outline-none">
+                <TabsPrimitive.Content value="beaches" className="mt-6 focus:outline-none">
                     <BeachDayPanel canEditRules={isParent} onCastBeachSpell={() => void castBeachSpell()} onTuneCriteria={tuneCriteria} />
                 </TabsPrimitive.Content>
             </TabsPrimitive.Root>

@@ -1,5 +1,8 @@
 import type {
     BeachCriteria,
+    BeachLookupResult,
+    BeachPopularityTier,
+    BeachVerdictLevel,
     CompassPoint,
     HouseholdUnits,
     SpellActionType,
@@ -10,14 +13,19 @@ import type {
 } from '@openfamily/shared';
 import type { TFunction } from 'i18next';
 import { formatNumber, intlLocale } from '../i18n/format';
+import { api } from './api';
 import { formatSpeed, formatTemperature } from './units';
 
 export type {
     BeachCriteria,
     BeachDayAssessment,
     BeachDayOverview,
+    BeachLookupMatch,
+    BeachLookupResult,
     BeachMissReason,
+    BeachOutlook,
     BeachPopularityTier,
+    BeachRanking,
     BeachSuggestion,
     BeachSuggestionsResult,
     CompassPoint,
@@ -47,6 +55,7 @@ export type {
  */
 
 export const COMPASS_POINTS: readonly CompassPoint[] = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+export const BEACH_TIERS: readonly BeachPopularityTier[] = ['hidden_gem', 'local_favourite', 'popular_hub'];
 export const SPELL_ACTIONS: readonly SpellActionType[] = ['banner', 'banner_and_task', 'task'];
 export const COOLDOWN_CHOICES = [0, 6, 12, 24, 48, 72, 168];
 
@@ -204,6 +213,31 @@ export const criteriaOf = (config: SpellConfig): BeachCriteria => {
         withinDays: config.withinDays ?? 6,
         postRainMm: config.postRainMm ?? 2,
     };
+};
+
+// ── Beaches ──────────────────────────────────────────────────────────────────
+
+/**
+ * Where a beach is, from OpenStreetMap through the server. Only ever called by
+ * a button: OpenStreetMap's public server is not for search as you type.
+ */
+export const lookupBeach = async (name: string, region: string | null): Promise<BeachLookupResult> =>
+    (await api.post<{ success: boolean; data: BeachLookupResult }>('/api/circe/beaches/lookup', { name: name.trim(), region: region?.trim() || null })).data;
+
+/** Both numbers on the globe, or neither of them. */
+export const isWholeLocation = (latitude: number | null, longitude: number | null): boolean =>
+    (latitude === null && longitude === null)
+    || (latitude !== null && longitude !== null && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180);
+
+/** The pin on OpenStreetMap, to check that a beach was found where it is. */
+export const pinUrl = (latitude: number, longitude: number): string =>
+    `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=15/${latitude}/${longitude}`;
+
+export const VERDICT_TONE: Record<BeachVerdictLevel, string> = {
+    great: 'border-hearth/60 bg-hearth/15 text-hearth',
+    good: 'border-success/40 bg-success/10 text-success',
+    fair: 'border-warning/40 bg-warning/10 text-warning',
+    poor: 'border-danger/40 bg-danger/10 text-danger',
 };
 
 export const SHELTER_TONE: Record<WindShelter, string> = {

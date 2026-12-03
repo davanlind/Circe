@@ -5,6 +5,7 @@ import type {
     BeachDayOverview,
     BeachDayPreference,
     BeachPopularityTier,
+    BeachRanking,
     CompassPoint,
     FavouriteBeach,
     FavouriteBeachInput,
@@ -26,6 +27,7 @@ import logger from './logger';
 import { addDays, dayInZone, familyTimeZone, instantInZone, serverTimeZone } from './timeZone';
 import { parseFlightSettings } from './flightTracker';
 import { fetchForecast } from './weather';
+import { fetchBeachConditions, pointsOf, type BeachLocals } from './beachConditions';
 import {
     BEACH_CRITERIA_DEFAULTS,
     BEACH_DAY_PREFERENCES,
@@ -33,7 +35,10 @@ import {
     EPA_MAP_URL,
     POPULARITY_TIERS,
     assessBeachDays,
+    daysStillToCome,
+    isPastBeachCutoff,
     rankBeaches,
+    type OutlookDay,
 } from './beachDay';
 
 // Circe Spells: the household's small automations. A rule watches the
@@ -288,6 +293,10 @@ export interface SpellContext {
     forecast: SpellForecast | null;
     pantry: PantryEntry[] | null;
     beaches: FavouriteBeach[];
+    /** It is past 5 pm at home: today is no beach day to look forward to. */
+    todayIsOver?: boolean;
+    /** The conditions at the beaches themselves, where they are known. */
+    locals?: BeachLocals;
 }
 
 export interface SpellMatch {
@@ -320,6 +329,21 @@ const weatherDetails = (day: ForecastDay, matched: boolean, threshold?: number):
 
 const UNAVAILABLE: SpellEvaluation = { available: false, matches: [], closest: null };
 
+/** How the beaches are looked at for a day: `live` for how they are right now. */
+export const outlookDayOf = (
+    assessment: BeachDayAssessment | null,
+    criteria: BeachCriteria,
+    context: Pick<SpellContext, 'today' | 'locals'>,
+    live = false,
+): OutlookDay => ({
+    date: assessment?.day.date ?? context.today,
+    live,
+    home: assessment?.day ?? null,
+    homeRainBeforeMm: assessment?.rainBeforeMm ?? null,
+    criteria,
+    locals: context.locals ?? new Map(),
+});
+
 /** What a rule sees: pure, the same input always gives the same answer. */
 export const evaluateSpell = (trigger: SpellTriggerType, config: SpellConfig, context: SpellContext): SpellEvaluation => {
     if (trigger === 'pantry_expiring') {
@@ -346,9 +370,11 @@ export const evaluateSpell = (trigger: SpellTriggerType, config: SpellConfig, co
     if (!forecast || forecast.status !== 'ok' || forecast.days.length === 0) return UNAVAILABLE;
 
     if (trigger === 'beach_day') {
-        const assessed = assessBeachDays(forecast, beachCriteriaOf(config));
+        const criteria = beachCriteriaOf(config);
+        const assessed = assessBeachDays(forecast, criteria);
+        const ahead = daysStillToCome(assessed, forecast.today, context.todayIsOver === true);
         const toMatch = (assessment: BeachDayAssessment): SpellMatch => {
-            const best = rankBeaches(context.beaches, assessment.day, assessment.day.date)[0];
+            const best = rankBeaches(context.beaches, outlookDayOf(assessment, criteria, context))[0];
             return {
                 key: `beach:${assessment.day.date}`,
                 day: assessment.day.date,
@@ -359,8 +385,8 @@ export const evaluateSpell = (trigger: SpellTriggerType, config: SpellConfig, co
                 },
             };
         };
-        const matches = assessed.filter((assessment) => assessment.matches).map(toMatch);
-        const nearest = [...assessed].sort((a, b) => a.reasons.length - b.reasons.length)[0];
+        const matches = ahead.filter((assessment) => assessment.matches).map(toMatch);
+        const nearest = [...(ahead.length > 0 ? ahead : assessed)].sort((a, b) => a.reasons.length - b.reasons.length)[0];
         return { available: true, matches, closest: matches[0] ?? (nearest ? toMatch(nearest) : null) };
     }
 
@@ -572,9 +598,16 @@ interface BeachRow {
     popularity_tier: BeachPopularityTier;
     epa_site_slug: string | null;
     custom_link: string | null;
+    latitude: number | string | null;
+    longitude: number | string | null;
     created_at: Date | string;
     created_by_name: string | null;
 }
+
+const coordinate = (value: number | string | null | undefined): number | null => {
+    const degrees = value === null || value === undefined || value === '' ? NaN : Number(value);
+    return Number.isFinite(degrees) ? degrees : null;
+};
 
 export const toBeach = (row: BeachRow): FavouriteBeach => ({
     id: row.id,
@@ -585,14 +618,16 @@ export const toBeach = (row: BeachRow): FavouriteBeach => ({
     popularityTier: row.popularity_tier,
     epaSiteSlug: row.epa_site_slug,
     customLink: row.custom_link,
+    latitude: coordinate(row.latitude),
+    longitude: coordinate(row.longitude),
     createdBy: authorOf(row.created_by_name),
     createdAt: iso(row.created_at) ?? new Date(0).toISOString(),
 });
 
-export const loadBeaches = async (familyId: string, beachId?: string): Promise<FavouriteBeach[]> => {
-    const result = await query(
+export const loadBeaches = async (familyId: string, beachId?: string, run: QueryFn = query): Promise<FavouriteBeach[]> => {
+    const result = await run(
         `SELECT b.id, b.name, b.region, b.facing_direction, b.vibe_notes, b.popularity_tier, b.epa_site_slug,
-                b.custom_link, b.created_at, u.name AS created_by_name
+                b.custom_link, b.latitude, b.longitude, b.created_at, u.name AS created_by_name
          FROM favourite_beaches b LEFT JOIN users u ON u.id = b.created_by
          WHERE b.user_id = $1 ${beachId ? 'AND b.id = $2' : ''}
          ORDER BY b.name, b.id`,
@@ -611,7 +646,24 @@ export interface BeachWrite {
     popularityTier: BeachPopularityTier;
     epaSiteSlug: string | null;
     customLink: string | null;
+    latitude: number | null;
+    longitude: number | null;
 }
+
+/** Saves a new favourite beach, signed by who added it. */
+export const insertBeach = async (run: QueryFn, familyId: string, beach: BeachWrite, actorId: string | null | undefined): Promise<string> => {
+    const created = await run(
+        `INSERT INTO favourite_beaches
+             (user_id, name, region, facing_direction, vibe_notes, popularity_tier, epa_site_slug, custom_link, latitude, longitude, created_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+        [familyId, beach.name, beach.region, beach.facingDirection, beach.vibeNotes, beach.popularityTier, beach.epaSiteSlug,
+            beach.customLink, beach.latitude, beach.longitude, actorId ?? null],
+    );
+    return created.rows[0].id as string;
+};
+
+/** Five decimals: about a metre, and the same place saved twice is the same number. */
+const roundDegrees = (value: number): number => Math.round(value * 100_000) / 100_000;
 
 const optionalText = (value: unknown, max: number): string | null | undefined => {
     if (value === null || value === undefined) return null;
@@ -637,6 +689,8 @@ export const beachWriteOf = (beach: FavouriteBeach): BeachWrite => ({
     popularityTier: beach.popularityTier,
     epaSiteSlug: beach.epaSiteSlug,
     customLink: beach.customLink,
+    latitude: beach.latitude,
+    longitude: beach.longitude,
 });
 
 /** A new beach (current null) or a partial update of one. */
@@ -645,6 +699,7 @@ export const validateBeachInput = (body: unknown, current: BeachWrite | null): {
     if (!input) return { ok: false, error: 'invalid_payload' };
     const next: BeachWrite = current ? { ...current } : {
         name: '', region: null, facingDirection: 'S', vibeNotes: null, popularityTier: 'local_favourite', epaSiteSlug: null, customLink: null,
+        latitude: null, longitude: null,
     };
 
     if ('name' in input || !current) {
@@ -671,6 +726,14 @@ export const validateBeachInput = (body: unknown, current: BeachWrite | null): {
         if (link === undefined || (link !== null && !isHttpsLink(link))) return { ok: false, error: 'invalid_customLink' };
         next.customLink = link;
     }
+    for (const [field, limit] of [['latitude', 90], ['longitude', 180]] as const) {
+        if (!(field in input)) continue;
+        const value = input[field];
+        if (value === null || value === undefined) next[field] = null;
+        else if (typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= limit) next[field] = roundDegrees(value);
+        else return { ok: false, error: `invalid_${field}` };
+    }
+    if ((next.latitude === null) !== (next.longitude === null)) return { ok: false, error: 'invalid_location' };
     return { ok: true, beach: next };
 };
 
@@ -699,7 +762,8 @@ const loadPantry = async (familyId: string, today: string): Promise<PantryEntry[
 export const loadSpellContext = async (
     familyId: string,
     now: Date,
-    needs: { forecast: boolean; pantry: boolean },
+    needs: { forecast: boolean; pantry: boolean; beaches?: boolean },
+    options: { refresh?: boolean } = {},
 ): Promise<SpellContext & { zone: string | null }> => {
     let forecast: SpellForecast | null = null;
     if (needs.forecast) {
@@ -711,14 +775,19 @@ export const loadSpellContext = async (
     const today = forecast?.status === 'ok' ? forecast.today : dayInZone(now, familyZone);
     const [pantry, beaches] = await Promise.all([
         needs.pantry ? loadPantry(familyId, today) : Promise.resolve(null),
-        needs.forecast ? loadBeaches(familyId) : Promise.resolve([]),
+        needs.beaches ? loadBeaches(familyId) : Promise.resolve([]),
     ]);
-    return { today, forecast, pantry, beaches, zone };
+    const locals = await fetchBeachConditions(pointsOf(beaches), now, { force: options.refresh });
+    return { today, forecast, pantry, beaches, zone, locals, todayIsOver: isPastBeachCutoff(now, zone) };
 };
 
 const needsOf = (triggers: Iterable<SpellTriggerType>) => {
     const set = new Set(triggers);
-    return { forecast: [...set].some((trigger) => WEATHER_TRIGGERS.has(trigger)), pantry: set.has('pantry_expiring') };
+    return {
+        forecast: [...set].some((trigger) => WEATHER_TRIGGERS.has(trigger)),
+        pantry: set.has('pantry_expiring'),
+        beaches: set.has('beach_day'),
+    };
 };
 
 const statusOf = (row: RuleRow, evaluation: SpellEvaluation, now: Date): SpellStatus => {
@@ -922,24 +991,51 @@ export const dismissBanner = async (familyId: string, castId: string, actorId: s
 
 // ─── Beach Day ─────────────────────────────────────────────────────────────
 
-/** The Beach Day panel: the next good day for the family's criteria, and its beaches ranked. */
-export const beachDayOverview = async (familyId: string, now: Date = new Date()): Promise<BeachDayOverview> => {
+export interface BeachPlan {
+    ruleId: string | null;
+    criteria: BeachCriteria;
+    context: SpellContext;
+    /** Every day of the forecast, further than the criteria look. */
+    allDays: BeachDayAssessment[];
+    /** The days the criteria look at, today first. */
+    days: BeachDayAssessment[];
+    nextDay: BeachDayAssessment | null;
+}
+
+/** Everything the Beach Day panel and the suggestions are worked out from. */
+export const loadBeachPlan = async (familyId: string, now: Date = new Date(), options: { refresh?: boolean } = {}): Promise<BeachPlan> => {
     const rules = (await loadRuleRows(query, familyId)).filter((row) => row.trigger_type === 'beach_day');
     const rule = rules.find((row) => row.enabled) ?? rules[0] ?? null;
     const criteria = rule ? beachCriteriaOf(parseSpellConfig('beach_day', rule.config)) : { ...BEACH_CRITERIA_DEFAULTS };
-    const context = await loadSpellContext(familyId, now, { forecast: true, pantry: false });
-    const forecastOk = context.forecast?.status === 'ok';
-    const days = forecastOk && context.forecast ? assessBeachDays(context.forecast, criteria) : [];
-    const nextDay = days.find((assessment) => assessment.matches) ?? null;
-    const rankedFor = nextDay ?? days[0] ?? null;
+    const context = await loadSpellContext(familyId, now, { forecast: true, pantry: false, beaches: true }, options);
+    const allDays = context.forecast?.status === 'ok' ? assessBeachDays(context.forecast, { ...criteria, withinDays: LIMITS.withinDays.max }) : [];
+    const days = allDays.slice(0, criteria.withinDays + 1);
+    const nextDay = daysStillToCome(days, context.today, context.todayIsOver === true).find((assessment) => assessment.matches) ?? null;
+    return { ruleId: rule?.id ?? null, criteria, context, allDays, days, nextDay };
+};
+
+/** The family's beaches for a day of the plan; `null` is today without a forecast. */
+export const rankingFor = ({ context, criteria }: BeachPlan, assessment: BeachDayAssessment | null): BeachRanking => {
+    const live = !assessment || assessment.day.date === context.today;
+    return { assessment, beaches: rankBeaches(context.beaches, outlookDayOf(assessment, criteria, context, live)) };
+};
+
+/** The Beach Day panel: the next good day for the family's criteria, and every beach as it is now and on that day. */
+export const beachDayOverview = async (familyId: string, now: Date = new Date(), options: { refresh?: boolean } = {}): Promise<BeachDayOverview> => {
+    const plan = await loadBeachPlan(familyId, now, options);
+    const { context, nextDay } = plan;
+    const today = rankingFor(plan, plan.days[0] ?? null);
+    const read = today.beaches.flatMap(({ conditions }) => (conditions.fetchedAt ? [conditions.fetchedAt] : []));
     return {
-        forecastStatus: forecastOk ? 'ok' : 'unavailable',
-        criteria,
-        ruleId: rule?.id ?? null,
+        forecastStatus: context.forecast?.status === 'ok' ? 'ok' : 'unavailable',
+        criteria: plan.criteria,
+        ruleId: plan.ruleId,
+        todayIsOver: context.todayIsOver === true,
         nextDay,
-        rankedFor,
-        days,
-        beaches: rankBeaches(context.beaches, rankedFor?.day ?? null, context.today),
+        days: plan.days,
+        today,
+        next: nextDay ? (nextDay === plan.days[0] ? today : rankingFor(plan, nextDay)) : null,
+        conditionsFetchedAt: read.sort()[0] ?? null,
         epaMapUrl: EPA_MAP_URL,
     };
 };

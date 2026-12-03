@@ -7,8 +7,8 @@
     "parentOnly": "Only parents can cast or change spells.",
     "kioskCard": "Spell banners",
     "tabs": {
-        "spells": "Spells",
-        "beach": "Beach Day"
+        "beaches": "Beaches",
+        "rules": "Rules"
     },
     "starters": {
         "title": "Starter spells",
@@ -194,12 +194,11 @@
         "editCriteria": "Tune the criteria",
         "castSpell": "Cast the beach day spell",
         "castSpellHint": "Without the Next Good Beach Day spell, the panel uses the default criteria.",
-        "rankedFor": "Your beaches {{when}}",
-        "rankedHint": "Sheltered from the day's wind first, then the quietest.",
-        "forecastUnavailable": "The forecast cannot be read right now; beaches are ranked by expected crowd only.",
-        "favourites": "Favourite beaches",
-        "empty": "No favourite beaches yet. Add one, or let Circe suggest some below.",
-        "add": "Add a beach",
+        "rankedHint": "Out of each beach's own wind first, then the better conditions and the smaller crowd.",
+        "forecastUnavailable": "Home's forecast cannot be read right now.",
+        "favourites": "Favourite Beaches",
+        "empty": "No favourite beaches yet. Add one, or let Circe suggest some.",
+        "add": "Add Favourite Beach",
         "edit": "Edit beach",
         "delete": "Remove beach",
         "deleteConfirm": "Remove {{name}} from your favourite beaches?",
@@ -212,7 +211,18 @@
         "epaSite": "EPA site: {{site}}",
         "quietAnyTime": "Quiet all day",
         "quietWindow": "Quietest before {{before}} or after {{after}}",
-        "rank": "Rank {{rank}}"
+        "rank": "Rank {{rank}}",
+        "todayTitle": "Today at home",
+        "today": "Today",
+        "nextShort": "Next good day",
+        "showDay": "Show the conditions for",
+        "todayIsOver": "A good beach day, though it is past 5 pm: the next one is shown under “Next good day”.",
+        "live": "Live Conditions",
+        "forecastFor": "Forecast {{when}}",
+        "refresh": "Refresh Conditions",
+        "refreshError": "The conditions cannot be read right now",
+        "readAt": "Read at {{time}}",
+        "credit": "Weather and marine data by Open-Meteo.com"
     },
     "shelter": {
         "sheltered": "Sheltered (offshore)",
@@ -230,8 +240,7 @@
     },
     "water": {
         "post_rain_caution": "48-hour post-rain caution",
-        "dry_check_epa": "Dry spell: check EPA before swimming",
-        "rainBefore": "{{mm}} mm of rain in the two days before"
+        "dry_check_epa": "Dry spell: check EPA before swimming"
     },
     "tiers": {
         "hidden_gem": "Hidden gem",
@@ -254,26 +263,95 @@
         "epaSitePlaceholder": "Black Rock",
         "link": "Link (optional)",
         "linkHint": "A link to the beach's EPA page opens from the EPA button; any other https page gets a button of its own.",
-        "invalid": "Give the beach a name, and a link that starts with https://",
+        "invalid": {
+            "name": "Give the beach a name.",
+            "location": "Give both a latitude and a longitude, such as -38.1961 and 145.0662, or neither.",
+            "facing": "Pick the way the beach looks out to sea.",
+            "link": "The link must start with https://"
+        },
         "save": "Save beach",
         "cancel": "Cancel"
     },
     "suggest": {
-        "title": "Beaches you might like",
-        "button": "Suggest Similar Beaches",
+        "title": "AI Suggested Beaches",
+        "button": "Suggest Beaches",
         "loading": "Looking along the coast…",
-        "ai": "Suggested by Gemini from your favourites and the forecast.",
-        "builtIn": "From Circe's own list of Victorian beaches.",
-        "notConfigured": "Add a Gemini key (GEMINI_API_KEY on the server, or Settings › AI assistant) for suggestions made for your family.",
-        "failed": "Gemini did not answer, so these come from Circe's own list of Victorian beaches.",
-        "save": "Save to Favourites",
-        "saved": "Saved",
+        "ai": "Chosen by Gemini.",
+        "save": "Add to Favourites",
+        "saved": "In your favourites",
         "savedOne": "{{name}} saved to your favourites",
-        "error": "No suggestions right now",
+        "error": "No suggestions right now. Try again in a moment.",
+        "hint": "Beaches you have not saved, with their real conditions. Say what you feel like, or leave it blank.",
+        "vibe": "What you feel like",
+        "vibePlaceholder": "quiet, shallow water for the kids",
+        "conditionsFor": "Conditions {{when}}, read from Open-Meteo.",
+        "none": "No beach to suggest that you do not already have.",
+        "status": {
+            "ok": "From Circe's own list of Victorian beaches.",
+            "not_configured": "From Circe's own list of Victorian beaches. For suggestions made for your family, set GEMINI_API_KEY on the server, or add a Gemini key in Settings › AI assistant.",
+            "rate_limited": "Gemini is at its limit for now, so these come from Circe's own list of Victorian beaches. Try again in a minute, or tomorrow if the free allowance is used up.",
+            "unauthorized": "Google refused the Gemini key, so these come from Circe's own list of Victorian beaches. Check GEMINI_API_KEY on the server.",
+            "failed": "Gemini did not answer, so these come from Circe's own list of Victorian beaches."
+        },
         "reasons": {
             "sheltered": "Sheltered from the forecast wind.",
             "similar_vibe": "A vibe like your favourites.",
             "local_classic": "A local classic worth a visit."
+        }
+    },
+    "lookup": {
+        "find": "Find Beach",
+        "searching": "Looking on the map…",
+        "hint": "Fills in where it is, so the beach gets its own live conditions.",
+        "found": "Found on the map.",
+        "approximate": "Only somewhere near it was found. Check the pin before saving.",
+        "none": "Not found. Try another spelling or the suburb, or type the latitude and longitude.",
+        "error": "The map cannot be reached right now. Type the latitude and longitude, or try again.",
+        "several": "More than one was found. Which one is it?",
+        "latitude": "Latitude",
+        "longitude": "Longitude",
+        "checkPin": "Check the pin on the map",
+        "credit": "Places © OpenStreetMap contributors",
+        "locate": "Find its location"
+    },
+    "facts": {
+        "now": "Now",
+        "top": "Top",
+        "topOf": "top {{temp}}",
+        "wind": "Wind",
+        "from": "from {{dir}}",
+        "gusts": "gusts {{speed}}",
+        "rain": "Chance of rain",
+        "rain48h": "{{mm}} mm in 48 hours",
+        "rainBefore": "{{mm}} mm in the 2 days before",
+        "uvMax": "Max UV",
+        "uvNow": "now {{uv}}",
+        "waves": "Waves",
+        "period": "every {{seconds}} s",
+        "swell": "Swell",
+        "water": "Water",
+        "sea": {
+            "no_data": "No wave or water readings here: usual for a sheltered bay spot.",
+            "unavailable": "The sea could not be read just now."
+        },
+        "no_coordinates": "No location yet, so this is ranked with home's forecast.",
+        "unavailable": "Its own conditions could not be read just now, so this is ranked with home's forecast."
+    },
+    "verdict": {
+        "great": "Great for a swim",
+        "good": "Good",
+        "fair": "Fair",
+        "poor": "Give it a miss",
+        "because": "Against it: {{reasons}}.",
+        "reasons": {
+            "storm": "storms",
+            "rain": "rain",
+            "too_cool": "too cool",
+            "too_hot": "too hot",
+            "exposed": "wind off the water",
+            "windy": "windy",
+            "rough_water": "rough water",
+            "post_rain": "recent rain"
         }
     }
 }

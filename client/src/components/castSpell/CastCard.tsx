@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarPlus, Check, CheckSquare, Lightbulb, ListPlus, Loader2, Package, ShieldAlert, ShoppingCart, type LucideIcon } from 'lucide-react';
+import { CalendarPlus, Check, CheckSquare, Lightbulb, ListPlus, Loader2, MapPinOff, Package, ShieldAlert, ShoppingCart, Waves, type LucideIcon } from 'lucide-react';
 import { useCastSpell } from '../../contexts/CastSpellContext';
 import { formatDateTime, formatTime, intlLocale } from '../../i18n/format';
 import {
@@ -21,6 +21,8 @@ import { cn } from '../../lib/utils';
 import { DatePicker, Select } from '../ui';
 import { Emblem } from '../ui/Emblem';
 import { deviceIcon } from '../smartHome/deviceLook';
+import { BeachFields } from './BeachFields';
+import { Labelled, WELL } from './fields';
 
 const ICONS: Readonly<Record<CastActionKind, LucideIcon>> = {
     add_shopping_items: ShoppingCart,
@@ -28,14 +30,13 @@ const ICONS: Readonly<Record<CastActionKind, LucideIcon>> = {
     create_calendar_event: CalendarPlus,
     create_task: ListPlus,
     complete_task: CheckSquare,
+    save_favourite_beach: Waves,
+    remove_favourite_beach: MapPinOff,
     smart_home_action: Lightbulb,
 };
 
 const LOCATIONS: readonly CastPantryLocation[] = ['fridge', 'freezer', 'cupboard', 'other'];
 const PRIORITIES: readonly CastTaskPriority[] = ['Haute', 'Moyenne', 'Basse'];
-
-/** A solid well: 16px text, so that iPhones do not zoom into it. */
-const WELL = 'spell-well focus-circe-gold';
 
 const fullDay = (day: string): string =>
     new Intl.DateTimeFormat(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${day}T12:00:00`));
@@ -83,13 +84,6 @@ const QuantityField: React.FC<{ value: number | null; label: string; onChange: (
         />
     );
 };
-
-const Labelled: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
-    <label className="block">
-        <span className="mb-1 block text-micro font-medium text-muted-foreground">{label}</span>
-        {children}
-    </label>
-);
 
 // ── Lines ────────────────────────────────────────────────────────────────────
 
@@ -471,6 +465,22 @@ export const CastCard: React.FC<{ card: CastCardState; onKiosk: boolean }> = ({ 
                         {proposal.completion.dueDate && (
                             <span className="block text-caption font-normal text-muted-foreground">{t('card.dueDay', { day: fullDay(proposal.completion.dueDate) })}</span>
                         )}
+                    </p>
+                );
+            case 'save_favourite_beach':
+                return (
+                    <BeachFields
+                        beach={proposal.beach}
+                        locked={locked}
+                        onChange={(change) => updateCard(proposal.id, { proposal: { ...proposal, beach: { ...proposal.beach, ...change } } })}
+                    />
+                );
+            case 'remove_favourite_beach':
+                return (
+                    <p className="pt-2 text-body font-medium">
+                        {proposal.removal.name}
+                        {proposal.removal.region && <span className="ml-1.5 text-caption font-normal text-muted-foreground">{proposal.removal.region}</span>}
+                        <span className="block text-caption font-normal text-muted-foreground">{t('card.beach.removeHint')}</span>
                     </p>
                 );
             case 'smart_home_action':

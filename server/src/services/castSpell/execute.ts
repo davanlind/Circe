@@ -6,7 +6,9 @@ import type { CastConflict, CastExecuteResult } from '@openfamily/shared';
 import type { z } from 'zod';
 import type { Transaction } from '../../db';
 import type { WsAction, WsEntity } from '../../lib/broadcaster';
+import { alreadySaved } from '../../lib/knownBeaches';
 import { recordPurchases, type PurchaseInput } from '../../lib/restock';
+import { insertBeach, loadBeaches, MAX_BEACHES } from '../../lib/spells';
 import { awardTaskPoints, sanitizePoints } from '../../routes/tasks';
 import { shoppingCategory } from './proposals';
 import { issuesOf, type ExecuteRequestSchema, ExecuteRequestSchema as Schema, type ValidationIssue } from './schemas';
@@ -171,6 +173,23 @@ const completeTask = async (tx: Tx, { completion }: Extract<ParsedAction, { kind
     return result('complete_task', [task.id as string], pendingApproval);
 };
 
+/** Signed by who cast it, as on the Beaches page. */
+const saveBeach = async (tx: Tx, { beach }: Extract<ParsedAction, { kind: 'save_favourite_beach' }>, actor: CastActor, notify: Notify) => {
+    const saved = await loadBeaches(actor.familyId, undefined, tx.query);
+    if (alreadySaved(saved, beach)) throw new CastConflictError([{ ref: null, reason: 'beach_already_saved' }]);
+    if (saved.length >= MAX_BEACHES) throw new CastConflictError([{ ref: null, reason: 'too_many_beaches' }]);
+    const id = await insertBeach(tx.query, actor.familyId, { ...beach, epaSiteSlug: null, customLink: null }, actor.actorId);
+    tx.afterCommit(() => notify('spells', 'updated'));
+    return result('save_favourite_beach', [id]);
+};
+
+const removeBeach = async (tx: Tx, { removal }: Extract<ParsedAction, { kind: 'remove_favourite_beach' }>, actor: CastActor, notify: Notify) => {
+    const removed = await tx.query('DELETE FROM favourite_beaches WHERE id = $1 AND user_id = $2 RETURNING id', [removal.beachId, actor.familyId]);
+    if (removed.rows.length === 0) throw new CastConflictError([{ ref: null, reason: 'beach_missing' }]);
+    tx.afterCommit(() => notify('spells', 'updated'));
+    return result('remove_favourite_beach', [removal.beachId]);
+};
+
 /**
  * Applies one confirmed card inside `tx`. Throws CastConflictError before
  * writing anything when the household moved on; any other error rolls back too.
@@ -182,5 +201,7 @@ export const executeCast = async (tx: Tx, action: ParsedAction, actor: CastActor
         case 'create_calendar_event': return createEvent(tx, action, actor, notify);
         case 'create_task': return createTask(tx, action, actor, notify);
         case 'complete_task': return completeTask(tx, action, actor, notify);
+        case 'save_favourite_beach': return saveBeach(tx, action, actor, notify);
+        case 'remove_favourite_beach': return removeBeach(tx, action, actor, notify);
     }
 };

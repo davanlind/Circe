@@ -15,6 +15,7 @@ import type {
     SmartHomeCommand,
 } from '@openfamily/shared';
 import { demoCommand, demoSnapshot } from './smartHome';
+import { addDemoBeach, demoBeaches, demoLookup, demoSuggestions, removeDemoBeach } from './spells';
 
 type Json = Record<string, unknown>;
 
@@ -142,6 +143,39 @@ const houseAnswer = (said: string): CastChatResponse | null => {
     );
 };
 
+// ── The beach ────────────────────────────────────────────────────────────────
+
+const beachAnswer = (said: string): CastChatResponse | null => {
+    if (!/beach|bay\b/.test(said)) return null;
+    if (/remove|forget|delete/.test(said)) {
+        const beach = demoBeaches().find((candidate) => said.includes(candidate.name.toLowerCase())) ?? demoBeaches()[0];
+        return beach
+            ? answer('One tap and it is off the list.', [{ id: uid(), kind: 'remove_favourite_beach', removal: { beachId: beach.id, name: beach.name, region: beach.region } }], ['get_spells_and_beach_day'])
+            : answer('There is no favourite beach to remove.');
+    }
+    if (/save|add|favourite/.test(said)) {
+        const place = demoLookup('Sunnyside North').matches[0];
+        return answer('I found it on the map, on the Mount Eliza shore. Nobody has told me which way it faces, so pick that on the card.', [{
+            id: uid(),
+            kind: 'save_favourite_beach',
+            beach: {
+                name: place.name, region: place.region, latitude: place.latitude, longitude: place.longitude, facingDirection: null,
+                popularityTier: 'hidden_gem', vibeNotes: null, location: 'exact',
+            },
+        }]);
+    }
+    if (/suggest|quiet|recommend/.test(said)) {
+        const { suggestions } = demoSuggestions(nextSaturday());
+        return answer(
+            `For Saturday, sheltered ones first:\n${suggestions.slice(0, 3).map(({ name, region, outlook }) =>
+                `- **${name}** (${region}): ${Math.round(outlook.conditions.day?.tempMaxC ?? 0)}°, wind ${outlook.conditions.day?.windMaxKmh} km/h, ${outlook.crowd}`).join('\n')}\n\nShall I save one of them?`,
+            [],
+            ['suggest_beaches'],
+        );
+    }
+    return answer('In three days: 29°, a light north-easterly and almost no chance of rain. Mordialloc is the pick, sheltered, with the water at 19°.', [], ['get_spells_and_beach_day']);
+};
+
 const commandOf = (item: CastSmartHomeItem): SmartHomeCommand => {
     const { entityId } = item;
     switch (item.service) {
@@ -174,6 +208,8 @@ const chat = (body: CastChatRequest, store: DemoCastStore): CastChatResponse => 
     const said = body.messages[body.messages.length - 1]?.text.toLowerCase() ?? '';
     const house = houseAnswer(said);
     if (house) return house;
+    const beach = beachAnswer(said);
+    if (beach) return beach;
     if (/butter chicken/.test(said)) {
         return answer(
             'You already have **chicken thighs**, rice, onions and garlic. For a butter chicken for four you are still missing:\n- Thickened cream, 300 ml\n- Tomato passata, 400 g\n- Garam masala\n\nShall I put those on the shopping list, or would you like to change anything first?',
@@ -203,7 +239,6 @@ const chat = (body: CastChatRequest, store: DemoCastStore): CastChatResponse => 
     if (/remind|to-do|todo|task/.test(said)) {
         return answer('The card is ready to cast.', [{ id: uid(), kind: 'create_task', task: { title: 'Water the garden', dueDate: nextSaturday(), priority: 'Moyenne', notes: null } }]);
     }
-    if (/beach/.test(said)) return answer('In three days: 29°, a light north-easterly and almost no chance of rain. Half Moon Bay is the pick, sheltered and not too busy.', [], ['get_spells_and_beach_day']);
     return answer('This is the demo, so my magic is scripted. Try one of the examples: press New Spell to see them again.');
 };
 
@@ -235,6 +270,13 @@ const execute = async ({ action }: CastExecuteRequest, store: DemoCastStore): Pr
         case 'complete_task':
             store.update('tasks', action.completion.taskId, { is_completed: true, completed_at: new Date().toISOString() });
             ids.push(action.completion.taskId);
+            break;
+        case 'save_favourite_beach':
+            ids.push(addDemoBeach({ ...action.beach }).id);
+            break;
+        case 'remove_favourite_beach':
+            removeDemoBeach(action.removal.beachId);
+            ids.push(action.removal.beachId);
             break;
     }
     return { kind: action.kind, saved: ids.length, ids, pendingApproval: false };

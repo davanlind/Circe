@@ -19,7 +19,7 @@
         "butterChicken": "¿Qué nos falta para hacer butter chicken?",
         "useUp": "¿Qué deberíamos gastar esta semana?",
         "event": "Añade una cena con amigos el sábado a las 19:00",
-        "beach": "¿Cuándo es el próximo buen día de playa?",
+        "beach": "Sugiere una buena playa tranquila para el sábado",
         "lights": "¿Qué luces están encendidas?"
     },
     "input": {
@@ -65,6 +65,8 @@
             "create_calendar_event": "Añadir al calendario",
             "create_task": "Añadir una tarea",
             "complete_task": "Marcar una tarea",
+            "save_favourite_beach": "Guardar una playa favorita",
+            "remove_favourite_beach": "Quitar una playa favorita",
             "smart_home_action": "Usar la casa"
         },
         "done": {
@@ -73,6 +75,8 @@
             "create_calendar_event": "Lanzado: en el calendario",
             "create_task": "Lanzado: tarea añadida",
             "complete_task": "Lanzado: tarea marcada",
+            "save_favourite_beach": "Lanzado: en vuestras playas favoritas",
+            "remove_favourite_beach": "Lanzado: ya no es playa favorita",
             "smart_home_action": "Lanzado: enviado a la casa"
         },
         "reasons": {
@@ -88,7 +92,10 @@
             "task_missing": "Esta tarea ya no existe.",
             "task_already_done": "Esta tarea ya está hecha.",
             "device_not_selected": "Ya no se comparte con Circe en Ajustes > Casa inteligente.",
-            "device_changed": "Se accionó desde que se hizo esta tarjeta."
+            "device_changed": "Se accionó desde que se hizo esta tarjeta.",
+            "beach_missing": "Esta playa ya no es favorita.",
+            "beach_already_saved": "Esta playa ya es favorita.",
+            "too_many_beaches": "La lista de playas favoritas está llena."
         },
         "errors": {
             "offline": "No se pudo contactar con Circe. No se ha perdido nada: toca Lanzar otra vez.",
@@ -135,6 +142,15 @@
             "confirm_lock": "Confirmar cierre",
             "confirm_unlock": "Confirmar desbloqueo",
             "failed": "No respondió: {{names}}"
+        },
+        "beach": {
+            "removeHint": "Sale de vuestras favoritas, con sus notas.",
+            "pickFacing": "Elegid hacia dónde mira al mar antes de lanzar.",
+            "location": {
+                "exact": "Su ubicación está en la tarjeta. Comprobadla antes de lanzar.",
+                "approximate": "Esta ubicación es solo aproximada. Comprobad el marcador antes de lanzar.",
+                "missing": "No se ha encontrado ninguna ubicación. Sin ella, se clasifica con la previsión de casa."
+            }
         }
     }
 }

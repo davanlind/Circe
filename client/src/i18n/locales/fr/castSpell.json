@@ -19,7 +19,7 @@
         "butterChicken": "Que nous manque-t-il pour un butter chicken ?",
         "useUp": "Que faut-il finir cette semaine ?",
         "event": "Ajoute un dîner entre amis samedi à 19 h",
-        "beach": "C'est quand, la prochaine belle journée de plage ?",
+        "beach": "Suggère une bonne plage calme pour samedi",
         "lights": "Quelles lumières sont allumées ?"
     },
     "input": {
@@ -65,6 +65,8 @@
             "create_calendar_event": "Ajouter au calendrier",
             "create_task": "Ajouter une tâche",
             "complete_task": "Cocher une tâche",
+            "save_favourite_beach": "Enregistrer une plage favorite",
+            "remove_favourite_beach": "Retirer une plage favorite",
             "smart_home_action": "Agir sur la maison"
         },
         "done": {
@@ -73,6 +75,8 @@
             "create_calendar_event": "Sort lancé : dans le calendrier",
             "create_task": "Sort lancé : la tâche est ajoutée",
             "complete_task": "Sort lancé : tâche cochée",
+            "save_favourite_beach": "Lancé : dans vos plages favorites",
+            "remove_favourite_beach": "Lancé : plus dans vos plages favorites",
             "smart_home_action": "Sort lancé : envoyé à la maison"
         },
         "reasons": {
@@ -88,7 +92,10 @@
             "task_missing": "Cette tâche n'existe plus.",
             "task_already_done": "Cette tâche est déjà faite.",
             "device_not_selected": "N'est plus partagé avec Circe dans Paramètres > Maison connectée.",
-            "device_changed": "A été actionné depuis cette carte."
+            "device_changed": "A été actionné depuis cette carte.",
+            "beach_missing": "Cette plage n'est plus une favorite.",
+            "beach_already_saved": "Cette plage est déjà une favorite.",
+            "too_many_beaches": "La liste des plages favorites est pleine."
         },
         "errors": {
             "offline": "Circe est injoignable. Rien n'est perdu : appuyez de nouveau sur Lancer.",
@@ -135,6 +142,15 @@
             "confirm_lock": "Confirmer le verrouillage",
             "confirm_unlock": "Confirmer le déverrouillage",
             "failed": "Pas de réponse : {{names}}"
+        },
+        "beach": {
+            "removeHint": "Elle quitte vos favorites, avec ses notes.",
+            "pickFacing": "Choisissez dans quelle direction elle regarde la mer avant de lancer.",
+            "location": {
+                "exact": "Son emplacement est sur la carte ci-dessous. Vérifiez-le avant de lancer.",
+                "approximate": "Cet emplacement n'est qu'approximatif. Vérifiez le repère avant de lancer.",
+                "missing": "Aucun emplacement trouvé. Sans lui, elle est classée avec les prévisions de la maison."
+            }
         }
     }
 }

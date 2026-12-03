@@ -152,4 +152,16 @@ export const circeMigrations: readonly Migration[] = [
             )`,
         ],
     },
+    {
+        // Where each Favourite Beach is (lib/beachConditions), for its own live
+        // weather and sea. Both or neither; NULL until the beach is looked up
+        // or its location typed in, and home's forecast stands in until then.
+        id: 'circe/0006-beach-coordinates',
+        statements: [
+            `ALTER TABLE favourite_beaches
+                ADD COLUMN latitude DOUBLE PRECISION CHECK (latitude BETWEEN -90 AND 90),
+                ADD COLUMN longitude DOUBLE PRECISION CHECK (longitude BETWEEN -180 AND 180),
+                ADD CONSTRAINT favourite_beaches_location_whole CHECK ((latitude IS NULL) = (longitude IS NULL))`,
+        ],
+    },
 ];

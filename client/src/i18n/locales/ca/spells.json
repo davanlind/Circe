@@ -7,8 +7,8 @@
     "parentOnly": "Només els pares poden llançar o canviar encanteris.",
     "kioskCard": "Avisos d'encanteris",
     "tabs": {
-        "spells": "Encanteris",
-        "beach": "Dia de platja"
+        "beaches": "Platges",
+        "rules": "Regles"
     },
     "starters": {
         "title": "Encanteris inicials",
@@ -194,12 +194,11 @@
         "editCriteria": "Ajustar els criteris",
         "castSpell": "Llançar l'encanteri de dia de platja",
         "castSpellHint": "Sense l'encanteri Proper bon dia de platja, el plafó fa servir els criteris per defecte.",
-        "rankedFor": "Les vostres platges {{when}}",
-        "rankedHint": "Primer les arrecerades del vent del dia, després les més tranquil·les.",
-        "forecastUnavailable": "Ara no es pot llegir la previsió; les platges s'ordenen només per l'afluència esperada.",
+        "rankedHint": "Primer les arrecerades del seu propi vent, després les millors condicions i menys gent.",
+        "forecastUnavailable": "La previsió de casa no es pot llegir ara mateix.",
         "favourites": "Platges preferides",
-        "empty": "Encara no hi ha platges preferides. Afegeix-ne una, o deixa que Circe en suggereixi a sota.",
-        "add": "Afegir una platja",
+        "empty": "Encara no hi ha platges preferides. Afegiu-ne una, o deixeu que Circe en suggereixi.",
+        "add": "Afegir platja preferida",
         "edit": "Editar la platja",
         "delete": "Treure la platja",
         "deleteConfirm": "Vols treure {{name}} de les platges preferides?",
@@ -212,7 +211,18 @@
         "epaSite": "Punt EPA: {{site}}",
         "quietAnyTime": "Tranquil·la tot el dia",
         "quietWindow": "Més tranquil·la abans de les {{before}} o després de les {{after}}",
-        "rank": "Posició {{rank}}"
+        "rank": "Posició {{rank}}",
+        "todayTitle": "Avui a casa",
+        "today": "Avui",
+        "nextShort": "Pròxim dia bo",
+        "showDay": "Mostrar les condicions de",
+        "todayIsOver": "Un bon dia de platja, però ja passen de les 17:00: el següent és a «Pròxim dia bo».",
+        "live": "Condicions en directe",
+        "forecastFor": "Previsió {{when}}",
+        "refresh": "Actualitzar condicions",
+        "refreshError": "Les condicions no es poden llegir ara mateix",
+        "readAt": "Llegit a les {{time}}",
+        "credit": "Dades meteorològiques i marines d'Open-Meteo.com"
     },
     "shelter": {
         "sheltered": "Arrecerada (vent de terra)",
@@ -230,8 +240,7 @@
     },
     "water": {
         "post_rain_caution": "Precaució 48 hores després de la pluja",
-        "dry_check_epa": "Temps sec: consulta l'EPA abans de banyar-te",
-        "rainBefore": "{{mm}} mm de pluja els dos dies abans"
+        "dry_check_epa": "Temps sec: consulta l'EPA abans de banyar-te"
     },
     "tiers": {
         "hidden_gem": "Joia amagada",
@@ -254,26 +263,95 @@
         "epaSitePlaceholder": "Black Rock",
         "link": "Enllaç (opcional)",
         "linkHint": "Un enllaç a la pàgina de l'EPA de la platja s'obre des del botó EPA; qualsevol altra pàgina https té el seu propi botó.",
-        "invalid": "Posa un nom a la platja i un enllaç que comenci per https://",
+        "invalid": {
+            "name": "Poseu un nom a la platja.",
+            "location": "Indiqueu latitud i longitud, com ara -38.1961 i 145.0662, o cap de les dues.",
+            "facing": "Trieu cap on mira la platja al mar.",
+            "link": "L'enllaç ha de començar per https://"
+        },
         "save": "Desar la platja",
         "cancel": "Cancel·lar"
     },
     "suggest": {
-        "title": "Platges que us podrien agradar",
-        "button": "Suggerir platges semblants",
+        "title": "Platges suggerides per la IA",
+        "button": "Suggerir platges",
         "loading": "Resseguint la costa…",
-        "ai": "Suggerides per Gemini a partir de les vostres preferides i la previsió.",
-        "builtIn": "De la llista pròpia de platges de Victòria de Circe.",
-        "notConfigured": "Afegeix una clau de Gemini (GEMINI_API_KEY al servidor, o Configuració › Assistent d'IA) per a suggeriments pensats per a la vostra família.",
-        "failed": "Gemini no ha respost; aquestes vénen de la llista pròpia de platges de Victòria de Circe.",
-        "save": "Desar a preferides",
-        "saved": "Desada",
+        "ai": "Triades per Gemini.",
+        "save": "Afegir a preferides",
+        "saved": "A les vostres preferides",
         "savedOne": "{{name}} desada a les preferides",
-        "error": "Ara no hi ha suggeriments",
+        "error": "No hi ha suggeriments ara mateix. Torneu-ho a provar d'aquí a un moment.",
+        "hint": "Platges que no heu desat, amb les seves condicions reals. Digueu què us ve de gust, o deixeu-ho en blanc.",
+        "vibe": "Què us ve de gust",
+        "vibePlaceholder": "tranquil·la, aigua poc profunda per als nens",
+        "conditionsFor": "Condicions {{when}}, llegides d'Open-Meteo.",
+        "none": "No hi ha cap platja per suggerir que no tingueu ja.",
+        "status": {
+            "ok": "De la llista de platges de Victòria de Circe.",
+            "not_configured": "De la llista de platges de Victòria de Circe. Per a suggeriments fets per a la vostra família, definiu GEMINI_API_KEY al servidor o afegiu una clau de Gemini a Configuració › Assistent d'IA.",
+            "rate_limited": "Gemini ha arribat al seu límit per ara, així que aquestes surten de la llista de platges de Victòria de Circe. Torneu-ho a provar d'aquí a un minut, o demà si s'ha exhaurit la quota gratuïta.",
+            "unauthorized": "Google ha rebutjat la clau de Gemini, així que aquestes surten de la llista de platges de Victòria de Circe. Reviseu GEMINI_API_KEY al servidor.",
+            "failed": "Gemini no ha respost, així que aquestes surten de la llista de platges de Victòria de Circe."
+        },
         "reasons": {
             "sheltered": "Arrecerada del vent previst.",
             "similar_vibe": "Un ambient com el de les vostres preferides.",
             "local_classic": "Un clàssic local que val la pena."
+        }
+    },
+    "lookup": {
+        "find": "Trobar la platja",
+        "searching": "Cercant al mapa…",
+        "hint": "Omple on és, perquè la platja tingui les seves pròpies condicions en directe.",
+        "found": "Trobada al mapa.",
+        "approximate": "Només s'ha trobat un lloc proper. Comproveu el marcador abans de desar.",
+        "none": "No s'ha trobat. Proveu una altra grafia o la localitat, o escriviu la latitud i la longitud.",
+        "error": "El mapa no està disponible ara mateix. Escriviu la latitud i la longitud, o torneu-ho a provar.",
+        "several": "Se n'ha trobat més d'una. Quina és?",
+        "latitude": "Latitud",
+        "longitude": "Longitud",
+        "checkPin": "Comprovar el marcador al mapa",
+        "credit": "Llocs © col·laboradors d'OpenStreetMap",
+        "locate": "Trobar-ne la ubicació"
+    },
+    "facts": {
+        "now": "Ara",
+        "top": "Màxima",
+        "topOf": "màx. {{temp}}",
+        "wind": "Vent",
+        "from": "del {{dir}}",
+        "gusts": "ratxes {{speed}}",
+        "rain": "Probabilitat de pluja",
+        "rain48h": "{{mm}} mm en 48 hores",
+        "rainBefore": "{{mm}} mm els 2 dies anteriors",
+        "uvMax": "UV màx.",
+        "uvNow": "ara {{uv}}",
+        "waves": "Onades",
+        "period": "cada {{seconds}} s",
+        "swell": "Mar de fons",
+        "water": "Aigua",
+        "sea": {
+            "no_data": "Aquí no hi ha dades d'onades ni de l'aigua: habitual en una badia arrecerada.",
+            "unavailable": "No s'ha pogut llegir el mar ara mateix."
+        },
+        "no_coordinates": "Encara sense ubicació, així que es classifica amb la previsió de casa.",
+        "unavailable": "No s'han pogut llegir les seves pròpies condicions ara mateix, així que es classifica amb la previsió de casa."
+    },
+    "verdict": {
+        "great": "Ideal per banyar-se",
+        "good": "Bona",
+        "fair": "Regular",
+        "poor": "Millor que no",
+        "because": "En contra: {{reasons}}.",
+        "reasons": {
+            "storm": "tempestes",
+            "rain": "pluja",
+            "too_cool": "massa fresc",
+            "too_hot": "massa calor",
+            "exposed": "vent del mar",
+            "windy": "ventós",
+            "rough_water": "mar agitada",
+            "post_rain": "pluja recent"
         }
     }
 }

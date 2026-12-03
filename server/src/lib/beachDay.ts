@@ -1,9 +1,14 @@
 import type {
+    BeachConditions,
     BeachCriteria,
     BeachDayAssessment,
     BeachDayPreference,
     BeachMissReason,
+    BeachOutlook,
     BeachPopularityTier,
+    BeachVerdict,
+    BeachVerdictLevel,
+    BeachVerdictReason,
     CompassPoint,
     CrowdLevel,
     FavouriteBeach,
@@ -14,13 +19,19 @@ import type {
     WaterQualityStatus,
     WindShelter,
 } from '@openfamily/shared';
+import { hasSeaData, pointKey, type BeachLocal, type BeachLocals } from './beachConditions';
+import { isOceanReadingForBay } from './portPhillip';
+import { isoWeekdayOf, naiveInZone } from './timeZone';
 
 // Circe: the Next Good Beach Day. Plain arithmetic over the forecast and the
 // family's Favourite Beaches, no AI and no scraping:
 // - a day is good when its top temperature, rain chance, wind and weekday meet
 //   the family's criteria;
-// - beaches are ranked by how sheltered they are from that day's wind (wind
-//   blowing off the land leaves the water calm near the shore);
+// - beaches are ranked by how sheltered they are from the wind at the beach
+//   itself (wind blowing off the land leaves the water calm near the shore),
+//   with home's forecast standing in for a beach without a location;
+// - the verdict adds up what is against the beach that day: rain, cold, heat,
+//   an onshore wind, big waves, stormwater;
 // - the crowd is estimated from how popular the beach is, the weekday and how
 //   hot and sunny the day is, with the quietest hours to go;
 // - the water quality badge follows EPA Victoria's 48-hour stormwater rule.
@@ -190,6 +201,51 @@ export const assessBeachDays = (forecast: Pick<SpellForecast, 'days' | 'recentRa
         .slice(0, criteria.withinDays + 1)
         .map((day, index) => assessBeachDay(day, criteria, rainBefore(forecast, index)));
 
+/** From 5 pm at home, today is no longer offered as the next good beach day. */
+export const BEACH_CUTOFF_HOUR = 17;
+
+export const isPastBeachCutoff = (now: Date, zone: string): boolean =>
+    Number(naiveInZone(now, zone).slice(11, 13)) >= BEACH_CUTOFF_HOUR;
+
+/** The days that may still be the next good one: not today once it is over. */
+export const daysStillToCome = (
+    assessed: readonly BeachDayAssessment[],
+    today: string,
+    todayIsOver: boolean,
+): BeachDayAssessment[] => assessed.filter((assessment) => !(todayIsOver && assessment.day.date === today));
+
+// ─── Verdict ───────────────────────────────────────────────────────────────
+
+export interface VerdictInput {
+    tempMaxC: number;
+    rainChancePct: number;
+    /** The wind now, or the day's strongest for a day ahead. */
+    windKmh: number;
+    weatherCode: number;
+    shelter: WindShelter | null;
+    waveHeightM: number | null;
+    waterQuality: WaterQualityStatus | null;
+}
+
+/** How much each thing counts against the beach: 2 is enough to make a day only fair. */
+export const beachVerdict = (input: VerdictInput, criteria: BeachCriteria): BeachVerdict => {
+    const against: Array<[BeachVerdictReason, number]> = [];
+    const add = (reason: BeachVerdictReason, weight: number) => { if (weight > 0) against.push([reason, weight]); };
+
+    add('storm', input.weatherCode >= 95 ? 3 : 0);
+    add('rain', input.rainChancePct >= 60 ? 2 : input.rainChancePct > criteria.maxRainChancePct ? 1 : 0);
+    add('too_cool', input.tempMaxC < criteria.minTempC - 5 ? 2 : input.tempMaxC < criteria.minTempC ? 1 : 0);
+    add('too_hot', input.tempMaxC > criteria.maxTempC ? 1 : 0);
+    if (input.shelter === 'exposed') add('exposed', input.windKmh >= 30 ? 2 : 1);
+    else add('windy', input.windKmh > criteria.maxWindKmh ? 1 : 0);
+    add('rough_water', input.waveHeightM === null ? 0 : input.waveHeightM >= 1.5 ? 2 : input.waveHeightM >= 1 ? 1 : 0);
+    add('post_rain', input.waterQuality === 'post_rain_caution' ? 2 : 0);
+
+    const total = against.reduce((sum, [, weight]) => sum + weight, 0);
+    const level: BeachVerdictLevel = total === 0 ? 'great' : total === 1 ? 'good' : total === 2 ? 'fair' : 'poor';
+    return { level, reasons: [...against].sort((a, b) => b[1] - a[1]).map(([reason]) => reason) };
+};
+
 // ─── Links and ranking ─────────────────────────────────────────────────────
 
 const isEpaLink = (link: string): boolean => {
@@ -211,42 +267,105 @@ export const mapsUrlFor = (beach: Pick<FavouriteBeach, 'name' | 'region'>): stri
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(words)}`;
 };
 
-/**
- * The family's beaches for a day, best first: the most sheltered from that
- * day's wind, then the quietest, then by name. Without a day (no forecast)
- * only the crowd for today's weekday counts.
- */
-export const rankBeaches = (
-    beaches: readonly FavouriteBeach[],
-    day: ForecastDay | null,
-    fallbackDate: string,
-): RankedBeach[] => {
-    const date = day?.date ?? fallbackDate;
-    const weekday = day?.weekday ?? (((new Date(`${fallbackDate}T00:00:00Z`).getUTCDay() + 6) % 7) + 1);
-    return beaches
-        .map((beach) => {
-            const { shelter, score } = windShelter(beach.facingDirection, day?.windDirectionDeg ?? null, day?.windMaxKmh ?? null);
-            const crowd = estimateCrowd({
-                tier: beach.popularityTier,
-                date,
-                weekday,
-                tempMaxC: day?.tempMaxC ?? null,
-                rainChancePct: day?.rainChancePct ?? null,
-                sunshineHours: day?.sunshineHours ?? null,
-                uvIndexMax: day?.uvIndexMax ?? null,
-            });
-            return {
-                beach,
-                shelter,
-                shelterScore: score,
-                crowd: crowd.level,
-                quietWindow: crowd.quietWindow,
-                epaUrl: epaUrlFor(beach),
-                mapsUrl: mapsUrlFor(beach),
-            };
-        })
-        .sort((a, b) =>
-            b.shelterScore - a.shelterScore
-            || CROWD_ORDER[a.crowd] - CROWD_ORDER[b.crowd]
-            || a.beach.name.localeCompare(b.beach.name));
+/** What an outlook needs to know of a beach: a favourite, or one only suggested. */
+export type BeachPlace = Pick<FavouriteBeach, 'name' | 'region' | 'facingDirection' | 'popularityTier' | 'customLink' | 'latitude' | 'longitude'>;
+
+export interface OutlookDay {
+    /** YYYY-MM-DD */
+    date: string;
+    /** The date is today at home: the wind and sea of right now are used. */
+    live: boolean;
+    /** Home's forecast for the date, for a beach without its own. */
+    home: ForecastDay | null;
+    /** The rain at home over the two days before. */
+    homeRainBeforeMm: number | null;
+    criteria: BeachCriteria;
+    locals: BeachLocals;
+}
+
+const conditionsOf = (beach: BeachPlace, { date, live, locals }: OutlookDay): BeachConditions => {
+    const nothing = { date, live, fetchedAt: null, now: null, day: null, rainBeforeMm: null, marineStatus: 'unavailable', marine: null } as const;
+    if (beach.latitude === null || beach.longitude === null) return { status: 'no_coordinates', ...nothing };
+    const point = { latitude: beach.latitude, longitude: beach.longitude };
+    const local: BeachLocal | undefined = locals.get(pointKey(point));
+    const weather = local?.weather ?? null;
+    const index = weather ? weather.days.findIndex((day) => day.date === date) : -1;
+    const sea = local?.sea ? (live ? local.sea.now : local.sea.days.get(date) ?? null) : null;
+    const elsewhere = isOceanReadingForBay(point, compassDegrees(beach.facingDirection), local?.sea?.cell ?? null);
+    const marine = hasSeaData(sea) && !elsewhere ? sea : null;
+    const own = weather && index >= 0;
+    return {
+        status: own ? 'ok' : 'unavailable',
+        date,
+        live,
+        fetchedAt: own ? weather.fetchedAt : local?.sea?.fetchedAt ?? null,
+        now: own && live ? weather.now : null,
+        day: own ? weather.days[index] : null,
+        rainBeforeMm: own ? (live ? weather.rain48hMm : rainBefore(weather, index)) : null,
+        marineStatus: marine ? 'ok' : local?.sea ? 'no_data' : 'unavailable',
+        marine,
+    };
 };
+
+/** One beach on one day. */
+export const outlookFor = (beach: BeachPlace, on: OutlookDay): BeachOutlook => {
+    const conditions = conditionsOf(beach, on);
+    const day = conditions.day ?? on.home;
+    // Speed and direction always from the same reading.
+    const wind = conditions.now && conditions.now.windKmh !== null
+        ? { kmh: conditions.now.windKmh, from: conditions.now.windDirectionDeg }
+        : { kmh: day?.windMaxKmh ?? null, from: day?.windDirectionDeg ?? null };
+    const { shelter, score } = windShelter(beach.facingDirection, wind.from, wind.kmh);
+    const rainBeforeMm = conditions.day ? conditions.rainBeforeMm : on.homeRainBeforeMm;
+    const waterQuality = rainBeforeMm === null ? null : waterQualityFor(rainBeforeMm, on.criteria.postRainMm);
+    const crowd = estimateCrowd({
+        tier: beach.popularityTier,
+        date: on.date,
+        weekday: isoWeekdayOf(on.date),
+        tempMaxC: day?.tempMaxC ?? null,
+        rainChancePct: day?.rainChancePct ?? null,
+        sunshineHours: day?.sunshineHours ?? null,
+        uvIndexMax: day?.uvIndexMax ?? null,
+    });
+    return {
+        shelter,
+        shelterScore: score,
+        verdict: day && wind.kmh !== null
+            ? beachVerdict({
+                tempMaxC: day.tempMaxC,
+                rainChancePct: day.rainChancePct,
+                windKmh: wind.kmh,
+                weatherCode: Math.max(day.weatherCode, conditions.now?.weatherCode ?? 0),
+                shelter,
+                waveHeightM: conditions.marine?.waveHeightM ?? null,
+                waterQuality,
+            }, on.criteria)
+            : null,
+        waterQuality,
+        conditions,
+        crowd: crowd.level,
+        quietWindow: crowd.quietWindow,
+        epaUrl: epaUrlFor(beach),
+        mapsUrl: mapsUrlFor(beach),
+    };
+};
+
+const SHELTER_ORDER: Record<WindShelter | 'unknown', number> = { calm: 0, sheltered: 0, unknown: 1, cross_shore: 1, exposed: 2 };
+const VERDICT_ORDER: Record<BeachVerdictLevel | 'unknown', number> = { great: 0, good: 1, fair: 2, unknown: 2, poor: 3 };
+
+/**
+ * Best first: out of the wind before across it before into it, then the better
+ * verdict (a sheltered beach in the rain is no pick), the finer points of the
+ * wind's angle, and the smaller crowd.
+ */
+export const compareOutlooks = (a: BeachOutlook, b: BeachOutlook): number =>
+    SHELTER_ORDER[a.shelter ?? 'unknown'] - SHELTER_ORDER[b.shelter ?? 'unknown']
+    || VERDICT_ORDER[a.verdict?.level ?? 'unknown'] - VERDICT_ORDER[b.verdict?.level ?? 'unknown']
+    || b.shelterScore - a.shelterScore
+    || CROWD_ORDER[a.crowd] - CROWD_ORDER[b.crowd];
+
+/** The family's beaches for a day, best first. */
+export const rankBeaches = (beaches: readonly FavouriteBeach[], on: OutlookDay): RankedBeach[] =>
+    beaches
+        .map((beach) => ({ beach, ...outlookFor(beach, on) }))
+        .sort((a, b) => compareOutlooks(a, b) || a.beach.name.localeCompare(b.beach.name));

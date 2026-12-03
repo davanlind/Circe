@@ -11,13 +11,16 @@
 
 import { z } from 'zod';
 import type {
+    BeachPopularityTier,
     CastAction,
     CastChatRequest,
     CastExecuteRequest,
     CastReadTool,
     CastSmartHomeService,
     CastWriteTool,
+    CompassPoint,
 } from '@openfamily/shared';
+import { COMPASS_POINTS, POPULARITY_TIERS } from '../../lib/beachDay';
 import { isDay } from '../ai/receipt';
 import { domainOf, SMART_HOME_DOMAINS } from '../smartHome/mapper';
 import { EntityIdSchema } from '../smartHome/schemas';
@@ -29,6 +32,7 @@ export const READ_TOOLS = [
     'get_calendar_events',
     'get_tasks',
     'get_spells_and_beach_day',
+    'suggest_beaches',
     'get_smart_home_devices',
 ] as const satisfies readonly CastReadTool[];
 
@@ -38,6 +42,8 @@ export const WRITE_TOOLS = [
     'propose_create_calendar_event',
     'propose_create_task',
     'propose_complete_task',
+    'propose_save_favourite_beach',
+    'propose_remove_favourite_beach',
     'propose_smart_home_action',
 ] as const satisfies readonly CastWriteTool[];
 
@@ -54,7 +60,7 @@ export const MAX_DEVICES_PER_CARD = 20;
 export const MAX_CALENDAR_DAYS = 92;
 export const PANTRY_LOCATIONS = ['fridge', 'freezer', 'cupboard', 'other'] as const;
 export const TASK_PRIORITIES = ['Haute', 'Moyenne', 'Basse'] as const;
-export const ACTION_KINDS = ['add_shopping_items', 'update_pantry', 'create_calendar_event', 'create_task', 'complete_task', 'smart_home_action'] as const;
+export const ACTION_KINDS = ['add_shopping_items', 'update_pantry', 'create_calendar_event', 'create_task', 'complete_task', 'save_favourite_beach', 'remove_favourite_beach', 'smart_home_action'] as const;
 
 /** Every Home Assistant service Circe may cast. */
 export const SMART_HOME_SERVICES = [
@@ -107,6 +113,12 @@ const loose = <T extends z.ZodType>(schema: T) => z.preprocess(
     (value) => (typeof value === 'string' && /^-?\d+(?:\.\d+)?$/.test(value.trim()) ? Number(value) : value),
     schema,
 );
+
+const compassPoint = z.enum(COMPASS_POINTS as readonly [CompassPoint, ...CompassPoint[]]);
+const popularityTier = z.enum(POPULARITY_TIERS as readonly [BeachPopularityTier, ...BeachPopularityTier[]]);
+const latitude = z.number().min(-90).max(90);
+const longitude = z.number().min(-180).max(180);
+const wholePlace = { error: 'latitude and longitude go together', path: ['longitude'] };
 
 const endsAfterStart = { error: 'the end must be after the start', path: ['end'] };
 
@@ -189,6 +201,26 @@ export const CompleteTaskArgs = z.object({
     title: text(255).optional(),
 }).refine((task) => Boolean(task.task_id || task.title), { error: 'task_id or title is required', path: ['title'] });
 
+export const SuggestBeachesArgs = z.object({
+    vibe: text(300).optional(),
+    date: day.optional(),
+});
+
+export const SaveBeachArgs = z.object({
+    name: text(120),
+    region: text(120).optional(),
+    facing_direction: compassPoint.optional(),
+    popularity_tier: popularityTier.optional(),
+    vibe_notes: text(500).optional(),
+    latitude: loose(latitude).optional(),
+    longitude: loose(longitude).optional(),
+}).refine((beach) => (beach.latitude === undefined) === (beach.longitude === undefined), wholePlace);
+
+export const RemoveBeachArgs = z.object({
+    beach_id: uuid.optional(),
+    name: text(120).optional(),
+}).refine((beach) => Boolean(beach.beach_id || beach.name), { error: 'beach_id or name is required', path: ['name'] });
+
 export const SmartHomeArgs = z.object({
     query: text(100).optional(),
     room: text(60).optional(),
@@ -246,10 +278,43 @@ export const TOOLS: Readonly<Record<ToolName, ToolDefinition>> = {
         parameters: OBJ({ status: { type: 'STRING', enum: ['pending', 'completed', 'all'], description: 'Pending by default.' } }),
     },
     get_spells_and_beach_day: {
-        description: 'The household\'s Circe Spells (weather and pantry rules) with what each sees right now, and the Next Good Beach Day with its best beaches.',
+        description: 'The household\'s Circe Spells (weather and pantry rules) with what each sees right now, the Next Good Beach Day, and every favourite beach ranked by its shelter from its own local wind, with the live weather, waves and water temperature there, both now and on that day.',
         args: SpellArgs,
         // Gemini wants no empty OBJECT: a tool without arguments has no parameters.
         parameters: null,
+    },
+    suggest_beaches: {
+        description: 'Three or four real Victorian beaches the household has not saved yet, each with the live-checked weather, wind shelter, waves and crowd for the day, and how their saved favourites compare that day.',
+        args: SuggestBeachesArgs,
+        parameters: OBJ({
+            vibe: STR('What they feel like, in a few words, for example "quiet, shallow water for a toddler".'),
+            date: STR('The day they would go, YYYY-MM-DD. Leave out for the next good beach day.'),
+        }),
+    },
+    propose_save_favourite_beach: {
+        description: 'Show a card offering to save a beach as a favourite. Its location is looked up for you. Saves nothing: the person confirms on the card, where they can change it.',
+        args: SaveBeachArgs,
+        parameters: OBJ({
+            name: STR('The beach as locals call it, for example "Sunnyside North Beach".'),
+            region: STR('Suburb or town, when you know it, for example "Mount Eliza". Name the state only when it is not Victoria.'),
+            facing_direction: {
+                type: 'STRING',
+                enum: [...COMPASS_POINTS],
+                description: 'Where the sand looks out to the water, from your knowledge of the coast (the east shore of Port Phillip Bay faces W). Leave out only when you do not know.',
+            },
+            popularity_tier: { type: 'STRING', enum: [...POPULARITY_TIERS], description: 'hidden_gem is rarely busy, local_favourite is busy on warm weekends, popular_hub on most fine days.' },
+            vibe_notes: STR('A few words on its character, when you know it or the person said so.'),
+            latitude: NUM('Only as suggest_beaches gave it, in decimal degrees.'),
+            longitude: NUM('Only as suggest_beaches gave it, in decimal degrees.'),
+        }, ['name']),
+    },
+    propose_remove_favourite_beach: {
+        description: 'Show a card offering to remove one of the favourite beaches. Saves nothing and removes nothing: the person confirms on the card.',
+        args: RemoveBeachArgs,
+        parameters: OBJ({
+            beach_id: STR('Its id from get_spells_and_beach_day, when you know it.'),
+            name: STR('Its name, when you do not have the id.'),
+        }),
     },
     propose_add_shopping_items: {
         description: 'Show a card offering to add items to the shopping list. Saves nothing: the person confirms on the card.',
@@ -474,6 +539,19 @@ const ActionSchema = z.discriminatedUnion('kind', [
         }),
     }),
     z.object({ kind: z.literal('complete_task'), completion: z.object({ taskId: uuid, title: text(255) }) }),
+    z.object({
+        kind: z.literal('save_favourite_beach'),
+        beach: z.object({
+            name: text(120),
+            region: text(120).nullable(),
+            latitude: latitude.nullable(),
+            longitude: longitude.nullable(),
+            facingDirection: compassPoint,
+            popularityTier,
+            vibeNotes: text(500).nullable(),
+        }).refine((beach) => (beach.latitude === null) === (beach.longitude === null), wholePlace),
+    }),
+    z.object({ kind: z.literal('remove_favourite_beach'), removal: z.object({ beachId: uuid, name: text(120) }) }),
     z.object({
         kind: z.literal('smart_home_action'),
         items: z.array(SmartHomeItemSchema).min(1).max(MAX_DEVICES_PER_CARD)

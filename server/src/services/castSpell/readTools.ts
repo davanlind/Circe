@@ -11,9 +11,10 @@ import { withTextLines } from '../../lib/recipeLines';
 import { beachDayOverview, listRules } from '../../lib/spells';
 import { addDays } from '../../lib/timeZone';
 import { listAppointments } from '../../routes/appointments';
+import { beachDayOf, suggestBeaches } from './beaches';
 import { compact } from './compact';
 import { MAX_CALENDAR_DAYS, TOOLS } from './schemas';
-import type { CalendarArgs, PantryArgs, RecipeArgs, ShoppingArgs, SmartHomeArgs, TaskArgs } from './schemas';
+import type { CalendarArgs, PantryArgs, RecipeArgs, ShoppingArgs, SmartHomeArgs, SuggestBeachesArgs, TaskArgs } from './schemas';
 import { readSmartHome } from './smartHome';
 
 export interface CastContext {
@@ -203,7 +204,7 @@ const spellsAndBeachDay = async (context: CastContext) => {
         }
     }
     return {
-        units: 'Temperatures in °C, wind in km/h, rain in mm.',
+        units: 'Temperatures in °C, wind in km/h, rain in mm, waves in m.',
         ...(rules.status === 'fulfilled' ? spellsOf(rules.value) : { spells: CANNOT_READ }),
         ...(beach.status === 'fulfilled' ? beachDayOf(beach.value) : { next_good_beach_day: CANNOT_READ }),
     };
@@ -223,35 +224,6 @@ const spellsOf = (rules: Awaited<ReturnType<typeof listRules>>): Record<string, 
         })),
     });
 
-const beachDayOf = (beach: Awaited<ReturnType<typeof beachDayOverview>>): Record<string, unknown> => {
-    const next = beach.nextDay;
-    return {
-        forecast: beach.forecastStatus,
-        ...(beach.forecastStatus === 'ok'
-            ? next ? {} : { beach_note: 'No day in the forecast meets the household\'s beach criteria.' }
-            : { beach_note: 'The weather forecast is unavailable right now, so the next good beach day is not known.' }),
-        ...(beach.beaches.length === 0 ? { beaches_note: 'No favourite beaches are saved yet.' } : {}),
-        next_good_beach_day: next
-            ? compact({
-                date: next.day.date,
-                max_temp_c: next.day.tempMaxC,
-                rain_chance_pct: next.day.rainChancePct,
-                wind_kmh: next.day.windMaxKmh,
-                uv_index_max: next.day.uvIndexMax,
-                water: next.waterQuality === 'post_rain_caution'
-                    ? 'caution: rain in the 48 hours before, check the EPA Beach Report before swimming'
-                    : 'dry lately, still check the EPA Beach Report before swimming',
-            })
-            : null,
-        best_beaches: beach.beaches.slice(0, 4).map((entry) => compact({
-            name: entry.beach.name,
-            region: entry.beach.region,
-            wind: entry.shelter,
-            crowd: entry.crowd,
-        })),
-    };
-};
-
 /** Runs a read tool with arguments its schema already accepted. */
 export const runReadTool = async (name: CastReadTool, args: unknown, context: CastContext): Promise<Record<string, unknown>> => {
     const checked = TOOLS[name].args.parse(args);
@@ -262,6 +234,7 @@ export const runReadTool = async (name: CastReadTool, args: unknown, context: Ca
         case 'get_calendar_events': return calendarEvents(context, checked as z.infer<typeof CalendarArgs>);
         case 'get_tasks': return tasks(context, checked as z.infer<typeof TaskArgs>);
         case 'get_spells_and_beach_day': return spellsAndBeachDay(context);
+        case 'suggest_beaches': return suggestBeaches(context, checked as z.infer<typeof SuggestBeachesArgs>);
         case 'get_smart_home_devices': return readSmartHome(context, checked as z.infer<typeof SmartHomeArgs>);
     }
 };

@@ -1,34 +1,34 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Loader2 } from 'lucide-react';
 import { Button, Dialog, Input, Textarea } from '../ui';
-import { cn } from '../../lib/utils';
-import { type BeachPopularityTier, type CompassPoint, type FavouriteBeach, type FavouriteBeachInput } from '../../lib/spells';
+import { BEACH_TIERS, isWholeLocation, type CompassPoint, type FavouriteBeach, type FavouriteBeachInput } from '../../lib/spells';
 import { Segmented } from '../app/SettingsControls';
+import { BeachLocation } from './BeachLocation';
+import { CompassRose } from './CompassRose';
 
-// The eight directions laid out like a compass rose: N at the top.
-const ROSE: Array<CompassPoint | null> = ['NW', 'N', 'NE', 'W', null, 'E', 'SW', 'S', 'SE'];
-const TIERS: readonly BeachPopularityTier[] = ['hidden_gem', 'local_favourite', 'popular_hub'];
+/** The way it faces is chosen, never assumed: the whole ranking rests on it. */
+type Draft = Omit<FavouriteBeachInput, 'facingDirection'> & { facingDirection: CompassPoint | null };
 
-const blank: FavouriteBeachInput = {
-    name: '', region: '', facingDirection: 'W', popularityTier: 'local_favourite', vibeNotes: '', epaSiteSlug: '', customLink: '',
+const blank: Draft = {
+    name: '', region: '', facingDirection: null, popularityTier: 'local_favourite', vibeNotes: '', epaSiteSlug: '', customLink: '', latitude: null, longitude: null,
 };
 
-/** Add or edit a Favourite Beach, in a sheet. */
+/** Add or edit a Favourite Beach, in a sheet: its name, Find Beach for where it is, the way it faces, and the rest. */
 export const BeachForm: React.FC<{
     open: boolean;
     beach: FavouriteBeach | null;
-    initial?: FavouriteBeachInput | null;
     onClose: () => void;
     onSave: (input: FavouriteBeachInput) => Promise<boolean>;
-}> = ({ open, beach, initial, onClose, onSave }) => {
+}> = ({ open, beach, onClose, onSave }) => {
     const { t } = useTranslation('spells');
-    const [draft, setDraft] = useState<FavouriteBeachInput>(blank);
+    const [draft, setDraft] = useState<Draft>(blank);
     const [saving, setSaving] = useState(false);
-    const [invalid, setInvalid] = useState(false);
+    const [invalid, setInvalid] = useState<'name' | 'location' | 'facing' | 'link' | null>(null);
 
     useEffect(() => {
         if (!open) return;
-        setInvalid(false);
+        setInvalid(null);
         setDraft(beach ? {
             name: beach.name,
             region: beach.region ?? '',
@@ -37,23 +37,29 @@ export const BeachForm: React.FC<{
             vibeNotes: beach.vibeNotes ?? '',
             epaSiteSlug: beach.epaSiteSlug ?? '',
             customLink: beach.customLink ?? '',
-        } : { ...blank, ...initial });
-    }, [open, beach, initial]);
+            latitude: beach.latitude,
+            longitude: beach.longitude,
+        } : blank);
+    }, [open, beach]);
 
-    const set = (update: Partial<FavouriteBeachInput>) => setDraft((current) => ({ ...current, ...update }));
+    const set = (update: Partial<Draft>) => setDraft((current) => ({ ...current, ...update }));
 
     const submit = async (event: React.FormEvent) => {
         event.preventDefault();
         const link = (draft.customLink ?? '').trim();
-        if (!draft.name?.trim() || (link && !/^https:\/\/\S+$/i.test(link))) {
-            setInvalid(true);
-            return;
-        }
+        const { name, facingDirection, latitude = null, longitude = null } = draft;
+        if (!name?.trim()) return setInvalid('name');
+        if (!isWholeLocation(latitude, longitude)) return setInvalid('location');
+        if (!facingDirection) return setInvalid('facing');
+        if (link && !/^https:\/\/\S+$/i.test(link)) return setInvalid('link');
+        setInvalid(null);
         setSaving(true);
         const ok = await onSave({
-            name: draft.name.trim(),
+            name: name.trim(),
             region: draft.region?.trim() || null,
-            facingDirection: draft.facingDirection,
+            latitude,
+            longitude,
+            facingDirection,
             popularityTier: draft.popularityTier,
             vibeNotes: draft.vibeNotes?.trim() || null,
             epaSiteSlug: draft.epaSiteSlug?.trim() || null,
@@ -69,7 +75,7 @@ export const BeachForm: React.FC<{
             onOpenChange={(next) => { if (!next) onClose(); }}
             title={beach ? t('form.titleEdit', { name: beach.name }) : t('form.titleAdd')}
         >
-            <form onSubmit={(event) => void submit(event)} className="space-y-4">
+            <form onSubmit={(event) => void submit(event)} className="space-y-5">
                 <div className="grid gap-4 sm:grid-cols-2">
                     <Input
                         id="beach-name"
@@ -90,30 +96,29 @@ export const BeachForm: React.FC<{
                     />
                 </div>
 
+                <BeachLocation
+                    key={beach?.id ?? 'new'}
+                    name={draft.name ?? ''}
+                    region={draft.region ?? null}
+                    latitude={draft.latitude ?? null}
+                    longitude={draft.longitude ?? null}
+                    well="input-nexus h-11 text-[16px]"
+                    disabled={saving}
+                    onFound={(match) => set({
+                        latitude: match.latitude,
+                        longitude: match.longitude,
+                        ...(match.exact ? { name: match.name } : {}),
+                        ...(match.region ? { region: match.region } : {}),
+                        ...(match.facingDirection ? { facingDirection: match.facingDirection } : {}),
+                        ...(match.popularityTier ? { popularityTier: match.popularityTier } : {}),
+                    })}
+                    onCoordinates={(latitude, longitude) => set({ latitude, longitude })}
+                />
+
                 <div className="grid gap-4 sm:grid-cols-[auto_1fr] sm:items-start">
                     <div>
                         <p className="mb-1.5 text-caption font-medium text-foreground">{t('form.facing')}</p>
-                        <div role="radiogroup" aria-label={t('form.facing')} className="grid w-[9.5rem] grid-cols-3 gap-1">
-                            {ROSE.map((point, index) => (point ? (
-                                <button
-                                    key={point}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={draft.facingDirection === point}
-                                    onClick={() => set({ facingDirection: point })}
-                                    className={cn(
-                                        'h-10 rounded-input border text-caption font-semibold transition-colors focus-circe-gold',
-                                        draft.facingDirection === point
-                                            ? 'border-hearth/60 bg-hearth/15 text-hearth'
-                                            : 'border-border text-muted-foreground hover:bg-surface-2/60',
-                                    )}
-                                >
-                                    {t(`compassShort.${point}`)}
-                                </button>
-                            ) : (
-                                <span key={`centre-${index}`} className="flex h-10 items-center justify-center text-micro text-muted-foreground" aria-hidden="true">·</span>
-                            )))}
-                        </div>
+                        <CompassRose value={draft.facingDirection} label={t('form.facing')} onChange={(facingDirection) => set({ facingDirection })} />
                     </div>
                     <p className="text-micro text-muted-foreground sm:pt-7">{t('form.facingHint')}</p>
                 </div>
@@ -124,7 +129,7 @@ export const BeachForm: React.FC<{
                         label={t('form.tier')}
                         value={draft.popularityTier ?? 'local_favourite'}
                         wrap
-                        options={TIERS.map((value) => ({ value, label: t(`tiers.${value}`) }))}
+                        options={BEACH_TIERS.map((value) => ({ value, label: t(`tiers.${value}`) }))}
                         onChange={(popularityTier) => set({ popularityTier })}
                     />
                 </div>
@@ -160,11 +165,13 @@ export const BeachForm: React.FC<{
                 </div>
                 <p className="text-micro text-muted-foreground">{t('form.linkHint')}</p>
 
-                {invalid && <p className="text-caption text-danger">{t('form.invalid')}</p>}
+                {invalid && <p role="alert" className="text-caption text-danger">{t(`form.invalid.${invalid}`)}</p>}
 
                 <div className="flex justify-end gap-2 pt-1">
                     <Button type="button" variant="ghost" onClick={onClose}>{t('form.cancel')}</Button>
-                    <Button type="submit" disabled={saving}>{t('form.save')}</Button>
+                    <Button type="submit" disabled={saving}>
+                        {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{t('form.save')}
+                    </Button>
                 </div>
             </form>
         </Dialog>

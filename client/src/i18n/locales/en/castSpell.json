@@ -19,7 +19,7 @@
         "butterChicken": "What else do we need to make butter chicken?",
         "useUp": "What should we use up this week?",
         "event": "Add dinner with friends on Saturday at 7 PM",
-        "beach": "When is the next good beach day?",
+        "beach": "Suggest a good quiet beach for Saturday",
         "lights": "Which lights are on?"
     },
     "input": {
@@ -65,6 +65,8 @@
             "create_calendar_event": "Add to the calendar",
             "create_task": "Add a to-do",
             "complete_task": "Tick off a to-do",
+            "save_favourite_beach": "Save a favourite beach",
+            "remove_favourite_beach": "Remove a favourite beach",
             "smart_home_action": "Use the house"
         },
         "done": {
@@ -73,6 +75,8 @@
             "create_calendar_event": "Cast: in the calendar",
             "create_task": "Cast: the to-do is added",
             "complete_task": "Cast: ticked off",
+            "save_favourite_beach": "Cast: in your favourite beaches",
+            "remove_favourite_beach": "Cast: no longer a favourite beach",
             "smart_home_action": "Cast: sent to the house"
         },
         "reasons": {
@@ -88,7 +92,10 @@
             "task_missing": "This to-do no longer exists.",
             "task_already_done": "This to-do is already done.",
             "device_not_selected": "No longer shared with Circe in Settings > Smart Home.",
-            "device_changed": "It was switched since this card was made."
+            "device_changed": "It was switched since this card was made.",
+            "beach_missing": "This beach is no longer a favourite.",
+            "beach_already_saved": "This beach is already a favourite.",
+            "too_many_beaches": "The list of favourite beaches is full."
         },
         "errors": {
             "offline": "Circe could not be reached. Nothing was lost: tap Cast again.",
@@ -135,6 +142,15 @@
             "confirm_lock": "Confirm lock",
             "confirm_unlock": "Confirm unlock",
             "failed": "Did not respond: {{names}}"
+        },
+        "beach": {
+            "removeHint": "It leaves your favourites, with its notes.",
+            "pickFacing": "Pick the way it looks out to sea before casting.",
+            "location": {
+                "exact": "Its place is on the card. Check it before casting.",
+                "approximate": "This place is only approximate. Check the pin before casting.",
+                "missing": "No place was found. Without one, it is ranked with home's forecast."
+            }
         }
     }
 }

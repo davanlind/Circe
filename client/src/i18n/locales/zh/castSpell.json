@@ -19,7 +19,7 @@
         "butterChicken": "做黄油鸡还缺什么？",
         "useUp": "这周应该先吃掉什么？",
         "event": "周六晚上 7 点添加和朋友的晚餐",
-        "beach": "下一个适合去海滩的日子是哪天？",
+        "beach": "推荐一个适合周六去的安静海滩",
         "lights": "现在哪些灯开着？"
     },
     "input": {
@@ -65,6 +65,8 @@
             "create_calendar_event": "加入日历",
             "create_task": "添加待办",
             "complete_task": "完成待办",
+            "save_favourite_beach": "收藏海滩",
+            "remove_favourite_beach": "移除收藏的海滩",
             "smart_home_action": "控制家中设备"
         },
         "done": {
@@ -73,6 +75,8 @@
             "create_calendar_event": "已施展：已在日历中",
             "create_task": "已施展：待办已添加",
             "complete_task": "已施展：待办已完成",
+            "save_favourite_beach": "已施放：已加入收藏的海滩",
+            "remove_favourite_beach": "已施放：已不在收藏中",
             "smart_home_action": "已施展：已发送到家中"
         },
         "reasons": {
@@ -88,7 +92,10 @@
             "task_missing": "此待办已不存在。",
             "task_already_done": "此待办已完成。",
             "device_not_selected": "已不在“设置 > 智能家居”中与 Circe 共享。",
-            "device_changed": "自此卡片生成后，它已被切换过。"
+            "device_changed": "自此卡片生成后，它已被切换过。",
+            "beach_missing": "这个海滩已不在收藏中。",
+            "beach_already_saved": "这个海滩已经收藏了。",
+            "too_many_beaches": "收藏的海滩列表已满。"
         },
         "errors": {
             "offline": "无法连接 Circe。内容没有丢失：请再次点按“施展”。",
@@ -135,6 +142,15 @@
             "confirm_lock": "确认上锁",
             "confirm_unlock": "确认解锁",
             "failed": "没有响应：{{names}}"
+        },
+        "beach": {
+            "removeHint": "它会连同备注一起从收藏中移除。",
+            "pickFacing": "施放前请选择它面向大海的方向。",
+            "location": {
+                "exact": "位置已写在卡片上，施放前请核对。",
+                "approximate": "这个位置只是大概。施放前请核对标记。",
+                "missing": "没有找到位置。没有位置时按家里的预报排序。"
+            }
         }
     }
 }

@@ -1,17 +1,26 @@
 // The static demo's Circe Spells (mirrors server/src/routes/spells.ts): four
 // starter spells, a Next Good Beach Day three days out under a light
-// north-easterly, four Favourite Beaches ranked for it, a beach banner on the
-// Kiosk, and Circe's own list for "Suggest Similar Beaches". No forecast is
-// fetched and nothing is evaluated: the answers are a fixed, believable week.
+// north-easterly, five Favourite Beaches with conditions for today and for that
+// day, a beach banner on the Kiosk, a small map for Find Beach and Circe's own
+// list for the suggestions. Nothing is fetched and no spell is evaluated: the
+// answers are a fixed, believable week, a little different at each beach.
 import type {
+    BeachConditions,
     BeachDayAssessment,
     BeachDayOverview,
+    BeachIdea,
+    BeachLookupMatch,
+    BeachLookupResult,
+    BeachMarine,
+    BeachOutlook,
+    BeachPopularityTier,
+    BeachRanking,
     BeachSuggestionsResult,
+    BeachVerdictReason,
     CompassPoint,
     CrowdLevel,
     FavouriteBeach,
     ForecastDay,
-    RankedBeach,
     SpellBanner,
     SpellForecast,
     SpellCastDetails,
@@ -62,46 +71,108 @@ const forecast = (): SpellForecast => ({
 const author = { name: 'Dave', initial: 'D' };
 
 let beaches: FavouriteBeach[] = [
-    { id: 'b-mordi', name: 'Mordialloc Beach', region: 'Mordialloc', facingDirection: 'SW', vibeNotes: 'creek mouth, pier, fish and chips, calm bay water', popularityTier: 'local_favourite', epaSiteSlug: 'Mordialloc', customLink: null, createdBy: author, createdAt: hoursFromNow(-400) },
-    { id: 'b-halfmoon', name: 'Half Moon Bay', region: 'Black Rock', facingDirection: 'W', vibeNotes: 'quiet, rocky shoreline, calm bay water, snorkelling', popularityTier: 'hidden_gem', epaSiteSlug: 'Black Rock', customLink: null, createdBy: { name: 'Mel', initial: 'M' }, createdAt: hoursFromNow(-380) },
-    { id: 'b-mills', name: 'Mills Beach', region: 'Mornington', facingDirection: 'NW', vibeNotes: 'bathing boxes, shallow water for the kids', popularityTier: 'local_favourite', epaSiteSlug: null, customLink: null, createdBy: author, createdAt: hoursFromNow(-300) },
-    { id: 'b-stkilda', name: 'St Kilda Beach', region: 'St Kilda', facingDirection: 'W', vibeNotes: 'pier, cafes, lively', popularityTier: 'popular_hub', epaSiteSlug: 'St Kilda', customLink: null, createdBy: { name: 'Mel', initial: 'M' }, createdAt: hoursFromNow(-200) },
+    { id: 'b-mordi', name: 'Mordialloc Beach', region: 'Mordialloc', facingDirection: 'SW', vibeNotes: 'creek mouth, pier, fish and chips, calm bay water', popularityTier: 'local_favourite', epaSiteSlug: 'Mordialloc', customLink: null, latitude: -38.0054, longitude: 145.081, createdBy: author, createdAt: hoursFromNow(-400) },
+    { id: 'b-halfmoon', name: 'Half Moon Bay', region: 'Black Rock', facingDirection: 'W', vibeNotes: 'quiet, rocky shoreline, calm bay water, snorkelling', popularityTier: 'hidden_gem', epaSiteSlug: 'Black Rock', customLink: null, latitude: -37.9688, longitude: 145.0108, createdBy: { name: 'Mel', initial: 'M' }, createdAt: hoursFromNow(-380) },
+    { id: 'b-mills', name: 'Mills Beach', region: 'Mornington', facingDirection: 'NW', vibeNotes: 'bathing boxes, shallow water for the kids', popularityTier: 'local_favourite', epaSiteSlug: null, customLink: null, latitude: -38.2116, longitude: 145.0479, createdBy: author, createdAt: hoursFromNow(-300) },
+    // Still without a location: how the beaches of an older Circe look.
+    { id: 'b-stkilda', name: 'St Kilda Beach', region: 'St Kilda', facingDirection: 'W', vibeNotes: 'pier, cafes, lively', popularityTier: 'popular_hub', epaSiteSlug: 'St Kilda', customLink: null, latitude: null, longitude: null, createdBy: { name: 'Mel', initial: 'M' }, createdAt: hoursFromNow(-200) },
+    { id: 'b-ptleo', name: 'Point Leo Beach', region: 'Mornington Peninsula', facingDirection: 'S', vibeNotes: 'surf beach, wide sand, rock platforms', popularityTier: 'local_favourite', epaSiteSlug: null, customLink: null, latitude: -38.4236, longitude: 145.0735, createdBy: author, createdAt: hoursFromNow(-100) },
 ];
-
-// How each beach sits on the good day (wind from the north-east, 18 km/h, 29°).
-const RANKING: Record<string, { shelter: WindShelter; score: number; crowd: CrowdLevel; before: number | null; after: number | null }> = {
-    'b-mordi': { shelter: 'sheltered', score: 1, crowd: 'moderate', before: 10, after: 16 },
-    'b-halfmoon': { shelter: 'sheltered', score: 0.854, crowd: 'quiet', before: null, after: null },
-    'b-stkilda': { shelter: 'sheltered', score: 0.854, crowd: 'busy', before: 9, after: 17 },
-    'b-mills': { shelter: 'cross_shore', score: 0.5, crowd: 'moderate', before: 10, after: 16 },
-};
 
 const EPA_MAP_URL = 'https://www.epa.vic.gov.au/check-air-and-water-quality?tab=map';
 
-const rank = (list: FavouriteBeach[]): RankedBeach[] => list
-    .map((beach) => {
-        const r = RANKING[beach.id] ?? { shelter: 'cross_shore' as WindShelter, score: 0.5, crowd: 'moderate' as CrowdLevel, before: 10, after: 16 };
-        return {
-            beach,
-            shelter: r.shelter,
-            shelterScore: r.score,
-            crowd: r.crowd,
-            quietWindow: { anyTime: r.before === null, beforeHour: r.before, afterHour: r.after },
-            epaUrl: beach.customLink?.includes('epa.vic.gov.au') ? beach.customLink : EPA_MAP_URL,
-            mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${beach.name} ${beach.region || 'VIC'}`)}`,
-        };
-    })
-    .sort((a, b) => b.shelterScore - a.shelterScore || ['quiet', 'moderate', 'busy', 'packed'].indexOf(a.crowd) - ['quiet', 'moderate', 'busy', 'packed'].indexOf(b.crowd));
+// ── Make-believe conditions ──────────────────────────────────────────────────
+
+const COMPASS: readonly CompassPoint[] = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+const CROWDS: readonly CrowdLevel[] = ['quiet', 'moderate', 'busy', 'packed'];
+const RAIN_BEFORE = [0.6, 4.8, 4.4, 0.2, 0, 0, 3.1];
+
+type Place = Pick<FavouriteBeach, 'name' | 'region' | 'facingDirection' | 'popularityTier' | 'latitude' | 'longitude'> & { customLink?: string | null };
+
+const clock = (): string => `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
+
+const conditionsAt = (place: Place, index: number): BeachConditions => {
+    const live = index === 0;
+    const base = { date: day(index), live, fetchedAt: null, now: null, day: null, rainBeforeMm: null, marineStatus: 'unavailable', marine: null } as const;
+    if (place.latitude === null || place.longitude === null) return { status: 'no_coordinates', ...base };
+    // Further from the city: a little cooler and windier. South of the peninsula there is surf.
+    const away = Math.max(0, -place.latitude - 37.9) * 4;
+    const ocean = place.latitude < -38.4;
+    const week = WEEK[index];
+    const local: ForecastDay = {
+        ...week,
+        tempMaxC: Math.round((week.tempMaxC - away) * 10) / 10,
+        windMaxKmh: Math.round(week.windMaxKmh + away * 2),
+        windGustKmh: week.windGustKmh === null ? null : Math.round(week.windGustKmh + away * 3),
+    };
+    const marine: BeachMarine | null = place.name === 'Half Moon Bay' ? null : {
+        waveHeightM: ocean ? 1.4 : 0.3, swellHeightM: ocean ? 1.2 : 0.1, swellDirectionDeg: 218, wavePeriodS: ocean ? 12 : 3, seaTempC: ocean ? 17.2 : 19.4,
+    };
+    return {
+        status: 'ok',
+        date: base.date,
+        live,
+        fetchedAt: new Date().toISOString(),
+        now: live ? {
+            at: `${day(0)}T${clock()}`, tempC: local.tempMaxC - 2, windKmh: Math.max(6, local.windMaxKmh - 5), windGustKmh: local.windGustKmh,
+            windDirectionDeg: local.windDirectionDeg, uvIndex: 5, weatherCode: local.weatherCode,
+        } : null,
+        day: local,
+        rainBeforeMm: RAIN_BEFORE[index],
+        marineStatus: marine ? 'ok' : 'no_data',
+        marine,
+    };
+};
+
+const outlookOf = (place: Place, index: number): BeachOutlook => {
+    const conditions = conditionsAt(place, index);
+    const local = conditions.day ?? WEEK[index];
+    const wind = { kmh: conditions.now?.windKmh ?? local.windMaxKmh, from: conditions.now?.windDirectionDeg ?? local.windDirectionDeg ?? 0 };
+    const off = Math.abs(((COMPASS.indexOf(place.facingDirection) * 45 - wind.from + 540) % 360) - 180);
+    const shelter: WindShelter = off >= 112 ? 'sheltered' : off <= 67 ? 'exposed' : 'cross_shore';
+    const reasons: BeachVerdictReason[] = [
+        ...(local.rainChancePct >= 60 ? ['rain' as const] : []),
+        ...(conditions.marine && (conditions.marine.waveHeightM ?? 0) >= 1 ? ['rough_water' as const] : []),
+        ...(shelter === 'exposed' ? ['exposed' as const] : []),
+        ...(local.tempMaxC < 25 ? ['too_cool' as const] : local.tempMaxC > 34 ? ['too_hot' as const] : []),
+    ];
+    const against = reasons.length + (reasons.includes('rain') ? 1 : 0);
+    const busy = { hidden_gem: 0, local_favourite: 1, popular_hub: 2 }[place.popularityTier] - (local.rainChancePct >= 60 ? 1 : 0);
+    const crowd = CROWDS[Math.max(0, busy)];
+    return {
+        shelter,
+        shelterScore: Math.round(((1 - Math.cos((off * Math.PI) / 180)) / 2) * 1000) / 1000,
+        verdict: { level: against === 0 ? 'great' : against === 1 ? 'good' : against === 2 ? 'fair' : 'poor', reasons },
+        waterQuality: RAIN_BEFORE[index] > 2 ? 'post_rain_caution' : 'dry_check_epa',
+        conditions,
+        crowd,
+        quietWindow: crowd === 'quiet' ? { anyTime: true, beforeHour: null, afterHour: null } : { anyTime: false, beforeHour: crowd === 'busy' ? 9 : 10, afterHour: crowd === 'busy' ? 17 : 16 },
+        epaUrl: place.customLink?.includes('epa.vic.gov.au') ? place.customLink : EPA_MAP_URL,
+        mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place.name} ${place.region || 'VIC'}`)}`,
+    };
+};
+
+const SHELTERS: ReadonlyArray<WindShelter | null> = ['sheltered', 'calm', 'cross_shore', null, 'exposed'];
+const VERDICTS = ['great', 'good', 'fair', 'poor'];
+const byOutlook = (a: BeachOutlook, b: BeachOutlook): number =>
+    SHELTERS.indexOf(a.shelter) - SHELTERS.indexOf(b.shelter)
+    || VERDICTS.indexOf(a.verdict?.level ?? 'fair') - VERDICTS.indexOf(b.verdict?.level ?? 'fair')
+    || b.shelterScore - a.shelterScore
+    || CROWDS.indexOf(a.crowd) - CROWDS.indexOf(b.crowd);
+
+const rankingFor = (assessment: BeachDayAssessment, index: number): BeachRanking => ({
+    assessment,
+    beaches: beaches.map((beach) => ({ beach, ...outlookOf(beach, index) })).sort(byOutlook),
+});
 
 const assess = (): BeachDayAssessment[] => {
     const reasons: BeachDayAssessment['reasons'][] = [['too_cool', 'rain'], ['too_cool', 'wind'], ['too_hot', 'wind'], [], [], ['too_cool', 'rain', 'wind'], ['too_cool', 'rain', 'wind']];
-    const rainBefore = [0.6, 4.8, 4.4, 0.2, 0, 0, 3.1];
     return WEEK.map((d, i) => ({
         day: d,
         matches: reasons[i].length === 0,
         reasons: reasons[i],
-        rainBeforeMm: rainBefore[i],
-        waterQuality: rainBefore[i] > 2 ? 'post_rain_caution' : 'dry_check_epa',
+        rainBeforeMm: RAIN_BEFORE[i],
+        waterQuality: RAIN_BEFORE[i] > 2 ? 'post_rain_caution' : 'dry_check_epa',
     }));
 };
 
@@ -150,6 +221,7 @@ let banners: SpellBanner[] = [
 const overview = (): BeachDayOverview => {
     const days = assess();
     const next = days.find((d) => d.matches) ?? null;
+    const nextIndex = next ? days.indexOf(next) : -1;
     const beachRule = rules.find((r) => r.triggerType === 'beach_day');
     const c = beachRule?.config ?? {};
     return {
@@ -159,24 +231,74 @@ const overview = (): BeachDayOverview => {
             maxWindKmh: c.maxWindKmh ?? 25, days: c.days ?? 'any', withinDays: c.withinDays ?? 6, postRainMm: c.postRainMm ?? 2,
         },
         ruleId: beachRule?.id ?? null,
+        todayIsOver: new Date().getHours() >= 17,
         nextDay: next,
-        rankedFor: next ?? days[0],
         days,
-        beaches: rank(beaches),
+        today: rankingFor(days[0], 0),
+        next: next ? rankingFor(next, nextIndex) : null,
+        conditionsFetchedAt: new Date().toISOString(),
         epaMapUrl: EPA_MAP_URL,
     };
 };
 
-const SUGGESTIONS: BeachSuggestionsResult = {
-    source: 'built_in',
-    aiStatus: 'not_configured',
-    model: null,
-    suggestions: [
-        { name: 'Brighton Beach', region: 'Brighton', facingDirection: 'W' as CompassPoint, popularityTier: 'popular_hub', vibeNotes: 'bathing boxes, long sandy stretch, city skyline views', reason: '', reasonKey: 'sheltered', shelter: 'sheltered' },
-        { name: 'Frankston Beach', region: 'Frankston', facingDirection: 'W' as CompassPoint, popularityTier: 'popular_hub', vibeNotes: 'long sandy beach, pier, waterfront cafes, calm water', reason: '', reasonKey: 'sheltered', shelter: 'sheltered' },
-        { name: 'Williamstown Beach', region: 'Williamstown', facingDirection: 'SW' as CompassPoint, popularityTier: 'local_favourite', vibeNotes: 'grassy foreshore, calm bay water, historic seaside', reason: '', reasonKey: 'sheltered', shelter: 'sheltered' },
-    ],
+const IDEAS: readonly BeachIdea[] = [
+    { name: 'Williamstown Beach', region: 'Williamstown', latitude: -37.8679, longitude: 144.8933, facingDirection: 'SW', popularityTier: 'local_favourite', vibeNotes: 'grassy foreshore, calm bay water, historic seaside', whyItFits: '', reasonKey: 'sheltered' },
+    { name: 'Frankston Beach', region: 'Frankston', latitude: -38.1491, longitude: 145.1144, facingDirection: 'W', popularityTier: 'popular_hub', vibeNotes: 'long sandy beach, pier, waterfront cafes, calm water', whyItFits: '', reasonKey: 'sheltered' },
+    { name: 'Brighton Beach', region: 'Brighton', latitude: -37.9291, longitude: 144.9898, facingDirection: 'W', popularityTier: 'popular_hub', vibeNotes: 'bathing boxes, long sandy stretch, city skyline views', whyItFits: '', reasonKey: 'local_classic' },
+    { name: 'Rosebud Beach', region: 'Rosebud', latitude: -38.3544, longitude: 144.9028, facingDirection: 'N', popularityTier: 'popular_hub', vibeNotes: 'shallow calm water, foreshore, family friendly', whyItFits: '', reasonKey: 'similar_vibe' },
+];
+
+/** Circe's own list, for the day shown on the Beaches page or asked for in the chat. */
+export const demoSuggestions = (date?: string): BeachSuggestionsResult => {
+    const index = Math.max(0, WEEK.findIndex((entry) => entry.date === date));
+    return {
+        date: day(index),
+        source: 'built_in',
+        aiStatus: 'not_configured',
+        model: null,
+        suggestions: IDEAS
+            .filter((idea) => !beaches.some((beach) => beach.name === idea.name))
+            .map((idea) => ({ ...idea, outlook: outlookOf(idea, index) }))
+            .sort((a, b) => byOutlook(a.outlook, b.outlook)),
+    };
 };
+
+// ── Find Beach ───────────────────────────────────────────────────────────────
+
+const found = (name: string, region: string, latitude: number, longitude: number, facingDirection: CompassPoint | null = null, popularityTier: BeachPopularityTier | null = null): BeachLookupMatch =>
+    ({ name, region, latitude, longitude, label: `${name}, ${region}, Victoria, Australia`, exact: true, facingDirection, popularityTier });
+
+const MAP: readonly BeachLookupMatch[] = [
+    found('Half Moon Bay', 'Black Rock', -37.9688, 145.0108, 'W', 'local_favourite'),
+    found('Half Moon Bay', 'Shoreham', -38.4416, 145.0407),
+    found('Sunnyside North Beach', 'Mount Eliza', -38.19614, 145.06625),
+    found('St Kilda Beach', 'St Kilda', -37.8681, 144.9742, 'W', 'popular_hub'),
+    ...IDEAS.map((idea) => found(idea.name, idea.region, idea.latitude, idea.longitude, idea.facingDirection, idea.popularityTier)),
+];
+
+/** POST /api/circe/beaches/lookup over a map of a few places. */
+export const demoLookup = (name: string): BeachLookupResult => {
+    const plain = (text: string) => text.toLowerCase().replace(/\bbeach\b/g, '').trim();
+    const matches = plain(name) ? MAP.filter((match) => plain(match.name).startsWith(plain(name))) : [];
+    return { matches, source: matches.length > 0 ? 'openstreetmap' : null };
+};
+
+export const demoBeaches = (): readonly FavouriteBeach[] => beaches;
+
+export const addDemoBeach = (input: Json): FavouriteBeach => {
+    const beach: FavouriteBeach = {
+        id: uid(), name: String(input.name ?? ''), region: (input.region as string | null) ?? null,
+        facingDirection: (input.facingDirection as CompassPoint) ?? 'S', vibeNotes: (input.vibeNotes as string | null) ?? null,
+        popularityTier: (input.popularityTier as BeachPopularityTier) ?? 'local_favourite',
+        epaSiteSlug: (input.epaSiteSlug as string | null) ?? null, customLink: (input.customLink as string | null) ?? null,
+        latitude: (input.latitude as number | null) ?? null, longitude: (input.longitude as number | null) ?? null,
+        createdBy: author, createdAt: new Date().toISOString(),
+    };
+    beaches = [...beaches, beach];
+    return beach;
+};
+
+export const removeDemoBeach = (id: string): void => { beaches = beaches.filter((beach) => beach.id !== id); };
 
 export function demoSpells(method: string, path: string, body: Json): unknown {
     const seg = path.split('/').filter(Boolean); // api, spells, ...
@@ -233,25 +355,15 @@ export function demoSpells(method: string, path: string, body: Json): unknown {
     }
 
     if (part === 'beaches') {
-        if (id === 'suggest') return ok(SUGGESTIONS);
+        if (id === 'suggest') return ok(demoSuggestions(body.date as string | undefined));
         if (!id && method === 'GET') return ok(beaches);
-        if (!id && method === 'POST') {
-            const beach: FavouriteBeach = {
-                id: uid(), name: String(body.name ?? ''), region: (body.region as string | null) ?? null,
-                facingDirection: (body.facingDirection as CompassPoint) ?? 'S', vibeNotes: (body.vibeNotes as string | null) ?? null,
-                popularityTier: (body.popularityTier as FavouriteBeach['popularityTier']) ?? 'local_favourite',
-                epaSiteSlug: (body.epaSiteSlug as string | null) ?? null, customLink: (body.customLink as string | null) ?? null,
-                createdBy: author, createdAt: new Date().toISOString(),
-            };
-            beaches = [...beaches, beach];
-            return ok(beach);
-        }
+        if (!id && method === 'POST') return ok(addDemoBeach(body));
         if (id && method === 'PUT') {
             beaches = beaches.map((b) => (b.id === id ? { ...b, ...(body as Partial<FavouriteBeach>) } : b));
             return ok(beaches.find((b) => b.id === id));
         }
         if (id && method === 'DELETE') {
-            beaches = beaches.filter((b) => b.id !== id);
+            removeDemoBeach(id);
             return ok({ id });
         }
     }

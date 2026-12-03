@@ -19,7 +19,7 @@
         "butterChicken": "Was fehlt uns noch für Butter Chicken?",
         "useUp": "Was sollten wir diese Woche aufbrauchen?",
         "event": "Trag ein Abendessen mit Freunden am Samstag um 19 Uhr ein",
-        "beach": "Wann ist der nächste gute Strandtag?",
+        "beach": "Schlag einen guten ruhigen Strand für Samstag vor",
         "lights": "Welche Lampen sind an?"
     },
     "input": {
@@ -65,6 +65,8 @@
             "create_calendar_event": "In den Kalender",
             "create_task": "Aufgabe hinzufügen",
             "complete_task": "Aufgabe abhaken",
+            "save_favourite_beach": "Lieblingsstrand speichern",
+            "remove_favourite_beach": "Lieblingsstrand entfernen",
             "smart_home_action": "Das Haus steuern"
         },
         "done": {
@@ -73,6 +75,8 @@
             "create_calendar_event": "Gewirkt: im Kalender",
             "create_task": "Gewirkt: Aufgabe hinzugefügt",
             "complete_task": "Gewirkt: abgehakt",
+            "save_favourite_beach": "Gewirkt: bei euren Lieblingsstränden",
+            "remove_favourite_beach": "Gewirkt: kein Lieblingsstrand mehr",
             "smart_home_action": "Gewirkt: ans Haus gesendet"
         },
         "reasons": {
@@ -88,7 +92,10 @@
             "task_missing": "Diese Aufgabe gibt es nicht mehr.",
             "task_already_done": "Diese Aufgabe ist schon erledigt.",
             "device_not_selected": "In Einstellungen > Smart Home nicht mehr für Circe freigegeben.",
-            "device_changed": "Wurde geschaltet, seit diese Karte erstellt wurde."
+            "device_changed": "Wurde geschaltet, seit diese Karte erstellt wurde.",
+            "beach_missing": "Dieser Strand ist kein Favorit mehr.",
+            "beach_already_saved": "Dieser Strand ist schon ein Favorit.",
+            "too_many_beaches": "Die Liste der Lieblingsstrände ist voll."
         },
         "errors": {
             "offline": "Circe ist nicht erreichbar. Nichts ist verloren: Tippe noch einmal auf Wirken.",
@@ -135,6 +142,15 @@
             "confirm_lock": "Verriegeln bestätigen",
             "confirm_unlock": "Entriegeln bestätigen",
             "failed": "Keine Antwort: {{names}}"
+        },
+        "beach": {
+            "removeHint": "Er verschwindet mit seinen Notizen aus euren Favoriten.",
+            "pickFacing": "Wählt vor dem Wirken, in welche Richtung er aufs Meer blickt.",
+            "location": {
+                "exact": "Sein Ort steht auf der Karte. Prüft ihn vor dem Wirken.",
+                "approximate": "Dieser Ort ist nur ungefähr. Prüft die Markierung vor dem Wirken.",
+                "missing": "Kein Ort gefunden. Ohne ihn wird er mit der Vorhersage für zu Hause eingestuft."
+            }
         }
     }
 }

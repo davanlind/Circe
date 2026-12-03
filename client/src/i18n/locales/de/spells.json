@@ -7,8 +7,8 @@
     "parentOnly": "Nur Eltern können Zauber wirken oder ändern.",
     "kioskCard": "Zauber-Banner",
     "tabs": {
-        "spells": "Zauber",
-        "beach": "Strandtag"
+        "beaches": "Strände",
+        "rules": "Regeln"
     },
     "starters": {
         "title": "Startzauber",
@@ -194,12 +194,11 @@
         "editCriteria": "Kriterien anpassen",
         "castSpell": "Strandtag-Zauber wirken",
         "castSpellHint": "Ohne den Zauber „Nächster guter Strandtag“ nutzt die Ansicht die Standardkriterien.",
-        "rankedFor": "Eure Strände {{when}}",
-        "rankedHint": "Zuerst windgeschützt, dann die ruhigsten.",
-        "forecastUnavailable": "Die Vorhersage kann gerade nicht gelesen werden; die Strände sind nur nach erwartetem Andrang geordnet.",
+        "rankedHint": "Zuerst die vom eigenen Wind geschützten, dann die besseren Bedingungen und weniger Andrang.",
+        "forecastUnavailable": "Die Vorhersage für zu Hause ist gerade nicht lesbar.",
         "favourites": "Lieblingsstrände",
-        "empty": "Noch keine Lieblingsstrände. Fügt einen hinzu oder lasst euch unten welche vorschlagen.",
-        "add": "Strand hinzufügen",
+        "empty": "Noch keine Lieblingsstrände. Fügt einen hinzu oder lasst Circe welche vorschlagen.",
+        "add": "Lieblingsstrand hinzufügen",
         "edit": "Strand bearbeiten",
         "delete": "Strand entfernen",
         "deleteConfirm": "{{name}} aus den Lieblingsstränden entfernen?",
@@ -212,7 +211,18 @@
         "epaSite": "EPA-Messstelle: {{site}}",
         "quietAnyTime": "Den ganzen Tag ruhig",
         "quietWindow": "Am ruhigsten vor {{before}} oder nach {{after}}",
-        "rank": "Platz {{rank}}"
+        "rank": "Platz {{rank}}",
+        "todayTitle": "Heute zu Hause",
+        "today": "Heute",
+        "nextShort": "Nächster guter Tag",
+        "showDay": "Bedingungen zeigen für",
+        "todayIsOver": "Ein guter Strandtag, aber es ist nach 17 Uhr: Der nächste steht unter „Nächster guter Tag“.",
+        "live": "Live-Bedingungen",
+        "forecastFor": "Vorhersage {{when}}",
+        "refresh": "Bedingungen aktualisieren",
+        "refreshError": "Die Bedingungen sind gerade nicht lesbar",
+        "readAt": "Abgelesen um {{time}}",
+        "credit": "Wetter- und Meeresdaten von Open-Meteo.com"
     },
     "shelter": {
         "sheltered": "Geschützt (ablandig)",
@@ -230,8 +240,7 @@
     },
     "water": {
         "post_rain_caution": "48 Stunden Vorsicht nach Regen",
-        "dry_check_epa": "Trocken: vor dem Baden die EPA prüfen",
-        "rainBefore": "{{mm}} mm Regen in den zwei Tagen davor"
+        "dry_check_epa": "Trocken: vor dem Baden die EPA prüfen"
     },
     "tiers": {
         "hidden_gem": "Geheimtipp",
@@ -254,26 +263,95 @@
         "epaSitePlaceholder": "Black Rock",
         "link": "Link (optional)",
         "linkHint": "Ein Link zur EPA-Seite des Strands öffnet sich über die EPA-Schaltfläche; jede andere https-Seite bekommt eine eigene.",
-        "invalid": "Gebt dem Strand einen Namen und einen Link, der mit https:// beginnt",
+        "invalid": {
+            "name": "Gebt dem Strand einen Namen.",
+            "location": "Gebt Breiten- und Längengrad an, etwa -38.1961 und 145.0662, oder keines von beiden.",
+            "facing": "Wählt die Richtung, in die der Strand aufs Meer blickt.",
+            "link": "Der Link muss mit https:// beginnen"
+        },
         "save": "Strand speichern",
         "cancel": "Abbrechen"
     },
     "suggest": {
-        "title": "Strände, die euch gefallen könnten",
-        "button": "Ähnliche Strände vorschlagen",
+        "title": "KI-Strandvorschläge",
+        "button": "Strände vorschlagen",
         "loading": "Die Küste entlang…",
-        "ai": "Von Gemini vorgeschlagen, nach euren Lieblingsstränden und der Vorhersage.",
-        "builtIn": "Aus Circes eigener Liste von Stränden in Victoria.",
-        "notConfigured": "Fügt einen Gemini-Schlüssel hinzu (GEMINI_API_KEY auf dem Server oder Einstellungen › KI-Assistent) für Vorschläge, die zu eurer Familie passen.",
-        "failed": "Gemini hat nicht geantwortet; diese stammen aus Circes eigener Liste von Stränden in Victoria.",
-        "save": "Zu Favoriten",
-        "saved": "Gespeichert",
+        "ai": "Von Gemini ausgewählt.",
+        "save": "Zu den Favoriten",
+        "saved": "In euren Favoriten",
         "savedOne": "{{name}} zu den Lieblingsstränden hinzugefügt",
-        "error": "Gerade keine Vorschläge",
+        "error": "Gerade keine Vorschläge. Versucht es gleich noch einmal.",
+        "hint": "Strände, die ihr noch nicht gespeichert habt, mit ihren echten Bedingungen. Sagt, worauf ihr Lust habt, oder lasst es leer.",
+        "vibe": "Worauf ihr Lust habt",
+        "vibePlaceholder": "ruhig, flaches Wasser für die Kinder",
+        "conditionsFor": "Bedingungen {{when}}, abgelesen bei Open-Meteo.",
+        "none": "Kein Strand vorzuschlagen, den ihr nicht schon habt.",
+        "status": {
+            "ok": "Aus Circes eigener Liste viktorianischer Strände.",
+            "not_configured": "Aus Circes eigener Liste viktorianischer Strände. Für Vorschläge für eure Familie setzt GEMINI_API_KEY auf dem Server oder fügt unter Einstellungen › KI-Assistent einen Gemini-Schlüssel hinzu.",
+            "rate_limited": "Gemini ist gerade am Limit, daher stammen diese aus Circes eigener Liste viktorianischer Strände. Versucht es in einer Minute noch einmal, oder morgen, wenn das Gratiskontingent aufgebraucht ist.",
+            "unauthorized": "Google hat den Gemini-Schlüssel abgelehnt, daher stammen diese aus Circes eigener Liste viktorianischer Strände. Prüft GEMINI_API_KEY auf dem Server.",
+            "failed": "Gemini hat nicht geantwortet, daher stammen diese aus Circes eigener Liste viktorianischer Strände."
+        },
         "reasons": {
             "sheltered": "Geschützt vor dem vorhergesagten Wind.",
             "similar_vibe": "Eine Stimmung wie bei euren Lieblingsstränden.",
             "local_classic": "Ein Klassiker vor Ort, der sich lohnt."
+        }
+    },
+    "lookup": {
+        "find": "Strand finden",
+        "searching": "Suche auf der Karte…",
+        "hint": "Trägt den Ort ein, damit der Strand eigene Live-Bedingungen bekommt.",
+        "found": "Auf der Karte gefunden.",
+        "approximate": "Nur ein Ort in der Nähe wurde gefunden. Prüft die Markierung vor dem Speichern.",
+        "none": "Nicht gefunden. Versucht eine andere Schreibweise oder den Ort, oder gebt Breiten- und Längengrad ein.",
+        "error": "Die Karte ist gerade nicht erreichbar. Gebt Breiten- und Längengrad ein oder versucht es noch einmal.",
+        "several": "Es wurden mehrere gefunden. Welcher ist es?",
+        "latitude": "Breitengrad",
+        "longitude": "Längengrad",
+        "checkPin": "Markierung auf der Karte prüfen",
+        "credit": "Orte © OpenStreetMap-Mitwirkende",
+        "locate": "Ort finden"
+    },
+    "facts": {
+        "now": "Jetzt",
+        "top": "Höchstwert",
+        "topOf": "max. {{temp}}",
+        "wind": "Wind",
+        "from": "aus {{dir}}",
+        "gusts": "Böen {{speed}}",
+        "rain": "Regenrisiko",
+        "rain48h": "{{mm}} mm in 48 Stunden",
+        "rainBefore": "{{mm}} mm an den 2 Tagen davor",
+        "uvMax": "Max. UV",
+        "uvNow": "jetzt {{uv}}",
+        "waves": "Wellen",
+        "period": "alle {{seconds}} s",
+        "swell": "Dünung",
+        "water": "Wasser",
+        "sea": {
+            "no_data": "Keine Wellen- oder Wasserwerte hier: üblich in einer geschützten Bucht.",
+            "unavailable": "Das Meer war gerade nicht lesbar."
+        },
+        "no_coordinates": "Noch kein Ort, daher mit der Vorhersage für zu Hause eingestuft.",
+        "unavailable": "Die eigenen Bedingungen waren gerade nicht lesbar, daher mit der Vorhersage für zu Hause eingestuft."
+    },
+    "verdict": {
+        "great": "Ideal zum Baden",
+        "good": "Gut",
+        "fair": "Mäßig",
+        "poor": "Lieber nicht",
+        "because": "Dagegen spricht: {{reasons}}.",
+        "reasons": {
+            "storm": "Gewitter",
+            "rain": "Regen",
+            "too_cool": "zu kühl",
+            "too_hot": "zu heiß",
+            "exposed": "Wind vom Wasser",
+            "windy": "windig",
+            "rough_water": "raue See",
+            "post_rain": "Regen in letzter Zeit"
         }
     }
 }

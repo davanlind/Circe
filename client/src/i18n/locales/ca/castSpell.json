@@ -19,7 +19,7 @@
         "butterChicken": "Què ens falta per fer butter chicken?",
         "useUp": "Què hauríem de gastar aquesta setmana?",
         "event": "Afegeix un sopar amb amics dissabte a les 19:00",
-        "beach": "Quan és el proper bon dia de platja?",
+        "beach": "Suggereix una bona platja tranquil·la per dissabte",
         "lights": "Quins llums estan encesos?"
     },
     "input": {
@@ -65,6 +65,8 @@
             "create_calendar_event": "Afegeix al calendari",
             "create_task": "Afegeix una tasca",
             "complete_task": "Marca una tasca",
+            "save_favourite_beach": "Desar una platja preferida",
+            "remove_favourite_beach": "Treure una platja preferida",
             "smart_home_action": "Fer servir la casa"
         },
         "done": {
@@ -73,6 +75,8 @@
             "create_calendar_event": "Llançat: al calendari",
             "create_task": "Llançat: tasca afegida",
             "complete_task": "Llançat: tasca marcada",
+            "save_favourite_beach": "Llançat: a les vostres platges preferides",
+            "remove_favourite_beach": "Llançat: ja no és platja preferida",
             "smart_home_action": "Llançat: enviat a la casa"
         },
         "reasons": {
@@ -88,7 +92,10 @@
             "task_missing": "Aquesta tasca ja no existeix.",
             "task_already_done": "Aquesta tasca ja està feta.",
             "device_not_selected": "Ja no es comparteix amb Circe a Configuració > Casa intel·ligent.",
-            "device_changed": "S'ha accionat des que es va fer aquesta targeta."
+            "device_changed": "S'ha accionat des que es va fer aquesta targeta.",
+            "beach_missing": "Aquesta platja ja no és preferida.",
+            "beach_already_saved": "Aquesta platja ja és preferida.",
+            "too_many_beaches": "La llista de platges preferides és plena."
         },
         "errors": {
             "offline": "No s'ha pogut contactar amb Circe. No s'ha perdut res: torna a tocar Llança.",
@@ -135,6 +142,15 @@
             "confirm_lock": "Confirma el tancament",
             "confirm_unlock": "Confirma el desbloqueig",
             "failed": "No ha respost: {{names}}"
+        },
+        "beach": {
+            "removeHint": "Surt de les vostres preferides, amb les seves notes.",
+            "pickFacing": "Trieu cap on mira al mar abans de llançar.",
+            "location": {
+                "exact": "La seva ubicació és a la targeta. Comproveu-la abans de llançar.",
+                "approximate": "Aquesta ubicació és només aproximada. Comproveu el marcador abans de llançar.",
+                "missing": "No s'ha trobat cap ubicació. Sense, es classifica amb la previsió de casa."
+            }
         }
     }
 }
