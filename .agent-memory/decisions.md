@@ -108,3 +108,13 @@
 - **Decision:** A failed question answers with a code the drawer has words for, one safe technical line and a short reference. The server log has the full reason under the same reference. Errors of Circe itself show only their kind and PostgreSQL's code, since their message may hold household data.
 - **Decision:** Gemini's generation settings are written in one function, `geminiChatBody`. Callers choose the thinking level and nothing else.
 - **Why:** Dave asked for the Smart Home tools with a strict allowlist and an explicit warning before a lock moves, and for a real reason instead of "The spell fizzled."
+
+## 2026-12-03 — Beach Day: every beach has its own weather and sea
+- **Decision:** Conditions are read at the beach, in two batched Open-Meteo calls (forecast, marine) for all beaches at once, and kept 15 minutes per beach in memory. Nothing about conditions is stored in the database or asked of Gemini. A beach without a location, or that could not be read, is ranked with home's forecast and says so.
+- **Decision:** A place is looked up only by a tap on **Find Beach** (or **Add to Favourites**) or by Cast a Spell, never while typing. OpenStreetMap Nominatim first (its rules: a User-Agent that names the app, one request a second, cached, credited on the form), Open-Meteo geocoding second. No household data goes with the request.
+- **Decision:** A null from the marine model is an answer, not an error. A reading from the wrong side of the land is worse than none, so a beach facing Port Phillip takes no readings from a cell outside it (`lib/portPhillip.ts`).
+- **Decision:** From 17:00 at home, today no longer counts as a beach day, for the page as well as for the beach rule. It can still be looked at.
+- **Decision:** Gemini chooses beaches; Open-Meteo says what they are like. Suggestions go through the same readings, verdict and ranking as the favourites, on the page and in Cast a Spell (`services/beachSuggestions.ts`). Without Gemini, Circe's own list answers and the reason is shown.
+- **Decision:** Saving and removing a beach by voice follow the rule of every write: a card, then a tap. The facing direction is never guessed by the server: it comes from Circe's list, from Gemini's proposal (visible on the card), or from the person, and the card cannot be cast without it.
+- **Decision:** On the Spells page, Beaches come before Rules.
+- **Why:** Dave asked for real local conditions per beach, an easy beach finder, AI suggestions with the same readings, and the whole of it in Cast a Spell behind a confirmation.

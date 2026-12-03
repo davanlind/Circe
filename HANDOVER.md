@@ -9,9 +9,77 @@
 - **Circe Receipt Scanner (2026-12-02):** the staged successor of that receipt flow on `feat/circe-receipt-scanner`, now on `main` (`a50457c`). Device testing (checklist below) is outstanding.
 - **Cast a Spell (2026-12-02):** the voice and text command centre on `feat/circe-cast-a-spell`, now on `main` (`27bd4b1`). Not yet run against the live Gemini API or real devices (checklist below).
 - **Smart Home Hub (2026-12-03):** live Home Assistant controls on `feat/circe-smart-home-hub`, now on `main` (`54012ff`). Not yet run against a real Home Assistant, PostgreSQL or real devices (checklist below).
-- **Cast a Spell hardening and Smart Home tools (2026-12-03):** on `feat/circe-spell-smart-home` (from `main` 54012ff), pushed, no PR yet. Not yet run against the live Gemini API, a real Home Assistant, PostgreSQL or real devices (checklist below).
+- **Cast a Spell hardening and Smart Home tools (2026-12-03):** on `feat/circe-spell-smart-home`, now on `main` (`7a8a859`). Not yet run against the live Gemini API, a real Home Assistant, PostgreSQL or real devices (checklist below).
+- **Beach Day live conditions (2026-12-03):** on `feat/circe-beach-live-conditions` (from `main` 7a8a859), pushed, no PR yet. Open-Meteo and OpenStreetMap were checked live; the live Gemini API, PostgreSQL and real devices were not (checklists below).
 
-## Last Session (2026-12-03, branch `feat/circe-spell-smart-home`, from `origin/main` 54012ff): Cast a Spell hardening and Smart Home tools
+## Last Session (2026-12-03, branch `feat/circe-beach-live-conditions`, from `origin/main` 7a8a859): Beach Day live conditions and Cast a Spell beach tools
+Every favourite beach now has its own weather and sea, Circe suggests beaches with the same readings, and Cast a Spell can look up, suggest, save and remove beaches. `origin/main` already held `feat/circe-spells-beach-rules`, `feat/circe-cast-a-spell` and `feat/circe-spell-smart-home`, so nothing was merged. Pushed to `davanlind/Circe`, no PR. One migration, no new `.env` variable.
+
+### What it does
+- **Spells page:** two sections, **Beaches** (opens first) and **Rules** (`?tab=rules`).
+- **Favourite Beaches (Live Conditions):** a **Today / Next good day** switch. Each beach shows its verdict (Great for a swim / Good / Fair / Give it a miss, with the reasons), wind shelter, expected crowd, temperature, wind, chance of rain and 48-hour rain, UV, waves, swell, water temperature, the EPA and Google Maps links. Best first: shelter from its own wind, then verdict, then the quietest. **Refresh Conditions** asks again (at most once a minute); the page also reloads every 15 minutes.
+- **From 5 PM at home, today is over**: the next good beach day, the beach rule's banner and to-do, and the default view skip it. **Today** can still be opened by hand.
+- **Add Favourite Beach:** type the name, tap **Find Beach**, pick the facing direction, vibe and tier, save. Latitude and longitude can be typed, or pasted as "lat, lon" from Google Maps.
+- **AI Suggested Beaches:** 3 or 4 beaches not yet saved, from a wish or from nothing at all (the favourites and the forecast wind), each with its live conditions and **Add to Favourites**. Without a working Gemini key it says why and uses Circe's own list.
+- **Beaches saved before this branch have no location.** They keep home's forecast and show **Find its location**, one tap each.
+
+### Checklist: beach lookup (iMac deploy, then a phone)
+1. Deploy. The server applies `circe/0006-beach-coordinates`. Existing beaches are still there, each with **Find its location**.
+2. Tap it on Half Moon Bay, then **Find Beach**: found on the map, at Black Rock. Tap **Check the pin on the map**, then save. Its own conditions appear at once.
+3. **Add Favourite Beach**, type "Sunnyside North", tap **Find Beach**: Sunnyside North Beach, Mount Eliza (about -38.196, 145.066). Nothing is looked up while typing.
+4. A name that exists twice offers a choice. A made-up name says "Not found" and the latitude and longitude can be typed. Saving one of the two without the other is refused.
+5. Save without a facing direction: the form asks for it.
+6. Compare two beaches with BOM or Willy Weather: temperature, wind and waves are close (it is a model, not a buoy).
+7. Rosebud or Sorrento front beach: no wave readings ("usual for a sheltered bay spot"), and not called rough. Point Leo, Torquay and Lorne do show waves and swell.
+8. After rain at one beach and not at another, only the wet one has **48-hour post-rain caution**.
+9. Before 5 PM the page opens on Today. After 5 PM it opens on the next good day, which is never today. Tap **Today**: today's conditions still show, with a line that it is past 5 pm when it was a good day.
+10. Tap **Refresh Conditions** repeatedly: the time under it moves at most once a minute.
+11. Household units: switch to °F and mph or knots in Settings. Beaches follow; waves are in feet when distances are in miles.
+12. Unplug the iMac's internet for a moment: the last readings stay (up to 3 hours) or home's forecast stands in, with a line that says so.
+
+### Checklist: Cast a Spell beach tools
+1. "How are my beaches today?": live conditions per beach, matching the Spells page. No card.
+2. "Suggest a good quiet beach for Saturday": 3 or 4 beaches that are not saved, with Saturday's forecast. No card, nothing saved.
+3. "Save Sunnyside North Beach as a favourite": a card with name, region, location, direction, tier and vibe, all editable. **Cast stays off until a direction is picked** when Circe did not know it. Nothing is saved before **Cast**.
+4. Cast it: it appears on the Spells page of the other phone at once.
+5. Ask to save it again: Circe says it is already a favourite. Save it from two open cards: the second says so and saves nothing.
+6. "Save the first one you suggested": the card carries over what the suggestion said.
+7. "Remove Half Moon Bay from my beaches": a card that names it. Dismiss: still there. Again, and cast: gone.
+8. A date more than a week away: Circe says the forecast does not reach that far.
+9. Without `GEMINI_API_KEY`, the Spells page still works; the drawer says Gemini is not set up.
+
+### Checklist: looks
+1. Galaxy Tab A with `?transparency=reduced`: solid cards, no blur, readable numbers.
+2. iPhone and Pixel: no sideways scrolling, the compass rose is easy to tap, **AI Suggested Beaches** button near the top jumps to that section.
+3. Dark and light mode.
+
+### Server
+- `circe/0006-beach-coordinates`: `favourite_beaches.latitude` and `longitude` (nullable doubles, both or neither).
+- `POST /api/circe/beaches/lookup` `{ name, region? }` (`routes/beachLookup.ts`, `lib/beachLookup.ts`): OpenStreetMap Nominatim with a Circe User-Agent that names the app and nothing about the household, one request per 1.1 s for the whole server, answers kept 24 h (10 min when nothing was found), then Open-Meteo geocoding (towns only, so marked approximate). Victoria unless the region names another state. Sits behind the outbound rate limit.
+- `lib/beachConditions.ts`: two Open-Meteo calls for any number of beaches (forecast, and marine with `cell_selection=sea`), comma-separated coordinates, one object or an array back. 15 minutes of memory per beach, stale readings up to 3 h, 2 minutes of rest after a failure.
+- `lib/portPhillip.ts`: the marine model's cells are about 8 km wide. For Rosebud and Sorrento front beach the nearest sea cell is **in Bass Strait**, with 1.7 m waves the bay never has. A beach that looks out on Port Phillip only takes readings from a cell inside it; otherwise the sea is "no readings". Western Port has no such check.
+- `lib/beachDay.ts`: verdicts, per-beach 48-hour rain, 5 PM cutoff (`BEACH_CUTOFF_HOUR`), ranking. Today uses the wind right now; later days use the day's forecast.
+- `lib/knownBeaches.ts`: Circe's own list of Victorian beaches with facing direction and location. It fills in the direction when the lookup finds one of them (within a few kilometres). The coordinates of Sorrento Front, Point Leo, Shoreham and Portarlington are approximate.
+- `GET /api/spells/beach-day?refresh=1`; `POST /api/spells/beaches/suggest` `{ vibe?, date?, language? }` (`services/beachSuggestions.ts`, shared by the page and by Cast a Spell).
+- Cast a Spell (`services/castSpell/beaches.ts`, Zod in `schemas.ts`): `get_spells_and_beach_day` (now per beach) and `suggest_beaches` run by themselves; `propose_save_favourite_beach` and `propose_remove_favourite_beach` only make cards. `POST /api/circe/spells/execute` checks again and saves.
+- `suggest_beaches` makes a Gemini request of its own, so one such question uses one more of the free tier's requests.
+
+### Client
+- `components/spells/`: `BeachDayPanel`, `BeachCard`, `BeachForm`, and new `BeachOutlookDetails`, `BeachSuggestions`, `BeachLocation`, `CompassRose`. `components/castSpell/`: `BeachFields` and `fields` are new.
+- Words in all 8 complete languages. The demo build has make-believe conditions, lookup, suggestions and chat answers.
+
+### Verification
+- `npm run build` passes (shared, server, i18n check, client `tsc`, Vite).
+- 304 database-free server tests pass. New: `beachConditions.test.ts` (one beach or an array, null sea values, the bay check, 48-hour rain, the 5 PM cutoff, lookup throttling, cache and fallback) and `castSpellBeaches.test.ts` (nothing is saved without a confirmed cast). **The suites that need PostgreSQL were not run**: there is none on Dave's PC. So the migration and the new SQL have not run anywhere yet.
+- Live Open-Meteo and OpenStreetMap, with the real code: weather and sea for 15 beaches in two calls, and two lookups. That is how the Bass Strait waves and a region of "Victoria" were found; both are fixed and tested with the sea cells of that day.
+- Demo build in Edge with Playwright: desktop dark, light, phone 393×852, `?transparency=reduced`, the form, the Cast a Spell drawer. No page errors.
+- **Not tested:** the live Gemini API, PostgreSQL, real phones and the Tab A.
+
+### Follow-ups
+- Western Port and the Gippsland Lakes have no shoreline check like Port Phillip's.
+- Beaches are still not in the family export/import nor in the OpenAPI document.
+
+## Previous Session (2026-12-03, branch `feat/circe-spell-smart-home`, from `origin/main` 54012ff, merged): Cast a Spell hardening and Smart Home tools
 Circe can look at the house and offer to use it, and a spell that fails now says why. `origin/main` already held both `feat/circe-cast-a-spell` and `feat/circe-smart-home-hub`, so nothing was merged or cherry-picked. Pushed to `davanlind/Circe`, no PR. No migration, no new `.env` variable.
 
 ### Smart Home spells to try
@@ -337,7 +405,7 @@ Built in its own worktree (`.worktrees/circe-spells-beach-rules`). Extends the e
 
 ### Follow-ups
 - The spells, casts and beaches are not in the family export/import (`dataTransfer.ts`) nor in the OpenAPI document.
-- Weather location = flight tracker home; a separate forecast location (or per-beach forecasts) would need a setting.
+- Weather location = flight tracker home. (Beaches have their own since 2026-12-03, `feat/circe-beach-live-conditions`.)
 - Victorian public holidays are not counted in the crowd estimate (weekends and the summer school holidays are).
 - Push notifications for a cast spell (the reminder scheduler's `sendPushToUser`) would be a small addition.
 
@@ -582,7 +650,7 @@ Dave's feedback on part 1: soft golden glow like the icon under each card, card 
 | Native splash | Android app launch shows the Circe tile on midnight (portrait and landscape) |
 
 ## Up Next
-1. Review `feat/circe-spell-smart-home`. Deploy it (it holds `main` with Cast a Spell and the Smart Home Hub), connect the real Home Assistant, and run the three checklists above, starting with a live Gemini question.
+1. Review `feat/circe-beach-live-conditions`. Deploy it (it holds `main` with Cast a Spell and its Smart Home tools) and run its three checklists above, then connect the real Home Assistant and run the Cast a Spell and Smart Home checklists.
 2. Run the Receipt Scanner mobile test checklist above (it is on `main` and supersedes the first receipt sheet).
 3. Run the Kiosk flight settings, Smart Restock and Circe Spells / Beach Day checklists above on the Galaxy Tab A Kiosk and a phone (all are on `main`).
 4. Run the verification checklist on each device (check scrolling smoothness with the card glows on the Pixel and iPhone, and the kiosk in reduced mode).
