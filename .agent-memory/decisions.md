@@ -98,3 +98,13 @@
 - **Decision:** The client is optimistic with the live state as the last word: the shown state is dropped when Home Assistant reports it, when the command fails, or after 3 s (15 s for a lock).
 - **Decision:** Demo devices appear in the demo build, or on an unconfigured Circe after "Show demo devices", always labelled and never by themselves: a made-up lock must not be mistaken for the front door.
 - **Why:** Dave asked for low-latency button-to-device control on the Kiosk and phones, in sync with no polling, with the token kept on the server and an explicit prompt before a lock moves.
+
+## 2026-12-03 — Cast a Spell: the house, and failures that explain themselves
+- **Decision:** Cast a Spell reaches Home Assistant only through the Smart Home Hub: states from its memory, commands through `services/smartHome/command.ts`, the one gate shared with the Smart Home page (chosen devices, lock confirmation, temperature range). The same rule as every other write: the tool makes a card, only a tap sends. The allowlist is checked at the card and again at the cast, and a device that was not chosen is answered like one that does not exist.
+- **Decision:** **A lock always has a card of its own**, with a security warning and its own button text. The tap on it is the confirmation; the proposal from Gemini can never carry `confirmed`. A card with a lock beside anything else is refused.
+- **Decision:** `switch/toggle` carries the state the card was made for and is refused (409) when the switch moved since, because a late toggle does the opposite of what the card says.
+- **Decision:** A device card is not a database transaction. Everything is checked first, then the devices are asked one by one, and those that did not respond are named. The replay guard by proposal id still holds.
+- **Decision:** **API tokens get no device tools in Cast a Spell** (hidden in the chat, 403 in execute), so that the rule of `/api/smart-home` has no way around it.
+- **Decision:** A failed question answers with a code the drawer has words for, one safe technical line and a short reference. The server log has the full reason under the same reference. Errors of Circe itself show only their kind and PostgreSQL's code, since their message may hold household data.
+- **Decision:** Gemini's generation settings are written in one function, `geminiChatBody`. Callers choose the thinking level and nothing else.
+- **Why:** Dave asked for the Smart Home tools with a strict allowlist and an explicit warning before a lock moves, and for a real reason instead of "The spell fizzled."

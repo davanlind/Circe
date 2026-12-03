@@ -8,9 +8,80 @@
 - **Circe Spells + Next Good Beach Day (2026-12-01):** on `feat/circe-spells-beach-rules`, now on `main` (`d18502b`). Device testing (checklist below) is outstanding.
 - **Circe Receipt Scanner (2026-12-02):** the staged successor of that receipt flow on `feat/circe-receipt-scanner`, now on `main` (`a50457c`). Device testing (checklist below) is outstanding.
 - **Cast a Spell (2026-12-02):** the voice and text command centre on `feat/circe-cast-a-spell`, now on `main` (`27bd4b1`). Not yet run against the live Gemini API or real devices (checklist below).
-- **Smart Home Hub (2026-12-03):** live Home Assistant controls on `feat/circe-smart-home-hub` (from `main` 27bd4b1), pushed, no PR yet. Not yet run against a real Home Assistant, PostgreSQL or real devices (checklist below).
+- **Smart Home Hub (2026-12-03):** live Home Assistant controls on `feat/circe-smart-home-hub`, now on `main` (`54012ff`). Not yet run against a real Home Assistant, PostgreSQL or real devices (checklist below).
+- **Cast a Spell hardening and Smart Home tools (2026-12-03):** on `feat/circe-spell-smart-home` (from `main` 54012ff), pushed, no PR yet. Not yet run against the live Gemini API, a real Home Assistant, PostgreSQL or real devices (checklist below).
 
-## Last Session (2026-12-03, branch `feat/circe-smart-home-hub`, from `origin/main` 27bd4b1): Smart Home Hub and Kiosk Quick Controls
+## Last Session (2026-12-03, branch `feat/circe-spell-smart-home`, from `origin/main` 54012ff): Cast a Spell hardening and Smart Home tools
+Circe can look at the house and offer to use it, and a spell that fails now says why. `origin/main` already held both `feat/circe-cast-a-spell` and `feat/circe-smart-home-hub`, so nothing was merged or cherry-picked. Pushed to `davanlind/Circe`, no PR. No migration, no new `.env` variable.
+
+### Smart Home spells to try
+| Say or type | What happens |
+| --- | --- |
+| "Which lights are on?" | Answered at once from the live states, by room. No card |
+| "Is the front door locked? How warm is the lounge?" | Same |
+| "Turn off the lounge lights" | One card, one line per light, each can be unticked. **Cast** sends them |
+| "Dim the lounge lamps to 20%" | Card with the brightness in a field that can be changed |
+| "Set the lounge to 24" | Card "22° → Set to 24 °C". Cast stays off outside the device's own range |
+| "Movie night" | The scene, or the script, if it is one of the chosen devices |
+| "Switch off the kettle" | Card "On → Turn off" |
+| "Lock up" / "Unlock the front door" | A card of its own with a red or amber rim, a **Security check** badge saying what will happen, and **Confirm lock** / **Confirm unlock** instead of Cast |
+
+- **Nothing moves during the conversation.** The chat code has no way to send a command: `propose_smart_home_action` returns a card, and only `POST /api/circe/spells/execute` sends it after a tap.
+- **Only the devices chosen in Settings > Smart Home exist for Circe.** Any other gets the same refusal whether or not the house has it. The list is checked when the card is made and again when it is cast.
+- **A lock always has a card of its own.** A card with a lock beside anything else is refused, also when the request says it was confirmed.
+- **A switch is flipped, not set**, so the card remembers the state it was made for. If someone flipped it meanwhile, nothing is sent and the line says so (409 `device_changed`).
+- **Several devices on a card:** everything is checked before the first command. Then they are asked one by one; if some do not respond, the card says "Cast: sent to the house" and "Did not respond: Shed lamp".
+- The Smart Home page and the Kiosk light up from Home Assistant's own `state_changed`, exactly as after a tap on a tile.
+- Every member can cast, as on the Smart Home page. **API tokens cannot** see or use devices through Cast a Spell (they were already barred from `/api/smart-home`; without this a token could have unlocked the door through the back).
+
+### When a spell fails: what the drawer says
+Each message has a collapsible **Technical detail** (Google's status, reason and model, or the kind of Circe error, never a key, address, project number or SQL) and a reference of 8 characters. Find it with `docker logs openfamily-server | grep <reference>`: the line `cast_spell.chat_failed` has the full status and message.
+
+| Code | HTTP | Drawer | What to do |
+| --- | --- | --- | --- |
+| `SPELL_AI_NOT_CONFIGURED` | 400 | Gemini is not set up | Set `GEMINI_API_KEY` in `.env` and restart the server |
+| `AI_UNAUTHORIZED` | 502 | Google refused the key | Check or replace the key |
+| `AI_MODEL_NOT_FOUND` | 502 | The model does not exist | Check `GEMINI_SPELL_MODEL` |
+| `AI_RATE_LIMITED` | 429 | Wait so many seconds, or come back tomorrow | Both models were busy |
+| `AI_REQUEST_REFUSED` | 502 | Google did not accept the request (its HTTP 400) | Read the detail. It is a code or setting problem, not a passing one |
+| `AI_OVERLOADED`, `AI_PROVIDER_ERROR` | 502 | Gemini is having trouble | Try again in a minute |
+| `AI_UNREACHABLE`, `AI_CONNECTION_DROPPED` | 502 | Gemini could not be reached | The iMac's internet or DNS |
+| `AI_BLOCKED` | 502 | Google declined this question | Ask it another way |
+| `AI_TRUNCATED` | 502 | The answer was cut off | A shorter question |
+| `AI_INVALID_RESPONSE` | 502 | Gemini answered with nothing | Try again |
+| `SPELL_INTERNAL` | 500 | Something went wrong on Circe's server | Look up the reference in the log |
+
+- **Home Assistant not set up, offline or refusing its token is not a failure of the spell.** `get_smart_home_devices` returns `home_assistant: unconfigured | connecting | offline | auth_failed` with a note and the last known states, and Circe explains it. If it goes offline between the card and the tap, the card says so (503 `home_assistant_offline`) and can be cast again.
+
+### The Gemini 4 Hydrogen audit
+- Already right: `thinkingLevel: "MEDIUM"`; no `thinking_budget`, `MINIMAL`, temperature, topP, topK or output cap; the model's thoughts and signatures sent back untouched; answers to parallel calls together, with their ids.
+- Now enforced: the settings are written in one place (`geminiChatBody` in `services/ai/gemini.ts`) and callers can only choose the thinking level, so nobody can add a refused setting by accident.
+- Fixed: a propose tool that threw ended the question with a 500 (now Gemini is told and answers around it). `get_spells_and_beach_day` failed whole when one half did (now each half stands alone, with a note for no beaches, no forecast or no spells). Google's own status and reason were dropped. Blocked, cut-off and empty answers looked the same. A call Gemini wrote badly (`MALFORMED_FUNCTION_CALL`) is asked again, within the six requests a turn may make.
+
+### Code
+- Server: `services/castSpell/{smartHome,smartHomeExecute,failure,compact}.ts` and `services/smartHome/{command,entities}.ts` are new. `command.ts` is the one gate (chosen devices, lock confirmation, temperature range) that the Smart Home page and Cast a Spell share.
+- Client: `CastCard.tsx` (`DeviceLine`, security badge), `CastSpellDrawer.tsx` (failure texts, detail), `lib/castSpell.ts`, `.spell-security` and `.spell-detail` in `liquid-glass.css`, texts in the 8 complete languages, scripted house answers in `demo/castSpell.ts`.
+
+### Verification
+- `npm run build` passes (shared, server, i18n check, client `tsc`, Vite).
+- `castSpell`, `castSpellSmartHome` (new), `smartHome`, `smartHomeCommand`, `receiptScanner` and `spells` tests: 214, no database, all pass. The new file covers the Gemini settings on every step and on the fallback model, untouched signatures, failing tools, the failure codes and what they hide, the allowlist when reading, proposing and casting, and that a proposal sends nothing, against stand-ins for PostgreSQL, Google and Home Assistant.
+- Demo build driven with Playwright (Edge): phone 393×852 dark and light, Kiosk 1280×800 with `?transparency=reduced` (`backdrop-filter: none` on the drawer, card and badge), desktop 1440×900 in German. Lights list, several devices, one that does not respond, lock and unlock, an out-of-range temperature, the failure messages. No page errors.
+- **Not tested:** the live Gemini API (including the `"MEDIUM"` spelling), a real Home Assistant, PostgreSQL, and real phones and the Tab A.
+
+### Test checklist
+1. Deploy, then ask "Which lights are on?". Compare with the house. Ask about a device that is **not** in Settings > Smart Home: Circe does not know it.
+2. "Turn off the lounge lights": nothing changes until **Cast**. Then the Kiosk and the other phone follow at once.
+3. "Unlock the front door": Security check badge, red rim, **Confirm unlock**. Dismiss: nothing moves. Again, and confirm: the bolt turns, and the log has `smart_home.lock_command` with who did it.
+4. Make a card for a switch, flip the switch at the wall, then Cast: nothing is sent and the line says why. Make a fresh card.
+5. Stop Home Assistant and ask about the lights: Circe says it is not answering. Start it again.
+6. Put a wrong `GEMINI_SPELL_MODEL` in `.env`, restart, ask anything: "model not found", with the detail. Look up the reference in the log. Put it back.
+7. Galaxy Tab A, `?transparency=reduced`: the lock card and the open technical detail are readable and solid.
+
+### Follow-ups
+- Colour and colour temperature of lights, climate modes, covers and fans have no tool, as on the Smart Home page.
+- OpenAPI (`lib/openapi.ts`, `API.md`) still lists neither the Cast a Spell nor the Smart Home endpoints.
+
+## Previous Session (2026-12-03, branch `feat/circe-smart-home-hub`, from `origin/main` 27bd4b1, merged): Smart Home Hub and Kiosk Quick Controls
 The server keeps one WebSocket open to Home Assistant and Circe's pages control the household's devices through it. A tap shows at once, and a light switched at the wall changes on the Kiosk and phones without polling. Pushed to `davanlind/Circe`, no PR.
 
 ### Set it up (a few minutes)
@@ -79,7 +150,6 @@ The server keeps one WebSocket open to Home Assistant and Circe's pages control 
 ### Follow-ups
 - Read Home Assistant's areas to suggest rooms, and group `cover`, `fan` and `media_player` next.
 - A camera snapshot when the doorbell rings, through the server.
-- Smart Home tools for Cast a Spell ("turn off the lounge"), with the same confirmed card for locks.
 
 ## Previous Session (2026-12-02, branch `feat/circe-cast-a-spell`, from `origin/main` a50457c, merged): Cast a Spell, the voice and text command centre
 A floating button on every page opens a conversation with Circe. It looks things up by itself and offers changes as cards; nothing is saved until someone taps **Cast**. Pushed to `davanlind/Circe`, no PR.
@@ -110,7 +180,7 @@ A floating button on every page opens a conversation with Circe. It looks things
 Budget has no tool, on purpose.
 
 ### Server
-- `POST /api/circe/spells/chat` (auth; 60 per 15 min): `{ messages, cards?, language? }` → `{ reply, proposals, toolsUsed, model, fallbackUsed, sources }`. Changes nothing. Errors: `invalid_request` 400, `SPELL_AI_NOT_CONFIGURED` 400, `AI_RATE_LIMITED` 429 (`daily`, `retryAfterSeconds`), other `AI_*` 502.
+- `POST /api/circe/spells/chat` (auth; 60 per 15 min): `{ messages, cards?, language? }` → `{ reply, proposals, toolsUsed, model, fallbackUsed, sources }`. Changes nothing. Errors: see the table of the 2026-12-03 session above.
 - `POST /api/circe/spells/execute` (auth): `{ proposalId, action }` → `{ kind, saved, ids, pendingApproval }`. One transaction, WebSocket update after the commit. `invalid_request` 400 with field paths, `cast_conflict` 409 with `conflicts[]`. The same `proposalId` is saved once.
 - Files: `services/castSpell/{schemas,readTools,proposals,prompt,chat,execute}.ts`, `routes/castSpell.ts`, `shared/src/castSpell.ts`. `services/ai/gemini.ts` gained `geminiChat` (tools, thought signatures returned unchanged) and `AiRateLimitError`. Limits per turn: 6 requests to Gemini, 24 tool calls, 6 cards, 150 s. No database migration.
 - The chat's database handle accepts only `SELECT`. Event notes and to-do descriptions get "Cast by D".
@@ -154,7 +224,7 @@ Budget has no tool, on purpose.
 3. Kiosk during quiet hours: the button is dimmed with the rest. Opening it brightens the screen; leave it alone for 3 minutes and it closes and dims again.
 4. Child account: completing a chore worth points says it waits for a parent.
 5. Fallback: set `GEMINI_SPELL_FALLBACK_MODEL=` (empty) and ask quickly until the limit: the message says how long to wait. Put it back: the answer says the fallback model answered. `docker logs openfamily-server` shows `cast_spell.rate_limited`.
-6. If every answer fails with a 502, look for `cast_spell.ai_failed` in the server log: the reason is Google's own. If it complains about `thinking_level`, change `'MEDIUM'` in `services/castSpell/chat.ts`.
+6. If every answer fails with a 502, open **Technical detail** in the drawer, or look for `cast_spell.chat_failed` in the server log: the reason is Google's own. If it complains about `thinking_level`, change `'MEDIUM'` in `services/castSpell/chat.ts`.
 
 ### Privacy
 - The Gemini key stays on the server. What people type, and the pantry, list, recipes, calendar and to-dos that a question needs, go to Google. On the free tier Google may use them to improve its products.
@@ -512,7 +582,7 @@ Dave's feedback on part 1: soft golden glow like the icon under each card, card 
 | Native splash | Android app launch shows the Circe tile on midnight (portrait and landscape) |
 
 ## Up Next
-1. Review `feat/circe-smart-home-hub`, deploy it, connect it to the real Home Assistant and run its Kiosk and phone checklists above. Then deploy `main` with Cast a Spell and run that checklist.
+1. Review `feat/circe-spell-smart-home`. Deploy it (it holds `main` with Cast a Spell and the Smart Home Hub), connect the real Home Assistant, and run the three checklists above, starting with a live Gemini question.
 2. Run the Receipt Scanner mobile test checklist above (it is on `main` and supersedes the first receipt sheet).
 3. Run the Kiosk flight settings, Smart Restock and Circe Spells / Beach Day checklists above on the Galaxy Tab A Kiosk and a phone (all are on `main`).
 4. Run the verification checklist on each device (check scrolling smoothness with the card glows on the Pixel and iPhone, and the kiosk in reduced mode).
