@@ -10,9 +10,86 @@
 - **Cast a Spell (2026-12-02):** the voice and text command centre on `feat/circe-cast-a-spell`, now on `main` (`27bd4b1`). Not yet run against the live Gemini API or real devices (checklist below).
 - **Smart Home Hub (2026-12-03):** live Home Assistant controls on `feat/circe-smart-home-hub`, now on `main` (`54012ff`). Not yet run against a real Home Assistant, PostgreSQL or real devices (checklist below).
 - **Cast a Spell hardening and Smart Home tools (2026-12-03):** on `feat/circe-spell-smart-home`, now on `main` (`7a8a859`). Not yet run against the live Gemini API, a real Home Assistant, PostgreSQL or real devices (checklist below).
-- **Beach Day live conditions (2026-12-03):** on `feat/circe-beach-live-conditions` (from `main` 7a8a859), pushed, no PR yet. Open-Meteo and OpenStreetMap were checked live; the live Gemini API, PostgreSQL and real devices were not (checklists below).
+- **Beach Day live conditions (2026-12-03):** on `feat/circe-beach-live-conditions`, now on `main` (`9847a8f`). Open-Meteo and OpenStreetMap were checked live; the live Gemini API, PostgreSQL and real devices were not (checklists below).
+- **Morning Briefing (2026-12-04):** Kiosk card, daily Web Push, `/briefing` page, Settings section and the Cast a Spell tool `get_morning_briefing` on `feat/circe-morning-briefing` (from `main` 9847a8f), pushed, no PR. Not yet run against PostgreSQL, the live Gemini API, a real push service or real devices (checklists below).
 
-## Last Session (2026-12-03, branch `feat/circe-beach-live-conditions`, from `origin/main` 7a8a859): Beach Day live conditions and Cast a Spell beach tools
+## Last Session (2026-12-04, branch `feat/circe-morning-briefing`, from `origin/main` 9847a8f): Circe Morning Briefing
+The day at a glance, in three places: a card on the Kiosk, one Web Push per household per day, and Cast a Spell ("Give me my morning briefing", "What does today look like?"). A tap on the push opens the new `/briefing` page. One migration (`circe/0007-morning-briefing`), one optional `.env` variable (`GEMINI_BRIEFING_MODEL`). Pushed to `davanlind/Circe`, no PR.
+
+### What it does
+- **What it reads:** today's events (all-day first, then by time), to-dos due today or overdue (overdue first), pantry items that run out of date today, tomorrow or the day after, today's weather at home, and the Next Good Beach Day with the best wind-sheltered favourite beach. Each part can be left out in Settings; a list shows 8 and "and N more". The pantry part is off while the Pantry module is.
+- **The summary:** one or two sentences. Plain and instant by default; with **Gemini summary** on, Gemini writes it (facts only, Australian English). Gemini never holds a screen up: the Kiosk and the page wait at most 1.2 s and then show the plain one, and swap when Gemini's answer lands (a `briefing` broadcast). The daily push waits up to 15 s, the test push 8 s. Without a key, offline, rate limited (15 min rest) or a bad answer (5 min rest), the plain one stands. The answer is kept per day and per set of facts, so it is asked again only when something changed.
+- **The summary is English only.** Screens in another language hide it and show the translated parts below.
+- **Kiosk card:** first on the Kiosk, full width. Hidden during the night quiet hours, while the briefing is switched off, and while it cannot be read. **Dismiss for today** hides it for the whole family until tomorrow, with five seconds to **Undo** (as the Kiosk's other taps). Empty parts say so in a line ("Nothing on the calendar today.").
+- **The push:** at **Push time** (default 07:00, household time zone, else Australia/Melbourne), once a day, to every device of the family that turned notifications on. Title at most 30 characters ("Morning briefing · Sat 5 Dec"), body at most 140, cut on a word with "…". Tag `circe-briefing-<date>`, TTL 3 hours. A tap opens `/briefing`: an open Circe window moves there without reloading, otherwise one opens.
+- **Never twice a day:** the day is claimed in the database (`last_sent_date`, one atomic `UPDATE ... WHERE last_sent_date < today`) before anything is sent. A restart, a second server process or a slow pass cannot send it again. A server that was down at Push time catches up within 2 hours; later than that, that day's push is skipped. A briefing that could not be built does not claim the day, so the next minute tries again.
+- **Settings > Morning Briefing** (parents change it, everyone can preview and test): on/off, Push time, Daily push, Gemini summary, the five parts, **Preview today's briefing** (the briefing and the push text as the phone shows it), **Send test push** (to this device only; it never counts as the day's push), **Open the briefing**, and the last day it was sent. Kiosk card visibility is also in **Kiosk display** with the other cards.
+- **Push notifications** card: a line for iPhone and iPad (Share → Add to Home Screen first).
+- **Cast a Spell:** `get_morning_briefing` runs by itself (read-only connection, no card). It says which parts the household left out.
+
+### Set it up (iMac)
+1. VAPID keys in the iMac `.env` (they may already be there for appointment reminders): `npx web-push generate-vapid-keys`, then `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT=mailto:...`. Without them the briefing still shows everywhere; only the push is off, and **Send test push** says so.
+2. Optional: `GEMINI_BRIEFING_MODEL` (empty = the receipt model). The key is the same `GEMINI_API_KEY`, or the family's Gemini key from Settings > AI assistant.
+3. Deploy. The server applies `circe/0007-morning-briefing` and starts the briefing check (every minute, first pass 30 s after start). There is no row until somebody saves a setting: the defaults are on, 07:00, all parts, push on, Gemini off.
+4. The Tailscale Serve HTTPS address is what makes push work on the phones (push needs HTTPS).
+
+### iPhone 15: push from the Home Screen app
+Web Push on iPhone only reaches a site added to the Home Screen (iOS 16.4 or later), never a Safari tab.
+1. Open the Circe HTTPS address in **Safari** and sign in.
+2. Tap **Share** → **Add to Home Screen**. On iOS 26, leave **Open as Web App** on. Tap **Add**.
+3. Open Circe **from the Home Screen icon** and sign in again there (it has its own storage).
+4. **Settings > Push notifications > Enable notifications**, then **Allow**. If **Don't Allow** was tapped, iOS will not ask again: remove the icon (that also removes its subscription) and start over, or allow it in iOS Settings > Notifications > Circe.
+5. **Settings > Morning Briefing > Send test push**: the notification arrives on this iPhone only. Tap it: Circe opens on the briefing.
+
+### Checklist: push (iMac deploy, then the phones)
+1. Pixel 8 Pro (Chrome, installed PWA or tab) and iPhone 15 (Home Screen app): enable notifications, then **Send test push** on each. Each gets its own, and the text matches **Preview today's briefing**.
+2. Tap the notification with Circe open on another page: it moves to the briefing without reloading. With Circe closed: it opens on the briefing.
+3. Set **Push time** two minutes ahead: one push arrives on every enabled device within a minute of that time. **Last daily push** shows today.
+4. `docker compose restart openfamily-server` right after: no second push. Set Push time a few minutes ahead again the same day: still none (one a day).
+5. Next morning at 07:00: one push. Turn **Daily push** off: none the morning after, the Kiosk card stays.
+6. A device that turned notifications off gets nothing.
+7. Without VAPID keys, **Send test push** says push is not set up; without a subscription on this device, it says to enable notifications first.
+
+### Checklist: Kiosk (Galaxy Tab A, `?transparency=reduced`)
+1. The card is first and full width, solid with no blur, the dawn emblem in gold, numbers readable from across the room.
+2. **Dismiss for today**: the Undo bar for five seconds, then gone, and gone on the phones' Kiosk view too. **Show it again** on the briefing page brings it back. Next day it is back by itself.
+3. Inside the night quiet hours the card is hidden; it comes back after.
+4. Turn the card off in **Kiosk display**: the rest of the Kiosk reflows.
+5. Add an event for today, tick a to-do, change a pantry date: the card follows within a couple of seconds.
+6. Switch every part off: the card says so instead of an empty card.
+
+### Checklist: Settings, page and Cast a Spell
+1. A child account sees the settings but cannot change them; preview and test push work.
+2. Change Push time, untick parts: the preview and the Kiosk follow at once on another device.
+3. Gemini summary on, with a key: a sparkle beside the summary on the page and the Kiosk. Without a key: the plain one, no error.
+4. Language other than English: no summary line, the parts are translated.
+5. Units: °F and mph in Household units: the briefing and the push follow.
+6. Cast a Spell: "Give me my morning briefing" and "What does today look like?" answer from the briefing, no card. With the pantry part off, Circe says it is left out.
+7. Light and dark mode, phone width: no sideways scrolling.
+
+### Server
+- `circe/0007-morning-briefing`: `morning_briefing_settings` (one row per family: `enabled`, `send_time`, the five `include_*`, `push_enabled`, `ai_summary_enabled`, `last_sent_date`, `dismissed_date`, `dismissed_by`, `updated_by`).
+- `services/briefing/`: `build.ts` (reads each part with a 10 s limit, never throws; a part that fails is "unavailable" and the rest stands), `text.ts` (plain summary, push title and body, grapheme-safe cut), `aiSummary.ts` (Gemini, cache, rest after failures), `settings.ts` (Zod, upsert, the daily claim), `scheduler.ts` (the minute check).
+- `routes/briefing.ts` at `/api/circe/briefing`: `GET /today`, `GET /settings`, `PUT /settings` (parents, Zod strict, at least one field), `POST /dismiss`, `POST /undismiss`, `POST /test-push` `{ endpoint }` (5 a minute; 404 when this device has no subscription, 503 without VAPID, 502 when the push service refused). API tokens cannot send a test push.
+- `lib/pushService.ts`: `deliverPush` (TTL, urgency, topic, one endpoint) shared with the reminders.
+- Cast a Spell: `services/castSpell/briefing.ts`, the tool in `schemas.ts`, a line in `prompt.ts`. Nine read tools now.
+
+### Client
+- `components/briefing/`: `MorningBriefingView` (plain content, given its glass by whoever shows it), `KioskMorningBriefing`, `MorningBriefingSettingsCard`. `pages/Briefing.tsx` at `/briefing`, in the sidebar and More. `lib/briefing.ts` (API and `useMorningBriefing`, which reloads on broadcasts and every 10 minutes). `hooks/useNotificationNavigation.ts` and `sw.js` (the tap opens the page in the open window). The `dawn` emblem (`design/emblemComposed.tsx`) and `.briefing-card` (`liquid-glass.css`).
+- Words in all 8 complete languages (`briefing.json`, `nav.items.briefing`, `settings.notif.iosHint`). The demo builds a briefing from its own calendar, to-dos, pantry and week.
+
+### Verification
+- `npm run build` passes (shared, server, i18n check, client `tsc`, Vite).
+- 343 database-free server tests pass. New: `morningBriefing.test.ts` (37: every part empty, off or unavailable; caps; title ≤ 30 and body ≤ 140 including emoji; the daily claim across a restart, two processes, the catch-up window and a failed build; Gemini fallbacks and cache; the endpoints; the Cast a Spell tool on the read-only connection). `morningBriefingApi.test.ts` (settings, today with real to-dos and pantry, dismiss, two claims at once) **needs PostgreSQL and was not run** (none on Dave's PC); CI runs it.
+- Demo build in Edge with Playwright: Kiosk dark, light and `?transparency=reduced`; briefing page and Settings on a 393×852 phone in dark and light; the preview, the test push, Dismiss with Undo and **Show it again**. No page errors.
+- **Not tested:** PostgreSQL, the live Gemini API, a real push to a phone, the Tab A.
+
+### Follow-ups
+- The summary is English only; a translated one would need a Gemini call per language.
+- The push goes to every device of the family. A per-person choice would need a column on `push_subscriptions`.
+- The in-app iPhone line does not name iOS 26's **Open as Web App** switch (it is on by default); the steps above do.
+
+## Previous Session (2026-12-03, branch `feat/circe-beach-live-conditions`, from `origin/main` 7a8a859, merged): Beach Day live conditions and Cast a Spell beach tools
 Every favourite beach now has its own weather and sea, Circe suggests beaches with the same readings, and Cast a Spell can look up, suggest, save and remove beaches. `origin/main` already held `feat/circe-spells-beach-rules`, `feat/circe-cast-a-spell` and `feat/circe-spell-smart-home`, so nothing was merged. Pushed to `davanlind/Circe`, no PR. One migration, no new `.env` variable.
 
 ### What it does
@@ -650,12 +727,13 @@ Dave's feedback on part 1: soft golden glow like the icon under each card, card 
 | Native splash | Android app launch shows the Circe tile on midnight (portrait and landscape) |
 
 ## Up Next
-1. Review `feat/circe-beach-live-conditions`. Deploy it (it holds `main` with Cast a Spell and its Smart Home tools) and run its three checklists above, then connect the real Home Assistant and run the Cast a Spell and Smart Home checklists.
-2. Run the Receipt Scanner mobile test checklist above (it is on `main` and supersedes the first receipt sheet).
-3. Run the Kiosk flight settings, Smart Restock and Circe Spells / Beach Day checklists above on the Galaxy Tab A Kiosk and a phone (all are on `main`).
-4. Run the verification checklist on each device (check scrolling smoothness with the card glows on the Pixel and iPhone, and the kiosk in reduced mode).
-5. Re-skin the server-rendered pieces (emails, native return page) and the server colour defaults in the Celestial palette.
-6. Next slice: Shared Notes with `D`/`M` author badges.
+1. Review `feat/circe-morning-briefing`. Deploy it (it holds `main` with the beach live conditions), set the VAPID keys, add Circe to the iPhone's Home Screen, and run its checklists above (push, Kiosk, Settings and Cast a Spell).
+2. Run the beach live conditions checklists above, then connect the real Home Assistant and run the Cast a Spell and Smart Home checklists.
+3. Run the Receipt Scanner mobile test checklist above (it is on `main` and supersedes the first receipt sheet).
+4. Run the Kiosk flight settings, Smart Restock and Circe Spells / Beach Day checklists above on the Galaxy Tab A Kiosk and a phone (all are on `main`).
+5. Run the verification checklist on each device (check scrolling smoothness with the card glows on the Pixel and iPhone, and the kiosk in reduced mode).
+6. Re-skin the server-rendered pieces (emails, native return page) and the server colour defaults in the Celestial palette.
+7. Next slice: Shared Notes with `D`/`M` author badges.
 
 ## Open Notes / Constraints
 - Do not modify `POSTGRES_PASSWORD` on the iMac `.env` without resetting the Postgres volume.
