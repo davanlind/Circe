@@ -6,12 +6,15 @@ import type { z } from 'zod';
 import type { CastReadTool } from '@openfamily/shared';
 import type { QueryFn } from '../../db';
 import { itemSimilarity, normaliseItemName } from '../../lib/itemNames';
+import logger from '../../lib/logger';
 import { withTextLines } from '../../lib/recipeLines';
 import { beachDayOverview, listRules } from '../../lib/spells';
 import { addDays } from '../../lib/timeZone';
 import { listAppointments } from '../../routes/appointments';
+import { compact } from './compact';
 import { MAX_CALENDAR_DAYS, TOOLS } from './schemas';
-import type { CalendarArgs, PantryArgs, RecipeArgs, ShoppingArgs, TaskArgs } from './schemas';
+import type { CalendarArgs, PantryArgs, RecipeArgs, ShoppingArgs, SmartHomeArgs, TaskArgs } from './schemas';
+import { readSmartHome } from './smartHome';
 
 export interface CastContext {
     familyId: string;
@@ -35,10 +38,6 @@ export const numberOrNull = (value: unknown): number | null => {
     const number = Number(value);
     return Number.isFinite(number) ? number : null;
 };
-
-/** Leaves out what is empty: fewer tokens, and nothing for the model to misread. */
-const compact = (row: Record<string, unknown>): Record<string, unknown> =>
-    Object.fromEntries(Object.entries(row).filter(([, value]) => value !== null && value !== undefined && value !== '' && !(Array.isArray(value) && value.length === 0)));
 
 const looksLike = (name: string, query: string): boolean => {
     const plain = normaliseItemName(name);
@@ -190,14 +189,29 @@ const tasks = async (context: CastContext, args: z.infer<typeof TaskArgs>) => {
     };
 };
 
+const CANNOT_READ = 'cannot be read right now';
+
+/** The spells and the beach day are told apart: one that cannot be read must not take the other with it. */
 const spellsAndBeachDay = async (context: CastContext) => {
-    const [rules, beach] = await Promise.all([
+    const [rules, beach] = await Promise.allSettled([
         listRules(context.familyId, context.now),
         beachDayOverview(context.familyId, context.now),
     ]);
-    const next = beach.nextDay;
+    for (const [part, outcome] of [['spells', rules], ['beach_day', beach]] as const) {
+        if (outcome.status === 'rejected') {
+            logger.warn('cast_spell.tool_failed', { tool: 'get_spells_and_beach_day', part, error: outcome.reason instanceof Error ? outcome.reason.message : String(outcome.reason) });
+        }
+    }
     return {
         units: 'Temperatures in °C, wind in km/h, rain in mm.',
+        ...(rules.status === 'fulfilled' ? spellsOf(rules.value) : { spells: CANNOT_READ }),
+        ...(beach.status === 'fulfilled' ? beachDayOf(beach.value) : { next_good_beach_day: CANNOT_READ }),
+    };
+};
+
+const spellsOf = (rules: Awaited<ReturnType<typeof listRules>>): Record<string, unknown> => (rules.length === 0
+    ? { spells: [], spells_note: 'The household has no spells yet. A parent can add them on the Spells page.' }
+    : {
         spells: rules.map((rule) => compact({
             name: rule.name,
             watches: rule.triggerType,
@@ -207,7 +221,16 @@ const spellsAndBeachDay = async (context: CastContext) => {
             day: rule.status?.day,
             sees: rule.status?.details ? compact(rule.status.details as unknown as Record<string, unknown>) : null,
         })),
+    });
+
+const beachDayOf = (beach: Awaited<ReturnType<typeof beachDayOverview>>): Record<string, unknown> => {
+    const next = beach.nextDay;
+    return {
         forecast: beach.forecastStatus,
+        ...(beach.forecastStatus === 'ok'
+            ? next ? {} : { beach_note: 'No day in the forecast meets the household\'s beach criteria.' }
+            : { beach_note: 'The weather forecast is unavailable right now, so the next good beach day is not known.' }),
+        ...(beach.beaches.length === 0 ? { beaches_note: 'No favourite beaches are saved yet.' } : {}),
         next_good_beach_day: next
             ? compact({
                 date: next.day.date,
@@ -239,5 +262,6 @@ export const runReadTool = async (name: CastReadTool, args: unknown, context: Ca
         case 'get_calendar_events': return calendarEvents(context, checked as z.infer<typeof CalendarArgs>);
         case 'get_tasks': return tasks(context, checked as z.infer<typeof TaskArgs>);
         case 'get_spells_and_beach_day': return spellsAndBeachDay(context);
+        case 'get_smart_home_devices': return readSmartHome(context, checked as z.infer<typeof SmartHomeArgs>);
     }
 };

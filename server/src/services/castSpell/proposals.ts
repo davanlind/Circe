@@ -19,7 +19,8 @@ import { addDays } from '../../lib/timeZone';
 import { measureOf } from '../receiptScanner/units';
 import { loadPantry, numberOrNull, type CastContext, type PantryRow, type TaskRow } from './readTools';
 import { PANTRY_LOCATIONS, TOOLS } from './schemas';
-import type { AddShoppingArgs, CompleteTaskArgs, CreateEventArgs, CreateTaskArgs, UpdatePantryArgs } from './schemas';
+import type { AddShoppingArgs, CompleteTaskArgs, CreateEventArgs, CreateTaskArgs, SmartHomeActionArgs, UpdatePantryArgs } from './schemas';
+import { proposeSmartHome } from './smartHome';
 
 export type ProposalOutcome =
     | { ok: true; proposal: CastProposal; /** Told to Gemini with the card. */ note?: string }
@@ -277,5 +278,6 @@ export const buildProposal = async (
         case 'propose_create_calendar_event': return createEvent(checked as z.infer<typeof CreateEventArgs>);
         case 'propose_create_task': return createTask(checked as z.infer<typeof CreateTaskArgs>);
         case 'propose_complete_task': return completeTask(checked as z.infer<typeof CompleteTaskArgs>, context);
+        case 'propose_smart_home_action': return proposeSmartHome(checked as z.infer<typeof SmartHomeActionArgs>, context);
     }
 };

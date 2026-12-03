@@ -12,7 +12,8 @@ import { shoppingCategory } from './proposals';
 import { issuesOf, type ExecuteRequestSchema, ExecuteRequestSchema as Schema, type ValidationIssue } from './schemas';
 
 export type ParsedExecuteRequest = z.infer<typeof ExecuteRequestSchema>;
-type ParsedAction = ParsedExecuteRequest['action'];
+/** What is saved in the database. A device is not: see smartHomeExecute.ts. */
+type ParsedAction = Exclude<ParsedExecuteRequest['action'], { kind: 'smart_home_action' }>;
 
 export function parseExecuteRequest(body: unknown):
     | { ok: true; request: ParsedExecuteRequest }

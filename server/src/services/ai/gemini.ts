@@ -13,6 +13,7 @@ import {
     extractJson,
     type AiSettings,
     type AiCompletionRequest,
+    type AiUpstream,
     type TokenUsage,
 } from './index';
 
@@ -174,6 +175,7 @@ async function postGenerateContent(
 
 /** Google's refusal, as one of the app's AI errors. */
 function geminiFailure(response: Response, model: string, { message, status, reason }: GeminiErrorBody): AiError {
+    const upstream: AiUpstream = { httpStatus: response.status, status, reason, model };
     // A bad key is NOT a 401 on this API: Google answers 400 INVALID_ARGUMENT
     // with reason API_KEY_INVALID (verified against the live endpoint), so the
     // structured status and reason are checked before the HTTP code.
@@ -184,7 +186,7 @@ function geminiFailure(response: Response, model: string, { message, status, rea
         status === 'UNAUTHENTICATED' ||
         status === 'PERMISSION_DENIED'
     ) {
-        return new AiError('AI_UNAUTHORIZED', message || 'Clé API Google Gemini refusée');
+        return new AiError('AI_UNAUTHORIZED', message || 'Clé API Google Gemini refusée', upstream);
     }
     // Unknown model: 404 NOT_FOUND, "models/x is not found for API version
     // v1beta, or is not supported for generateContent".
@@ -193,9 +195,9 @@ function geminiFailure(response: Response, model: string, { message, status, rea
         status === 'NOT_FOUND' ||
         (/model/i.test(message) && /not found|not supported|does not exist/i.test(message))
     ) {
-        return new AiError('AI_MODEL_NOT_FOUND', message || `Modèle Gemini introuvable: ${model}`);
+        return new AiError('AI_MODEL_NOT_FOUND', message || `Modèle Gemini introuvable: ${model}`, upstream);
     }
-    return new AiError('AI_PROVIDER_ERROR', message || `Google Gemini a répondu HTTP ${response.status}`);
+    return new AiError('AI_PROVIDER_ERROR', message || `Google Gemini a répondu HTTP ${response.status}`, upstream);
 }
 
 // ─── Circe: a conversation with tools (Cast a Spell) ─────────────────────────
@@ -224,8 +226,8 @@ export interface GeminiChatRequest {
     contents: GeminiContent[];
     tools: Array<Record<string, unknown>>;
     toolConfig?: Record<string, unknown>;
-    /** Thinking only: no temperature, topP, topK or output cap (Gemini 4 thinks inside its output budget). */
-    generationConfig: { thinkingConfig: { thinkingLevel: 'LOW' | 'MEDIUM' | 'HIGH' } };
+    /** Gemini 4 refuses MINIMAL, and has no thinking budget. */
+    thinkingLevel: 'LOW' | 'MEDIUM' | 'HIGH';
     timeoutMs?: number;
 }
 
@@ -239,20 +241,33 @@ export interface GeminiChatResult {
     sources: Array<{ title: string; url: string }>;
 }
 
+/**
+ * The body of one step. The generation settings are written here and nowhere
+ * else, so no caller can add what Gemini 4 refuses or ignores: temperature,
+ * topP and topK are out, and so is maxOutputTokens, because thinking counts
+ * towards it (left alone, the model's own 65,536 applies).
+ */
+export const geminiChatBody = (request: GeminiChatRequest): Record<string, unknown> => ({
+    systemInstruction: { parts: [{ text: request.system }] },
+    contents: request.contents,
+    tools: request.tools,
+    ...(request.toolConfig ? { toolConfig: request.toolConfig } : {}),
+    generationConfig: { thinkingConfig: { thinkingLevel: request.thinkingLevel } },
+});
+
 /** One step of a conversation with function calling. HTTP 429 is an AiRateLimitError. */
 export async function geminiChat(settings: AiSettings, request: GeminiChatRequest): Promise<GeminiChatResult> {
-    const { response, model } = await postGenerateContent(settings, {
-        systemInstruction: { parts: [{ text: request.system }] },
-        contents: request.contents,
-        tools: request.tools,
-        ...(request.toolConfig ? { toolConfig: request.toolConfig } : {}),
-        generationConfig: request.generationConfig,
-    }, request.timeoutMs);
+    const { response, model } = await postGenerateContent(settings, geminiChatBody(request), request.timeoutMs);
 
     if (!response.ok) {
         const error = await readError(response);
         if (response.status === 429) {
-            throw new AiRateLimitError(error.message || 'Google Gemini: HTTP 429', error.retryAfterSeconds, error.daily);
+            throw new AiRateLimitError(
+                error.message || 'Google Gemini: HTTP 429',
+                error.retryAfterSeconds,
+                error.daily,
+                { httpStatus: 429, status: error.status, reason: error.reason, model },
+            );
         }
         throw geminiFailure(response, model, error);
     }

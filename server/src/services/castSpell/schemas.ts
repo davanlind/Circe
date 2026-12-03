@@ -15,9 +15,12 @@ import type {
     CastChatRequest,
     CastExecuteRequest,
     CastReadTool,
+    CastSmartHomeService,
     CastWriteTool,
 } from '@openfamily/shared';
 import { isDay } from '../ai/receipt';
+import { domainOf, SMART_HOME_DOMAINS } from '../smartHome/mapper';
+import { EntityIdSchema } from '../smartHome/schemas';
 
 export const READ_TOOLS = [
     'get_pantry_items',
@@ -26,6 +29,7 @@ export const READ_TOOLS = [
     'get_calendar_events',
     'get_tasks',
     'get_spells_and_beach_day',
+    'get_smart_home_devices',
 ] as const satisfies readonly CastReadTool[];
 
 export const WRITE_TOOLS = [
@@ -34,6 +38,7 @@ export const WRITE_TOOLS = [
     'propose_create_calendar_event',
     'propose_create_task',
     'propose_complete_task',
+    'propose_smart_home_action',
 ] as const satisfies readonly CastWriteTool[];
 
 export type ToolName = CastReadTool | CastWriteTool;
@@ -41,11 +46,29 @@ export type ToolName = CastReadTool | CastWriteTool;
 export const isReadTool = (name: string): name is CastReadTool => (READ_TOOLS as readonly string[]).includes(name);
 export const isWriteTool = (name: string): name is CastWriteTool => (WRITE_TOOLS as readonly string[]).includes(name);
 
+/** The tools that see or use the family's devices: not for API tokens. */
+export const isSmartHomeTool = (name: string): boolean => name === 'get_smart_home_devices' || name === 'propose_smart_home_action';
+
 export const MAX_ITEMS_PER_CARD = 50;
+export const MAX_DEVICES_PER_CARD = 20;
 export const MAX_CALENDAR_DAYS = 92;
 export const PANTRY_LOCATIONS = ['fridge', 'freezer', 'cupboard', 'other'] as const;
 export const TASK_PRIORITIES = ['Haute', 'Moyenne', 'Basse'] as const;
-export const ACTION_KINDS = ['add_shopping_items', 'update_pantry', 'create_calendar_event', 'create_task', 'complete_task'] as const;
+export const ACTION_KINDS = ['add_shopping_items', 'update_pantry', 'create_calendar_event', 'create_task', 'complete_task', 'smart_home_action'] as const;
+
+/** Every Home Assistant service Circe may cast. */
+export const SMART_HOME_SERVICES = [
+    'light/turn_on',
+    'light/turn_off',
+    'switch/toggle',
+    'scene/turn_on',
+    'script/turn_on',
+    'climate/set_temperature',
+    'lock/lock',
+    'lock/unlock',
+] as const satisfies readonly CastSmartHomeService[];
+
+export const isLockService = (service: CastSmartHomeService): boolean => service === 'lock/lock' || service === 'lock/unlock';
 
 // ─── Building blocks ─────────────────────────────────────────────────────────
 
@@ -70,6 +93,20 @@ export const isLocalTime = (value: string): boolean => {
 const localTime = z.string().trim()
     .transform((value) => (/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00` : value.replace(' ', 'T').replace(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}):\d{2}(?:\.\d+)?$/, '$1')))
     .refine(isLocalTime, { error: 'a local date and time with no offset, as YYYY-MM-DDTHH:mm' });
+
+/** A service only goes to a device of its own kind: no lock/unlock on a light, no light/turn_on on a script. */
+const fitsDevice = (service: CastSmartHomeService, entityId: string): boolean => domainOf(entityId) === service.split('/')[0];
+/** One tap moves one lock and nothing else, so nobody unlocks a door while looking at a list of lamps. */
+const locksStandAlone = (services: readonly CastSmartHomeService[]): boolean => services.length === 1 || !services.some(isLockService);
+const eachOnce = (ids: readonly string[]): boolean => new Set(ids).size === ids.length;
+
+const brightness = z.number().int().min(1).max(100);
+const temperature = z.number().min(-50).max(150);
+/** A number, also when the model wrote it between quotes. */
+const loose = <T extends z.ZodType>(schema: T) => z.preprocess(
+    (value) => (typeof value === 'string' && /^-?\d+(?:\.\d+)?$/.test(value.trim()) ? Number(value) : value),
+    schema,
+);
 
 const endsAfterStart = { error: 'the end must be after the start', path: ['end'] };
 
@@ -151,6 +188,32 @@ export const CompleteTaskArgs = z.object({
     task_id: uuid.optional(),
     title: text(255).optional(),
 }).refine((task) => Boolean(task.task_id || task.title), { error: 'task_id or title is required', path: ['title'] });
+
+export const SmartHomeArgs = z.object({
+    query: text(100).optional(),
+    room: text(60).optional(),
+    kind: z.enum(SMART_HOME_DOMAINS as [string, ...string[]]).optional(),
+});
+
+export const SmartHomeActionArgs = z.object({
+    actions: z.array(z.object({
+        service: z.enum(SMART_HOME_SERVICES),
+        entity_id: EntityIdSchema,
+        brightness_pct: loose(brightness).optional(),
+        temperature: loose(temperature).optional(),
+    })
+        .refine((action) => fitsDevice(action.service, action.entity_id), { error: 'this service is not for this kind of device', path: ['service'] })
+        .refine((action) => action.brightness_pct === undefined || action.service === 'light/turn_on', { error: 'only with light/turn_on', path: ['brightness_pct'] })
+        .refine((action) => (action.temperature !== undefined) === (action.service === 'climate/set_temperature'), {
+            error: 'needed with climate/set_temperature, and only there',
+            path: ['temperature'],
+        }))
+        .min(1).max(MAX_DEVICES_PER_CARD)
+        .refine((actions) => eachOnce(actions.map((action) => action.entity_id)), { error: 'each device once' })
+        .refine((actions) => locksStandAlone(actions.map((action) => action.service)), {
+            error: 'a lock goes alone: call this tool once per lock, and once more for the other devices',
+        }),
+});
 
 export const TOOLS: Readonly<Record<ToolName, ToolDefinition>> = {
     get_pantry_items: {
@@ -256,11 +319,39 @@ export const TOOLS: Readonly<Record<ToolName, ToolDefinition>> = {
             title: STR('Its title, when you do not have the id.'),
         }),
     },
+    get_smart_home_devices: {
+        description: 'The home\'s devices that the parents share with Circe (lights, switches, scenes, scripts, climate, locks, sensors, cameras), by room, with their live state. Also says whether Home Assistant is reachable.',
+        args: SmartHomeArgs,
+        parameters: OBJ({
+            query: STR('Only devices or rooms whose name contains this, for example "lamp".'),
+            room: STR('Only this room, for example "Lounge".'),
+            kind: { type: 'STRING', enum: [...SMART_HOME_DOMAINS], description: 'Only this kind.' },
+        }),
+    },
+    propose_smart_home_action: {
+        description: 'Show a card offering to use devices. Saves nothing and moves nothing: the person confirms on the card. A lock goes alone in its own call.',
+        args: SmartHomeActionArgs,
+        parameters: OBJ({
+            actions: {
+                type: 'ARRAY',
+                items: OBJ({
+                    service: {
+                        type: 'STRING',
+                        enum: [...SMART_HOME_SERVICES],
+                        description: 'switch/toggle flips a switch: look at its state first, and leave it out when it is already as wanted.',
+                    },
+                    entity_id: STR('Exactly as get_smart_home_devices gives it.'),
+                    brightness_pct: { type: 'INTEGER', description: 'light/turn_on only, 1 to 100, for a dimmable light.' },
+                    temperature: NUM('climate/set_temperature only, in the unit the device shows.'),
+                }, ['service', 'entity_id']),
+            },
+        }, ['actions']),
+    },
 };
 
 /** What generateContent receives in tools[].functionDeclarations. */
-export const functionDeclarations = (): Array<Record<string, unknown>> =>
-    [...READ_TOOLS, ...WRITE_TOOLS].map((name) => ({
+export const functionDeclarations = ({ smartHome = true } = {}): Array<Record<string, unknown>> =>
+    [...READ_TOOLS, ...WRITE_TOOLS].filter((name) => smartHome || !isSmartHomeTool(name)).map((name) => ({
         name,
         description: TOOLS[name].description,
         ...(TOOLS[name].parameters ? { parameters: TOOLS[name].parameters } : {}),
@@ -338,6 +429,26 @@ const EventSchema = z.object({
     notes: text(2000).nullable(),
 }).refine((event) => event.end === null || event.end > event.start, endsAfterStart);
 
+const SmartHomeItemSchema = z.object({
+    ref,
+    entityId: EntityIdSchema,
+    service: z.enum(SMART_HOME_SERVICES),
+    brightnessPct: brightness.nullable(),
+    temperature: temperature.nullable(),
+    expectedState: z.string().min(1).max(255).nullable(),
+    confirmed: z.boolean().optional(),
+})
+    .refine((item) => fitsDevice(item.service, item.entityId), { error: 'this service is not for this kind of device', path: ['service'] })
+    .refine((item) => item.brightnessPct === null || item.service === 'light/turn_on', { error: 'only with light/turn_on', path: ['brightnessPct'] })
+    .refine((item) => (item.temperature !== null) === (item.service === 'climate/set_temperature'), {
+        error: 'needed with climate/set_temperature, and only there',
+        path: ['temperature'],
+    })
+    .refine((item) => (item.expectedState !== null) === (item.service === 'switch/toggle'), {
+        error: 'needed with switch/toggle, and only there',
+        path: ['expectedState'],
+    });
+
 const ActionSchema = z.discriminatedUnion('kind', [
     z.object({
         kind: z.literal('add_shopping_items'),
@@ -363,6 +474,13 @@ const ActionSchema = z.discriminatedUnion('kind', [
         }),
     }),
     z.object({ kind: z.literal('complete_task'), completion: z.object({ taskId: uuid, title: text(255) }) }),
+    z.object({
+        kind: z.literal('smart_home_action'),
+        items: z.array(SmartHomeItemSchema).min(1).max(MAX_DEVICES_PER_CARD)
+            .refine(uniqueRefs, { error: 'each item has its own ref' })
+            .refine((items) => eachOnce(items.map((item) => item.entityId)), { error: 'each device once' })
+            .refine((items) => locksStandAlone(items.map((item) => item.service)), { error: 'a lock has a card of its own' }),
+    }),
 ]);
 
 export const ExecuteRequestSchema = z.object({

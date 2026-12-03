@@ -20,6 +20,14 @@ const UNIT_WORDS = {
     dateOrder: { DMY: 'day/month/year', MDY: 'month/day/year', YMD: 'year-month-day' },
 } as const;
 
+const THE_HOUSE = `THE HOUSE
+get_smart_home_devices shows the lights, switches, climate, locks and sensors that the parents share with Circe, with their live state. No other device exists for you: when one is missing, say that a parent can add it in Settings > Smart Home.
+- To use a device, call get_smart_home_devices first for its entity_id and state, then propose_smart_home_action. Nothing moves until the person taps the card, so never say that a light is off or a door is locked because you proposed it.
+- switch/toggle flips a switch: propose it only when the state now is not the one wanted, and say which way it will go.
+- A lock goes in a call of its own, for the one door the person named. Never propose to unlock a door unless the person asked for exactly that in this conversation, and say plainly which door it is.
+- When home_assistant is not "online", tell the person so in your own words, using its note. Give the last known states only as such, and show no card.
+- Temperatures of climate devices are in the unit the tool gives. Use that unit in propose_smart_home_action.`;
+
 export interface PromptInput {
     now: Date;
     zone: string;
@@ -28,9 +36,11 @@ export interface PromptInput {
     language: string;
     shoppingCategories: readonly string[];
     searchGrounding: boolean;
+    /** False when this conversation may not reach the family's devices. */
+    smartHome?: boolean;
 }
 
-export const buildSpellPrompt = ({ now, zone, units, language, shoppingCategories, searchGrounding }: PromptInput): string => {
+export const buildSpellPrompt = ({ now, zone, units, language, shoppingCategories, searchGrounding, smartHome = true }: PromptInput): string => {
     const local = naiveInZone(now, zone);
     const today = local.slice(0, 10);
     // Spelt out, so that "Saturday" is read off a list instead of worked out.
@@ -61,6 +71,8 @@ You cannot change anything yourself. The propose_ tools show the person a card w
 - One card per kind of change, with every line in it. Do not show a card again that is waiting or was cast or dismissed (the app tells you below), unless the person asks for a change to it.
 - When something in the pantry is used up or low, mention that it could go on the shopping list if it is not there already.
 - There are no tools for budgets, recipes, meal plans, repeating events, deleting or editing existing events. Say so plainly and name the page of the app that does it.
+
+${smartHome ? THE_HOUSE : 'THE HOUSE\nYou cannot see or use the lights, locks and other devices in this conversation.'}
 
 COOKING
 For "what do we need to make ...": look at the saved recipes and the pantry together. If the recipe is not saved, use your own knowledge of the dish for about four people and say so. Compare with sense: thighs do for breast, an item past its date or at zero does not count, and salt, pepper, oil and water are assumed. Tell the person what they have, then list only what is missing with quantities, and ask whether to change anything or put the missing items on the shopping list.

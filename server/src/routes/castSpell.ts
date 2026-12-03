@@ -1,28 +1,37 @@
 import { Router, type Response } from 'express';
 import rateLimit from 'express-rate-limit';
-import type { CastExecuteResult } from '@openfamily/shared';
+import { randomUUID } from 'node:crypto';
+import type { CastChatFailure, CastExecuteResult } from '@openfamily/shared';
 import { query, withTransaction } from '../db';
 import { authMiddleware, AuthRequest, isParentAccount } from '../middleware/auth';
 import { broadcast } from '../lib/broadcaster';
 import logger from '../lib/logger';
 import { authorOf } from '../lib/spells';
-import { AiError, AiRateLimitError } from '../services/ai';
-import { castChat, SpellNotConfiguredError } from '../services/castSpell/chat';
+import { castChat } from '../services/castSpell/chat';
 import { CastConflictError, executeCast, parseExecuteRequest } from '../services/castSpell/execute';
+import { spellFailure } from '../services/castSpell/failure';
 import { ChatRequestSchema, issuesOf, type ValidationIssue } from '../services/castSpell/schemas';
+import { executeSmartHome } from '../services/castSpell/smartHomeExecute';
+import { COMMAND_STATUS, CommandRefused } from '../services/smartHome/command';
+import { HomeAssistantError } from '../services/smartHome/haSocket';
 import { getFamilyCategories } from './categories';
 
 // Cast a Spell, Circe's voice and text command centre.
 //
 //   POST /api/circe/spells/chat      CastChatRequest → CastChatResponse. Gemini
 //        answers, looking up the household with read-only tools. Changes
-//        nothing: what it offers to change comes back as proposals.
+//        nothing: what it offers to change comes back as proposals. When it
+//        fails, a CastChatFailure: a code, a safe technical line and a short
+//        reference that is also in the server's log.
 //   POST /api/circe/spells/execute   CastExecuteRequest → CastExecuteResult.
 //        Saves the card a person confirmed, in one transaction, and tells the
 //        other screens. 409 cast_conflict when the household changed since.
+//        A card about devices is sent to Home Assistant instead, after the same
+//        checks as POST /api/smart-home/command, with the same error codes.
 //
 // Every member may use both, with the rights they have on the pages: budgets
-// are out of reach, and a child's chore worth points waits for a parent.
+// are out of reach, and a child's chore worth points waits for a parent. API
+// tokens cannot see or use the devices here, as on /api/smart-home.
 
 const router = Router();
 router.use(authMiddleware);
@@ -50,7 +59,7 @@ router.post('/chat', chatLimiter, async (req: AuthRequest, res) => {
         const parsed = ChatRequestSchema.safeParse(req.body ?? {});
         if (!parsed.success) return invalid(res, issuesOf(parsed.error));
 
-        const answer = await castChat(req.userId!, parsed.data);
+        const answer = await castChat(req.userId!, parsed.data, { smartHome: req.authKind !== 'api' });
         // Never the words themselves: a conversation stays between the family and Gemini.
         logger.info('cast_spell.answered', {
             model: answer.model,
@@ -61,24 +70,22 @@ router.post('/chat', chatLimiter, async (req: AuthRequest, res) => {
         });
         return res.json({ success: true, data: answer });
     } catch (error) {
-        if (error instanceof SpellNotConfiguredError) {
-            return res.status(400).json({ success: false, error: 'SPELL_AI_NOT_CONFIGURED' });
-        }
-        if (error instanceof AiRateLimitError) {
-            logger.warn('cast_spell.rate_limited', { daily: error.daily, retryAfterSeconds: error.retryAfterSeconds });
-            return res.status(429).json({
-                success: false,
-                error: 'AI_RATE_LIMITED',
-                daily: error.daily,
-                retryAfterSeconds: error.retryAfterSeconds,
-            });
-        }
-        if (error instanceof AiError) {
-            logger.warn('cast_spell.ai_failed', { code: error.code, reason: error.message });
-            return res.status(502).json({ success: false, error: error.code });
-        }
-        logger.error('cast_spell.chat_error', { error: error instanceof Error ? error.message : String(error) });
-        return res.status(500).json({ success: false, error: 'Internal server error' });
+        const failure = spellFailure(error);
+        const reference = randomUUID().slice(0, 8);
+        // Everything Google said, under the reference the person sees.
+        logger[failure.status >= 500 && failure.code === 'SPELL_INTERNAL' ? 'error' : 'warn']('cast_spell.chat_failed', {
+            reference,
+            ...failure.log,
+            durationMs: Date.now() - startedAt,
+        });
+        const body: CastChatFailure = {
+            success: false,
+            error: failure.code,
+            detail: failure.detail,
+            reference,
+            ...(failure.limit ?? {}),
+        };
+        return res.status(failure.status).json(body);
     }
 });
 
@@ -110,7 +117,12 @@ router.post('/execute', async (req: AuthRequest, res) => {
         const { proposalId, action } = parsed.request;
         const familyId = req.userId!;
 
+        if (action.kind === 'smart_home_action' && req.authKind === 'api') {
+            return res.status(403).json({ success: false, error: 'api_token_forbidden' });
+        }
+
         const result = await castOnce(`${familyId}:${proposalId}`, async () => {
+            if (action.kind === 'smart_home_action') return executeSmartHome(familyId, action.items, req.actualUserId);
             const [person, isParent, categories] = await Promise.all([
                 query('SELECT name FROM users WHERE id = $1', [req.actualUserId]),
                 isParentAccount(req.actualUserId),
@@ -134,6 +146,10 @@ router.post('/execute', async (req: AuthRequest, res) => {
     } catch (error) {
         if (error instanceof CastConflictError) {
             return res.status(409).json({ success: false, error: 'cast_conflict', conflicts: error.conflicts });
+        }
+        if (error instanceof CommandRefused || error instanceof HomeAssistantError) {
+            logger.warn('cast_spell.device_refused', { code: error.code, reason: error.message });
+            return res.status(COMMAND_STATUS[error.code]).json({ success: false, error: error.code });
         }
         logger.error('cast_spell.execute_error', { error: error instanceof Error ? error.message : String(error) });
         return res.status(500).json({ success: false, error: 'Internal server error' });

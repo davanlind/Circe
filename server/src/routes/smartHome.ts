@@ -3,8 +3,6 @@ import rateLimit from 'express-rate-limit';
 import type {
     SmartHomeCommandError,
     SmartHomeDiscovery,
-    SmartHomeDomain,
-    SmartHomeEntity,
     SmartHomeSnapshot,
 } from '@openfamily/shared';
 import { query, withTransaction } from '../db';
@@ -12,9 +10,10 @@ import { authMiddleware, requireParent, type AuthRequest } from '../middleware/a
 import { broadcast } from '../lib/broadcaster';
 import logger from '../lib/logger';
 import { issuesOf, type ValidationIssue } from '../services/castSpell/schemas';
+import { COMMAND_STATUS, CommandRefused, sendCommand } from '../services/smartHome/command';
+import { loadEntities } from '../services/smartHome/entities';
 import { HomeAssistantError } from '../services/smartHome/haSocket';
-import { hubOf, refreshSelection, stateOf, statusOf } from '../services/smartHome/hubs';
-import { domainOf, isSupported, lacksConfirmation } from '../services/smartHome/mapper';
+import { hubOf, refreshSelection, statusOf } from '../services/smartHome/hubs';
 import { CommandSchema, EntityIdSchema, EntityUpdateSchema, MAX_ENTITIES, OrderSchema } from '../services/smartHome/schemas';
 
 // Circe Smart Home Hub: the Home Assistant devices the household chose
@@ -56,33 +55,8 @@ const invalid = (res: Response, issues: ValidationIssue[]) => res.status(400).js
     issues,
 });
 
-const refuse = (res: Response, status: number, error: SmartHomeCommandError) =>
-    res.status(status).json({ success: false, error });
-
-interface EntityRow {
-    entity_id: string;
-    label: string | null;
-    room: string | null;
-    display_order: number;
-    pin_to_kiosk: boolean;
-}
-
-const loadEntities = async (familyId: string): Promise<SmartHomeEntity[]> => {
-    const result = await query(
-        `SELECT entity_id, label, room, display_order, pin_to_kiosk FROM smart_home_entities
-         WHERE user_id = $1 ORDER BY display_order, created_at, entity_id`,
-        [familyId]
-    );
-    return (result.rows as EntityRow[]).map((row) => ({
-        entityId: row.entity_id,
-        domain: domainOf(row.entity_id) as SmartHomeDomain,
-        label: row.label,
-        room: row.room,
-        pinToKiosk: row.pin_to_kiosk,
-        displayOrder: row.display_order,
-        state: stateOf(familyId, row.entity_id),
-    }));
-};
+const refuse = (res: Response, error: SmartHomeCommandError) =>
+    res.status(COMMAND_STATUS[error]).json({ success: false, error });
 
 /** Tells the live hub, then the other screens, and answers with the new list. */
 const answerChanged = async (req: AuthRequest, res: Response, action: 'created' | 'updated' | 'deleted') => {
@@ -192,39 +166,13 @@ router.post('/command', commandLimiter, async (req: AuthRequest, res) => {
     try {
         const parsed = CommandSchema.safeParse(req.body ?? {});
         if (!parsed.success) return invalid(res, issuesOf(parsed.error));
-        const command = parsed.data;
-        if (!isSupported(command)) return refuse(res, 400, 'unsupported_action');
-        // Before anything else is looked up: a door never moves on a stray tap.
-        if (lacksConfirmation(command)) return refuse(res, 428, 'confirmation_required');
-
-        const familyId = req.userId!;
-        // Only what the household put in Circe, whatever else the token could reach.
-        const chosen = await query(
-            'SELECT 1 FROM smart_home_entities WHERE user_id = $1 AND entity_id = $2',
-            [familyId, command.entityId]
-        );
-        if (chosen.rows.length === 0) return refuse(res, 404, 'not_selected');
-
-        const hub = hubOf(familyId);
-        if (!hub) return refuse(res, 503, 'home_assistant_offline');
-        if (command.action === 'set_temperature') {
-            const climate = hub.state(command.entityId)?.climate;
-            if (climate && (command.temperature < climate.min || command.temperature > climate.max)) {
-                return refuse(res, 400, 'temperature_out_of_range');
-            }
-        }
-
-        await hub.send(command);
-        // A door that moved is worth a line; a light is not.
-        if (command.action === 'lock' || command.action === 'unlock') {
-            logger.info('smart_home.lock_command', { action: command.action, entity: command.entityId, userId: req.actualUserId });
-        }
+        await sendCommand(req.userId!, parsed.data, req.actualUserId);
         return res.json({ success: true });
     } catch (error) {
+        if (error instanceof CommandRefused) return refuse(res, error.code);
         if (error instanceof HomeAssistantError) {
             logger.warn('smart_home.command_failed', { code: error.code, reason: error.message });
-            const status = { home_assistant_offline: 503, home_assistant_refused: 502, home_assistant_timeout: 504 }[error.code];
-            return refuse(res, status, error.code);
+            return refuse(res, error.code);
         }
         return failed(res, 'smart_home.command_error', error);
     }

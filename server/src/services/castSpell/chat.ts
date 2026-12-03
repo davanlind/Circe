@@ -24,13 +24,14 @@ import { parseHouseholdPreferences } from '../../lib/householdPreferences';
 import logger from '../../lib/logger';
 import { dayInZone } from '../../lib/timeZone';
 import { getFamilyCategories } from '../../routes/categories';
-import { AiError, AiRateLimitError, type AiSettings } from '../ai';
+import { AiRateLimitError, type AiSettings } from '../ai';
 import { geminiChat, type GeminiContent, type GeminiPart } from '../ai/gemini';
 import { resolveGeminiAi } from '../ai/receipt';
-import { buildProposal } from './proposals';
+import { NoAnswerError, SpellNotConfiguredError } from './failure';
+import { buildProposal, type ProposalOutcome } from './proposals';
 import { buildSpellPrompt, spellTimeZone } from './prompt';
 import { readOnly, runReadTool, type CastContext } from './readTools';
-import { functionDeclarations, isReadTool, isWriteTool, issuesOf, TOOLS, withoutBlanks } from './schemas';
+import { functionDeclarations, isReadTool, isSmartHomeTool, isWriteTool, issuesOf, TOOLS, withoutBlanks } from './schemas';
 
 export const DEFAULT_SPELL_MODEL = 'gemini-4-hydrogen';
 export const DEFAULT_SPELL_FALLBACK_MODEL = 'gemini-3.8-flash';
@@ -63,14 +64,7 @@ export const spellAiConfig = (env: NodeJS.ProcessEnv = process.env): SpellAiConf
     };
 };
 
-export class SpellNotConfiguredError extends Error {
-    constructor() {
-        super('SPELL_AI_NOT_CONFIGURED');
-        this.name = 'SpellNotConfiguredError';
-    }
-}
-
-// ─── The conversation, as Gemini reads it ────────────────────────────────────
+// â”€â”€â”€ The conversation, as Gemini reads it â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const cardNotes = (cards: readonly CastCardNote[]): string => [
     '[From the app, not typed by the person. The cards shown so far:]',
@@ -96,7 +90,7 @@ export const toContents = (messages: readonly CastChatMessage[], cards: readonly
     return contents;
 };
 
-// ─── One turn on one model ───────────────────────────────────────────────────
+// â”€â”€â”€ One turn on one model â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 interface TurnInput {
     system: string;
@@ -104,6 +98,8 @@ interface TurnInput {
     context: CastContext;
     shoppingCategories: readonly string[];
     searchGrounding: boolean;
+    /** False for an API token, which may not reach the family's devices. */
+    smartHome: boolean;
     deadline: number;
 }
 
@@ -113,6 +109,9 @@ interface TurnResult {
     toolsUsed: CastReadTool[];
     sources: CastSource[];
 }
+
+/** Nothing was said, but the same question may well work a second time. */
+const RETRIED_ENDINGS: ReadonlySet<string> = new Set(['MALFORMED_FUNCTION_CALL', 'UNEXPECTED_TOOL_CALL']);
 
 const spokenText = (parts: readonly GeminiPart[]): string =>
     parts.filter((part) => !part.thought && typeof part.text === 'string').map((part) => part.text).join('').trim();
@@ -124,16 +123,20 @@ const runTurn = async (settings: AiSettings, input: TurnInput): Promise<TurnResu
     const sources: CastSource[] = [];
     const tools: Array<Record<string, unknown>> = [
         ...(input.searchGrounding ? [{ googleSearch: {} }] : []),
-        { functionDeclarations: functionDeclarations() },
+        { functionDeclarations: functionDeclarations({ smartHome: input.smartHome }) },
     ];
     let reply = '';
     let toolCalls = 0;
+    /** Why there is no answer, should there be none. */
+    let ending: { finishReason: string | null; blockReason: string | null } = { finishReason: null, blockReason: null };
 
     const answerCall = async (call: NonNullable<GeminiPart['functionCall']>): Promise<{ response: Record<string, unknown>; proposed: boolean }> => {
         const name = call.name ?? '';
         toolCalls += 1;
         if (toolCalls > MAX_TOOL_CALLS) return { response: { error: 'too_many_tool_calls: answer with what you know' }, proposed: false };
-        if (!isReadTool(name) && !isWriteTool(name)) return { response: { error: 'unknown_tool' }, proposed: false };
+        if ((!isReadTool(name) && !isWriteTool(name)) || (!input.smartHome && isSmartHomeTool(name))) {
+            return { response: { error: 'unknown_tool' }, proposed: false };
+        }
         const args = TOOLS[name].args.safeParse(withoutBlanks(call.args ?? {}));
         if (!args.success) return { response: { error: 'invalid_arguments', issues: issuesOf(args.error) }, proposed: false };
 
@@ -144,12 +147,18 @@ const runTurn = async (settings: AiSettings, input: TurnInput): Promise<TurnResu
             } catch (error) {
                 // One source that cannot be read (the forecast, say) must not end the conversation.
                 logger.warn('cast_spell.tool_failed', { tool: name, error: error instanceof Error ? error.message : String(error) });
-                return { response: { error: 'this information cannot be read right now' }, proposed: false };
+                return { response: { error: 'this information cannot be read right now: tell the person, and answer with the rest' }, proposed: false };
             }
         }
 
         if (proposals.length >= MAX_PROPOSALS) return { response: { error: 'too_many_cards: let the person decide on these first' }, proposed: false };
-        const outcome = await buildProposal(name, args.data, input.context, input.shoppingCategories);
+        let outcome: ProposalOutcome;
+        try {
+            outcome = await buildProposal(name, args.data, input.context, input.shoppingCategories);
+        } catch (error) {
+            logger.warn('cast_spell.tool_failed', { tool: name, error: error instanceof Error ? error.message : String(error) });
+            return { response: { error: 'this card cannot be prepared right now: tell the person to try again in a moment' }, proposed: false };
+        }
         if (!outcome.ok) return { response: { error: outcome.error, ...outcome.details }, proposed: false };
         proposals.push(outcome.proposal);
         return {
@@ -165,7 +174,10 @@ const runTurn = async (settings: AiSettings, input: TurnInput): Promise<TurnResu
 
     for (let step = 1; step <= MAX_STEPS; step += 1) {
         const left = input.deadline - Date.now();
-        if (left <= 1000) break;
+        if (left <= 1000) {
+            ending = { finishReason: 'TURN_TIMEOUT', blockReason: null };
+            break;
+        }
         const last = step === MAX_STEPS;
         const result = await geminiChat(settings, {
             system: input.system,
@@ -177,23 +189,22 @@ const runTurn = async (settings: AiSettings, input: TurnInput): Promise<TurnResu
                 ? { toolConfig: { includeServerSideToolInvocations: true } }
                 // The last step has to be an answer, not one more look.
                 : last ? { toolConfig: { functionCallingConfig: { mode: 'NONE' } } } : {}),
-            generationConfig: { thinkingConfig: { thinkingLevel: 'MEDIUM' } },
+            thinkingLevel: 'MEDIUM',
             timeoutMs: Math.min(STEP_TIMEOUT_MS, left),
         });
         for (const source of result.sources) {
             if (sources.length < 8 && !sources.some((known) => known.url === source.url)) sources.push(source);
         }
-        if (!result.content) {
-            // A call Gemini could not write properly: ask once more.
-            if (result.finishReason === 'MALFORMED_FUNCTION_CALL' && !last) continue;
-            if (proposals.length > 0) break;
-            throw new AiError('AI_INVALID_RESPONSE', `Gemini gave no answer (${result.blockReason ?? result.finishReason ?? 'empty'})`);
-        }
-
-        const text = spokenText(result.content.parts);
+        ending = { finishReason: result.finishReason, blockReason: result.blockReason };
+        const parts = result.content?.parts ?? [];
+        const text = spokenText(parts);
         if (text) reply = text;
-        const calls = result.content.parts.flatMap((part) => (part.functionCall ? [part.functionCall] : []));
-        if (calls.length === 0) break;
+        const calls = parts.flatMap((part) => (part.functionCall ? [part.functionCall] : []));
+        if (!result.content || calls.length === 0) {
+            // A call Gemini could not write properly: ask again, while the turn has steps left.
+            if (!text && !last && RETRIED_ENDINGS.has(result.finishReason ?? '')) continue;
+            break;
+        }
 
         // The model's message goes back exactly as it came (thought signatures),
         // then every result together, in the order of the calls.
@@ -212,20 +223,21 @@ const runTurn = async (settings: AiSettings, input: TurnInput): Promise<TurnResu
     }
 
     if (!reply && proposals.length === 0) {
-        throw new AiError('AI_INVALID_RESPONSE', 'Gemini gave no answer');
+        throw new NoAnswerError(ending.finishReason, ending.blockReason);
     }
     return { reply, proposals, toolsUsed: [...toolsUsed], sources };
 };
 
-// ─── The turn, with the fallback model ───────────────────────────────────────
+// â”€â”€â”€ The turn, with the fallback model â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 /** Answers the last message of a conversation. Changes nothing. */
 export const castChat = async (
     familyId: string,
     request: CastChatRequest,
-    options: { now?: Date; run?: QueryFn } = {},
+    options: { now?: Date; run?: QueryFn; smartHome?: boolean } = {},
 ): Promise<CastChatResponse> => {
     const now = options.now ?? new Date();
+    const smartHome = options.smartHome ?? true;
     const config = spellAiConfig();
     const ai = await resolveGeminiAi(familyId, config.model);
     if (!ai) throw new SpellNotConfiguredError();
@@ -244,11 +256,13 @@ export const castChat = async (
             language: request.language ?? 'en',
             shoppingCategories: categories.shopping,
             searchGrounding: config.searchGrounding,
+            smartHome,
         }),
         contents: toContents(request.messages, request.cards),
         context: { familyId, read, now, today: dayInZone(now, zone) },
         shoppingCategories: categories.shopping,
         searchGrounding: config.searchGrounding,
+        smartHome,
         deadline: Date.now() + TURN_TIMEOUT_MS,
     };
 

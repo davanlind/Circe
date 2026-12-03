@@ -6,6 +6,8 @@
 // chat turn only returns proposals, shown as Cast cards, and POST
 // /api/circe/spells/execute saves what the person confirmed on one of them.
 
+import type { SmartHomeClimate, SmartHomeCommandError, SmartHomeDomain } from './smartHome';
+
 /** What Circe can look up by itself, without asking. */
 export type CastReadTool =
     | 'get_pantry_items'
@@ -13,7 +15,8 @@ export type CastReadTool =
     | 'get_recipes'
     | 'get_calendar_events'
     | 'get_tasks'
-    | 'get_spells_and_beach_day';
+    | 'get_spells_and_beach_day'
+    | 'get_smart_home_devices';
 
 /** What Circe can only propose. */
 export type CastWriteTool =
@@ -21,14 +24,16 @@ export type CastWriteTool =
     | 'propose_update_pantry'
     | 'propose_create_calendar_event'
     | 'propose_create_task'
-    | 'propose_complete_task';
+    | 'propose_complete_task'
+    | 'propose_smart_home_action';
 
 export type CastActionKind =
     | 'add_shopping_items'
     | 'update_pantry'
     | 'create_calendar_event'
     | 'create_task'
-    | 'complete_task';
+    | 'complete_task'
+    | 'smart_home_action';
 
 export type CastPantryLocation = 'fridge' | 'freezer' | 'cupboard' | 'other';
 /** Stored as the Tasks page stores them. */
@@ -87,12 +92,40 @@ export interface CastTaskCompletion {
     title: string;
 }
 
+/** The Home Assistant services Circe may cast, and no others. */
+export type CastSmartHomeService =
+    | 'light/turn_on'
+    | 'light/turn_off'
+    | 'switch/toggle'
+    | 'scene/turn_on'
+    | 'script/turn_on'
+    | 'climate/set_temperature'
+    | 'lock/lock'
+    | 'lock/unlock';
+
+export interface CastSmartHomeItem {
+    ref: string;
+    /** One the parents chose in Settings > Smart Home: checked again when it is cast. */
+    entityId: string;
+    service: CastSmartHomeService;
+    /** light/turn_on only, 1 to 100. */
+    brightnessPct: number | null;
+    /** climate/set_temperature only, in the unit the device works in. */
+    temperature: number | null;
+    /** switch/toggle only: what it was when the card was made. A switch flipped since would go the wrong way. */
+    expectedState: string | null;
+    /** Locks only: the person said yes to the security warning. Never set by Gemini. */
+    confirmed?: boolean;
+}
+
 export type CastAction =
     | { kind: 'add_shopping_items'; items: CastShoppingItem[] }
     | { kind: 'update_pantry'; items: CastPantryItem[] }
     | { kind: 'create_calendar_event'; event: CastCalendarEvent }
     | { kind: 'create_task'; task: CastTask }
-    | { kind: 'complete_task'; completion: CastTaskCompletion };
+    | { kind: 'complete_task'; completion: CastTaskCompletion }
+    /** A lock is always the only item of its card. */
+    | { kind: 'smart_home_action'; items: CastSmartHomeItem[] };
 
 // ─── What is proposed (a Cast card) ──────────────────────────────────────────
 
@@ -112,12 +145,25 @@ export interface CastCompletionProposal extends CastTaskCompletion {
     dueDate: string | null;
 }
 
+/** A device action as shown on its card: the item, with what the person needs to see before saying yes. */
+export interface CastSmartHomeItemProposal extends Omit<CastSmartHomeItem, 'confirmed'> {
+    domain: SmartHomeDomain;
+    name: string;
+    room: string | null;
+    /** Home Assistant's word for it when the card was made. */
+    state: string;
+    dimmable: boolean;
+    /** Climate only. */
+    climate: Pick<SmartHomeClimate, 'unit' | 'target' | 'min' | 'max'> | null;
+}
+
 export type CastProposal =
     | { id: string; kind: 'add_shopping_items'; items: CastShoppingItemProposal[] }
     | { id: string; kind: 'update_pantry'; items: CastPantryItemProposal[] }
     | { id: string; kind: 'create_calendar_event'; event: CastCalendarEvent }
     | { id: string; kind: 'create_task'; task: CastTask }
-    | { id: string; kind: 'complete_task'; completion: CastCompletionProposal };
+    | { id: string; kind: 'complete_task'; completion: CastCompletionProposal }
+    | { id: string; kind: 'smart_home_action'; items: CastSmartHomeItemProposal[] };
 
 // ─── POST /api/circe/spells/chat ─────────────────────────────────────────────
 
@@ -159,12 +205,49 @@ export interface CastChatResponse {
     sources: CastSource[];
 }
 
+/** Why a question could not be answered. The drawer has words for each. */
+export type CastFailureCode =
+    | 'SPELL_AI_NOT_CONFIGURED'
+    | 'AI_RATE_LIMITED'
+    | 'AI_UNAUTHORIZED'
+    | 'AI_MODEL_NOT_FOUND'
+    | 'AI_UNREACHABLE'
+    | 'AI_CONNECTION_DROPPED'
+    /** Google answered 400: the request itself, so asking again will not help. */
+    | 'AI_REQUEST_REFUSED'
+    /** Google answered 5xx. */
+    | 'AI_OVERLOADED'
+    | 'AI_BLOCKED'
+    | 'AI_TRUNCATED'
+    | 'AI_INVALID_RESPONSE'
+    | 'AI_PROVIDER_ERROR'
+    | 'SPELL_INTERNAL';
+
+/** What /chat answers when it fails. */
+export interface CastChatFailure {
+    success: false;
+    error: CastFailureCode;
+    /** One technical line, safe to show: no key, no address, no household data. */
+    detail: string | null;
+    /** The same short code is in the server's log. */
+    reference: string;
+    /** Rate limits only. */
+    daily?: boolean;
+    retryAfterSeconds?: number | null;
+}
+
 // ─── POST /api/circe/spells/execute ──────────────────────────────────────────
 
 export interface CastExecuteRequest {
     /** The card's id: the same card is only ever saved once. */
     proposalId: string;
     action: CastAction;
+}
+
+/** A device that did not do it, on a card where others did. */
+export interface CastDeviceFailure {
+    ref: string;
+    reason: SmartHomeCommandError;
 }
 
 export interface CastExecuteResult {
@@ -174,10 +257,16 @@ export interface CastExecuteResult {
     ids: string[];
     /** A child ticked a chore worth points: a parent still has to approve it. */
     pendingApproval: boolean;
+    /** Smart home cards only. When none of the devices answered, the request fails instead. */
+    failed?: CastDeviceFailure[];
 }
 
 export interface CastConflict {
     /** The card's row (`ref`), or null for the whole card. */
     ref: string | null;
-    reason: 'pantry_item_missing' | 'pantry_item_changed' | 'task_missing' | 'task_already_done';
+    reason: 'pantry_item_missing' | 'pantry_item_changed' | 'task_missing' | 'task_already_done'
+        /** No longer one of the devices the parents chose. */
+        | 'device_not_selected'
+        /** A switch flipped since the card was made. */
+        | 'device_changed';
 }

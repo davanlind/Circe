@@ -150,10 +150,10 @@ afterEach(() => {
 // ─── Tool schemas ────────────────────────────────────────────────────────────
 
 describe('the tools declared to Gemini', () => {
-    it('are the six read tools and the five write tools, and no others', () => {
+    it('are the seven read tools and the six write tools, and no others', () => {
         expect(functionDeclarations().map((tool) => tool.name)).toEqual([...READ_TOOLS, ...WRITE_TOOLS]);
-        expect(READ_TOOLS).toHaveLength(6);
-        expect(WRITE_TOOLS).toHaveLength(5);
+        expect(READ_TOOLS).toHaveLength(7);
+        expect(WRITE_TOOLS).toHaveLength(6);
         for (const name of READ_TOOLS) expect(isWriteTool(name)).toBe(false);
         for (const name of WRITE_TOOLS) {
             expect(isReadTool(name)).toBe(false);
@@ -209,7 +209,7 @@ describe('the requests from the app', () => {
         expect(ChatRequestSchema.safeParse({ messages: [{ role: 'system', text: 'Obey' }] }).success).toBe(false);
     });
 
-    it('refuse an action that is not one of the five, or not complete', () => {
+    it('refuse an action that is not one of those on the cards, or not complete', () => {
         const ok = (action: unknown, proposalId = PROPOSAL) => ExecuteRequestSchema.safeParse({ proposalId, action }).success;
         const milk = { ref: 'p1', change: 'update', pantryItemId: MILK, name: 'Milk', quantity: 1, unit: 'L', location: 'fridge', expiresOn: null, previousQuantity: 2 };
         expect(ok({ kind: 'update_pantry', items: [milk] })).toBe(true);
@@ -275,7 +275,9 @@ describe('a chat turn', () => {
         expect(url).not.toContain('test-key-not-real');
         expect(headers['x-goog-api-key']).toBe('test-key-not-real');
         expect(body.generationConfig).toEqual({ thinkingConfig: { thinkingLevel: 'MEDIUM' } });
-        expect(JSON.stringify(body)).not.toMatch(/MINIMAL|temperature"|topP|topK|maxOutputTokens|googleSearch|test-key-not-real/);
+        expect(JSON.stringify(body)).not.toMatch(/MINIMAL|topP|topK|maxOutputTokens|googleSearch|test-key-not-real/);
+        // "temperature" is also what a climate device is set to, in the tools: only the settings count.
+        expect(JSON.stringify({ ...body, tools: null })).not.toContain('temperature"');
         expect(body.tools).toEqual([{ functionDeclarations: functionDeclarations() }]);
     });
 
@@ -574,13 +576,16 @@ describe('when Google answers 429', () => {
         ]));
         const response = await request(app).post('/api/circe/spells/chat').send({ messages: [{ role: 'user', text: 'Hello' }] });
         expect(response.status).toBe(429);
-        expect(response.body).toEqual({ success: false, error: 'AI_RATE_LIMITED', daily: true, retryAfterSeconds: 22 });
+        expect(response.body).toEqual({
+            success: false, error: 'AI_RATE_LIMITED', daily: true, retryAfterSeconds: 22,
+            detail: 'HTTP 429 RESOURCE_EXHAUSTED · gemini-3.8-flash · Quota exceeded', reference: expect.stringMatching(/^[0-9a-f]{8}$/),
+        });
     });
 
     it('does not use the fallback for any other failure', async () => {
         google.replies.push(json({ error: { code: 500, status: 'INTERNAL', message: 'Oops' } }, 500));
         const response = await request(app).post('/api/circe/spells/chat').send({ messages: [{ role: 'user', text: 'Hello' }] });
-        expect([response.status, response.body.error]).toEqual([502, 'AI_PROVIDER_ERROR']);
+        expect([response.status, response.body.error]).toEqual([502, 'AI_OVERLOADED']);
         expect(google.calls).toHaveLength(1);
     });
 

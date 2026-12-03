@@ -69,7 +69,7 @@ const climateOf = (attributes: Record<string, unknown>, unit: TemperatureUnit): 
 };
 
 /** "light.front_porch" → "Front porch", for an entity Home Assistant gave no name. */
-const nameFromId = (entityId: string): string => {
+export const nameFromId = (entityId: string): string => {
     const words = entityId.slice(entityId.indexOf('.') + 1).replace(/_+/g, ' ').trim();
     return words.charAt(0).toUpperCase() + words.slice(1);
 };

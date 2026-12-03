@@ -40,8 +40,18 @@ export type AiErrorCode =
     // Circe (Cast a Spell): HTTP 429. The other calls keep AI_PROVIDER_ERROR.
     | 'AI_RATE_LIMITED';
 
+/** What the provider itself answered, for the log and Cast a Spell's technical detail. */
+export interface AiUpstream {
+    httpStatus: number;
+    /** Google's status word, e.g. INVALID_ARGUMENT; '' when it gave none. */
+    status: string;
+    /** Google's machine-readable reason, e.g. API_KEY_INVALID; '' when it gave none. */
+    reason: string;
+    model: string;
+}
+
 export class AiError extends Error {
-    constructor(public code: AiErrorCode, message: string) {
+    constructor(public code: AiErrorCode, message: string, readonly upstream: AiUpstream | null = null) {
         super(message);
         this.name = 'AiError';
     }
@@ -55,8 +65,9 @@ export class AiRateLimitError extends AiError {
         readonly retryAfterSeconds: number | null = null,
         /** The limit is the day's quota, not the minute's. */
         readonly daily = false,
+        upstream: AiUpstream | null = null,
     ) {
-        super('AI_RATE_LIMITED', message);
+        super('AI_RATE_LIMITED', message, upstream);
         this.name = 'AiRateLimitError';
     }
 }
