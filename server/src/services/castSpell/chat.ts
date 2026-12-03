@@ -64,7 +64,7 @@ export const spellAiConfig = (env: NodeJS.ProcessEnv = process.env): SpellAiConf
     };
 };
 
-// â”€â”€â”€ The conversation, as Gemini reads it â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── The conversation, as Gemini reads it ────────────────────────────────────
 
 const cardNotes = (cards: readonly CastCardNote[]): string => [
     '[From the app, not typed by the person. The cards shown so far:]',
@@ -90,7 +90,7 @@ export const toContents = (messages: readonly CastChatMessage[], cards: readonly
     return contents;
 };
 
-// â”€â”€â”€ One turn on one model â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── One turn on one model ───────────────────────────────────────────────────
 
 interface TurnInput {
     system: string;
@@ -228,7 +228,7 @@ const runTurn = async (settings: AiSettings, input: TurnInput): Promise<TurnResu
     return { reply, proposals, toolsUsed: [...toolsUsed], sources };
 };
 
-// â”€â”€â”€ The turn, with the fallback model â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── The turn, with the fallback model ───────────────────────────────────────
 
 /** Answers the last message of a conversation. Changes nothing. */
 export const castChat = async (
