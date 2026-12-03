@@ -33,7 +33,9 @@ export type WsEntity =
     // Circe Spells: rules, Kiosk banners, Favourite Beaches.
     | 'spells'
     // Circe Smart Home: the chosen devices changed, or Home Assistant is back.
-    | 'smart-home';
+    | 'smart-home'
+    // Circe Morning Briefing: settings changed, dismissed for today, or Gemini's summary is ready.
+    | 'briefing';
 
 export type WsAction = 'created' | 'updated' | 'deleted';
 

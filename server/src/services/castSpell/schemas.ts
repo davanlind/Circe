@@ -34,6 +34,7 @@ export const READ_TOOLS = [
     'get_spells_and_beach_day',
     'suggest_beaches',
     'get_smart_home_devices',
+    'get_morning_briefing',
 ] as const satisfies readonly CastReadTool[];
 
 export const WRITE_TOOLS = [
@@ -383,6 +384,11 @@ export const TOOLS: Readonly<Record<ToolName, ToolDefinition>> = {
             task_id: STR('Its id from get_tasks, when you know it.'),
             title: STR('Its title, when you do not have the id.'),
         }),
+    },
+    get_morning_briefing: {
+        description: 'Today\'s Morning Briefing, gathered at once: today\'s events (birthdays included), the to-dos due today or overdue, pantry items to use within 48 hours, today\'s weather at home and the next good beach day with the best wind-sheltered favourite beach, plus a short summary. Only the parts the household keeps in its briefing.',
+        args: SpellArgs,
+        parameters: null,
     },
     get_smart_home_devices: {
         description: 'The home\'s devices that the parents share with Circe (lights, switches, scenes, scripts, climate, locks, sensors, cameras), by room, with their live state. Also says whether Home Assistant is reachable.',

@@ -1,0 +1,94 @@
+{
+  "title": "Briefing du matin",
+  "subtitle": "La journée en un coup d'œil.",
+  "summaryByAi": "Résumé rédigé par Gemini",
+  "allOff": "Toutes les parties du briefing sont désactivées dans les Paramètres.",
+  "unavailable": "Illisible pour le moment.",
+  "more_one": "et {{count}} de plus",
+  "more_other": "et {{count}} de plus",
+  "sections": {
+    "weather": "Météo",
+    "calendar": "Agenda",
+    "tasks": "Tâches",
+    "pantry": "Garde-manger : à consommer",
+    "beachDay": "Prochain jour de plage"
+  },
+  "empty": {
+    "calendar": "Rien à l'agenda aujourd'hui.",
+    "tasks": "Aucune tâche à faire ou en retard.",
+    "pantry": "Rien au garde-manger ne se périme dans les deux prochains jours.",
+    "beachDay": "Pas encore de bon jour de plage dans les prévisions."
+  },
+  "weather": {
+    "low": "min. {{temp}}",
+    "rain": "{{chance}} % de pluie",
+    "uv": "UV {{index}}"
+  },
+  "sky": {
+    "clear": "Dégagé et ensoleillé",
+    "mostly_clear": "Plutôt ensoleillé",
+    "partly_cloudy": "Partiellement nuageux",
+    "cloudy": "Nuageux",
+    "fog": "Brouillard",
+    "drizzle": "Bruine",
+    "rain": "Pluie",
+    "showers": "Averses",
+    "thunderstorm": "Orages",
+    "snow": "Neige"
+  },
+  "allDay": "Toute la journée",
+  "birthday": "Anniversaire",
+  "overdue": "En retard",
+  "expires": {
+    "today": "À consommer aujourd'hui",
+    "tomorrow": "À consommer d'ici demain",
+    "later": "À consommer sous 2 jours"
+  },
+  "beach": {
+    "facts": "{{temp}} · {{chance}} % de pluie · vent {{wind}}",
+    "noShelter": "Aucune de vos plages favorites n'est abritée de ce vent.",
+    "noFavourites": "Enregistrez des plages favorites dans Sortilèges pour voir la plus abritée."
+  },
+  "dismiss": "Masquer pour aujourd'hui",
+  "dismissed": "Masqué pour aujourd'hui. Il revient demain matin.",
+  "page": {
+    "loading": "Chargement du briefing",
+    "error": "Le briefing est illisible pour le moment. Réessayez dans un instant.",
+    "retry": "Réessayer",
+    "refresh": "Actualiser",
+    "settings": "Paramètres du briefing",
+    "switchedOff": "Le briefing du matin est désactivé : ni carte sur le kiosk, ni notification quotidienne. Voici tout de même celui d'aujourd'hui.",
+    "openSettings": "Paramètres",
+    "dismissedOnKiosk": "Masqué sur le kiosk pour aujourd'hui.",
+    "showOnKiosk": "L'afficher à nouveau"
+  },
+  "settings": {
+    "subtitle": "La journée en un coup d'œil chaque matin : une carte sur le kiosk, une notification sur chaque téléphone, et dans Lancer un sort. Pour toute la famille.",
+    "loadError": "Impossible de lire les paramètres du briefing.",
+    "enabled": "Briefing du matin",
+    "enabledHint": "Affiche la carte sur le kiosk et envoie la notification quotidienne.",
+    "sendTime": "Heure de la notification",
+    "sendTimeHint": "{{time}}, heure du foyer ({{zone}}).",
+    "push": "Notification quotidienne",
+    "pushHint": "Une notification par jour sur chaque appareil où les notifications push sont activées.",
+    "aiSummary": "Résumé Gemini",
+    "aiSummaryHint": "Une ou deux phrases écrites par Gemini, en anglais. Un résumé simple prend le relais dès que Gemini ne peut pas répondre.",
+    "sectionsTitle": "Dans le briefing",
+    "preview": "Aperçu du briefing d'aujourd'hui",
+    "previewTitle": "Le briefing d'aujourd'hui",
+    "testPush": "Envoyer une notification test",
+    "openPage": "Ouvrir le briefing",
+    "pushPreview": "La notification d'aujourd'hui",
+    "lastSent": "Dernière notification quotidienne : {{day}}.",
+    "neverSent": "Aucune notification quotidienne envoyée pour le moment.",
+    "test": {
+      "sent": "Envoyée sur cet appareil : « {{title}} ».",
+      "noSubscription": "Activez d'abord les notifications push sur cet appareil (Notifications push, plus bas).",
+      "push_not_configured": "Les notifications push ne sont pas encore configurées sur le serveur (clés VAPID).",
+      "not_subscribed": "Les notifications de cet appareil ne sont pas liées au foyer. Désactivez-les puis réactivez-les plus bas.",
+      "push_failed": "Le service de notifications ne l'a pas acceptée. Réessayez dans une minute.",
+      "rate_limited": "Plusieurs tests de suite. Attendez une minute avant de réessayer.",
+      "error": "La notification test n'a pas pu être envoyée."
+    }
+  }
+}

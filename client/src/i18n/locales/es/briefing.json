@@ -1,0 +1,94 @@
+{
+  "title": "Resumen matinal",
+  "subtitle": "El día de un vistazo.",
+  "summaryByAi": "Resumen escrito por Gemini",
+  "allOff": "Todas las partes del resumen están desactivadas en Ajustes.",
+  "unavailable": "No se puede leer ahora mismo.",
+  "more_one": "y {{count}} más",
+  "more_other": "y {{count}} más",
+  "sections": {
+    "weather": "Tiempo",
+    "calendar": "Calendario",
+    "tasks": "Tareas",
+    "pantry": "Despensa: consumir pronto",
+    "beachDay": "Próximo día de playa"
+  },
+  "empty": {
+    "calendar": "Nada en el calendario hoy.",
+    "tasks": "Ninguna tarea pendiente ni atrasada.",
+    "pantry": "Nada de la despensa caduca en los próximos dos días.",
+    "beachDay": "Todavía no hay un buen día de playa en el pronóstico."
+  },
+  "weather": {
+    "low": "mín. {{temp}}",
+    "rain": "{{chance}} % de lluvia",
+    "uv": "UV {{index}}"
+  },
+  "sky": {
+    "clear": "Despejado y soleado",
+    "mostly_clear": "Mayormente soleado",
+    "partly_cloudy": "Parcialmente nublado",
+    "cloudy": "Nublado",
+    "fog": "Niebla",
+    "drizzle": "Llovizna",
+    "rain": "Lluvia",
+    "showers": "Chubascos",
+    "thunderstorm": "Tormentas",
+    "snow": "Nieve"
+  },
+  "allDay": "Todo el día",
+  "birthday": "Cumpleaños",
+  "overdue": "Atrasada",
+  "expires": {
+    "today": "Consumir hoy",
+    "tomorrow": "Consumir antes de mañana",
+    "later": "Consumir en 2 días"
+  },
+  "beach": {
+    "facts": "{{temp}} · {{chance}} % de lluvia · viento {{wind}}",
+    "noShelter": "Ninguna de tus playas favoritas está resguardada de ese viento.",
+    "noFavourites": "Guarda playas favoritas en Hechizos para ver la más resguardada."
+  },
+  "dismiss": "Ocultar por hoy",
+  "dismissed": "Oculto por hoy. Vuelve mañana por la mañana.",
+  "page": {
+    "loading": "Cargando el resumen",
+    "error": "El resumen no se puede leer ahora mismo. Inténtalo de nuevo en un momento.",
+    "retry": "Reintentar",
+    "refresh": "Actualizar",
+    "settings": "Ajustes del resumen",
+    "switchedOff": "El resumen matinal está desactivado: sin tarjeta en el quiosco ni notificación diaria. Aquí tienes el de hoy de todos modos.",
+    "openSettings": "Ajustes",
+    "dismissedOnKiosk": "Oculto en el quiosco por hoy.",
+    "showOnKiosk": "Volver a mostrar"
+  },
+  "settings": {
+    "subtitle": "El día de un vistazo cada mañana: una tarjeta en el quiosco, una notificación en cada teléfono y en Lanzar un hechizo. Para toda la familia.",
+    "loadError": "No se pudieron leer los ajustes del resumen.",
+    "enabled": "Resumen matinal",
+    "enabledHint": "Muestra la tarjeta en el quiosco y envía la notificación diaria.",
+    "sendTime": "Hora de la notificación",
+    "sendTimeHint": "{{time}}, hora del hogar ({{zone}}).",
+    "push": "Notificación diaria",
+    "pushHint": "Una notificación al día en cada dispositivo con las notificaciones push activadas.",
+    "aiSummary": "Resumen de Gemini",
+    "aiSummaryHint": "Una o dos frases escritas por Gemini, en inglés. Un resumen sencillo toma el relevo cuando Gemini no puede responder.",
+    "sectionsTitle": "En el resumen",
+    "preview": "Ver el resumen de hoy",
+    "previewTitle": "El resumen de hoy",
+    "testPush": "Enviar notificación de prueba",
+    "openPage": "Abrir el resumen",
+    "pushPreview": "La notificación de hoy",
+    "lastSent": "Última notificación diaria: {{day}}.",
+    "neverSent": "Todavía no se ha enviado ninguna notificación diaria.",
+    "test": {
+      "sent": "Enviada a este dispositivo: «{{title}}».",
+      "noSubscription": "Primero activa las notificaciones push en este dispositivo (Notificaciones push, más abajo).",
+      "push_not_configured": "Las notificaciones push aún no están configuradas en el servidor (claves VAPID).",
+      "not_subscribed": "Las notificaciones de este dispositivo no están vinculadas al hogar. Desactívalas y vuelve a activarlas más abajo.",
+      "push_failed": "El servicio de notificaciones no la aceptó. Inténtalo de nuevo en un minuto.",
+      "rate_limited": "Varias pruebas seguidas. Espera un minuto e inténtalo de nuevo.",
+      "error": "No se pudo enviar la notificación de prueba."
+    }
+  }
+}

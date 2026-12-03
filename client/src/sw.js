@@ -121,20 +121,56 @@ sw.addEventListener('push', (event) => {
     event.waitUntil(sw.registration.showNotification(title, options));
 });
 
+// How long an open window has to say it moved to the page itself.
+const NAVIGATE_ACK_MS = 1500;
+
+/** Asks an open window to go to `url` in-app (useNotificationNavigation); true once it has. */
+const askToNavigate = (client, url) => new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => resolve(false), NAVIGATE_ACK_MS);
+    channel.port1.onmessage = () => {
+        clearTimeout(timer);
+        resolve(true);
+    };
+    try {
+        client.postMessage({ type: 'circe:navigate', url }, [channel.port2]);
+    } catch {
+        clearTimeout(timer);
+        resolve(false);
+    }
+});
+
+// A tap opens the notification's page: an open Circe window is brought
+// forward and moves there in-app (no reload); one that does not answer (an
+// older bundle) loads the page; with no window open, a new one opens on it.
 sw.addEventListener('notificationclick', (event) => {
     event.notification.close();
-    const url = event.notification.data?.url ?? '/';
+    const origin = sw.location.origin;
+    let url = `${origin}/`;
+    try {
+        const target = new URL(event.notification.data?.url ?? '/', origin);
+        if (target.origin === origin) url = target.href;
+    } catch {
+        // Keep the home page.
+    }
 
-    event.waitUntil(
-        sw.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-            for (const client of clientList) {
-                if ('focus' in client) {
-                    void client.focus();
-                    void client.navigate(url);
-                    return;
-                }
-            }
-            return sw.clients.openWindow(url);
-        })
-    );
+    event.waitUntil((async () => {
+        const windows = await sw.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        const client = windows.find((candidate) => 'focus' in candidate && candidate.url.startsWith(origin));
+        if (!client) {
+            await sw.clients.openWindow(url);
+            return;
+        }
+        try {
+            await client.focus();
+        } catch {
+            // Focus can be refused; moving the window still helps.
+        }
+        if (await askToNavigate(client, url)) return;
+        try {
+            await client.navigate(url);
+        } catch {
+            await sw.clients.openWindow(url);
+        }
+    })());
 });

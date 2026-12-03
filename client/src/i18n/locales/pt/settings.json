@@ -15,6 +15,7 @@
   "notif": {
     "title": "Notificações Push",
     "subtitle": "Receba lembretes dos seus compromissos diretamente neste dispositivo, mesmo com o app fechado.",
+    "iosHint": "No iPhone ou iPad: abra o Circe no Safari, toque em Compartilhar → Adicionar à Tela de Início e ative as notificações pelo app da Tela de Início.",
     "unsupported": "Notificações não são suportadas neste navegador.",
     "denied": "Permissão negada. Permita as notificações nas configurações do seu navegador.",
     "enable": "Ativar notificações",

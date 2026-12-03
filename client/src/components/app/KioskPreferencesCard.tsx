@@ -10,7 +10,7 @@ import { formatTime } from '../../i18n/format';
 import { clockToday, isQuietTime } from '../../lib/quietHours';
 import { RangeField, SwitchRow } from './SettingsControls';
 
-const CARD_ORDER: readonly KioskCard[] = ['schedule', 'meals', 'whereabouts', 'tasks', 'shopping', 'notes', 'restock', 'spells', 'smartHome'];
+const CARD_ORDER: readonly KioskCard[] = ['briefing', 'schedule', 'meals', 'whereabouts', 'tasks', 'shopping', 'notes', 'restock', 'spells', 'smartHome'];
 
 /**
  * Settings card for the wall Kiosk, family-wide: which dashboard cards it
@@ -19,7 +19,7 @@ const CARD_ORDER: readonly KioskCard[] = ['schedule', 'meals', 'whereabouts', 't
  * save at once; the dim slider and the times save when they settle.
  */
 const KioskPreferencesCard: React.FC<{ isParent: boolean }> = ({ isParent }) => {
-    const { t } = useTranslation(['household', 'kiosk', 'notes', 'restock', 'spells', 'smartHome']);
+    const { t } = useTranslation(['household', 'kiosk', 'notes', 'restock', 'spells', 'smartHome', 'briefing']);
     const { isModuleEnabled } = useAuth();
     const { preferences, save } = useHouseholdPreferences();
     const { showToast } = useToast();
@@ -57,7 +57,8 @@ const KioskPreferencesCard: React.FC<{ isParent: boolean }> = ({ isParent }) => 
         : card === 'restock' ? t('restock:kiosk.title')
             : card === 'spells' ? t('spells:kioskCard')
                 : card === 'smartHome' ? t('smartHome:kiosk.title')
-                    : t(`household:kiosk.cards.${card}`));
+                    : card === 'briefing' ? t('briefing:title')
+                        : t(`household:kiosk.cards.${card}`));
     const quietNow = isQuietTime(quiet);
 
     return (

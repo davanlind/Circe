@@ -26,6 +26,8 @@ export const SECTION_EMBLEMS: Record<string, EmblemName> = {
     '/spells': 'spellbook',
     // A lit oil lamp (drawn for Circe): the Smart Home page and Quick Controls.
     '/smart-home': 'oilLamp',
+    // The sun rising over the horizon (drawn for Circe): the Morning Briefing.
+    '/briefing': 'dawn',
     '/integrations': 'linkedRings',
     '/settings': 'cog',
     '/kiosk': 'crystalBall',

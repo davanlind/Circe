@@ -12,6 +12,7 @@ import { beachDayOverview, listRules } from '../../lib/spells';
 import { addDays } from '../../lib/timeZone';
 import { listAppointments } from '../../routes/appointments';
 import { beachDayOf, suggestBeaches } from './beaches';
+import { readMorningBriefing } from './briefing';
 import { compact } from './compact';
 import { MAX_CALENDAR_DAYS, TOOLS } from './schemas';
 import type { CalendarArgs, PantryArgs, RecipeArgs, ShoppingArgs, SmartHomeArgs, SuggestBeachesArgs, TaskArgs } from './schemas';
@@ -236,5 +237,6 @@ export const runReadTool = async (name: CastReadTool, args: unknown, context: Ca
         case 'get_spells_and_beach_day': return spellsAndBeachDay(context);
         case 'suggest_beaches': return suggestBeaches(context, checked as z.infer<typeof SuggestBeachesArgs>);
         case 'get_smart_home_devices': return readSmartHome(context, checked as z.infer<typeof SmartHomeArgs>);
+        case 'get_morning_briefing': return readMorningBriefing(context);
     }
 };

@@ -1,0 +1,94 @@
+{
+  "title": "Morgenbriefing",
+  "subtitle": "Der Tag auf einen Blick.",
+  "summaryByAi": "Zusammenfassung von Gemini",
+  "allOff": "Alle Teile des Briefings sind in den Einstellungen ausgeschaltet.",
+  "unavailable": "Gerade nicht lesbar.",
+  "more_one": "und {{count}} weiteres",
+  "more_other": "und {{count}} weitere",
+  "sections": {
+    "weather": "Wetter",
+    "calendar": "Kalender",
+    "tasks": "Aufgaben",
+    "pantry": "Vorrat: bald verbrauchen",
+    "beachDay": "Nächster Strandtag"
+  },
+  "empty": {
+    "calendar": "Heute steht nichts im Kalender.",
+    "tasks": "Keine fälligen oder überfälligen Aufgaben.",
+    "pantry": "Im Vorrat läuft in den nächsten zwei Tagen nichts ab.",
+    "beachDay": "Noch kein guter Strandtag in der Vorhersage."
+  },
+  "weather": {
+    "low": "min. {{temp}}",
+    "rain": "{{chance}} % Regen",
+    "uv": "UV {{index}}"
+  },
+  "sky": {
+    "clear": "Klar und sonnig",
+    "mostly_clear": "Überwiegend sonnig",
+    "partly_cloudy": "Teilweise bewölkt",
+    "cloudy": "Bewölkt",
+    "fog": "Nebel",
+    "drizzle": "Nieselregen",
+    "rain": "Regen",
+    "showers": "Schauer",
+    "thunderstorm": "Gewitter",
+    "snow": "Schnee"
+  },
+  "allDay": "Ganztägig",
+  "birthday": "Geburtstag",
+  "overdue": "Überfällig",
+  "expires": {
+    "today": "Heute verbrauchen",
+    "tomorrow": "Bis morgen verbrauchen",
+    "later": "Innerhalb von 2 Tagen verbrauchen"
+  },
+  "beach": {
+    "facts": "{{temp}} · {{chance}} % Regen · Wind {{wind}}",
+    "noShelter": "Keiner eurer Lieblingsstrände liegt geschützt vor diesem Wind.",
+    "noFavourites": "Speichert Lieblingsstrände unter Zauber, um den geschütztesten zu sehen."
+  },
+  "dismiss": "Für heute ausblenden",
+  "dismissed": "Für heute ausgeblendet. Morgen früh ist es wieder da.",
+  "page": {
+    "loading": "Briefing wird geladen",
+    "error": "Das Briefing ist gerade nicht lesbar. Versuch es gleich noch einmal.",
+    "retry": "Erneut versuchen",
+    "refresh": "Aktualisieren",
+    "settings": "Briefing-Einstellungen",
+    "switchedOff": "Das Morgenbriefing ist ausgeschaltet: keine Kiosk-Karte und keine tägliche Benachrichtigung. Hier trotzdem das von heute.",
+    "openSettings": "Einstellungen",
+    "dismissedOnKiosk": "Für heute auf dem Kiosk ausgeblendet.",
+    "showOnKiosk": "Wieder anzeigen"
+  },
+  "settings": {
+    "subtitle": "Jeden Morgen der Tag auf einen Blick: eine Karte auf dem Kiosk, eine Benachrichtigung an jedes Handy und in Zauber wirken. Für die ganze Familie.",
+    "loadError": "Die Briefing-Einstellungen konnten nicht gelesen werden.",
+    "enabled": "Morgenbriefing",
+    "enabledHint": "Zeigt die Karte auf dem Kiosk und sendet die tägliche Benachrichtigung.",
+    "sendTime": "Uhrzeit der Benachrichtigung",
+    "sendTimeHint": "{{time}}, Zeit des Haushalts ({{zone}}).",
+    "push": "Tägliche Benachrichtigung",
+    "pushHint": "Eine Benachrichtigung pro Tag an jedes Gerät mit aktivierten Push-Benachrichtigungen.",
+    "aiSummary": "Gemini-Zusammenfassung",
+    "aiSummaryHint": "Ein oder zwei Sätze von Gemini, auf Englisch. Eine einfache Zusammenfassung springt ein, wenn Gemini nicht antworten kann.",
+    "sectionsTitle": "Im Briefing",
+    "preview": "Heutiges Briefing ansehen",
+    "previewTitle": "Das heutige Briefing",
+    "testPush": "Test-Benachrichtigung senden",
+    "openPage": "Briefing öffnen",
+    "pushPreview": "Die heutige Benachrichtigung",
+    "lastSent": "Letzte tägliche Benachrichtigung: {{day}}.",
+    "neverSent": "Noch keine tägliche Benachrichtigung gesendet.",
+    "test": {
+      "sent": "An dieses Gerät gesendet: „{{title}}“.",
+      "noSubscription": "Aktiviere zuerst die Push-Benachrichtigungen auf diesem Gerät (Push-Benachrichtigungen, weiter unten).",
+      "push_not_configured": "Push ist auf dem Server noch nicht eingerichtet (VAPID-Schlüssel).",
+      "not_subscribed": "Die Benachrichtigungen dieses Geräts sind nicht mit dem Haushalt verknüpft. Schalte sie unten aus und wieder ein.",
+      "push_failed": "Der Push-Dienst hat sie nicht angenommen. Versuch es in einer Minute noch einmal.",
+      "rate_limited": "Mehrere Tests hintereinander. Warte eine Minute und versuch es dann erneut.",
+      "error": "Die Test-Benachrichtigung konnte nicht gesendet werden."
+    }
+  }
+}

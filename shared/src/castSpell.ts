@@ -18,7 +18,8 @@ export type CastReadTool =
     | 'get_tasks'
     | 'get_spells_and_beach_day'
     | 'suggest_beaches'
-    | 'get_smart_home_devices';
+    | 'get_smart_home_devices'
+    | 'get_morning_briefing';
 
 /** What Circe can only propose. */
 export type CastWriteTool =

@@ -1,0 +1,94 @@
+{
+  "title": "Resumo da manhã",
+  "subtitle": "O dia num relance.",
+  "summaryByAi": "Resumo escrito pelo Gemini",
+  "allOff": "Todas as partes do resumo estão desativadas nas Configurações.",
+  "unavailable": "Não é possível ler agora.",
+  "more_one": "e mais {{count}}",
+  "more_other": "e mais {{count}}",
+  "sections": {
+    "weather": "Tempo",
+    "calendar": "Calendário",
+    "tasks": "Tarefas",
+    "pantry": "Despensa: consumir logo",
+    "beachDay": "Próximo dia de praia"
+  },
+  "empty": {
+    "calendar": "Nada no calendário hoje.",
+    "tasks": "Nenhuma tarefa para hoje ou atrasada.",
+    "pantry": "Nada na despensa vence nos próximos dois dias.",
+    "beachDay": "Ainda não há um bom dia de praia na previsão."
+  },
+  "weather": {
+    "low": "mín. {{temp}}",
+    "rain": "{{chance}}% de chuva",
+    "uv": "UV {{index}}"
+  },
+  "sky": {
+    "clear": "Céu limpo e ensolarado",
+    "mostly_clear": "Predominantemente ensolarado",
+    "partly_cloudy": "Parcialmente nublado",
+    "cloudy": "Nublado",
+    "fog": "Nevoeiro",
+    "drizzle": "Garoa",
+    "rain": "Chuva",
+    "showers": "Pancadas de chuva",
+    "thunderstorm": "Trovoadas",
+    "snow": "Neve"
+  },
+  "allDay": "O dia todo",
+  "birthday": "Aniversário",
+  "overdue": "Atrasada",
+  "expires": {
+    "today": "Consumir hoje",
+    "tomorrow": "Consumir até amanhã",
+    "later": "Consumir em 2 dias"
+  },
+  "beach": {
+    "facts": "{{temp}} · {{chance}}% de chuva · vento {{wind}}",
+    "noShelter": "Nenhuma das suas praias favoritas fica abrigada desse vento.",
+    "noFavourites": "Salve praias favoritas em Feitiços para ver a mais abrigada."
+  },
+  "dismiss": "Ocultar por hoje",
+  "dismissed": "Oculto por hoje. Volta amanhã de manhã.",
+  "page": {
+    "loading": "Carregando o resumo",
+    "error": "Não é possível ler o resumo agora. Tente de novo em instantes.",
+    "retry": "Tentar de novo",
+    "refresh": "Atualizar",
+    "settings": "Configurações do resumo",
+    "switchedOff": "O resumo da manhã está desativado: sem cartão no Quiosque nem notificação diária. Aqui está o de hoje mesmo assim.",
+    "openSettings": "Configurações",
+    "dismissedOnKiosk": "Oculto no Quiosque por hoje.",
+    "showOnKiosk": "Mostrar de novo"
+  },
+  "settings": {
+    "subtitle": "O dia num relance toda manhã: um cartão no Quiosque, uma notificação em cada celular e no Lançar um feitiço. Para toda a família.",
+    "loadError": "Não foi possível ler as configurações do resumo.",
+    "enabled": "Resumo da manhã",
+    "enabledHint": "Mostra o cartão no Quiosque e envia a notificação diária.",
+    "sendTime": "Horário da notificação",
+    "sendTimeHint": "{{time}}, horário da casa ({{zone}}).",
+    "push": "Notificação diária",
+    "pushHint": "Uma notificação por dia em cada dispositivo com as notificações push ativadas.",
+    "aiSummary": "Resumo do Gemini",
+    "aiSummaryHint": "Uma ou duas frases escritas pelo Gemini, em inglês. Um resumo simples assume sempre que o Gemini não puder responder.",
+    "sectionsTitle": "No resumo",
+    "preview": "Ver o resumo de hoje",
+    "previewTitle": "O resumo de hoje",
+    "testPush": "Enviar notificação de teste",
+    "openPage": "Abrir o resumo",
+    "pushPreview": "A notificação de hoje",
+    "lastSent": "Última notificação diária: {{day}}.",
+    "neverSent": "Nenhuma notificação diária enviada ainda.",
+    "test": {
+      "sent": "Enviada para este dispositivo: “{{title}}”.",
+      "noSubscription": "Primeiro ative as notificações push neste dispositivo (Notificações Push, abaixo).",
+      "push_not_configured": "As notificações push ainda não estão configuradas no servidor (chaves VAPID).",
+      "not_subscribed": "As notificações deste dispositivo não estão ligadas à casa. Desative-as e ative-as de novo abaixo.",
+      "push_failed": "O serviço de notificações não a aceitou. Tente de novo em um minuto.",
+      "rate_limited": "Vários testes seguidos. Espere um minuto e tente de novo.",
+      "error": "Não foi possível enviar a notificação de teste."
+    }
+  }
+}

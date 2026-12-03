@@ -12,6 +12,7 @@ import { useAuth } from '../contexts/AuthContext';
 import RestockDueStrip from '../components/pantry/RestockDueStrip';
 import SpellBanner from '../components/spells/SpellBanner';
 import KioskQuickControls from '../components/smartHome/KioskQuickControls';
+import KioskMorningBriefing from '../components/briefing/KioskMorningBriefing';
 import { CastSpellButton } from '../components/castSpell/CastSpellButton';
 import { useCastSpell } from '../contexts/CastSpellContext';
 import { useHouseholdPreferences } from '../contexts/HouseholdPreferencesContext';
@@ -522,6 +523,9 @@ const Kiosk: React.FC = () => {
             </header>
 
             <main className="grid grid-cols-1 gap-5 px-6 pb-28 pt-6 lg:grid-cols-3 lg:gap-6 lg:px-12">
+                {/* Circe Morning Briefing: the day at a glance until dismissed for today; hidden in the night quiet hours. */}
+                {cards.briefing && <KioskMorningBriefing className="lg:col-span-3" quiet={quiet} />}
+
                 {/* Circe Spells: a hearth-gold banner while a spell is cast; hidden in the night quiet hours. */}
                 {cards.spells && <SpellBanner className="lg:col-span-3" quiet={quiet} />}
 
@@ -532,7 +536,7 @@ const Kiosk: React.FC = () => {
                 {cards.smartHome && <KioskQuickControls className={cn(panelClass, 'lg:col-span-3')} quiet={quiet} />}
 
                 {/* Every card switched off in Settings: say where they went. */}
-                {!cards.schedule && !cards.smartHome && sideCount === 0 && !showNotes && (
+                {!cards.schedule && !cards.smartHome && !cards.briefing && sideCount === 0 && !showNotes && (
                     <section className={cn(panelClass, 'lg:col-span-3')}>
                         <p className="py-10 text-center text-h2 text-muted-foreground">{t('household:kiosk.allHidden')}</p>
                     </section>

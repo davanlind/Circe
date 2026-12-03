@@ -12,6 +12,7 @@ import type {
     CastSmartHomeItem,
     CastSmartHomeItemProposal,
     CastSmartHomeService,
+    MorningBriefing,
     SmartHomeCommand,
 } from '@openfamily/shared';
 import { demoCommand, demoSnapshot } from './smartHome';
@@ -24,7 +25,22 @@ export interface DemoCastStore {
     tasks: Json[];
     create: (collection: 'shopping' | 'pantry' | 'appointments' | 'tasks', row: Json) => Json;
     update: (collection: 'pantry' | 'tasks', id: string, patch: Json) => void;
+    /** Today's Morning Briefing, as the demo builds it (demo/briefing.ts). */
+    briefing?: () => MorningBriefing;
 }
+
+// ── The morning briefing ─────────────────────────────────────────────────────
+
+const briefingAnswer = (said: string, store: DemoCastStore): CastChatResponse | null => {
+    if (!store.briefing || !/briefing|today look|on today|my day/.test(said)) return null;
+    const { summary, calendar, tasks, pantry } = store.briefing();
+    const lines = [
+        ...calendar.events.map((event) => `- ${event.allDay ? 'All day' : event.start.slice(11, 16)}: **${event.title}**`),
+        ...tasks.items.map((task) => `- To-do: **${task.title}**${task.overdue ? ' (overdue)' : ''}`),
+        ...pantry.items.map((item) => `- Use soon: **${item.name}**`),
+    ];
+    return answer(`${summary.text}${lines.length > 0 ? `\n\n${lines.join('\n')}` : ''}`, [], ['get_morning_briefing']);
+};
 
 const uid = () => (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `id-${Math.random().toString(36).slice(2)}`);
 
@@ -206,6 +222,8 @@ const castHouse = async (items: readonly CastSmartHomeItem[]): Promise<CastExecu
 
 const chat = (body: CastChatRequest, store: DemoCastStore): CastChatResponse => {
     const said = body.messages[body.messages.length - 1]?.text.toLowerCase() ?? '';
+    const briefing = briefingAnswer(said, store);
+    if (briefing) return briefing;
     const house = houseAnswer(said);
     if (house) return house;
     const beach = beachAnswer(said);

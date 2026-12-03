@@ -17,6 +17,7 @@ import {
     Plane,
     BookOpen,
     Lightbulb,
+    Sunrise,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -44,6 +45,8 @@ export const NAVIGATION: NavItem[] = [
     { labelKey: 'items.family', href: '/family', icon: Users },
     // Circe: live aircraft over home (the Kiosk's flyover alerts are set here).
     { labelKey: 'items.flights', href: '/flights', icon: Plane },
+    // Circe Morning Briefing: the day at a glance (the daily push opens it).
+    { labelKey: 'items.briefing', href: '/briefing', icon: Sunrise },
     // Circe Spells: weather and pantry rules, and the Next Good Beach Day.
     { labelKey: 'items.spells', href: '/spells', icon: BookOpen },
     // Circe Smart Home: the household's Home Assistant devices.

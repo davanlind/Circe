@@ -7,6 +7,7 @@ import { createSeed, type DemoStore } from './seed';
 import { demoFlights } from './flights';
 import { demoLookup, demoSpells } from './spells';
 import { demoSmartHome } from './smartHome';
+import { demoBriefing, demoBriefingApi } from './briefing';
 import type { HouseholdPreferences } from '@openfamily/shared';
 import { DEFAULT_PREFERENCES } from '../lib/units';
 
@@ -964,6 +965,14 @@ async function route(method: string, path: string, q: Record<string, string>, bo
         return ok(demoLookup(String(body.name ?? '')));
     }
 
+    // ── Circe Morning Briefing ────────────────────────────────────────────
+    const briefingStore = { appointments: store.appointments as Json[], tasks: store.tasks as Json[], pantry: store.pantry as Json[] };
+    const pantryOn = !((store.user.disabled_modules as string[] | undefined) ?? []).includes('pantry');
+    if (seg[1] === 'circe' && seg[2] === 'briefing') {
+        const answer = demoBriefingApi(method, path, body, briefingStore, pantryOn);
+        if (answer !== undefined) return answer;
+    }
+
     // ── Cast a Spell (scripted) ────────────────────────────────────────────
     if (seg[1] === 'circe') {
         const answer = await demoCastSpell(method, path, body, {
@@ -971,6 +980,7 @@ async function route(method: string, path: string, q: Record<string, string>, bo
             tasks: store.tasks as Json[],
             create,
             update: (collection, id, patch) => { update(collection, id, patch); },
+            briefing: () => demoBriefing(briefingStore, pantryOn),
         });
         if (answer !== undefined) return answer;
     }

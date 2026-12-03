@@ -7,6 +7,7 @@ import { attachWebSocketServer } from './lib/wsServer';
 import { startReminderScheduler } from './lib/reminderScheduler';
 import { startCalendarSubscriptionScheduler } from './lib/calendarSources';
 import { startSpellScheduler } from './lib/spells';
+import { startBriefingScheduler } from './services/briefing/scheduler';
 import { startSmartHome, stopSmartHome } from './services/smartHome/hubs';
 import { getAuthConfig } from './config/authConfig';
 
@@ -35,6 +36,8 @@ const startServer = async () => {
         startCalendarSubscriptionScheduler();
         // Circe Spells: weather and pantry rules, every 30 minutes.
         startSpellScheduler();
+        // Circe Morning Briefing: one push per household per day, at its send time.
+        startBriefingScheduler();
         // Circe Smart Home: the live connection to each family's Home Assistant.
         startSmartHome();
 

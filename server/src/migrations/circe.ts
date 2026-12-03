@@ -164,4 +164,37 @@ export const circeMigrations: readonly Migration[] = [
                 ADD CONSTRAINT favourite_beaches_location_whole CHECK ((latitude IS NULL) = (longitude IS NULL))`,
         ],
     },
+    {
+        // Circe Morning Briefing (services/briefing): the household's settings,
+        // one row per family (user_id is the owner). No row means the defaults:
+        // on, 07:00, every section, no push and no Gemini summary.
+        //
+        // send_time is wall-clock "HH:mm" in the family's zone (users.timezone,
+        // else Australia/Melbourne). last_sent_date is the day of the last daily
+        // push, claimed by an UPDATE ... WHERE last_sent_date < today before the
+        // push goes out, so a restart or two overlapping passes never send it
+        // twice. dismissed_date is the day someone tapped "Dismiss for today" on
+        // the Kiosk (the whole family's card, like a spell banner).
+        id: 'circe/0007-morning-briefing',
+        statements: [
+            `CREATE TABLE morning_briefing_settings (
+                user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                enabled BOOLEAN NOT NULL DEFAULT true,
+                send_time VARCHAR(5) NOT NULL DEFAULT '07:00' CHECK (send_time ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
+                include_calendar BOOLEAN NOT NULL DEFAULT true,
+                include_tasks BOOLEAN NOT NULL DEFAULT true,
+                include_pantry BOOLEAN NOT NULL DEFAULT true,
+                include_weather BOOLEAN NOT NULL DEFAULT true,
+                include_beach_day BOOLEAN NOT NULL DEFAULT true,
+                push_enabled BOOLEAN NOT NULL DEFAULT false,
+                ai_summary_enabled BOOLEAN NOT NULL DEFAULT false,
+                last_sent_date DATE,
+                dismissed_date DATE,
+                dismissed_by UUID REFERENCES users(id) ON DELETE SET NULL,
+                updated_by UUID REFERENCES users(id) ON DELETE SET NULL,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )`,
+        ],
+    },
 ];

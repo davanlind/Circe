@@ -15,6 +15,7 @@
   "notif": {
     "title": "推送通知",
     "subtitle": "即使应用已关闭，也能直接在此设备上收到日程提醒。",
+    "iosHint": "在 iPhone 或 iPad 上：用 Safari 打开 Circe，轻点“分享”→“添加到主屏幕”，然后在主屏幕上的应用里开启通知。",
     "unsupported": "此浏览器不支持通知。",
     "denied": "权限被拒绝，请在浏览器设置中允许通知。",
     "enable": "启用通知",

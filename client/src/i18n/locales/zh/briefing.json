@@ -1,0 +1,93 @@
+{
+  "title": "晨间简报",
+  "subtitle": "一眼看清今天。",
+  "summaryByAi": "由 Gemini 撰写的摘要",
+  "allOff": "简报的所有部分都已在设置中关闭。",
+  "unavailable": "暂时无法读取。",
+  "more_other": "还有 {{count}} 项",
+  "sections": {
+    "weather": "天气",
+    "calendar": "日历",
+    "tasks": "待办",
+    "pantry": "储藏室：尽快食用",
+    "beachDay": "下一个海滩日"
+  },
+  "empty": {
+    "calendar": "今天日历上没有安排。",
+    "tasks": "没有今天到期或逾期的待办。",
+    "pantry": "储藏室里没有在两天内过期的物品。",
+    "beachDay": "预报里还没有适合去海滩的日子。"
+  },
+  "weather": {
+    "low": "最低 {{temp}}",
+    "rain": "降雨 {{chance}}%",
+    "uv": "紫外线 {{index}}"
+  },
+  "sky": {
+    "clear": "晴朗",
+    "mostly_clear": "大致晴朗",
+    "partly_cloudy": "局部多云",
+    "cloudy": "多云",
+    "fog": "雾",
+    "drizzle": "毛毛雨",
+    "rain": "雨",
+    "showers": "阵雨",
+    "thunderstorm": "雷暴",
+    "snow": "雪"
+  },
+  "allDay": "全天",
+  "birthday": "生日",
+  "overdue": "已逾期",
+  "expires": {
+    "today": "今天食用",
+    "tomorrow": "明天前食用",
+    "later": "两天内食用"
+  },
+  "beach": {
+    "facts": "{{temp}} · 降雨 {{chance}}% · 风 {{wind}}",
+    "noShelter": "你收藏的海滩都挡不住这股风。",
+    "noFavourites": "在“咒语”中收藏海滩，即可看到最避风的那一个。"
+  },
+  "dismiss": "今天不再显示",
+  "dismissed": "今天已隐藏，明早会再出现。",
+  "page": {
+    "loading": "正在加载简报",
+    "error": "暂时无法读取简报，请稍后再试。",
+    "retry": "重试",
+    "refresh": "刷新",
+    "settings": "简报设置",
+    "switchedOff": "晨间简报已关闭：信息屏上没有卡片，也没有每日推送。不过这是今天的简报。",
+    "openSettings": "设置",
+    "dismissedOnKiosk": "今天已在信息屏上隐藏。",
+    "showOnKiosk": "重新显示"
+  },
+  "settings": {
+    "subtitle": "每天早上一眼看清今天：信息屏上的卡片、发到每部手机的推送，以及“施展魔法”中的简报。全家共用。",
+    "loadError": "无法读取简报设置。",
+    "enabled": "晨间简报",
+    "enabledHint": "在信息屏上显示卡片并发送每日推送。",
+    "sendTime": "推送时间",
+    "sendTimeHint": "{{time}}，家庭时间（{{zone}}）。",
+    "push": "每日推送",
+    "pushHint": "每天向每台已开启推送通知的设备发送一条通知。",
+    "aiSummary": "Gemini 摘要",
+    "aiSummaryHint": "由 Gemini 用英文写一两句话。Gemini 无法回答时，会改用简单摘要。",
+    "sectionsTitle": "简报内容",
+    "preview": "预览今天的简报",
+    "previewTitle": "今天的简报",
+    "testPush": "发送测试推送",
+    "openPage": "打开简报",
+    "pushPreview": "今天的推送",
+    "lastSent": "上次每日推送：{{day}}。",
+    "neverSent": "还没有发送过每日推送。",
+    "test": {
+      "sent": "已发送到此设备：“{{title}}”。",
+      "noSubscription": "请先在此设备上开启推送通知（见下方“推送通知”）。",
+      "push_not_configured": "服务器尚未设置推送（VAPID 密钥）。",
+      "not_subscribed": "此设备的通知没有关联到家庭。请在下方关闭后重新开启。",
+      "push_failed": "推送服务没有接受这条通知。请一分钟后再试。",
+      "rate_limited": "连续测试次数较多。请等一分钟再试。",
+      "error": "无法发送测试推送。"
+    }
+  }
+}

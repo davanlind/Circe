@@ -23,7 +23,9 @@ export type WsEntity =
     // Circe Spells: rules, banners cast or dismissed, Favourite Beaches (never sent to webhooks).
     | 'spells'
     // Circe Smart Home: the chosen entities changed, or Home Assistant is back (never sent to webhooks).
-    | 'smart-home';
+    | 'smart-home'
+    // Circe Morning Briefing: settings changed, dismissed for today, or Gemini's summary is ready (never sent to webhooks).
+    | 'briefing';
 
 export type WsAction = 'created' | 'updated' | 'deleted' | 'synced';
 

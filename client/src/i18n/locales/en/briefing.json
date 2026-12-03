@@ -1,0 +1,94 @@
+{
+  "title": "Morning Briefing",
+  "subtitle": "The day at a glance.",
+  "summaryByAi": "Summary written by Gemini",
+  "allOff": "Every part of the briefing is switched off in Settings.",
+  "unavailable": "Can't be read right now.",
+  "more_one": "and {{count}} more",
+  "more_other": "and {{count}} more",
+  "sections": {
+    "weather": "Weather",
+    "calendar": "Calendar",
+    "tasks": "To-dos",
+    "pantry": "Pantry: use soon",
+    "beachDay": "Next beach day"
+  },
+  "empty": {
+    "calendar": "Nothing on the calendar today.",
+    "tasks": "No to-dos due or overdue.",
+    "pantry": "Nothing in the pantry runs out of date in the next two days.",
+    "beachDay": "No good beach day in the forecast yet."
+  },
+  "weather": {
+    "low": "low {{temp}}",
+    "rain": "{{chance}}% rain",
+    "uv": "UV {{index}}"
+  },
+  "sky": {
+    "clear": "Clear and sunny",
+    "mostly_clear": "Mostly sunny",
+    "partly_cloudy": "Partly cloudy",
+    "cloudy": "Cloudy",
+    "fog": "Fog",
+    "drizzle": "Drizzle",
+    "rain": "Rain",
+    "showers": "Showers",
+    "thunderstorm": "Thunderstorms",
+    "snow": "Snow"
+  },
+  "allDay": "All day",
+  "birthday": "Birthday",
+  "overdue": "Overdue",
+  "expires": {
+    "today": "Use today",
+    "tomorrow": "Use by tomorrow",
+    "later": "Use within 2 days"
+  },
+  "beach": {
+    "facts": "{{temp}} · {{chance}}% rain · wind {{wind}}",
+    "noShelter": "None of your favourite beaches is sheltered from that wind.",
+    "noFavourites": "Save favourite beaches in Spells to see the most sheltered one."
+  },
+  "dismiss": "Dismiss for today",
+  "dismissed": "Dismissed for today. It's back tomorrow morning.",
+  "page": {
+    "loading": "Loading the briefing",
+    "error": "The briefing can't be read right now. Try again in a moment.",
+    "retry": "Try again",
+    "refresh": "Refresh",
+    "settings": "Briefing settings",
+    "switchedOff": "The morning briefing is switched off, so there's no Kiosk card or daily push. Here's today's anyway.",
+    "openSettings": "Settings",
+    "dismissedOnKiosk": "Dismissed on the Kiosk for today.",
+    "showOnKiosk": "Show it again"
+  },
+  "settings": {
+    "subtitle": "The day at a glance each morning: a card on the Kiosk, one push to each phone, and in Cast a Spell. For the whole family.",
+    "loadError": "The briefing settings couldn't be read.",
+    "enabled": "Morning briefing",
+    "enabledHint": "Shows the card on the Kiosk and sends the daily push.",
+    "sendTime": "Push time",
+    "sendTimeHint": "{{time}}, household time ({{zone}}).",
+    "push": "Daily push",
+    "pushHint": "One notification a day to every device with push notifications turned on.",
+    "aiSummary": "Gemini summary",
+    "aiSummaryHint": "One or two sentences by Gemini, in English. A plain summary takes over whenever Gemini can't answer.",
+    "sectionsTitle": "In the briefing",
+    "preview": "Preview today's briefing",
+    "previewTitle": "Today's briefing",
+    "testPush": "Send test push",
+    "openPage": "Open the briefing",
+    "pushPreview": "Today's push",
+    "lastSent": "Last daily push: {{day}}.",
+    "neverSent": "No daily push sent yet.",
+    "test": {
+      "sent": "Sent to this device: “{{title}}”.",
+      "noSubscription": "Turn on push notifications on this device first (Push notifications, below).",
+      "push_not_configured": "Push isn't set up on the server yet (VAPID keys).",
+      "not_subscribed": "This device's notifications aren't linked to the household. Turn them off and on again below.",
+      "push_failed": "The push service didn't take it. Try again in a minute.",
+      "rate_limited": "That's a few tests in a row. Wait a minute and try again.",
+      "error": "The test push couldn't be sent."
+    }
+  }
+}

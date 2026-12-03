@@ -285,6 +285,10 @@ export const demoLookup = (name: string): BeachLookupResult => {
 
 export const demoBeaches = (): readonly FavouriteBeach[] => beaches;
 
+/** The demo week and its beach day, for the Morning Briefing (demo/briefing.ts). */
+export const demoForecast = forecast;
+export const demoBeachOverview = overview;
+
 export const addDemoBeach = (input: Json): FavouriteBeach => {
     const beach: FavouriteBeach = {
         id: uid(), name: String(input.name ?? ''), region: (input.region as string | null) ?? null,

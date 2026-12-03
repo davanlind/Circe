@@ -289,6 +289,32 @@ const OilLamp: React.FC<{ id: string }> = ({ id }) => (
     </>
 );
 
+// ── Dawn (Morning Briefing) ──────────────────────────────────────────────
+// The sun half risen over the horizon, its rays fanned above, the horizon
+// fading in three bars below, and the morning star still bright in the
+// corner: the day, read before it begins.
+
+const DAWN: Point = { x: 256, y: 318 };
+const DAWN_RAYS = Array.from({ length: 9 }, (_, i) => {
+    const angle = ((10 + i * 20) * Math.PI) / 180;
+    const dir: Point = { x: Math.cos(angle), y: -Math.sin(angle) };
+    const across: Point = { x: Math.sin(angle), y: Math.cos(angle) };
+    const base = add(DAWN, dir, 120);
+    const length = i % 2 === 0 ? 176 : 156;
+    return `M${fmt(add(base, across, 12))}L${fmt(add(DAWN, dir, length))}L${fmt(add(base, across, -12))}Z`;
+});
+
+const Dawn: React.FC = () => (
+    <>
+        <path d={`M${DAWN.x - 100} ${DAWN.y}a100 100 0 0 1 200 0Z`} />
+        {DAWN_RAYS.map((d) => <path key={d} d={d} />)}
+        <path d="M24 338H488a12 12 0 0 1 0 24H24a12 12 0 0 1 0 -24Z" />
+        <path d="M92 392H420a10 10 0 0 1 0 20H92a10 10 0 0 1 0 -20Z" />
+        <path d="M164 440H348a8 8 0 0 1 0 16H164a8 8 0 0 1 0 -16Z" />
+        <path d={glint(430, 74, 46)} />
+    </>
+);
+
 export const COMPOSED_EMBLEMS = {
     feastPlatter: FeastPlatter,
     wingedCompass: WingedCompass,
@@ -296,4 +322,5 @@ export const COMPOSED_EMBLEMS = {
     sunOverWaves: SunOverWaves,
     circeRod: CirceRod,
     oilLamp: OilLamp,
+    dawn: Dawn,
 } satisfies Record<string, React.FC<{ id: string }>>;

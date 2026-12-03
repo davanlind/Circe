@@ -155,9 +155,10 @@ afterEach(() => {
 // ─── Tool schemas ────────────────────────────────────────────────────────────
 
 describe('the tools declared to Gemini', () => {
-    it('are the eight read tools and the eight write tools, and no others', () => {
+    it('are the nine read tools and the eight write tools, and no others', () => {
         expect(functionDeclarations().map((tool) => tool.name)).toEqual([...READ_TOOLS, ...WRITE_TOOLS]);
-        expect(READ_TOOLS).toHaveLength(8);
+        expect(READ_TOOLS).toHaveLength(9);
+        expect(READ_TOOLS).toContain('get_morning_briefing');
         expect(WRITE_TOOLS).toHaveLength(8);
         for (const name of READ_TOOLS) expect(isWriteTool(name)).toBe(false);
         for (const name of WRITE_TOOLS) {

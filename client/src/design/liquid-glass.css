@@ -910,6 +910,39 @@
   to { opacity: 1; transform: none; }
 }
 
+/* ── Morning Briefing (components/briefing) ────────────────────────────────
+   The Kiosk card and the briefing page: a content-tier glass card lit like
+   the first light of the day. A golden rim, and dawn rising from its top edge
+   (the spell banner's light rises from below). It only changes the card's
+   light variables and paints one layer behind its content, so
+   ?transparency=reduced still makes it solid, with a fainter dawn. */
+.briefing-card {
+  --card-glass-rim: rgb(var(--hearth-glow) / 0.36);
+  --card-edge-glow: rgb(var(--hearth-glow) / 0.42);
+  position: relative;
+  isolation: isolate;
+}
+
+.briefing-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(75% 46% at 50% -8%, rgb(var(--hearth-glow) / 0.2) 0%, rgb(var(--hearth-glow) / 0) 72%);
+}
+
+:root[data-transparency='reduced'] .briefing-card::after {
+  background: radial-gradient(75% 32% at 50% -8%, rgb(var(--hearth-glow) / 0.1) 0%, rgb(var(--hearth-glow) / 0) 70%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .briefing-card[data-enter='true'] {
+    animation: spell-banner-in 700ms ease-out both;
+  }
+}
+
 /* ── Cast a Spell (components/castSpell) ───────────────────────────────────
    The floating button on every page, and the conversation it opens. The
    button and the drawer are control-tier glass; everything inside the drawer

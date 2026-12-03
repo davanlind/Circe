@@ -1,0 +1,94 @@
+{
+  "title": "Resum del matí",
+  "subtitle": "El dia d'un cop d'ull.",
+  "summaryByAi": "Resum escrit per Gemini",
+  "allOff": "Totes les parts del resum estan desactivades a Configuració.",
+  "unavailable": "Ara mateix no es pot llegir.",
+  "more_one": "i {{count}} més",
+  "more_other": "i {{count}} més",
+  "sections": {
+    "weather": "Temps",
+    "calendar": "Calendari",
+    "tasks": "Tasques",
+    "pantry": "Rebost: consumir aviat",
+    "beachDay": "Proper dia de platja"
+  },
+  "empty": {
+    "calendar": "Res al calendari avui.",
+    "tasks": "Cap tasca pendent ni endarrerida.",
+    "pantry": "Res del rebost caduca en els dos propers dies.",
+    "beachDay": "Encara no hi ha cap bon dia de platja a la previsió."
+  },
+  "weather": {
+    "low": "mín. {{temp}}",
+    "rain": "{{chance}} % de pluja",
+    "uv": "UV {{index}}"
+  },
+  "sky": {
+    "clear": "Serè i assolellat",
+    "mostly_clear": "Majoritàriament assolellat",
+    "partly_cloudy": "Parcialment ennuvolat",
+    "cloudy": "Ennuvolat",
+    "fog": "Boira",
+    "drizzle": "Plugim",
+    "rain": "Pluja",
+    "showers": "Ruixats",
+    "thunderstorm": "Tempestes",
+    "snow": "Neu"
+  },
+  "allDay": "Tot el dia",
+  "birthday": "Aniversari",
+  "overdue": "Endarrerida",
+  "expires": {
+    "today": "Consumir avui",
+    "tomorrow": "Consumir abans de demà",
+    "later": "Consumir en 2 dies"
+  },
+  "beach": {
+    "facts": "{{temp}} · {{chance}} % de pluja · vent {{wind}}",
+    "noShelter": "Cap de les teves platges preferides no està resguardada d’aquest vent.",
+    "noFavourites": "Desa platges preferides a Encanteris per veure la més resguardada."
+  },
+  "dismiss": "Amaga per avui",
+  "dismissed": "Amagat per avui. Torna demà al matí.",
+  "page": {
+    "loading": "Carregant el resum",
+    "error": "Ara mateix no es pot llegir el resum. Torna-ho a provar d’aquí a un moment.",
+    "retry": "Torna-ho a provar",
+    "refresh": "Actualitza",
+    "settings": "Configuració del resum",
+    "switchedOff": "El resum del matí està desactivat: sense targeta a la pantalla d'exposició ni notificació diària. Aquí tens el d'avui igualment.",
+    "openSettings": "Configuració",
+    "dismissedOnKiosk": "Amagat a la pantalla d'exposició per avui.",
+    "showOnKiosk": "Torna-ho a mostrar"
+  },
+  "settings": {
+    "subtitle": "El dia d'un cop d'ull cada matí: una targeta a la pantalla d'exposició, una notificació a cada telèfon i a Llança un encanteri. Per a tota la família.",
+    "loadError": "No s’ha pogut llegir la configuració del resum.",
+    "enabled": "Resum del matí",
+    "enabledHint": "Mostra la targeta a la pantalla d'exposició i envia la notificació diària.",
+    "sendTime": "Hora de la notificació",
+    "sendTimeHint": "{{time}}, hora de la llar ({{zone}}).",
+    "push": "Notificació diària",
+    "pushHint": "Una notificació al dia a cada dispositiu amb les notificacions push activades.",
+    "aiSummary": "Resum de Gemini",
+    "aiSummaryHint": "Una o dues frases escrites per Gemini, en anglès. Un resum senzill pren el relleu quan Gemini no pot respondre.",
+    "sectionsTitle": "Al resum",
+    "preview": "Mostra el resum d'avui",
+    "previewTitle": "El resum d'avui",
+    "testPush": "Envia una notificació de prova",
+    "openPage": "Obre el resum",
+    "pushPreview": "La notificació d'avui",
+    "lastSent": "Darrera notificació diària: {{day}}.",
+    "neverSent": "Encara no s’ha enviat cap notificació diària.",
+    "test": {
+      "sent": "Enviada a aquest dispositiu: «{{title}}».",
+      "noSubscription": "Primer activa les notificacions push en aquest dispositiu (Notificacions push, més avall).",
+      "push_not_configured": "Les notificacions push encara no estan configurades al servidor (claus VAPID).",
+      "not_subscribed": "Les notificacions d’aquest dispositiu no estan vinculades a la llar. Desactiva-les i torna-les a activar més avall.",
+      "push_failed": "El servei de notificacions no l’ha acceptada. Torna-ho a provar d’aquí a un minut.",
+      "rate_limited": "Diverses proves seguides. Espera un minut i torna-ho a provar.",
+      "error": "No s’ha pogut enviar la notificació de prova."
+    }
+  }
+}

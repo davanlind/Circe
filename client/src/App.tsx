@@ -31,12 +31,16 @@ import Integrations from './pages/Integrations';
 import Flights from './pages/Flights';
 import Spells from './pages/Spells';
 import SmartHome from './pages/SmartHome';
+import Briefing from './pages/Briefing';
+import { useNotificationNavigation } from './hooks/useNotificationNavigation';
 
 function App() {
     const { isAuthenticated, loading, isModuleEnabled, user } = useAuth();
     const { t } = useTranslation('common');
     const location = useLocation();
     const navigate = useNavigate();
+    // A tapped notification moves an open window to its page.
+    useNotificationNavigation();
 
     // For an optional module: render its element only when enabled, otherwise
     // redirect to the dashboard so a bookmarked/typed URL never shows a hidden page.
@@ -97,6 +101,7 @@ function App() {
                 <Route path="/flights" element={<Flights />} />
                 <Route path="/spells" element={<Spells />} />
                 <Route path="/smart-home" element={<SmartHome />} />
+                <Route path="/briefing" element={<Briefing />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/more" element={<More />} />
                 <Route path="/integrations" element={moduleRoute('integrations', <Integrations />)} />

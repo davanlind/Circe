@@ -82,6 +82,8 @@ services:
       GEMINI_RECEIPT_MODEL: ${GEMINI_RECEIPT_MODEL:-}
       # Circe Spells: "AI Suggested Beaches" (same key). Empty = the receipt model.
       GEMINI_BEACH_MODEL: ${GEMINI_BEACH_MODEL:-}
+      # Circe Morning Briefing: the optional summary (same key). Empty = the receipt model.
+      GEMINI_BRIEFING_MODEL: ${GEMINI_BRIEFING_MODEL:-}
       # Circe: Cast a Spell (same key). The fallback answers when the main model
       # is rate limited (HTTP 429); set it to nothing for no fallback.
       GEMINI_SPELL_MODEL: ${GEMINI_SPELL_MODEL:-gemini-4-hydrogen}

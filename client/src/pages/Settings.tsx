@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../lib/api';
-import { Download, Upload, CheckCircle, AlertCircle, Loader2, Bell, BellOff, Languages, Camera, Trash2, Sparkles, LayoutGrid, Server, Tags, ArrowUp, ArrowDown, Plus, Heart, Star } from 'lucide-react';
+import { Download, Upload, CheckCircle, AlertCircle, Loader2, Bell, BellOff, Languages, Camera, Trash2, Sparkles, LayoutGrid, Server, Tags, ArrowUp, ArrowDown, Plus, Heart, Star, Share } from 'lucide-react';
 import { Card, CardContent, Button, Input, Select } from '../components/ui';
 import { LanguageSwitcher } from '../components/ui/LanguageSwitcher';
 import RegionalPreferences from '../components/app/RegionalPreferences';
@@ -15,6 +15,7 @@ import HouseholdUnitsCard from '../components/app/HouseholdUnitsCard';
 import KioskPreferencesCard from '../components/app/KioskPreferencesCard';
 import SmartHomeSettingsCard from '../components/smartHome/SmartHomeSettingsCard';
 import FlightOverlaySettingsCard from '../components/flights/FlightOverlaySettingsCard';
+import MorningBriefingSettingsCard from '../components/briefing/MorningBriefingSettingsCard';
 import { useNotifications } from '../hooks/useNotifications';
 import { useAuth } from '../contexts/AuthContext';
 import { isNative, getServerUrl, clearServerUrl } from '../lib/serverConfig';
@@ -894,6 +895,9 @@ const Settings: React.FC = () => {
             {/* Kiosk display: which cards it shows, night quiet hours. */}
             {isModuleEnabled('kiosk') && <KioskPreferencesCard isParent={isParent} />}
 
+            {/* Morning Briefing: the Kiosk card, the daily push and what they read. */}
+            <MorningBriefingSettingsCard isParent={isParent} />
+
             {/* Smart Home: which Home Assistant devices Circe shows, and where. */}
             <SmartHomeSettingsCard isParent={isParent} />
 
@@ -992,6 +996,11 @@ const Settings: React.FC = () => {
                             <h3 className="text-caption font-semibold text-foreground">{t('settings:notif.title')}</h3>
                             <p className="mt-1 text-micro text-muted-foreground">
                                 {t('settings:notif.subtitle')}
+                            </p>
+                            {/* iPhone and iPad: Web Push only reaches a Home Screen app (iOS 16.4+). */}
+                            <p className="mt-2 flex items-start gap-1.5 text-micro text-muted-foreground">
+                                <Share className="mt-px h-4 w-4 shrink-0 text-hearth" aria-hidden="true" />
+                                <span>{t('settings:notif.iosHint')}</span>
                             </p>
 
                             {!isSupported && (

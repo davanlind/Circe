@@ -40,6 +40,7 @@ import spellsRoutes from './routes/spells';
 import castSpellRoutes from './routes/castSpell';
 import beachLookupRoutes from './routes/beachLookup';
 import smartHomeRoutes from './routes/smartHome';
+import briefingRoutes from './routes/briefing';
 import { startWebhookDispatcher } from './lib/webhooks';
 import { buildOpenApiDocument } from './lib/openapi';
 import { loadEnv } from './config/loadEnv';
@@ -280,6 +281,8 @@ app.use('/api/circe/spells', castSpellRoutes);
 app.use('/api/circe/beaches', beachLookupRoutes);
 // Circe Smart Home Hub: Home Assistant devices, over the server's own live connection.
 app.use('/api/smart-home', smartHomeRoutes);
+// Circe Morning Briefing: today's briefing, its settings, Dismiss for today and a test push.
+app.use('/api/circe/briefing', briefingRoutes);
 
 app.use('/api/posts', postsRoutes);
 // Static client (all-in-one image, native Windows install): serve the built SPA

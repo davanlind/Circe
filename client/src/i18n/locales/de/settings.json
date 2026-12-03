@@ -15,6 +15,7 @@
   "notif": {
     "title": "Push-Benachrichtigungen",
     "subtitle": "Erhalte Erinnerungen an deine Termine direkt auf diesem Gerät, auch wenn die App geschlossen ist.",
+    "iosHint": "Auf iPhone oder iPad: Circe in Safari öffnen, auf Teilen → Zum Home-Bildschirm tippen und dann die Benachrichtigungen in der App vom Home-Bildschirm aktivieren.",
     "unsupported": "Benachrichtigungen werden von diesem Browser nicht unterstützt.",
     "denied": "Berechtigung verweigert. Erlaube Benachrichtigungen in den Einstellungen deines Browsers.",
     "enable": "Benachrichtigungen aktivieren",
