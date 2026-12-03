@@ -19,7 +19,8 @@
         "butterChicken": "Que nous manque-t-il pour un butter chicken ?",
         "useUp": "Que faut-il finir cette semaine ?",
         "event": "Ajoute un dîner entre amis samedi à 19 h",
-        "beach": "C'est quand, la prochaine belle journée de plage ?"
+        "beach": "C'est quand, la prochaine belle journée de plage ?",
+        "lights": "Quelles lumières sont allumées ?"
     },
     "input": {
         "label": "Votre message à Circé",
@@ -47,6 +48,14 @@
         "busy": "Trop de questions à la fois. Laissez une minute aux étoiles, puis réessayez.",
         "wait": "Trop de questions à la fois. Réessayez dans {{seconds}} secondes.",
         "daily": "Le quota Gemini gratuit du jour est épuisé. Il revient demain.",
+        "requestRefused": "Google n'a pas accepté la requête de Circe. Réessayer n'y changera rien : voyez le détail technique.",
+        "overloaded": "Google Gemini a des difficultés en ce moment. Réessayez dans une minute.",
+        "blocked": "Google a refusé de répondre à cette question. Essayez de la formuler autrement.",
+        "truncated": "La réponse a été coupée avant la fin. Essayez une question plus courte.",
+        "noAnswer": "Gemini n'a rien répondu. Réessayez.",
+        "internal": "Un problème est survenu sur le serveur de Circe. La référence ci-dessous le retrouve dans le journal du serveur.",
+        "technical": "Détail technique",
+        "reference": "Référence dans le journal du serveur : {{reference}}",
         "other": "Le sort a fait long feu. Réessayez."
     },
     "card": {
@@ -55,14 +64,16 @@
             "update_pantry": "Mettre à jour le garde-manger",
             "create_calendar_event": "Ajouter au calendrier",
             "create_task": "Ajouter une tâche",
-            "complete_task": "Cocher une tâche"
+            "complete_task": "Cocher une tâche",
+            "smart_home_action": "Agir sur la maison"
         },
         "done": {
             "add_shopping_items": "Sort lancé : sur la liste de courses",
             "update_pantry": "Sort lancé : le garde-manger est à jour",
             "create_calendar_event": "Sort lancé : dans le calendrier",
             "create_task": "Sort lancé : la tâche est ajoutée",
-            "complete_task": "Sort lancé : tâche cochée"
+            "complete_task": "Sort lancé : tâche cochée",
+            "smart_home_action": "Sort lancé : envoyé à la maison"
         },
         "reasons": {
             "new": "Nouveau",
@@ -75,7 +86,9 @@
             "pantry_item_missing": "N'est plus dans le garde-manger.",
             "pantry_item_changed": "A changé dans le garde-manger depuis cette carte.",
             "task_missing": "Cette tâche n'existe plus.",
-            "task_already_done": "Cette tâche est déjà faite."
+            "task_already_done": "Cette tâche est déjà faite.",
+            "device_not_selected": "N'est plus partagé avec Circe dans Paramètres > Maison connectée.",
+            "device_changed": "A été actionné depuis cette carte."
         },
         "errors": {
             "offline": "Circe est injoignable. Rien n'est perdu : appuyez de nouveau sur Lancer.",
@@ -106,6 +119,22 @@
         "due": "Échéance",
         "dueDay": "Pour le {{day}}",
         "priority": "Priorité",
-        "noPriority": "Aucune"
+        "noPriority": "Aucune",
+        "device": {
+            "turnOn": "Allumer",
+            "turnOff": "Éteindre",
+            "run": "Lancer",
+            "setTo": "Régler sur",
+            "lock": "Verrouiller",
+            "unlock": "Déverrouiller",
+            "brightness": "Luminosité",
+            "temperature": "Température",
+            "security": "Contrôle de sécurité",
+            "warn_lock": "{{name}} sera verrouillé. Vérifiez que personne ne reste dehors sans clé.",
+            "warn_unlock": "{{name}} sera déverrouillé. Toute personne dehors pourra ouvrir.",
+            "confirm_lock": "Confirmer le verrouillage",
+            "confirm_unlock": "Confirmer le déverrouillage",
+            "failed": "Pas de réponse : {{names}}"
+        }
     }
 }

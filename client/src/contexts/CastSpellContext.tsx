@@ -11,6 +11,7 @@ import {
     toAction,
     toChatRequest,
     type CastCardState,
+    type CastChatFailure,
     type CastChatResponse,
     type CastConflict,
     type CastExecuteResult,
@@ -54,7 +55,7 @@ const loadSpeakReplies = (): boolean => {
 };
 
 const failureOf = (error: unknown): ConversationEntry => {
-    const body = error instanceof ApiError ? error.body as { daily?: unknown; retryAfterSeconds?: unknown } | null : null;
+    const body = error instanceof ApiError ? error.body as Partial<CastChatFailure> | null : null;
     return {
         id: newId(),
         type: 'failure',
@@ -62,6 +63,8 @@ const failureOf = (error: unknown): ConversationEntry => {
         code: error instanceof ApiError ? error.message : 'OFFLINE',
         daily: body?.daily === true,
         retryAfterSeconds: typeof body?.retryAfterSeconds === 'number' ? body.retryAfterSeconds : null,
+        detail: typeof body?.detail === 'string' ? body.detail : null,
+        reference: typeof body?.reference === 'string' ? body.reference : null,
     };
 };
 
@@ -166,7 +169,7 @@ export const CastSpellProvider: React.FC<{ userId: string; children: React.React
         };
         change({ status: 'casting', error: undefined, conflicts: undefined });
         api.post<{ success: boolean; data: CastExecuteResult }>('/api/circe/spells/execute', { proposalId: cardId, action })
-            .then(({ data }) => change({ status: 'cast', pendingApproval: data.pendingApproval }))
+            .then(({ data }) => change({ status: 'cast', pendingApproval: data.pendingApproval, failed: data.failed }))
             .catch((error: unknown) => {
                 const body = error instanceof ApiError ? error.body as { conflicts?: CastConflict[] } | null : null;
                 change({

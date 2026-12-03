@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarPlus, Check, CheckSquare, ListPlus, Loader2, Package, ShoppingCart, type LucideIcon } from 'lucide-react';
+import { CalendarPlus, Check, CheckSquare, Lightbulb, ListPlus, Loader2, Package, ShieldAlert, ShoppingCart, type LucideIcon } from 'lucide-react';
 import { useCastSpell } from '../../contexts/CastSpellContext';
 import { formatDateTime, formatTime, intlLocale } from '../../i18n/format';
 import {
+    deviceVerb,
+    isLockItem,
     PAGE_OF,
     toAction,
     type CastActionKind,
@@ -12,11 +14,13 @@ import {
     type CastPantryItemProposal,
     type CastPantryLocation,
     type CastShoppingItemProposal,
+    type CastSmartHomeItemProposal,
     type CastTaskPriority,
 } from '../../lib/castSpell';
 import { cn } from '../../lib/utils';
 import { DatePicker, Select } from '../ui';
 import { Emblem } from '../ui/Emblem';
+import { deviceIcon } from '../smartHome/deviceLook';
 
 const ICONS: Readonly<Record<CastActionKind, LucideIcon>> = {
     add_shopping_items: ShoppingCart,
@@ -24,6 +28,7 @@ const ICONS: Readonly<Record<CastActionKind, LucideIcon>> = {
     create_calendar_event: CalendarPlus,
     create_task: ListPlus,
     complete_task: CheckSquare,
+    smart_home_action: Lightbulb,
 };
 
 const LOCATIONS: readonly CastPantryLocation[] = ['fridge', 'freezer', 'cupboard', 'other'];
@@ -204,9 +209,68 @@ const PantryLine: React.FC<LineProps<CastPantryItemProposal>> = ({ item, on, loc
     );
 };
 
+const LOCK_STATES = ['locked', 'unlocked', 'locking', 'unlocking', 'jammed', 'open', 'opening'];
+
+/** One device: what it is now, what it will be. A single device has nothing to untick. */
+const DeviceLine: React.FC<LineProps<CastSmartHomeItemProposal> & { alone: boolean }> = ({ item, on, locked, conflict, alone, onToggle, onChange }) => {
+    const { t } = useTranslation(['castSpell', 'smartHome']);
+    const DeviceIcon = deviceIcon(item.domain, null, item.name);
+    const now = item.climate
+        ? item.climate.target === null ? null : `${item.climate.target}°`
+        : item.domain === 'lock'
+            ? LOCK_STATES.includes(item.state) ? t(`smartHome:locks.${item.state}` as 'smartHome:locks.locked') : item.state
+            : item.state === 'on' || item.state === 'off' ? t(`smartHome:states.${item.state}`) : null;
+    return (
+        <li className={cn('flex items-start gap-2 py-2', !on && 'opacity-60')}>
+            {alone
+                ? <DeviceIcon className="icon-glow mt-2 h-5 w-5 shrink-0 text-hearth" aria-hidden="true" />
+                : <Tick checked={on} label={item.name} onChange={onToggle} disabled={locked} />}
+            <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                    <span className="min-w-[7rem] flex-1 py-1.5 text-body font-medium">
+                        {item.name}
+                        {item.room && <span className="ml-1.5 text-caption font-normal text-muted-foreground">{item.room}</span>}
+                    </span>
+                    {now && item.domain !== 'script' && <span className="whitespace-nowrap text-caption text-muted-foreground">{now} →</span>}
+                    <span className="whitespace-nowrap text-caption font-medium text-hearth">{t(`card.device.${deviceVerb(item)}`)}</span>
+                    {item.service === 'light/turn_on' && item.dimmable && (
+                        <span className="flex items-center gap-1 text-caption text-muted-foreground">
+                            <QuantityField
+                                value={item.brightnessPct}
+                                label={t('card.device.brightness')}
+                                disabled={locked || !on}
+                                onChange={(brightnessPct) => onChange({ brightnessPct })}
+                            />
+                            %
+                        </span>
+                    )}
+                    {item.service === 'climate/set_temperature' && (
+                        <span className="flex items-center gap-1 text-caption text-muted-foreground">
+                            <QuantityField
+                                value={item.temperature}
+                                label={t('card.device.temperature')}
+                                disabled={locked || !on}
+                                onChange={(temperature) => onChange({ temperature })}
+                            />
+                            {item.climate?.unit === 'fahrenheit' ? '°F' : '°C'}
+                        </span>
+                    )}
+                </div>
+                {conflict && <p className="text-micro font-medium text-destructive">{conflict}</p>}
+            </div>
+        </li>
+    );
+};
+
 // ── The card ─────────────────────────────────────────────────────────────────
 
+/** Errors of the house, which the Smart Home page has words for already. */
+const DEVICE_ERRORS: readonly string[] = [
+    'home_assistant_offline', 'home_assistant_refused', 'home_assistant_timeout', 'temperature_out_of_range', 'confirmation_required',
+];
+
 const errorKey = (code: string): string => {
+    if (DEVICE_ERRORS.includes(code)) return `smartHome:errors.${code}`;
     if (code === 'OFFLINE') return 'card.errors.offline';
     if (code === 'cast_conflict') return 'card.errors.conflict';
     if (code === 'invalid_request') return 'card.errors.invalid';
@@ -219,11 +283,14 @@ const errorKey = (code: string): string => {
  * shrinks to one line in the conversation.
  */
 export const CastCard: React.FC<{ card: CastCardState; onKiosk: boolean }> = ({ card, onKiosk }) => {
-    const { t } = useTranslation(['castSpell', 'tasks']);
+    const { t } = useTranslation(['castSpell', 'tasks', 'smartHome']);
     const { updateCard, cast, send, pending, setOpen } = useCastSpell();
     const { proposal, off, status } = card;
     const Icon = ICONS[proposal.kind];
     const locked = status !== 'waiting';
+    /** A door: warned about, and confirmed by its own name. */
+    const door = proposal.kind === 'smart_home_action' ? proposal.items.find(isLockItem) ?? null : null;
+    const doorVerb = door?.service === 'lock/unlock' ? 'unlock' : 'lock';
 
     if (status === 'cast' || status === 'dismissed') {
         return (
@@ -245,6 +312,13 @@ export const CastCard: React.FC<{ card: CastCardState; onKiosk: boolean }> = ({ 
                         </Link>
                     )}
                 </p>
+                {status === 'cast' && proposal.kind === 'smart_home_action' && card.failed && card.failed.length > 0 && (
+                    <p role="alert" className="mt-1 text-caption text-warning">
+                        {t('card.device.failed', {
+                            names: card.failed.map(({ ref }) => proposal.items.find((item) => item.ref === ref)?.name ?? ref).join(', '),
+                        })}
+                    </p>
+                )}
             </div>
         );
     }
@@ -399,6 +473,36 @@ export const CastCard: React.FC<{ card: CastCardState; onKiosk: boolean }> = ({ 
                         )}
                     </p>
                 );
+            case 'smart_home_action':
+                return (
+                    <>
+                        <ul className="divide-y divide-border">
+                            {proposal.items.map((item) => (
+                                <DeviceLine
+                                    key={item.ref}
+                                    item={item}
+                                    on={!off.includes(item.ref)}
+                                    locked={locked}
+                                    alone={proposal.items.length === 1}
+                                    conflict={conflictOf(item.ref)}
+                                    onToggle={() => toggle(item.ref)}
+                                    onChange={(change) => updateCard(proposal.id, {
+                                        proposal: { ...proposal, items: proposal.items.map((other) => (other.ref === item.ref ? { ...other, ...change } : other)) },
+                                    })}
+                                />
+                            ))}
+                        </ul>
+                        {door && (
+                            <div className="spell-security" data-door={doorVerb}>
+                                <p className="flex items-center gap-2 text-caption font-bold">
+                                    <ShieldAlert className="h-5 w-5 shrink-0" aria-hidden="true" />
+                                    {t('card.device.security')}
+                                </p>
+                                <p className="mt-1 text-caption text-foreground">{t(`card.device.warn_${doorVerb}`, { name: door.name })}</p>
+                            </div>
+                        )}
+                    </>
+                );
         }
     })();
 
@@ -406,7 +510,7 @@ export const CastCard: React.FC<{ card: CastCardState; onKiosk: boolean }> = ({ 
     const stale = Boolean(card.conflicts?.length);
 
     return (
-        <section className="spell-card" aria-label={t(`card.titles.${proposal.kind}`)}>
+        <section className="spell-card" data-door={door ? doorVerb : undefined} aria-label={t(`card.titles.${proposal.kind}`)}>
             <h3 className="flex items-center gap-2.5 font-serif text-[0.95rem] font-semibold leading-tight">
                 <Icon className="icon-glow h-5 w-5 shrink-0 text-hearth" />
                 {t(`card.titles.${proposal.kind}`)}
@@ -445,7 +549,7 @@ export const CastCard: React.FC<{ card: CastCardState; onKiosk: boolean }> = ({ 
                         className="btn-nexus btn-circe-gold focus-circe-gold h-11 px-6 font-serif text-caption font-bold tracking-wide disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {status === 'casting' && <Loader2 className="h-4 w-4 animate-spin" />}
-                        {t('card.cast')}
+                        {door ? t(`card.device.confirm_${doorVerb}`) : t('card.cast')}
                     </button>
                 )}
             </div>

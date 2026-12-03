@@ -10,7 +10,7 @@ import { Emblem } from '../ui/Emblem';
 import { CastCard } from './CastCard';
 import { SpellText } from './SpellText';
 
-const EXAMPLES = ['butterChicken', 'useUp', 'event', 'beach'] as const;
+const EXAMPLES = ['butterChicken', 'useUp', 'event', 'beach', 'lights'] as const;
 
 /** The wall display puts the conversation away by itself, so that its screensaver and quiet hours come back. */
 const KIOSK_IDLE_MS = 3 * 60_000;
@@ -48,6 +48,13 @@ const FAILURES: Readonly<Record<string, string>> = {
     AI_MODEL_NOT_FOUND: 'modelNotFound',
     AI_UNREACHABLE: 'unreachable',
     AI_CONNECTION_DROPPED: 'unreachable',
+    AI_REQUEST_REFUSED: 'requestRefused',
+    AI_OVERLOADED: 'overloaded',
+    AI_PROVIDER_ERROR: 'overloaded',
+    AI_BLOCKED: 'blocked',
+    AI_TRUNCATED: 'truncated',
+    AI_INVALID_RESPONSE: 'noAnswer',
+    SPELL_INTERNAL: 'internal',
 };
 
 const Failure: React.FC<{ entry: Extract<ConversationEntry, { type: 'failure' }>; onRetry: () => void }> = ({ entry, onRetry }) => {
@@ -58,6 +65,13 @@ const Failure: React.FC<{ entry: Extract<ConversationEntry, { type: 'failure' }>
     return (
         <div role="alert" className="rounded-card border border-warning/50 bg-warning/10 px-4 py-3">
             <p className="text-caption">{words}</p>
+            {(entry.detail || entry.reference) && (
+                <details className="spell-detail mt-1">
+                    <summary className="focus-circe-gold">{t('failures.technical')}</summary>
+                    {entry.detail && <p className="spell-detail-text">{entry.detail}</p>}
+                    {entry.reference && <p className="text-micro text-muted-foreground">{t('failures.reference', { reference: entry.reference })}</p>}
+                </details>
+            )}
             <button type="button" onClick={onRetry} className="btn-nexus btn-ghost focus-circe-gold -ml-3 mt-1 h-11 px-3 text-caption text-hearth">
                 <RotateCcw className="h-4 w-4" /> {t('retry')}
             </button>

@@ -19,7 +19,8 @@
         "butterChicken": "O que falta para fazermos butter chicken?",
         "useUp": "O que devemos consumir esta semana?",
         "event": "Adicione um jantar com amigos no sábado às 19h",
-        "beach": "Quando é o próximo bom dia de praia?"
+        "beach": "Quando é o próximo bom dia de praia?",
+        "lights": "Que luzes estão acesas?"
     },
     "input": {
         "label": "Sua mensagem para Circe",
@@ -47,6 +48,14 @@
         "busy": "Perguntas demais ao mesmo tempo. Dê um minuto às estrelas e tente de novo.",
         "wait": "Perguntas demais ao mesmo tempo. Tente de novo em {{seconds}} segundos.",
         "daily": "A cota gratuita do Gemini de hoje acabou. Ela volta amanhã.",
+        "requestRefused": "O Google não aceitou o pedido da Circe. Perguntar de novo não ajuda: veja o detalhe técnico.",
+        "overloaded": "O Google Gemini está com problemas neste momento. Tente de novo dentro de um minuto.",
+        "blocked": "O Google não quis responder a isto. Tente perguntar de outra forma.",
+        "truncated": "A resposta foi cortada antes do fim. Tente uma pergunta mais curta.",
+        "noAnswer": "O Gemini não respondeu nada. Tente de novo.",
+        "internal": "Algo falhou no servidor da Circe. A referência abaixo localiza-o no registo do servidor.",
+        "technical": "Detalhe técnico",
+        "reference": "Referência no registo do servidor: {{reference}}",
         "other": "O feitiço falhou. Tente de novo."
     },
     "card": {
@@ -55,14 +64,16 @@
             "update_pantry": "Atualizar a despensa",
             "create_calendar_event": "Adicionar ao calendário",
             "create_task": "Adicionar uma tarefa",
-            "complete_task": "Concluir uma tarefa"
+            "complete_task": "Concluir uma tarefa",
+            "smart_home_action": "Usar a casa"
         },
         "done": {
             "add_shopping_items": "Lançado: na lista de compras",
             "update_pantry": "Lançado: a despensa está em dia",
             "create_calendar_event": "Lançado: no calendário",
             "create_task": "Lançado: tarefa adicionada",
-            "complete_task": "Lançado: tarefa concluída"
+            "complete_task": "Lançado: tarefa concluída",
+            "smart_home_action": "Lançado: enviado para a casa"
         },
         "reasons": {
             "new": "Novo",
@@ -75,7 +86,9 @@
             "pantry_item_missing": "Não está mais na despensa.",
             "pantry_item_changed": "Mudou na despensa desde que este cartão foi feito.",
             "task_missing": "Esta tarefa não existe mais.",
-            "task_already_done": "Esta tarefa já está concluída."
+            "task_already_done": "Esta tarefa já está concluída.",
+            "device_not_selected": "Já não é partilhado com a Circe em Configurações > Casa inteligente.",
+            "device_changed": "Foi acionado desde que este cartão foi feito."
         },
         "errors": {
             "offline": "Não foi possível acessar a Circe. Nada se perdeu: toque em Lançar de novo.",
@@ -106,6 +119,22 @@
         "due": "Prazo",
         "dueDay": "Prazo: {{day}}",
         "priority": "Prioridade",
-        "noPriority": "Nenhuma"
+        "noPriority": "Nenhuma",
+        "device": {
+            "turnOn": "Ligar",
+            "turnOff": "Desligar",
+            "run": "Executar",
+            "setTo": "Definir para",
+            "lock": "Trancar",
+            "unlock": "Destrancar",
+            "brightness": "Brilho",
+            "temperature": "Temperatura",
+            "security": "Verificação de segurança",
+            "warn_lock": "{{name}} será trancado. Confirme que ninguém fica lá fora sem chave.",
+            "warn_unlock": "{{name}} será destrancado. Quem estiver lá fora poderá abrir.",
+            "confirm_lock": "Confirmar trancar",
+            "confirm_unlock": "Confirmar destrancar",
+            "failed": "Não respondeu: {{names}}"
+        }
     }
 }

@@ -19,7 +19,8 @@
         "butterChicken": "做黄油鸡还缺什么？",
         "useUp": "这周应该先吃掉什么？",
         "event": "周六晚上 7 点添加和朋友的晚餐",
-        "beach": "下一个适合去海滩的日子是哪天？"
+        "beach": "下一个适合去海滩的日子是哪天？",
+        "lights": "现在哪些灯开着？"
     },
     "input": {
         "label": "给 Circe 的消息",
@@ -47,6 +48,14 @@
         "busy": "问题太多了。给星辰一分钟，然后再试。",
         "wait": "问题太多了。请在 {{seconds}} 秒后再试。",
         "daily": "今天的 Gemini 免费额度已用完，明天会恢复。",
+        "requestRefused": "Google 没有接受 Circe 的请求。再问一次也没有用：请查看技术细节。",
+        "overloaded": "Google Gemini 目前出现故障。请一分钟后再试。",
+        "blocked": "Google 拒绝回答这个问题。请换一种问法。",
+        "truncated": "回答还没说完就被截断了。请试试更短的问题。",
+        "noAnswer": "Gemini 没有给出任何回答。请再试一次。",
+        "internal": "Circe 的服务器出了问题。可用下面的编号在服务器日志中找到它。",
+        "technical": "技术细节",
+        "reference": "服务器日志中的编号：{{reference}}",
         "other": "魔法失灵了。请再试一次。"
     },
     "card": {
@@ -55,14 +64,16 @@
             "update_pantry": "更新食品储藏",
             "create_calendar_event": "加入日历",
             "create_task": "添加待办",
-            "complete_task": "完成待办"
+            "complete_task": "完成待办",
+            "smart_home_action": "控制家中设备"
         },
         "done": {
             "add_shopping_items": "已施展：已在购物清单中",
             "update_pantry": "已施展：食品储藏已更新",
             "create_calendar_event": "已施展：已在日历中",
             "create_task": "已施展：待办已添加",
-            "complete_task": "已施展：待办已完成"
+            "complete_task": "已施展：待办已完成",
+            "smart_home_action": "已施展：已发送到家中"
         },
         "reasons": {
             "new": "新增",
@@ -75,7 +86,9 @@
             "pantry_item_missing": "已不在食品储藏中。",
             "pantry_item_changed": "自此卡片生成后，食品储藏已有变化。",
             "task_missing": "此待办已不存在。",
-            "task_already_done": "此待办已完成。"
+            "task_already_done": "此待办已完成。",
+            "device_not_selected": "已不在“设置 > 智能家居”中与 Circe 共享。",
+            "device_changed": "自此卡片生成后，它已被切换过。"
         },
         "errors": {
             "offline": "无法连接 Circe。内容没有丢失：请再次点按“施展”。",
@@ -106,6 +119,22 @@
         "due": "截止",
         "dueDay": "截止：{{day}}",
         "priority": "优先级",
-        "noPriority": "无"
+        "noPriority": "无",
+        "device": {
+            "turnOn": "打开",
+            "turnOff": "关闭",
+            "run": "运行",
+            "setTo": "设为",
+            "lock": "上锁",
+            "unlock": "解锁",
+            "brightness": "亮度",
+            "temperature": "温度",
+            "security": "安全确认",
+            "warn_lock": "{{name}}将被锁上。请确认没有人没带钥匙留在外面。",
+            "warn_unlock": "{{name}}将被解锁。外面的任何人都可以打开它。",
+            "confirm_lock": "确认上锁",
+            "confirm_unlock": "确认解锁",
+            "failed": "没有响应：{{names}}"
+        }
     }
 }

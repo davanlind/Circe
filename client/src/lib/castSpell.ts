@@ -4,22 +4,27 @@ import type {
     CastCardNote,
     CastChatMessage,
     CastConflict,
+    CastDeviceFailure,
     CastProposal,
+    CastSmartHomeItemProposal,
     CastSource,
 } from '@openfamily/shared';
 
 export type {
     CastAction,
     CastActionKind,
+    CastChatFailure,
     CastChatRequest,
     CastChatResponse,
     CastConflict,
+    CastDeviceFailure,
     CastExecuteRequest,
     CastExecuteResult,
     CastPantryItemProposal,
     CastPantryLocation,
     CastProposal,
     CastShoppingItemProposal,
+    CastSmartHomeItemProposal,
     CastSource,
     CastTaskPriority,
 } from '@openfamily/shared';
@@ -45,6 +50,8 @@ export interface CastCardState {
     status: CardStatus;
     /** A child ticked a chore worth points. */
     pendingApproval?: boolean;
+    /** Devices that did not do it, on a card where others did. */
+    failed?: CastDeviceFailure[];
     conflicts?: CastConflict[];
     /** An error code, shown under the card. */
     error?: string;
@@ -54,7 +61,16 @@ export type ConversationEntry =
     | { id: string; type: 'person'; text: string }
     | { id: string; type: 'circe'; text: string; cards: CastCardState[]; sources: CastSource[]; fallbackModel: string | null }
     /** The last question could not be answered. Never sent to Gemini. */
-    | { id: string; type: 'failure'; code: string; daily: boolean; retryAfterSeconds: number | null };
+    | {
+        id: string;
+        type: 'failure';
+        code: string;
+        daily: boolean;
+        retryAfterSeconds: number | null;
+        /** One safe technical line from the server, and where to find it in its log. */
+        detail?: string | null;
+        reference?: string | null;
+    };
 
 export const newId = (): string =>
     (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(36).slice(2)}`);
@@ -66,13 +82,43 @@ export const newCard = (proposal: CastProposal): CastCardState => ({
     status: 'waiting',
 });
 
+// ── Devices ──────────────────────────────────────────────────────────────────
+
+export const isLockItem = (item: Pick<CastSmartHomeItemProposal, 'service'>): boolean =>
+    item.service === 'lock/lock' || item.service === 'lock/unlock';
+
+/** What the card will do to a device: a toggle is said as what it leads to. */
+export const deviceVerb = ({ service, expectedState }: CastSmartHomeItemProposal): 'turnOn' | 'turnOff' | 'run' | 'setTo' | 'lock' | 'unlock' => {
+    switch (service) {
+        case 'light/turn_on': return 'turnOn';
+        case 'light/turn_off': return 'turnOff';
+        case 'switch/toggle': return expectedState === 'on' ? 'turnOff' : 'turnOn';
+        case 'scene/turn_on':
+        case 'script/turn_on': return 'run';
+        case 'climate/set_temperature': return 'setTo';
+        case 'lock/lock': return 'lock';
+        case 'lock/unlock': return 'unlock';
+    }
+};
+
+/** A brightness or a temperature typed on the card that the device would refuse. */
+const isDeviceItemComplete = (item: CastSmartHomeItemProposal): boolean => {
+    if (item.service === 'light/turn_on' && item.brightnessPct !== null) {
+        return Number.isInteger(item.brightnessPct) && item.brightnessPct >= 1 && item.brightnessPct <= 100;
+    }
+    if (item.service === 'climate/set_temperature') {
+        return item.temperature !== null && (!item.climate || (item.temperature >= item.climate.min && item.temperature <= item.climate.max));
+    }
+    return true;
+};
+
 // ── What the server is told ──────────────────────────────────────────────────
 
 const amount = (quantity: number | null, unit: string | null): string =>
     [quantity === null ? '' : String(quantity), unit ?? ''].filter(Boolean).join(' ');
 
 /** A card in one line of plain text, for Gemini's memory of the conversation. */
-export const summaryOf = ({ proposal, off, status }: CastCardState): string => {
+export const summaryOf = ({ proposal, off, status, failed }: CastCardState): string => {
     const lines = (items: Array<{ ref: string; name: string; quantity: number | null; unit: string | null }>) => {
         const said = (item: { name: string; quantity: number | null; unit: string | null }) => [item.name, amount(item.quantity, item.unit)].filter(Boolean).join(' ');
         const kept = items.filter((item) => !off.includes(item.ref)).map(said).join(', ');
@@ -86,6 +132,16 @@ export const summaryOf = ({ proposal, off, status }: CastCardState): string => {
             case 'create_calendar_event': return `${proposal.event.title}, ${proposal.event.start}${proposal.event.end ? ` to ${proposal.event.end}` : ''}`;
             case 'create_task': return `${proposal.task.title}${proposal.task.dueDate ? `, due ${proposal.task.dueDate}` : ''}`;
             case 'complete_task': return proposal.completion.title;
+            case 'smart_home_action': return proposal.items
+                .filter((item) => !off.includes(item.ref))
+                .map((item) => [
+                    item.service,
+                    item.entityId,
+                    item.brightnessPct === null ? '' : `${item.brightnessPct}%`,
+                    item.temperature === null ? '' : `${item.temperature}°`,
+                    failed?.some(({ ref }) => ref === item.ref) ? '(did not respond)' : '',
+                ].filter(Boolean).join(' '))
+                .join(', ');
         }
     })();
     return text.slice(0, 480);
@@ -147,6 +203,24 @@ export const toAction = ({ proposal, off }: CastCardState): CastAction | null =>
         }
         case 'complete_task':
             return { kind: proposal.kind, completion: { taskId: proposal.completion.taskId, title: proposal.completion.title } };
+        case 'smart_home_action': {
+            const items = proposal.items.filter((item) => !off.includes(item.ref));
+            if (items.length === 0 || !items.every(isDeviceItemComplete)) return null;
+            return {
+                kind: proposal.kind,
+                items: items.map((item) => ({
+                    ref: item.ref,
+                    entityId: item.entityId,
+                    service: item.service,
+                    brightnessPct: item.brightnessPct,
+                    temperature: item.temperature,
+                    expectedState: item.expectedState,
+                    // This payload only leaves with a tap on the lock's own button,
+                    // under its security warning. The proposal never carries it.
+                    ...(isLockItem(item) ? { confirmed: true } : {}),
+                })),
+            };
+        }
     }
 };
 
@@ -157,6 +231,7 @@ export const PAGE_OF: Readonly<Record<CastActionKind, string>> = {
     create_calendar_event: '/calendar',
     create_task: '/tasks',
     complete_task: '/tasks',
+    smart_home_action: '/smart-home',
 };
 
 // ── The session ──────────────────────────────────────────────────────────────

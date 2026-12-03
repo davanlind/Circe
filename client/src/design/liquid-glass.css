@@ -1054,6 +1054,66 @@
     animation: none;
   }
 
+  /* A door: the rim turns to a warning, so it never passes for a lamp. */
+  .spell-card[data-door] {
+    border-color: rgb(var(--warning) / 0.65);
+  }
+
+  .spell-card[data-door='unlock'] {
+    border-color: rgb(var(--danger) / 0.65);
+  }
+
+  .spell-security {
+    margin-top: 0.5rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: var(--radius-input);
+    border: 1px solid rgb(var(--warning) / 0.6);
+    background: rgb(var(--warning) / 0.12);
+    color: rgb(var(--warning));
+  }
+
+  .spell-security[data-door='unlock'] {
+    border-color: rgb(var(--danger) / 0.6);
+    background: rgb(var(--danger) / 0.12);
+    color: rgb(var(--danger));
+  }
+
+  /* The technical line under a failure, for whoever looks after the server. */
+  .spell-detail > summary {
+    display: flex;
+    width: fit-content;
+    min-height: 2.75rem;
+    align-items: center;
+    cursor: pointer;
+    border-radius: var(--radius-input);
+    font-size: 0.8125rem;
+    color: rgb(var(--muted-foreground));
+  }
+
+  .spell-detail > summary::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    margin: 0 0.6rem 0 0.2rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(-45deg);
+  }
+
+  .spell-detail[open] > summary::before {
+    transform: rotate(45deg);
+  }
+
+  .spell-detail-text {
+    margin-bottom: 0.35rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: var(--radius-input);
+    background: rgb(var(--background));
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
   /* Cast: the card flares once, like a struck light, and settles. */
   .spell-card-done[data-status='cast'] {
     border-color: rgb(var(--hearth-glow) / 0.45);

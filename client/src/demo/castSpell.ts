@@ -4,11 +4,17 @@
 import type {
     CastChatRequest,
     CastChatResponse,
+    CastDeviceFailure,
     CastExecuteRequest,
     CastExecuteResult,
     CastPantryItemProposal,
     CastProposal,
+    CastSmartHomeItem,
+    CastSmartHomeItemProposal,
+    CastSmartHomeService,
+    SmartHomeCommand,
 } from '@openfamily/shared';
+import { demoCommand, demoSnapshot } from './smartHome';
 
 type Json = Record<string, unknown>;
 
@@ -72,8 +78,102 @@ const pantryCard = (store: DemoCastStore): CastProposal | null => {
     };
 };
 
+// ── The make-believe house ───────────────────────────────────────────────────
+
+const deviceCard = (...actions: Array<[entityId: string, service: CastSmartHomeService, set?: { brightnessPct?: number; temperature?: number }]>): CastProposal => {
+    const { entities } = demoSnapshot();
+    return {
+        id: uid(),
+        kind: 'smart_home_action',
+        items: actions.flatMap(([entityId, service, set], i): CastSmartHomeItemProposal[] => {
+            const entity = entities.find((candidate) => candidate.entityId === entityId);
+            if (!entity?.state) return [];
+            const { state } = entity;
+            return [{
+                ref: `d${i + 1}`,
+                entityId,
+                service,
+                brightnessPct: set?.brightnessPct ?? null,
+                temperature: set?.temperature ?? null,
+                expectedState: service === 'switch/toggle' ? state.state : null,
+                domain: entity.domain,
+                name: entity.label ?? state.name,
+                room: entity.room,
+                state: state.state,
+                dimmable: state.light?.dimmable ?? false,
+                climate: state.climate
+                    ? { unit: state.climate.unit, target: state.climate.target, min: state.climate.min, max: state.climate.max }
+                    : null,
+            }];
+        }),
+    };
+};
+
+const houseAnswer = (said: string): CastChatResponse | null => {
+    if (/\bunlock\b/.test(said)) {
+        return answer('That one opens the house, so read the card before you confirm it.', [deviceCard(['lock.front_door', 'lock/unlock'])], ['get_smart_home_devices']);
+    }
+    if (/\block\b/.test(said)) return answer('The card is ready. Nothing moves until you confirm it.', [deviceCard(['lock.front_door', 'lock/lock'])], ['get_smart_home_devices']);
+    if (/movie/.test(said)) {
+        return answer('Popcorn is on you. Cast it and the lounge is ready.', [deviceCard(
+            ['scene.movie_night', 'scene/turn_on'],
+            ['light.lounge_lamps', 'light/turn_on', { brightnessPct: 20 }],
+            ['switch.lounge_tv', 'switch/toggle'],
+        )], ['get_smart_home_devices']);
+    }
+    if (/degrees|cooler|warmer|air ?con|°/.test(said)) {
+        return answer('The lounge is at 23.4° now.', [deviceCard(['climate.lounge', 'climate/set_temperature', { temperature: 24 }])], ['get_smart_home_devices']);
+    }
+    if (!/\blights?\b|\blamps?\b/.test(said)) return null;
+    const lit = demoSnapshot().entities.filter(({ domain, state }) => domain === 'light' && state?.state === 'on');
+    if (/\boff\b/.test(said) && lit.length > 0) {
+        return answer('One tap and they are out.', [deviceCard(
+            ...lit.map(({ entityId }): [string, CastSmartHomeService] => [entityId, 'light/turn_off']),
+            // Never answers, to show a card where one device did not do it.
+            ['light.shed_lamp', 'light/turn_off'],
+        )], ['get_smart_home_devices']);
+    }
+    return answer(
+        lit.length === 0
+            ? 'Every light in the house is off.'
+            : `These are on:\n${lit.map(({ room, label, state }) => `- **${label ?? state!.name}**${room ? ` (${room})` : ''}${state!.light?.brightnessPct ? `, ${state!.light.brightnessPct}%` : ''}`).join('\n')}\n\nShall I turn them off?`,
+        [],
+        ['get_smart_home_devices'],
+    );
+};
+
+const commandOf = (item: CastSmartHomeItem): SmartHomeCommand => {
+    const { entityId } = item;
+    switch (item.service) {
+        case 'light/turn_on': return { entityId, action: 'turn_on', ...(item.brightnessPct === null ? {} : { brightnessPct: item.brightnessPct }) };
+        case 'light/turn_off': return { entityId, action: 'turn_off' };
+        case 'switch/toggle': return { entityId, action: 'toggle' };
+        case 'scene/turn_on':
+        case 'script/turn_on': return { entityId, action: 'activate' };
+        case 'climate/set_temperature': return { entityId, action: 'set_temperature', temperature: item.temperature ?? 22 };
+        case 'lock/lock': return { entityId, action: 'lock', confirmed: item.confirmed === true };
+        case 'lock/unlock': return { entityId, action: 'unlock', confirmed: item.confirmed === true };
+    }
+};
+
+const castHouse = async (items: readonly CastSmartHomeItem[]): Promise<CastExecuteResult> => {
+    const ids: string[] = [];
+    const failed: CastDeviceFailure[] = [];
+    for (const item of items) {
+        try {
+            await demoCommand(commandOf(item));
+            ids.push(item.entityId);
+        } catch {
+            failed.push({ ref: item.ref, reason: 'home_assistant_refused' });
+        }
+    }
+    return { kind: 'smart_home_action', saved: ids.length, ids, pendingApproval: false, ...(failed.length > 0 ? { failed } : {}) };
+};
+
 const chat = (body: CastChatRequest, store: DemoCastStore): CastChatResponse => {
     const said = body.messages[body.messages.length - 1]?.text.toLowerCase() ?? '';
+    const house = houseAnswer(said);
+    if (house) return house;
     if (/butter chicken/.test(said)) {
         return answer(
             'You already have **chicken thighs**, rice, onions and garlic. For a butter chicken for four you are still missing:\n- Thickened cream, 300 ml\n- Tomato passata, 400 g\n- Garam masala\n\nShall I put those on the shopping list, or would you like to change anything first?',
@@ -107,7 +207,8 @@ const chat = (body: CastChatRequest, store: DemoCastStore): CastChatResponse => 
     return answer('This is the demo, so my magic is scripted. Try one of the examples: press New Spell to see them again.');
 };
 
-const execute = ({ action }: CastExecuteRequest, store: DemoCastStore): CastExecuteResult => {
+const execute = async ({ action }: CastExecuteRequest, store: DemoCastStore): Promise<CastExecuteResult> => {
+    if (action.kind === 'smart_home_action') return castHouse(action.items);
     const ids: string[] = [];
     const keep = (row: Json) => ids.push(String(row.id));
     switch (action.kind) {
@@ -147,6 +248,6 @@ export const demoCastSpell = async (method: string, path: string, body: unknown,
         await new Promise((resolve) => { window.setTimeout(resolve, 900); });
         return { success: true, data: chat(body as CastChatRequest, store) };
     }
-    if (path === '/api/circe/spells/execute') return { success: true, data: execute(body as CastExecuteRequest, store) };
+    if (path === '/api/circe/spells/execute') return { success: true, data: await execute(body as CastExecuteRequest, store) };
     return undefined;
 };

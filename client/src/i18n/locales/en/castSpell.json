@@ -19,7 +19,8 @@
         "butterChicken": "What else do we need to make butter chicken?",
         "useUp": "What should we use up this week?",
         "event": "Add dinner with friends on Saturday at 7 PM",
-        "beach": "When is the next good beach day?"
+        "beach": "When is the next good beach day?",
+        "lights": "Which lights are on?"
     },
     "input": {
         "label": "Your message to Circe",
@@ -47,6 +48,14 @@
         "busy": "Too many questions at once. Give the stars a minute, then try again.",
         "wait": "Too many questions at once. Try again in {{seconds}} seconds.",
         "daily": "Today's free Gemini allowance is used up. It comes back tomorrow.",
+        "requestRefused": "Google did not accept Circe's request. Asking again will not help: see the technical detail.",
+        "overloaded": "Google Gemini is having trouble right now. Try again in a minute.",
+        "blocked": "Google declined to answer this one. Try asking it another way.",
+        "truncated": "The answer was cut off before it was finished. Try a shorter question.",
+        "noAnswer": "Gemini answered with nothing. Try again.",
+        "internal": "Something went wrong on Circe's server. The reference below finds it in the server log.",
+        "technical": "Technical detail",
+        "reference": "Reference in the server log: {{reference}}",
         "other": "The spell fizzled. Try again."
     },
     "card": {
@@ -55,14 +64,16 @@
             "update_pantry": "Update the pantry",
             "create_calendar_event": "Add to the calendar",
             "create_task": "Add a to-do",
-            "complete_task": "Tick off a to-do"
+            "complete_task": "Tick off a to-do",
+            "smart_home_action": "Use the house"
         },
         "done": {
             "add_shopping_items": "Cast: on the shopping list",
             "update_pantry": "Cast: the pantry is up to date",
             "create_calendar_event": "Cast: in the calendar",
             "create_task": "Cast: the to-do is added",
-            "complete_task": "Cast: ticked off"
+            "complete_task": "Cast: ticked off",
+            "smart_home_action": "Cast: sent to the house"
         },
         "reasons": {
             "new": "New",
@@ -75,7 +86,9 @@
             "pantry_item_missing": "No longer in the pantry.",
             "pantry_item_changed": "Changed in the pantry since this card was made.",
             "task_missing": "This to-do no longer exists.",
-            "task_already_done": "This to-do is already done."
+            "task_already_done": "This to-do is already done.",
+            "device_not_selected": "No longer shared with Circe in Settings > Smart Home.",
+            "device_changed": "It was switched since this card was made."
         },
         "errors": {
             "offline": "Circe could not be reached. Nothing was lost: tap Cast again.",
@@ -106,6 +119,22 @@
         "due": "Due",
         "dueDay": "Due {{day}}",
         "priority": "Priority",
-        "noPriority": "None"
+        "noPriority": "None",
+        "device": {
+            "turnOn": "Turn on",
+            "turnOff": "Turn off",
+            "run": "Run",
+            "setTo": "Set to",
+            "lock": "Lock",
+            "unlock": "Unlock",
+            "brightness": "Brightness",
+            "temperature": "Temperature",
+            "security": "Security check",
+            "warn_lock": "{{name}} will be locked. Check that nobody is left outside without a key.",
+            "warn_unlock": "{{name}} will be unlocked. Anyone outside will be able to open it.",
+            "confirm_lock": "Confirm lock",
+            "confirm_unlock": "Confirm unlock",
+            "failed": "Did not respond: {{names}}"
+        }
     }
 }

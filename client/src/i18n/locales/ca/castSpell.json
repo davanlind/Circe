@@ -19,7 +19,8 @@
         "butterChicken": "Què ens falta per fer butter chicken?",
         "useUp": "Què hauríem de gastar aquesta setmana?",
         "event": "Afegeix un sopar amb amics dissabte a les 19:00",
-        "beach": "Quan és el proper bon dia de platja?"
+        "beach": "Quan és el proper bon dia de platja?",
+        "lights": "Quins llums estan encesos?"
     },
     "input": {
         "label": "El teu missatge per a Circe",
@@ -47,6 +48,14 @@
         "busy": "Massa preguntes alhora. Dona un minut a les estrelles i torna-ho a provar.",
         "wait": "Massa preguntes alhora. Torna-ho a provar d'aquí a {{seconds}} segons.",
         "daily": "La quota gratuïta de Gemini d'avui s'ha esgotat. Torna demà.",
+        "requestRefused": "Google no ha acceptat la petició de Circe. Tornar a preguntar no servirà: mira el detall tècnic.",
+        "overloaded": "Google Gemini té problemes ara mateix. Torna-ho a provar d'aquí a un minut.",
+        "blocked": "Google no ha volgut respondre això. Prova de preguntar-ho d'una altra manera.",
+        "truncated": "La resposta s'ha tallat abans d'acabar. Prova amb una pregunta més curta.",
+        "noAnswer": "Gemini no ha respost res. Torna-ho a provar.",
+        "internal": "Alguna cosa ha fallat al servidor de Circe. La referència de sota el localitza al registre del servidor.",
+        "technical": "Detall tècnic",
+        "reference": "Referència al registre del servidor: {{reference}}",
         "other": "L'encanteri s'ha apagat. Torna-ho a provar."
     },
     "card": {
@@ -55,14 +64,16 @@
             "update_pantry": "Actualitza el rebost",
             "create_calendar_event": "Afegeix al calendari",
             "create_task": "Afegeix una tasca",
-            "complete_task": "Marca una tasca"
+            "complete_task": "Marca una tasca",
+            "smart_home_action": "Fer servir la casa"
         },
         "done": {
             "add_shopping_items": "Llançat: a la llista de la compra",
             "update_pantry": "Llançat: el rebost està al dia",
             "create_calendar_event": "Llançat: al calendari",
             "create_task": "Llançat: tasca afegida",
-            "complete_task": "Llançat: tasca marcada"
+            "complete_task": "Llançat: tasca marcada",
+            "smart_home_action": "Llançat: enviat a la casa"
         },
         "reasons": {
             "new": "Nou",
@@ -75,7 +86,9 @@
             "pantry_item_missing": "Ja no és al rebost.",
             "pantry_item_changed": "Ha canviat al rebost des que es va fer aquesta targeta.",
             "task_missing": "Aquesta tasca ja no existeix.",
-            "task_already_done": "Aquesta tasca ja està feta."
+            "task_already_done": "Aquesta tasca ja està feta.",
+            "device_not_selected": "Ja no es comparteix amb Circe a Configuració > Casa intel·ligent.",
+            "device_changed": "S'ha accionat des que es va fer aquesta targeta."
         },
         "errors": {
             "offline": "No s'ha pogut contactar amb Circe. No s'ha perdut res: torna a tocar Llança.",
@@ -106,6 +119,22 @@
         "due": "Venç",
         "dueDay": "Venç el {{day}}",
         "priority": "Prioritat",
-        "noPriority": "Cap"
+        "noPriority": "Cap",
+        "device": {
+            "turnOn": "Encendre",
+            "turnOff": "Apagar",
+            "run": "Executar",
+            "setTo": "Posar a",
+            "lock": "Tancar amb clau",
+            "unlock": "Desbloquejar",
+            "brightness": "Brillantor",
+            "temperature": "Temperatura",
+            "security": "Control de seguretat",
+            "warn_lock": "{{name}} es tancarà amb clau. Comprova que ningú es quedi fora sense clau.",
+            "warn_unlock": "{{name}} es desbloquejarà. Qualsevol que sigui fora podrà obrir.",
+            "confirm_lock": "Confirma el tancament",
+            "confirm_unlock": "Confirma el desbloqueig",
+            "failed": "No ha respost: {{names}}"
+        }
     }
 }

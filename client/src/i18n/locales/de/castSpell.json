@@ -19,7 +19,8 @@
         "butterChicken": "Was fehlt uns noch für Butter Chicken?",
         "useUp": "Was sollten wir diese Woche aufbrauchen?",
         "event": "Trag ein Abendessen mit Freunden am Samstag um 19 Uhr ein",
-        "beach": "Wann ist der nächste gute Strandtag?"
+        "beach": "Wann ist der nächste gute Strandtag?",
+        "lights": "Welche Lampen sind an?"
     },
     "input": {
         "label": "Deine Nachricht an Circe",
@@ -47,6 +48,14 @@
         "busy": "Zu viele Fragen auf einmal. Gib den Sternen eine Minute und versuche es dann erneut.",
         "wait": "Zu viele Fragen auf einmal. Versuche es in {{seconds}} Sekunden erneut.",
         "daily": "Das kostenlose Gemini-Kontingent für heute ist aufgebraucht. Morgen ist es wieder da.",
+        "requestRefused": "Google hat die Anfrage von Circe nicht angenommen. Noch einmal fragen hilft nicht: siehe technische Angabe.",
+        "overloaded": "Google Gemini hat gerade Probleme. Versuche es in einer Minute noch einmal.",
+        "blocked": "Google wollte darauf nicht antworten. Frage es einmal anders.",
+        "truncated": "Die Antwort wurde vorzeitig abgeschnitten. Versuche eine kürzere Frage.",
+        "noAnswer": "Gemini hat nichts geantwortet. Versuche es noch einmal.",
+        "internal": "Auf dem Server von Circe ist etwas schiefgegangen. Die Referenz unten führt zum Eintrag im Server-Protokoll.",
+        "technical": "Technische Angabe",
+        "reference": "Referenz im Server-Protokoll: {{reference}}",
         "other": "Der Zauber ist verpufft. Versuche es noch einmal."
     },
     "card": {
@@ -55,14 +64,16 @@
             "update_pantry": "Vorrat aktualisieren",
             "create_calendar_event": "In den Kalender",
             "create_task": "Aufgabe hinzufügen",
-            "complete_task": "Aufgabe abhaken"
+            "complete_task": "Aufgabe abhaken",
+            "smart_home_action": "Das Haus steuern"
         },
         "done": {
             "add_shopping_items": "Gewirkt: auf der Einkaufsliste",
             "update_pantry": "Gewirkt: Der Vorrat ist aktuell",
             "create_calendar_event": "Gewirkt: im Kalender",
             "create_task": "Gewirkt: Aufgabe hinzugefügt",
-            "complete_task": "Gewirkt: abgehakt"
+            "complete_task": "Gewirkt: abgehakt",
+            "smart_home_action": "Gewirkt: ans Haus gesendet"
         },
         "reasons": {
             "new": "Neu",
@@ -75,7 +86,9 @@
             "pantry_item_missing": "Nicht mehr im Vorrat.",
             "pantry_item_changed": "Hat sich im Vorrat geändert, seit diese Karte erstellt wurde.",
             "task_missing": "Diese Aufgabe gibt es nicht mehr.",
-            "task_already_done": "Diese Aufgabe ist schon erledigt."
+            "task_already_done": "Diese Aufgabe ist schon erledigt.",
+            "device_not_selected": "In Einstellungen > Smart Home nicht mehr für Circe freigegeben.",
+            "device_changed": "Wurde geschaltet, seit diese Karte erstellt wurde."
         },
         "errors": {
             "offline": "Circe ist nicht erreichbar. Nichts ist verloren: Tippe noch einmal auf Wirken.",
@@ -106,6 +119,22 @@
         "due": "Fällig",
         "dueDay": "Fällig am {{day}}",
         "priority": "Priorität",
-        "noPriority": "Keine"
+        "noPriority": "Keine",
+        "device": {
+            "turnOn": "Einschalten",
+            "turnOff": "Ausschalten",
+            "run": "Ausführen",
+            "setTo": "Stellen auf",
+            "lock": "Verriegeln",
+            "unlock": "Entriegeln",
+            "brightness": "Helligkeit",
+            "temperature": "Temperatur",
+            "security": "Sicherheitsabfrage",
+            "warn_lock": "{{name}} wird verriegelt. Prüfe, dass niemand ohne Schlüssel draußen steht.",
+            "warn_unlock": "{{name}} wird entriegelt. Wer draußen steht, kann dann öffnen.",
+            "confirm_lock": "Verriegeln bestätigen",
+            "confirm_unlock": "Entriegeln bestätigen",
+            "failed": "Keine Antwort: {{names}}"
+        }
     }
 }
