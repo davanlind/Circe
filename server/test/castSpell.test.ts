@@ -42,13 +42,13 @@ vi.mock('pg', () => {
 });
 
 const google = vi.hoisted(() => ({
-    calls: [] as Array<{ url: string; headers: Record<string, string>; body: any }>,
+    calls: [] as Array<{ url: string; headers: Record<string, string>; body: any; timeoutMs?: number }>,
     replies: [] as Array<() => Response>,
 }));
 
 vi.mock('../src/lib/safeFetch', () => ({
-    safeFetch: async (url: string, init: { headers: Record<string, string>; body: string }) => {
-        google.calls.push({ url, headers: init.headers, body: JSON.parse(init.body) });
+    safeFetch: async (url: string, init: { headers: Record<string, string>; body: string; timeoutMs?: number }) => {
+        google.calls.push({ url, headers: init.headers, body: JSON.parse(init.body), timeoutMs: init.timeoutMs });
         const next = google.replies.shift();
         if (!next) throw new Error('Google was asked once more than expected');
         return next();
@@ -74,9 +74,19 @@ vi.mock('../src/middleware/auth', async (original) => ({
 }));
 
 import castSpellRoutes from '../src/routes/castSpell';
-import { AiRateLimitError } from '../src/services/ai';
+import logger from '../src/lib/logger';
+import { AiError, AiRateLimitError, AiTimeoutError } from '../src/services/ai';
 import { setBeachAskerForTests } from '../src/services/ai/beaches';
-import { castChat, spellAiConfig, toContents } from '../src/services/castSpell/chat';
+import { geminiGenerationConfig, isGemini4Model } from '../src/services/ai/gemini';
+import {
+    castChat,
+    fallbackReasonOf,
+    spellAiConfig,
+    spellThinkingLevel,
+    STEP_TIMEOUT_MS,
+    toContents,
+    TURN_TIMEOUT_MS,
+} from '../src/services/castSpell/chat';
 import { setForecastFetcherForTests } from '../src/lib/weather';
 import { buildSpellPrompt, spellTimeZone } from '../src/services/castSpell/prompt';
 import { agoText, readNotes } from '../src/services/castSpell/notes';
@@ -147,6 +157,7 @@ beforeEach(() => {
     delete process.env.GEMINI_SPELL_MODEL;
     delete process.env.GEMINI_SPELL_FALLBACK_MODEL;
     delete process.env.GEMINI_ENABLE_SEARCH_GROUNDING;
+    delete process.env.GEMINI_SPELL_THINKING_LEVEL;
 });
 
 afterEach(() => {
@@ -291,7 +302,7 @@ describe('the conversation sent to Gemini', () => {
 // ─── Reading ─────────────────────────────────────────────────────────────────
 
 describe('a chat turn', () => {
-    it('asks gemini-4-hydrogen with medium thinking and none of the settings it refuses', async () => {
+    it('asks gemini-4-hydrogen with low thinking and none of the settings it refuses', async () => {
         google.replies.push(says({ text: 'Good evening.' }));
         const answer = await ask('Hello');
         expect(answer).toMatchObject({ reply: 'Good evening.', proposals: [], toolsUsed: [], model: 'gemini-4-hydrogen', fallbackUsed: false });
@@ -300,8 +311,8 @@ describe('a chat turn', () => {
         expect(url).toMatch(/\/models\/gemini-4-hydrogen:generateContent$/);
         expect(url).not.toContain('test-key-not-real');
         expect(headers['x-goog-api-key']).toBe('test-key-not-real');
-        expect(body.generationConfig).toEqual({ thinkingConfig: { thinkingLevel: 'MEDIUM' } });
-        expect(JSON.stringify(body)).not.toMatch(/MINIMAL|topP|topK|maxOutputTokens|googleSearch|test-key-not-real/);
+        expect(body.generationConfig).toEqual({ thinkingConfig: { thinkingLevel: 'LOW' } });
+        expect(JSON.stringify(body)).not.toMatch(/MINIMAL|thinking_?[bB]udget|topP|topK|maxOutputTokens|googleSearch|test-key-not-real/);
         // "temperature" is also what a climate device is set to, in the tools: only the settings count.
         expect(JSON.stringify({ ...body, tools: null })).not.toContain('temperature"');
         expect(body.tools).toEqual([{ functionDeclarations: functionDeclarations() }]);
@@ -645,7 +656,7 @@ describe('POST /execute', () => {
 
 describe('when Google answers 429', () => {
     it('reads the models from the environment', () => {
-        expect(spellAiConfig({})).toEqual({ model: 'gemini-4-hydrogen', modelSource: 'default', fallbackModel: 'gemini-3.8-flash', searchGrounding: false });
+        expect(spellAiConfig({})).toEqual({ model: 'gemini-4-hydrogen', modelSource: 'default', fallbackModel: 'gemini-3.8-flash', thinkingLevel: 'LOW', searchGrounding: false });
         expect(spellAiConfig({ GEMINI_SPELL_FALLBACK_MODEL: '' }).fallbackModel).toBeNull();
         expect(spellAiConfig({ GEMINI_SPELL_MODEL: 'same', GEMINI_SPELL_FALLBACK_MODEL: 'same' }).fallbackModel).toBeNull();
         expect(spellAiConfig({ GEMINI_ENABLE_SEARCH_GROUNDING: 'false' }).searchGrounding).toBe(false);
@@ -656,7 +667,7 @@ describe('when Google answers 429', () => {
         const answer = await ask('Hello');
         expect(answer).toMatchObject({ reply: 'Here I am.', model: 'gemini-3.8-flash', fallbackUsed: true });
         expect(google.calls.map((call) => /models\/([^:]+)/.exec(call.url)![1])).toEqual(['gemini-4-hydrogen', 'gemini-3.8-flash']);
-        expect(google.calls[1].body.generationConfig).toEqual({ thinkingConfig: { thinkingLevel: 'MEDIUM' } });
+        expect(google.calls[1].body.generationConfig).toEqual({ thinkingConfig: { thinkingLevel: 'LOW' } });
     });
 
     it('starts the turn again on the fallback, with nothing of the first model and no double cards', async () => {
@@ -739,5 +750,138 @@ describe('the model Cast a Spell asks', () => {
         google.replies.push(says({ text: 'Hello.' }));
         expect((await ask('Hello')).model).toBe('gemini-4-hydrogen');
         expect(askedModels()).toEqual(['gemini-4-hydrogen']);
+    });
+});
+
+// ─── Slow models: thinking level, per-request limit, fallback, the log ───────
+
+describe('a slow or unavailable main model', () => {
+    const askedModels = () => google.calls.map((call) => /models\/([^:]+)/.exec(call.url)![1]);
+    const hangs = () => () => { throw Object.assign(new Error('This operation was aborted'), { name: 'AbortError' }); };
+    const chatOver = () => request(app).post('/api/circe/spells/chat').send({ messages: [{ role: 'user', text: 'Hello' }] });
+
+    it('thinks LOW by default, MEDIUM when GEMINI_SPELL_THINKING_LEVEL says so, and never MINIMAL or HIGH', async () => {
+        expect(spellThinkingLevel({})).toBe('LOW');
+        expect(spellThinkingLevel({ GEMINI_SPELL_THINKING_LEVEL: 'medium' })).toBe('MEDIUM');
+        expect(spellThinkingLevel({ GEMINI_SPELL_THINKING_LEVEL: ' LOW ' })).toBe('LOW');
+        for (const refused of ['MINIMAL', 'HIGH', 'thinking_budget', '']) expect(spellThinkingLevel({ GEMINI_SPELL_THINKING_LEVEL: refused })).toBe('LOW');
+
+        process.env.GEMINI_SPELL_THINKING_LEVEL = 'MEDIUM';
+        google.replies.push(says(calls('get_shopping_list')), says({ text: 'Done.' }));
+        await ask('What is on the list?');
+        expect(google.calls.map((call) => call.body.generationConfig)).toEqual([
+            { thinkingConfig: { thinkingLevel: 'MEDIUM' } },
+            { thinkingConfig: { thinkingLevel: 'MEDIUM' } },
+        ]);
+    });
+
+    it('gives each request at most 28 s, and the whole turn 90 s', async () => {
+        expect(STEP_TIMEOUT_MS).toBeGreaterThanOrEqual(25_000);
+        expect(STEP_TIMEOUT_MS).toBeLessThanOrEqual(30_000);
+        expect(TURN_TIMEOUT_MS).toBe(90_000);
+        google.replies.push(says(calls('get_shopping_list')), says({ text: 'Done.' }));
+        await ask('What is on the list?');
+        for (const call of google.calls) {
+            expect(call.timeoutMs).toBeGreaterThan(0);
+            expect(call.timeoutMs).toBeLessThanOrEqual(STEP_TIMEOUT_MS);
+        }
+    });
+
+    it('starts again on gemini-3.8-flash when the main model does not answer in time', async () => {
+        const warn = vi.spyOn(logger, 'warn');
+        google.replies.push(hangs(), says({ text: 'Here I am.' }));
+        const answer = await ask('Hello');
+        expect(answer).toMatchObject({ reply: 'Here I am.', model: 'gemini-3.8-flash', fallbackUsed: true });
+        expect(askedModels()).toEqual(['gemini-4-hydrogen', 'gemini-3.8-flash']);
+        expect(google.calls[1].body.generationConfig).toEqual({ thinkingConfig: { thinkingLevel: 'LOW' } });
+        expect(google.calls[1].body.contents).toEqual([{ role: 'user', parts: [{ text: 'Hello' }] }]);
+        expect(warn).toHaveBeenCalledWith('cast_spell.fallback', expect.objectContaining({
+            model: 'gemini-4-hydrogen', fallback: 'gemini-3.8-flash', reason: 'timeout', thinkingLevel: 'LOW', step: 'primary_turn', request: 1,
+        }));
+        warn.mockRestore();
+    });
+
+    it.each([503, 504])('starts again on the fallback when Google answers %i', async (status) => {
+        google.replies.push(json({ error: { code: status, status: 'UNAVAILABLE', message: 'The model is overloaded.' } }, status), says({ text: 'Fallback.' }));
+        const answer = await ask('Hello');
+        expect(answer).toMatchObject({ reply: 'Fallback.', model: 'gemini-3.8-flash', fallbackUsed: true });
+    });
+
+    it('fails over half way through a turn, after a tool has run', async () => {
+        google.replies.push(says(calls('get_shopping_list')), hangs(), says({ text: 'From the fallback.' }));
+        const answer = await ask('What is on the list?');
+        expect(answer).toMatchObject({ reply: 'From the fallback.', fallbackUsed: true });
+        expect(askedModels()).toEqual(['gemini-4-hydrogen', 'gemini-4-hydrogen', 'gemini-3.8-flash']);
+        expect(writes()).toEqual([]);
+    });
+
+    it('answers 504 AI_TIMEOUT in English when the fallback is slow too, and logs the model, thinking level and step', async () => {
+        const warn = vi.spyOn(logger, 'warn');
+        google.replies.push(hangs(), hangs());
+        const response = await chatOver();
+        expect(response.status).toBe(504);
+        expect(response.body).toMatchObject({ success: false, error: 'AI_TIMEOUT', reference: expect.stringMatching(/^[0-9a-f]{8}$/) });
+        expect(response.body.detail).toMatch(/gemini-3\.8-flash · The AI provider did not answer within 28 s/);
+        expect(response.body.detail).not.toMatch(/fournisseur|répondu/);
+        expect(warn).toHaveBeenCalledWith('cast_spell.chat_failed', expect.objectContaining({
+            reference: response.body.reference,
+            code: 'AI_TIMEOUT',
+            model: 'gemini-3.8-flash',
+            thinkingLevel: 'LOW',
+            step: 'fallback_turn',
+            request: 1,
+            fallbackReason: 'timeout',
+            timeoutMs: 28_000,
+        }));
+        warn.mockRestore();
+    });
+
+    it('logs the main model and its step when no fallback is set', async () => {
+        process.env.GEMINI_SPELL_FALLBACK_MODEL = '';
+        process.env.GEMINI_SPELL_THINKING_LEVEL = 'MEDIUM';
+        const warn = vi.spyOn(logger, 'warn');
+        google.replies.push(says(calls('get_shopping_list')), hangs());
+        const response = await chatOver();
+        expect([response.status, response.body.error]).toEqual([504, 'AI_TIMEOUT']);
+        expect(google.calls).toHaveLength(2);
+        expect(warn).toHaveBeenCalledWith('cast_spell.chat_failed', expect.objectContaining({
+            code: 'AI_TIMEOUT', model: 'gemini-4-hydrogen', thinkingLevel: 'MEDIUM', step: 'primary_turn', request: 2,
+        }));
+        warn.mockRestore();
+    });
+
+    it('logs a refused request with the model and step, and keeps it off the fallback', async () => {
+        const warn = vi.spyOn(logger, 'warn');
+        google.replies.push(json({ error: { code: 400, status: 'INVALID_ARGUMENT', message: 'Bad field' } }, 400));
+        const response = await chatOver();
+        expect([response.status, response.body.error]).toEqual([502, 'AI_REQUEST_REFUSED']);
+        expect(google.calls).toHaveLength(1);
+        expect(warn).toHaveBeenCalledWith('cast_spell.chat_failed', expect.objectContaining({
+            httpStatus: 400, model: 'gemini-4-hydrogen', thinkingLevel: 'LOW', step: 'primary_turn', request: 1,
+        }));
+        warn.mockRestore();
+    });
+
+    it('tells the main model\'s failures it can and cannot fall back from apart', () => {
+        expect(fallbackReasonOf(new AiRateLimitError('429'))).toBe('rate_limited');
+        expect(fallbackReasonOf(new AiTimeoutError(28_000))).toBe('timeout');
+        const upstream = (httpStatus: number) => ({ httpStatus, status: '', reason: '', model: 'gemini-4-hydrogen' });
+        expect(fallbackReasonOf(new AiError('AI_PROVIDER_ERROR', 'x', upstream(503)))).toBe('unavailable');
+        expect(fallbackReasonOf(new AiError('AI_PROVIDER_ERROR', 'x', upstream(504)))).toBe('unavailable');
+        expect(fallbackReasonOf(new AiError('AI_PROVIDER_ERROR', 'x', upstream(500)))).toBeNull();
+        expect(fallbackReasonOf(new AiError('AI_UNAUTHORIZED', 'x', upstream(400)))).toBeNull();
+        expect(fallbackReasonOf(new Error('database'))).toBeNull();
+    });
+});
+
+describe('Gemini 4 outside Cast a Spell', () => {
+    it('always gets an explicit thinking level, other models keep theirs', () => {
+        expect(isGemini4Model('gemini-4-hydrogen')).toBe(true);
+        expect(isGemini4Model('models/gemini-4')).toBe(true);
+        expect(isGemini4Model('gemini-3.8-flash')).toBe(false);
+        expect(isGemini4Model('gemini-40-x')).toBe(false);
+        const base = { responseMimeType: 'application/json' };
+        expect(geminiGenerationConfig('gemini-4-hydrogen', base)).toEqual({ ...base, thinkingConfig: { thinkingLevel: 'LOW' } });
+        expect(geminiGenerationConfig('gemini-3.5-flash-lite', base)).toEqual(base);
     });
 });

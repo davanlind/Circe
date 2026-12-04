@@ -17,6 +17,14 @@ export class ApiError extends Error {
     }
 }
 
+/** The request's own time limit ran out before the server answered. */
+export class ApiTimeoutError extends Error {
+    constructor(readonly timeoutMs: number) {
+        super(`No answer within ${Math.round(timeoutMs / 1000)} s`);
+        this.name = 'ApiTimeoutError';
+    }
+}
+
 class ApiClient {
     private token: string | null = null;
 
@@ -57,13 +65,27 @@ class ApiClient {
             headers['Authorization'] = `Bearer ${sentToken}`;
         }
 
-        const response = await fetch(`${apiBase()}${endpoint}`, {
-            ...options,
-            headers: {
-                ...headers,
-                ...(options.headers as Record<string, string>),
-            },
-        });
+        // A request with a time limit gives up after it (ApiTimeoutError); the
+        // others wait as long as the browser and the proxy let them.
+        const { timeoutMs, ...init } = options as RequestInit & { timeoutMs?: number };
+        const controller = timeoutMs ? new AbortController() : null;
+        const timer = controller ? window.setTimeout(() => controller.abort(), timeoutMs) : undefined;
+        let response: Response;
+        try {
+            response = await fetch(`${apiBase()}${endpoint}`, {
+                ...init,
+                ...(controller ? { signal: controller.signal } : {}),
+                headers: {
+                    ...headers,
+                    ...(init.headers as Record<string, string>),
+                },
+            });
+        } catch (error) {
+            if (controller?.signal.aborted) throw new ApiTimeoutError(timeoutMs!);
+            throw error;
+        } finally {
+            window.clearTimeout(timer);
+        }
 
         const contentType = response.headers.get('content-type') || '';
         const data = contentType.includes('application/json') ? await response.json() : null;
@@ -109,11 +131,13 @@ class ApiClient {
         return response.blob();
     }
 
-    async post<T>(endpoint: string, body: any): Promise<T> {
+    /** `timeoutMs`: give up after it with an ApiTimeoutError (Cast a Spell). */
+    async post<T>(endpoint: string, body: any, options: { timeoutMs?: number } = {}): Promise<T> {
         return this.request<T>(endpoint, {
             method: 'POST',
             body: JSON.stringify(body),
-        });
+            ...(options.timeoutMs ? { timeoutMs: options.timeoutMs } : {}),
+        } as RequestInit);
     }
 
     /** Sends a file's text as the raw body (an .ics calendar, for instance). */

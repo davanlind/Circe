@@ -13,9 +13,42 @@
 - **Beach Day live conditions (2026-12-03):** on `feat/circe-beach-live-conditions`, now on `main` (`9847a8f`). Open-Meteo and OpenStreetMap were checked live; the live Gemini API, PostgreSQL and real devices were not (checklists below).
 - **Morning Briefing (2026-12-04):** Kiosk card, daily Web Push, `/briefing` page, Settings section and the Cast a Spell tool `get_morning_briefing` on `feat/circe-morning-briefing` (from `main` 9847a8f), pushed, no PR. Not yet run against PostgreSQL, the live Gemini API, a real push service or real devices (checklists below).
 - **Shared Notes, Pinned Notes and polish (2026-12-04):** D / M badges, Kiosk Pinned Notes, Cast a Spell note tools, the Gemini explainer in Settings, the OpenFamily → Circe sweep and the Tab A / phone layout audit on `feat/circe-notes-and-polish`, now on `main` (`fe82553`, with the Morning Briefing). Not yet run against PostgreSQL, the live Gemini API or real devices (checklists below).
-- **AI assistant settings save fix (2026-12-04):** on `fix/ai-assistant-settings-save` (from `main` fe82553), pushed, no PR. Not yet run against PostgreSQL, the live Gemini API or the iMac (checklist below).
+- **AI assistant settings save fix (2026-12-04):** on `fix/ai-assistant-settings-save`, now on `main` (`e85c948`). Not yet run against PostgreSQL, the live Gemini API or the iMac (checklist below).
+- **Cast a Spell timeouts (2026-12-04):** on `fix/cast-a-spell-timeout` (from `main` e85c948), pushed, no PR. Not yet run against the live Gemini API or the iMac (checklist below).
 
-## Last Session (2026-12-04, branch `fix/ai-assistant-settings-save`, from `origin/main` fe82553): Settings > AI assistant saves again
+## Last Session (2026-12-04, branch `fix/cast-a-spell-timeout`, from `origin/main` e85c948): Cast a Spell no longer hangs for 60 s
+Questions failed with a 502 after a minute: "Le fournisseur IA n'a pas répondu en 60 s". That was Circe's own per-request limit (60 s) running out on `gemini-4-hydrogen`, which thought at MEDIUM on every step, with no fallback for a timeout. Pushed to `davanlind/Circe`, no PR. No migration; one new optional `.env` variable, `GEMINI_SPELL_THINKING_LEVEL`.
+
+### What changed
+- **Thinking level LOW by default.** Every Cast a Spell request, on both models, sends `thinkingConfig.thinkingLevel` (never `thinking_budget`, never `MINIMAL`). `GEMINI_SPELL_THINKING_LEVEL` takes `LOW` (default) or `MEDIUM`; anything else is `LOW`. Outside Cast a Spell, any one-shot Gemini request to a Gemini 4 model (the assistant, receipts, beach suggestions, briefing summary when a `.env` model names one) now gets `LOW` explicitly too (`geminiGenerationConfig` in `services/ai/gemini.ts`); older models keep their own default as before. Google's thinking guide (checked today) says Gemini 4 requires the level to be set; it lists medium as the default where it names one, so the old "silently HIGH" may not hold, but being explicit covers both.
+- **28 s per request, 90 s per question.** `STEP_TIMEOUT_MS` 28 s, `TURN_TIMEOUT_MS` 90 s (was 60 s and 150 s), counted from when the question arrived.
+- **The fallback now covers slowness.** The turn restarts on `GEMINI_SPELL_FALLBACK_MODEL` (`gemini-3.8-flash`) on a timeout of one request (`AiTimeoutError`), HTTP 503 or 504, as well as 429, when at least 8 s of the 90 are left. HTTP 500 and 400 still do not fall back. The log line is now `cast_spell.fallback` (was `cast_spell.rate_limited`) with `reason` `rate_limited | timeout | unavailable`.
+- **`suggest_beaches`:** the Gemini sub-call stays on `GEMINI_BEACH_MODEL` (default `gemini-3.5-flash-lite`) with its own 20 s limit (was 45 s); Circe's own list answers if it is slow. Each Open-Meteo request (weather, marine) has an explicit 8 s limit (`BEACH_CONDITIONS_TIMEOUT_MS`, body included) and they run side by side with `Promise.all`. `loadSpellContext` now asks the forecast at home and the favourites' conditions at the same time (they were one after the other), which also speeds up the Spells page and the scheduler.
+- **Diagnostics:** `cast_spell.chat_failed` now carries `model`, `thinkingLevel`, `step` (`setup`, `primary_turn`, `tool_execution`, `fallback_turn`), `request` (1 to 6), `tool` and `fallbackReason`, plus `timeoutMs` for a timeout. The drawer's technical detail names the model of the step that failed.
+- **English error text:** the fetch wrapper's messages (`describeFetchFailure` in `services/ai/index.ts`, also seen by Settings > AI assistant > Test connection) and Gemini's own messages in `services/ai/gemini.ts` are English now. Other upstream French strings (Ollama, OpenAI, Anthropic, integrations) are left for later.
+- **A new failure, `AI_TIMEOUT` (HTTP 504):** "Google Gemini took too long to answer. Try again in a moment, or ask something shorter." in the 8 complete languages. It replaces "could not be reached" for a slow Gemini.
+- **Headroom:** the drawer now waits 100 s for an answer (`CHAT_TIMEOUT_MS` in `CastSpellContext.tsx`; it never had a limit, so a dropped connection could spin forever) and then shows the same timeout words. The route answers 504 `AI_TIMEOUT` by itself at 95 s if somehow nothing was sent (`CHAT_RESPONSE_GUARD_MS`). nginx's `/api` was already `proxy_read_timeout 300s`, not the 60 s default; it is kept, with `proxy_send_timeout 300s` and a comment. Node/Express has no response timeout of its own (`server.timeout` is 0); nothing there needed raising.
+
+### Set it up (iMac)
+1. Deploy and rebuild the server and client containers. No migration.
+2. Optional: `GEMINI_SPELL_THINKING_LEVEL=MEDIUM` in `.env` for more careful answers (slower). `docker-compose.yml` passes it, `LOW` by default.
+
+### Checklist: Cast a Spell timing (phone, then the Tab A)
+1. "What's on the shopping list?" answers in a few seconds. `docker logs openfamily-server | grep cast_spell.answered` shows the model and `durationMs`.
+2. "Suggest a quiet beach for Saturday": an answer well under 30 s, with conditions for each beach.
+3. Unplug the iMac's internet while a question is asked: an amber note, usually at once (unreachable) and at most 90 s later (too slow), never an endless spinner.
+4. If a question does time out: the note says Gemini took too long; **Technical detail** names the model; `grep <reference>` in the log shows `model`, `thinkingLevel` and `step`.
+5. When the main model is slow or busy, the answer says "Answered by gemini-3.8-flash" and the log has `cast_spell.fallback` with the reason.
+
+### Verification
+- `npm run build` passes (shared, server, i18n check, client `tsc`, Vite).
+- 410 database-free server tests pass (the PostgreSQL suites cannot run on Dave's PC; CI runs them). New in `castSpell.test.ts`: LOW by default and MEDIUM from `.env` (nothing else accepted), each request at most 28 s and the turn 90 s, the fallback on a timeout (also half way through a turn after a tool), on 503 and 504 but not 500 or 400, 504 `AI_TIMEOUT` in English when both are slow, and `cast_spell.chat_failed` with model, thinking level, step and request; Gemini 4 always gets a level outside Cast a Spell. New in `castSpellBeaches.test.ts`: `GEMINI_BEACH_MODEL` with 20 s, the Open-Meteo requests overlapping (home forecast with the favourites, weather with sea), and a hung marine request ended by its own 8 s limit while the weather stands. `aiConnection.test.ts` (English messages, `AiTimeoutError`) needs PostgreSQL to run; its fetch-failure cases were checked by hand with `tsx`.
+- **Not tested:** the live Gemini API (whether LOW is quick enough and still good at tool calls), the iMac, real devices.
+
+### Follow-ups
+- If LOW turns out too terse with the Smart Home or beach tools, set `GEMINI_SPELL_THINKING_LEVEL=MEDIUM`; the 28 s limit and the fallback still keep a question under 90 s.
+- The remaining French strings of the upstream AI providers (Ollama, OpenAI-compatible, Anthropic) and integrations.
+## Previous Session (2026-12-04, branch `fix/ai-assistant-settings-save`, from `origin/main` fe82553): Settings > AI assistant saves again
 Settings > AI assistant would not save. Pushed to `davanlind/Circe`, no PR. No migration and no new `.env` variable, but an empty `GEMINI_SPELL_MODEL` now means "the card decides" (below).
 
 ### Why it would not save

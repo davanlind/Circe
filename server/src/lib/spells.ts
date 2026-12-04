@@ -765,19 +765,17 @@ export const loadSpellContext = async (
     needs: { forecast: boolean; pantry: boolean; beaches?: boolean },
     options: { refresh?: boolean } = {},
 ): Promise<SpellContext & { zone: string | null }> => {
-    let forecast: SpellForecast | null = null;
-    if (needs.forecast) {
-        const home = await familyHome(familyId);
-        forecast = await fetchForecast(home.latitude, home.longitude, now);
-    }
-    const familyZone = await familyTimeZone(familyId);
+    // The forecast at home and the conditions at the beaches are three Open-Meteo
+    // requests, each with its own limit: asked side by side, never one after the other.
+    const forecastJob: Promise<SpellForecast | null> = needs.forecast
+        ? familyHome(familyId).then((home) => fetchForecast(home.latitude, home.longitude, now))
+        : Promise.resolve(null);
+    const beachesJob: Promise<FavouriteBeach[]> = needs.beaches ? loadBeaches(familyId) : Promise.resolve([]);
+    const localsJob = beachesJob.then((beaches) => fetchBeachConditions(pointsOf(beaches), now, { force: options.refresh }));
+    const [forecast, familyZone, beaches, locals] = await Promise.all([forecastJob, familyTimeZone(familyId), beachesJob, localsJob]);
     const zone = forecast?.timezone ?? familyZone;
     const today = forecast?.status === 'ok' ? forecast.today : dayInZone(now, familyZone);
-    const [pantry, beaches] = await Promise.all([
-        needs.pantry ? loadPantry(familyId, today) : Promise.resolve(null),
-        needs.beaches ? loadBeaches(familyId) : Promise.resolve([]),
-    ]);
-    const locals = await fetchBeachConditions(pointsOf(beaches), now, { force: options.refresh });
+    const pantry = needs.pantry ? await loadPantry(familyId, today) : null;
     return { today, forecast, pantry, beaches, zone, locals, todayIsOver: isPastBeachCutoff(now, zone) };
 };
 

@@ -99,6 +99,25 @@ export async function geminiGenerateText(
     );
 }
 
+/** Thinking levels Circe ever sends. Gemini 4 refuses MINIMAL, and has no thinking budget. */
+export type GeminiThinkingLevel = 'LOW' | 'MEDIUM' | 'HIGH';
+
+/** Gemini 4 models (gemini-4-hydrogen…) need thinkingLevel set on every call. */
+export const isGemini4Model = (model: string): boolean => /^(?:models\/)?gemini-4(?:[.-]|$)/i.test(model.trim());
+
+/**
+ * The generationConfig of a one-shot structured request. A Gemini 4 model is
+ * always given a thinking level (LOW unless the caller says otherwise), so it
+ * never runs on its own default: the assistant, receipts, beach suggestions
+ * and the briefing summary only reach one when a .env model names it.
+ * Older models keep their own default, as before.
+ */
+export const geminiGenerationConfig = (
+    model: string,
+    config: Record<string, unknown>,
+    thinkingLevel: GeminiThinkingLevel = 'LOW',
+): Record<string, unknown> => (isGemini4Model(model) ? { ...config, thinkingConfig: { thinkingLevel } } : config);
+
 async function geminiRequest(
     settings: AiSettings,
     system: string,
@@ -113,7 +132,7 @@ async function geminiRequest(
     const { response, model } = await postGenerateContent(settings, {
         system_instruction: { parts: [{ text: system }] },
         contents: [{ role: 'user', parts: [...fileParts, { text: user }] }],
-        generationConfig,
+        generationConfig: geminiGenerationConfig(settings.model, generationConfig),
     }, timeoutMs);
 
     if (!response.ok) throw geminiFailure(response, model, await readError(response));
@@ -134,7 +153,7 @@ async function geminiRequest(
         .trim();
 
     if (!content) {
-        throw new AiError('AI_INVALID_RESPONSE', 'Réponse Google Gemini vide');
+        throw new AiError('AI_INVALID_RESPONSE', 'Google Gemini answered with nothing');
     }
 
     const usage = body?.usageMetadata
@@ -156,11 +175,11 @@ async function postGenerateContent(
     timeoutMs: number | undefined
 ): Promise<{ response: Response; model: string }> {
     if (!settings.api_key) {
-        throw new AiError('AI_UNAUTHORIZED', 'Clé API Google Gemini manquante');
+        throw new AiError('AI_UNAUTHORIZED', 'No Google Gemini API key');
     }
     const model = settings.model.trim();
     if (!model) {
-        throw new AiError('AI_MODEL_NOT_FOUND', 'Modèle Gemini manquant');
+        throw new AiError('AI_MODEL_NOT_FOUND', 'No Gemini model set');
     }
     const response = await aiFetch(`${GEMINI_API_BASE}/models/${encodeURIComponent(model)}:generateContent`, {
         method: 'POST',
@@ -186,7 +205,7 @@ function geminiFailure(response: Response, model: string, { message, status, rea
         status === 'UNAUTHENTICATED' ||
         status === 'PERMISSION_DENIED'
     ) {
-        return new AiError('AI_UNAUTHORIZED', message || 'Clé API Google Gemini refusée', upstream);
+        return new AiError('AI_UNAUTHORIZED', message || 'Google Gemini refused the API key', upstream);
     }
     // Unknown model: 404 NOT_FOUND, "models/x is not found for API version
     // v1beta, or is not supported for generateContent".
@@ -195,9 +214,9 @@ function geminiFailure(response: Response, model: string, { message, status, rea
         status === 'NOT_FOUND' ||
         (/model/i.test(message) && /not found|not supported|does not exist/i.test(message))
     ) {
-        return new AiError('AI_MODEL_NOT_FOUND', message || `Modèle Gemini introuvable: ${model}`, upstream);
+        return new AiError('AI_MODEL_NOT_FOUND', message || `Unknown Gemini model: ${model}`, upstream);
     }
-    return new AiError('AI_PROVIDER_ERROR', message || `Google Gemini a répondu HTTP ${response.status}`, upstream);
+    return new AiError('AI_PROVIDER_ERROR', message || `Google Gemini answered HTTP ${response.status}`, upstream);
 }
 
 // ─── Circe: a conversation with tools (Cast a Spell) ─────────────────────────
@@ -226,8 +245,8 @@ export interface GeminiChatRequest {
     contents: GeminiContent[];
     tools: Array<Record<string, unknown>>;
     toolConfig?: Record<string, unknown>;
-    /** Gemini 4 refuses MINIMAL, and has no thinking budget. */
-    thinkingLevel: 'LOW' | 'MEDIUM' | 'HIGH';
+    /** Always sent. Gemini 4 refuses MINIMAL, and has no thinking budget. */
+    thinkingLevel: GeminiThinkingLevel;
     timeoutMs?: number;
 }
 

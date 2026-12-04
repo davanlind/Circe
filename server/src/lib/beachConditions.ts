@@ -20,6 +20,12 @@ const STALE_MS = 3 * 60 * 60_000;
 /** "Refresh conditions", pressed over and over, still asks at most once a minute. */
 const REFRESH_FLOOR_MS = 60_000;
 const MAX_KEPT = 500;
+/**
+ * Each of the two requests (weather, sea) has its own limit and they run side
+ * by side (Promise.all), so a slow one never holds the other, and a Cast a
+ * Spell turn never waits on Open-Meteo for more than this.
+ */
+export const BEACH_CONDITIONS_TIMEOUT_MS = 8_000;
 
 export interface BeachPoint {
     latitude: number;
@@ -204,7 +210,11 @@ class Source {
     private readonly kept = new Map<string, Kept>();
     private readonly asking = new Map<string, Promise<void>>();
 
-    constructor(private readonly name: string, private readonly urlFor: (points: readonly BeachPoint[]) => string) {}
+    constructor(
+        private readonly name: string,
+        private readonly urlFor: (points: readonly BeachPoint[]) => string,
+        private readonly timeoutMs: number,
+    ) {}
 
     /** Asks for what is missing or old, in one request, and never twice at the same time. */
     async refresh(points: readonly BeachPoint[], now: Date, force: boolean): Promise<void> {
@@ -238,7 +248,7 @@ class Source {
     private async ask(points: readonly BeachPoint[], now: Date): Promise<void> {
         let places: Array<Record<string, unknown> | null>;
         try {
-            places = perPlace(await askOpenMeteo(this.urlFor(points)), points.length);
+            places = perPlace(await askOpenMeteo(this.urlFor(points), this.timeoutMs), points.length);
         } catch (error) {
             logger.warn('beaches.conditions_failed', { source: this.name, beaches: points.length, error: error instanceof Error ? error.message : String(error) });
             places = points.map(() => null);
@@ -261,8 +271,8 @@ class Source {
     }
 }
 
-const weather = new Source('weather', beachWeatherUrl);
-const sea = new Source('marine', beachMarineUrl);
+const weather = new Source('weather', beachWeatherUrl, BEACH_CONDITIONS_TIMEOUT_MS);
+const sea = new Source('marine', beachMarineUrl, BEACH_CONDITIONS_TIMEOUT_MS);
 
 /** Tests start from nothing read. */
 export const forgetBeachConditions = (): void => {
@@ -282,6 +292,7 @@ export const fetchBeachConditions = async (
     const unique = [...new Map(points.map((point) => [pointKey(point), point])).values()];
     if (unique.length === 0) return new Map();
     const force = options.force === true;
+    // Side by side, each with its own limit: the weather never waits for the sea.
     await Promise.all([weather.refresh(unique, now, force), sea.refresh(unique, now, force)]);
     return new Map(unique.map((point): [string, BeachLocal] => {
         const air = weather.read(point, now);

@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { app, registerWithPassword, resetState, startSuite, stopSuite } from './helpers';
-import { describeFetchFailure } from '../src/services/ai';
+import { AiTimeoutError, describeFetchFailure } from '../src/services/ai';
 import { ollamaHasModel } from '../src/services/ai/ollama';
 
 // The AI assistant's connection test (issue #137): it must say what went wrong,
@@ -118,7 +118,7 @@ describe('testing the connection to Ollama', () => {
         const response = await test({ model: 'qwen3.5:4b' });
         expect(response.status).toBe(502);
         expect(response.body.error).toBe('AI_CONNECTION_DROPPED');
-        expect(response.body.message).toMatch(/a coupé la connexion après \d+ s/);
+        expect(response.body.message).toMatch(/dropped the connection after \d+ s/);
     });
 
     it("passes the provider's own error on", async () => {
@@ -141,7 +141,7 @@ describe('testing the connection to Ollama', () => {
         await new Promise<void>((resolve) => closed.close(() => resolve()));
         const down = await test({ model: 'qwen3.5:4b', base_url: `http://127.0.0.1:${port}` });
         expect(down.body.error).toBe('AI_UNREACHABLE');
-        expect(down.body.message).toContain("rien n'écoute");
+        expect(down.body.message).toContain('nothing is listening');
     });
 
     it('is for parents only', async () => {
@@ -159,12 +159,12 @@ describe('what a failed fetch is called', () => {
     };
 
     it.each([
-        ['ECONNREFUSED', 'AI_UNREACHABLE', "rien n'écoute"],
-        ['ENOTFOUND', 'AI_UNREACHABLE', 'introuvable'],
-        ['ECONNRESET', 'AI_CONNECTION_DROPPED', 'coupé la connexion'],
-        ['UND_ERR_SOCKET', 'AI_CONNECTION_DROPPED', 'coupé la connexion'],
-        ['EHOSTUNREACH', 'AI_UNREACHABLE', 'injoignable'],
-        ['DEPTH_ZERO_SELF_SIGNED_CERT', 'AI_UNREACHABLE', 'Certificat TLS'],
+        ['ECONNREFUSED', 'AI_UNREACHABLE', 'nothing is listening'],
+        ['ENOTFOUND', 'AI_UNREACHABLE', 'Host name not found'],
+        ['ECONNRESET', 'AI_CONNECTION_DROPPED', 'dropped the connection'],
+        ['UND_ERR_SOCKET', 'AI_CONNECTION_DROPPED', 'dropped the connection'],
+        ['EHOSTUNREACH', 'AI_UNREACHABLE', 'cannot be reached'],
+        ['DEPTH_ZERO_SELF_SIGNED_CERT', 'AI_UNREACHABLE', 'TLS certificate'],
     ])('%s is %s', (code, expectedCode, words) => {
         const error = describeFetchFailure(failure(code), 'http://ollama.lan:11434/api/chat', 10_400, 60_000);
         expect(error.code).toBe(expectedCode);
@@ -175,7 +175,11 @@ describe('what a failed fetch is called', () => {
     it('names the timeout when the provider never answered', () => {
         const error = describeFetchFailure(Object.assign(new Error('aborted'), { name: 'AbortError' }), 'http://x', 60_000, 60_000);
         expect(error.code).toBe('AI_UNREACHABLE');
-        expect(error.message).toContain('60 s');
+        expect(error).toBeInstanceOf(AiTimeoutError);
+        expect(error.message).toBe('The AI provider did not answer within 60 s');
+        // AbortSignal.timeout() names its abort TimeoutError.
+        const timedOut = describeFetchFailure(Object.assign(new Error('timed out'), { name: 'TimeoutError' }), 'http://x', 28_000, 28_000);
+        expect(timedOut).toBeInstanceOf(AiTimeoutError);
     });
 
     it('matches model names the way Ollama does', () => {

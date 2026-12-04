@@ -48,6 +48,9 @@ const FAILURES: Readonly<Record<string, string>> = {
     AI_MODEL_NOT_FOUND: 'modelNotFound',
     AI_UNREACHABLE: 'unreachable',
     AI_CONNECTION_DROPPED: 'unreachable',
+    // Gemini (and its fallback) too slow, or the drawer's own 100 s wait ran out.
+    AI_TIMEOUT: 'timeout',
+    CLIENT_TIMEOUT: 'timeout',
     AI_REQUEST_REFUSED: 'requestRefused',
     AI_OVERLOADED: 'overloaded',
     AI_PROVIDER_ERROR: 'overloaded',

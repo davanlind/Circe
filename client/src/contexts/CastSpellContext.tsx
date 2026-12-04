@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { api, ApiError } from '../lib/api';
+import { api, ApiError, ApiTimeoutError } from '../lib/api';
 import i18n from '../i18n';
 import { speak, stopSpeaking } from '../hooks/useSpeech';
 import {
@@ -54,13 +54,19 @@ const loadSpeakReplies = (): boolean => {
     }
 };
 
+/**
+ * How long the drawer waits for an answer: above the server's own 90 s for a
+ * whole turn (fallback included) and its 95 s backstop, below nginx's 300 s.
+ */
+const CHAT_TIMEOUT_MS = 100_000;
+
 const failureOf = (error: unknown): ConversationEntry => {
     const body = error instanceof ApiError ? error.body as Partial<CastChatFailure> | null : null;
     return {
         id: newId(),
         type: 'failure',
-        // Anything but an answer from the server is the connection.
-        code: error instanceof ApiError ? error.message : 'OFFLINE',
+        // Our own wait ran out; anything else but an answer from the server is the connection.
+        code: error instanceof ApiError ? error.message : error instanceof ApiTimeoutError ? 'CLIENT_TIMEOUT' : 'OFFLINE',
         daily: body?.daily === true,
         retryAfterSeconds: typeof body?.retryAfterSeconds === 'number' ? body.retryAfterSeconds : null,
         detail: typeof body?.detail === 'string' ? body.detail : null,
@@ -114,7 +120,7 @@ export const CastSpellProvider: React.FC<{ userId: string; children: React.React
             const { data } = await api.post<{ success: boolean; data: CastChatResponse }>('/api/circe/spells/chat', {
                 ...toChatRequest(next),
                 language: (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0],
-            });
+            }, { timeoutMs: CHAT_TIMEOUT_MS });
             answer = {
                 id: newId(),
                 type: 'circe',

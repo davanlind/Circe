@@ -7,7 +7,7 @@ import { authMiddleware, AuthRequest, isParentAccount } from '../middleware/auth
 import { broadcast } from '../lib/broadcaster';
 import logger from '../lib/logger';
 import { authorOf } from '../lib/spells';
-import { castChat } from '../services/castSpell/chat';
+import { castChat, TURN_TIMEOUT_MS } from '../services/castSpell/chat';
 import { CastConflictError, executeCast, parseExecuteRequest } from '../services/castSpell/execute';
 import { spellFailure } from '../services/castSpell/failure';
 import { ChatRequestSchema, issuesOf, type ValidationIssue } from '../services/castSpell/schemas';
@@ -53,13 +53,30 @@ const invalid = (res: Response, issues: ValidationIssue[]) => res.status(400).js
     issues,
 });
 
+/**
+ * A backstop above the turn's own 90 s (TURN_TIMEOUT_MS): whatever happens,
+ * the drawer gets an answer before its own 100 s wait and nginx's 300 s.
+ * Node itself never ends a response that takes long (server.timeout is 0).
+ */
+export const CHAT_RESPONSE_GUARD_MS = TURN_TIMEOUT_MS + 5_000;
+
 router.post('/chat', chatLimiter, async (req: AuthRequest, res) => {
     const startedAt = Date.now();
+    const guard = setTimeout(() => {
+        if (res.headersSent) return;
+        const reference = randomUUID().slice(0, 8);
+        logger.warn('cast_spell.chat_failed', { reference, code: 'AI_TIMEOUT', step: 'response_guard', durationMs: Date.now() - startedAt });
+        const body: CastChatFailure = { success: false, error: 'AI_TIMEOUT', detail: `No answer within ${Math.round(CHAT_RESPONSE_GUARD_MS / 1000)} s`, reference };
+        res.status(504).json(body);
+    }, CHAT_RESPONSE_GUARD_MS);
+    guard.unref();
+    res.on('close', () => clearTimeout(guard));
     try {
         const parsed = ChatRequestSchema.safeParse(req.body ?? {});
         if (!parsed.success) return invalid(res, issuesOf(parsed.error));
 
         const answer = await castChat(req.userId!, parsed.data, { smartHome: req.authKind !== 'api' });
+        if (res.headersSent) return undefined;
         // Never the words themselves: a conversation stays between the family and Gemini.
         logger.info('cast_spell.answered', {
             model: answer.model,
@@ -70,6 +87,7 @@ router.post('/chat', chatLimiter, async (req: AuthRequest, res) => {
         });
         return res.json({ success: true, data: answer });
     } catch (error) {
+        clearTimeout(guard);
         const failure = spellFailure(error);
         const reference = randomUUID().slice(0, 8);
         // Everything Google said, under the reference the person sees.
@@ -78,6 +96,7 @@ router.post('/chat', chatLimiter, async (req: AuthRequest, res) => {
             ...failure.log,
             durationMs: Date.now() - startedAt,
         });
+        if (res.headersSent) return undefined;
         const body: CastChatFailure = {
             success: false,
             error: failure.code,

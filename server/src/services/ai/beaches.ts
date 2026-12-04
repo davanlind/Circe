@@ -26,7 +26,12 @@ const MAX_SUGGESTIONS = 4;
 const ASKED_OF_GEMINI = 5;
 /** Australia, and not the middle of the Indian Ocean. */
 const IN_AUSTRALIA = { south: -44, north: -10, west: 112, east: 154 };
-const BEACH_TIMEOUT_MS = 45_000;
+/**
+ * Its own limit, well under Cast a Spell's 28 s per request and 90 s per turn:
+ * suggest_beaches is one tool call inside a turn, and Circe's own list answers
+ * when Gemini is slow.
+ */
+export const BEACH_TIMEOUT_MS = 20_000;
 
 const BEACH_SCHEMA: Record<string, unknown> = {
     type: 'object',

@@ -250,7 +250,7 @@ export interface CastChatResponse {
     /** What was looked up for this answer. */
     toolsUsed: CastReadTool[];
     model: string;
-    /** The main model was rate limited (429) and GEMINI_SPELL_FALLBACK_MODEL answered. */
+    /** The main model was rate limited (429), unavailable (503/504) or too slow, and GEMINI_SPELL_FALLBACK_MODEL answered. */
     fallbackUsed: boolean;
     sources: CastSource[];
 }
@@ -263,6 +263,8 @@ export type CastFailureCode =
     | 'AI_MODEL_NOT_FOUND'
     | 'AI_UNREACHABLE'
     | 'AI_CONNECTION_DROPPED'
+    /** Gemini did not answer in time: one request (and the fallback after it), or the whole turn. */
+    | 'AI_TIMEOUT'
     /** Google answered 400: the request itself, so asking again will not help. */
     | 'AI_REQUEST_REFUSED'
     /** Google answered 5xx. */

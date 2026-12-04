@@ -46,6 +46,7 @@
         "unauthorized": "Google ha rebutjat la clau de Gemini. Revisa GEMINI_API_KEY al servidor o la clau desada a Configuració > Assistent d'IA.",
         "modelNotFound": "Google no coneix aquest model de Gemini. Revisa GEMINI_SPELL_MODEL al servidor, o el model de l'assistent a Configuració > Assistent d'IA.",
         "unreachable": "No s'ha pogut contactar amb Google Gemini. Torna-ho a provar d'aquí a un moment.",
+        "timeout": "Google Gemini ha trigat massa a respondre. Torna-ho a provar d'aquí a un moment o pregunta una cosa més curta.",
         "busy": "Massa preguntes alhora. Dona un minut a les estrelles i torna-ho a provar.",
         "wait": "Massa preguntes alhora. Torna-ho a provar d'aquí a {{seconds}} segons.",
         "daily": "La quota gratuïta de Gemini d'avui s'ha esgotat. Torna demà.",

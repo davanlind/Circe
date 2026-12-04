@@ -61,12 +61,12 @@ vi.mock('../src/middleware/auth', async (original) => ({
     isParentAccount: async () => true,
 }));
 
-import { forgetBeachConditions } from '../src/lib/beachConditions';
+import { BEACH_CONDITIONS_TIMEOUT_MS, forgetBeachConditions } from '../src/lib/beachConditions';
 import { setLookupFetcherForTests } from '../src/lib/beachLookup';
 import { addDays, dayInZone } from '../src/lib/timeZone';
 import { setForecastFetcherForTests } from '../src/lib/weather';
 import castSpellRoutes from '../src/routes/castSpell';
-import { setBeachAskerForTests } from '../src/services/ai/beaches';
+import { BEACH_TIMEOUT_MS, setBeachAskerForTests } from '../src/services/ai/beaches';
 import { ExecuteRequestSchema, TOOLS } from '../src/services/castSpell/schemas';
 
 const app = express().use(express.json()).use('/api/circe/spells', castSpellRoutes);
@@ -175,6 +175,89 @@ describe('reading about beaches', () => {
         expect(answer.date_note).toMatch(/further than the 7-day forecast/);
         expect(answer.source_note).toMatch(/at its limit/);
         expect(answer.suggestions).toHaveLength(4);
+    });
+});
+
+describe('suggest_beaches never stalls a turn', () => {
+    it('asks GEMINI_BEACH_MODEL with its own 20 s limit', async () => {
+        const asked: Array<{ model: string; timeoutMs: number }> = [];
+        const usual = vi.fn(async (settings: { model: string }, prompt: { timeoutMs: number }) => {
+            asked.push({ model: settings.model, timeoutMs: prompt.timeoutMs });
+            return { suggestions: [{ name: 'Mills Beach', region: 'Mornington', latitude: -38.21, longitude: 145.05, facing_direction: 'NW', popularity_tier: 'local_favourite', vibe_notes: 'calm', why_it_fits: 'Calm.' }] };
+        });
+        setBeachAskerForTests(usual as never);
+        await use('suggest_beaches', {});
+        process.env.GEMINI_BEACH_MODEL = 'gemini-beach-test';
+        await use('suggest_beaches', { vibe: 'calm' });
+        expect(asked).toEqual([{ model: 'gemini-3.5-flash-lite', timeoutMs: 20_000 }, { model: 'gemini-beach-test', timeoutMs: 20_000 }]);
+        expect(BEACH_TIMEOUT_MS).toBe(20_000);
+    });
+
+    it('asks Open-Meteo side by side: the forecast at home with the favourites, the weather with the sea', async () => {
+        const spans = new Map<string, { start: number; end: number }>();
+        let clock = 0;
+        let inFlight = 0;
+        let most = 0;
+        setForecastFetcherForTests(async (url) => {
+            inFlight += 1;
+            most = Math.max(most, inFlight);
+            const span = { start: (clock += 1), end: 0 };
+            spans.set(url, span);
+            // Every request waits for the others asked in the same breath.
+            await new Promise((resolve) => setTimeout(resolve, 25));
+            span.end = (clock += 1);
+            inFlight -= 1;
+            const body = url.includes('marine') ? marine : weather;
+            const count = new URL(url).searchParams.get('latitude')?.split(',').length ?? 0;
+            return new Response(JSON.stringify(count > 1 ? Array(count).fill(body) : body), { status: 200 });
+        });
+        const { answer } = await use('suggest_beaches', { vibe: 'quiet' });
+        expect(answer.suggestions[0].max_temp_c).toBe(28);
+
+        const find = (test: (url: string) => boolean) => [...spans.entries()].find(([url]) => test(url))![1];
+        const overlap = (a: { start: number; end: number }, b: { start: number; end: number }) => a.start < b.end && b.start < a.end;
+        const isSuggestion = (url: string) => url.includes('-38.2400');
+        const home = find((url) => !url.includes('marine') && !url.includes('current='));
+        const favouritesSea = find((url) => url.includes('marine') && !isSuggestion(url));
+        const suggestionsWeather = find((url) => !url.includes('marine') && url.includes('current=') && isSuggestion(url));
+        const suggestionsSea = find((url) => url.includes('marine') && isSuggestion(url));
+        expect(spans.size).toBe(5);
+        expect(overlap(home, favouritesSea)).toBe(true);
+        expect(overlap(suggestionsWeather, suggestionsSea)).toBe(true);
+        expect(most).toBe(3);
+    });
+
+    it('gives the weather alone when the sea lookup hangs past its own limit', async () => {
+        const limits: number[] = [];
+        const clocks: AbortController[] = [];
+        const timeout = vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms: number) => {
+            limits.push(ms);
+            const clock = new AbortController();
+            clocks.push(clock);
+            return clock.signal;
+        });
+        setForecastFetcherForTests(async (url, init) => {
+            if (url.includes('marine')) {
+                // Never answers: only its own limit ends it.
+                return new Promise<Response>((_, reject) => init.signal!.addEventListener('abort', () => reject(Object.assign(new Error('timed out'), { name: 'TimeoutError' }))));
+            }
+            const count = new URL(url).searchParams.get('latitude')?.split(',').length ?? 0;
+            return new Response(JSON.stringify(count > 1 ? Array(count).fill(weather) : weather), { status: 200 });
+        });
+        // Each sea request's own limit runs out as soon as it is asked.
+        const ringer = setInterval(() => clocks.forEach((clock, index) => {
+            if (limits[index] === BEACH_CONDITIONS_TIMEOUT_MS) clock.abort();
+        }), 5);
+        try {
+            const { answer } = await use('suggest_beaches', {});
+            expect(answer.suggestions[0]).toMatchObject({ max_temp_c: 28 });
+            expect(answer.suggestions[0].wave_height_m).toBeUndefined();
+            expect(limits.filter((ms) => ms === BEACH_CONDITIONS_TIMEOUT_MS).length).toBe(4);
+            expect(BEACH_CONDITIONS_TIMEOUT_MS).toBeLessThanOrEqual(10_000);
+        } finally {
+            clearInterval(ringer);
+            timeout.mockRestore();
+        }
     });
 });
 

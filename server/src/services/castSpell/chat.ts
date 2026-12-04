@@ -5,10 +5,12 @@
 // module holds a read-only handle on the database and never imports the code
 // that saves (execute.ts).
 //
-// When the main model answers HTTP 429, the whole turn starts again on
+// When the main model answers HTTP 429, 503 or 504, or does not answer one
+// step within STEP_TIMEOUT_MS, the whole turn starts again on
 // GEMINI_SPELL_FALLBACK_MODEL: a turn cannot be handed over half way, because
 // the thought signatures of one model mean nothing to another. Nothing is lost
-// or doubled, since a turn changes nothing.
+// or doubled, since a turn changes nothing. Both share one deadline
+// (TURN_TIMEOUT_MS), below the client's and the proxy's own limits.
 
 import type {
     CastCardNote,
@@ -25,10 +27,20 @@ import { parseHouseholdPreferences } from '../../lib/householdPreferences';
 import logger from '../../lib/logger';
 import { dayInZone } from '../../lib/timeZone';
 import { getFamilyCategories } from '../../routes/categories';
-import { AiRateLimitError, type AiSettings } from '../ai';
+import { AiError, AiRateLimitError, AiTimeoutError, type AiSettings } from '../ai';
 import { geminiChat, type GeminiContent, type GeminiPart } from '../ai/gemini';
 import { assistantGeminiModel, resolveGeminiAi } from '../ai/receipt';
-import { NoAnswerError, SpellNotConfiguredError } from './failure';
+import {
+    atStep,
+    NoAnswerError,
+    SpellNotConfiguredError,
+    stepOf,
+    type FallbackReason,
+    type SpellStepInfo,
+    type SpellThinkingLevel,
+} from './failure';
+
+export type { FallbackReason, SpellStep, SpellStepInfo, SpellThinkingLevel } from './failure';
 import { buildProposal, type ProposalOutcome } from './proposals';
 import { buildSpellPrompt, spellTimeZone } from './prompt';
 import { readOnly, runReadTool, type CastContext } from './readTools';
@@ -41,20 +53,45 @@ export const DEFAULT_SPELL_FALLBACK_MODEL = 'gemini-3.8-flash';
 const MAX_STEPS = 6;
 const MAX_TOOL_CALLS = 24;
 const MAX_PROPOSALS = 6;
-const STEP_TIMEOUT_MS = 60_000;
-/** The whole turn, below the proxy's own 300 s. */
-const TURN_TIMEOUT_MS = 150_000;
+/** One request to Gemini. Past it, the main model gives way to the fallback. */
+export const STEP_TIMEOUT_MS = 28_000;
+/**
+ * The whole turn, fallback included: tools, several requests, the beach
+ * sub-call. Below the drawer's own wait (100 s, client/src/contexts/CastSpellContext.tsx),
+ * the route's guard (CHAT_RESPONSE_GUARD_MS) and nginx's 300 s on /api.
+ */
+export const TURN_TIMEOUT_MS = 90_000;
+/** Less than this left after the main model, and the fallback is not worth starting. */
+const MIN_FALLBACK_MS = 8_000;
 /** The end of a long conversation is what matters, and what is paid for. */
 const HISTORY_MESSAGES = 24;
+
+export const DEFAULT_SPELL_THINKING_LEVEL: SpellThinkingLevel = 'LOW';
+
+/** GEMINI_SPELL_THINKING_LEVEL, LOW or MEDIUM in any case; anything else is LOW. */
+export const spellThinkingLevel = (env: NodeJS.ProcessEnv = process.env): SpellThinkingLevel => {
+    const asked = env.GEMINI_SPELL_THINKING_LEVEL?.trim().toUpperCase();
+    return asked === 'MEDIUM' || asked === 'LOW' ? asked : DEFAULT_SPELL_THINKING_LEVEL;
+};
 
 export interface SpellAiConfig {
     model: string;
     /** 'env': GEMINI_SPELL_MODEL; 'assistant': the Assistant model saved in Settings; 'default': Circe's. */
     modelSource: GeminiModelSource;
-    /** Null: no fallback, a 429 is told to the person. */
+    /** Null: no fallback, a 429 or a timeout is told to the person. */
     fallbackModel: string | null;
+    /** Sent on every request of the turn, on both models. */
+    thinkingLevel: SpellThinkingLevel;
     searchGrounding: boolean;
 }
+
+/** Why the main model should give way to the fallback, or null when the fallback would not help. */
+export const fallbackReasonOf = (error: unknown): FallbackReason | null => {
+    if (error instanceof AiRateLimitError) return 'rate_limited';
+    if (error instanceof AiTimeoutError) return 'timeout';
+    if (error instanceof AiError && (error.upstream?.httpStatus === 503 || error.upstream?.httpStatus === 504)) return 'unavailable';
+    return null;
+};
 
 /**
  * The model of Cast a Spell: the server's GEMINI_SPELL_MODEL first, then the
@@ -71,6 +108,7 @@ export const spellAiConfig = (env: NodeJS.ProcessEnv = process.env, assistantMod
         model,
         modelSource: fromEnv ? 'env' : fromSettings ? 'assistant' : 'default',
         fallbackModel: fallback && fallback !== model ? fallback : null,
+        thinkingLevel: spellThinkingLevel(env),
         searchGrounding: /^(?:true|1|yes|on)$/i.test(env.GEMINI_ENABLE_SEARCH_GROUNDING?.trim() ?? ''),
     };
 };
@@ -131,7 +169,20 @@ const RETRIED_ENDINGS: ReadonlySet<string> = new Set(['MALFORMED_FUNCTION_CALL',
 const spokenText = (parts: readonly GeminiPart[]): string =>
     parts.filter((part) => !part.thought && typeof part.text === 'string').map((part) => part.text).join('').trim();
 
-const runTurn = async (settings: AiSettings, input: TurnInput): Promise<TurnResult> => {
+interface TurnRun {
+    step: 'primary_turn' | 'fallback_turn';
+    thinkingLevel: SpellThinkingLevel;
+    fallbackReason?: FallbackReason;
+}
+
+const runTurn = async (settings: AiSettings, input: TurnInput, run: TurnRun): Promise<TurnResult> => {
+    const where = (more: Partial<SpellStepInfo> = {}): SpellStepInfo => ({
+        step: run.step,
+        model: settings.model,
+        thinkingLevel: run.thinkingLevel,
+        ...(run.fallbackReason ? { fallbackReason: run.fallbackReason } : {}),
+        ...more,
+    });
     const contents: GeminiContent[] = [...input.contents];
     const proposals: CastProposal[] = [];
     const toolsUsed = new Set<CastReadTool>();
@@ -194,19 +245,25 @@ const runTurn = async (settings: AiSettings, input: TurnInput): Promise<TurnResu
             break;
         }
         const last = step === MAX_STEPS;
-        const result = await geminiChat(settings, {
-            system: input.system,
-            contents,
-            tools,
-            ...(input.searchGrounding
-                // Google Search beside our own tools: its calls travel in the conversation,
-                // and the function calling mode must be left alone.
-                ? { toolConfig: { includeServerSideToolInvocations: true } }
-                // The last step has to be an answer, not one more look.
-                : last ? { toolConfig: { functionCallingConfig: { mode: 'NONE' } } } : {}),
-            thinkingLevel: 'MEDIUM',
-            timeoutMs: Math.min(STEP_TIMEOUT_MS, left),
-        });
+        let result: Awaited<ReturnType<typeof geminiChat>>;
+        try {
+            result = await geminiChat(settings, {
+                system: input.system,
+                contents,
+                tools,
+                ...(input.searchGrounding
+                    // Google Search beside our own tools: its calls travel in the conversation,
+                    // and the function calling mode must be left alone.
+                    ? { toolConfig: { includeServerSideToolInvocations: true } }
+                    // The last step has to be an answer, not one more look.
+                    : last ? { toolConfig: { functionCallingConfig: { mode: 'NONE' } } } : {}),
+                // Always explicit: left out, Gemini 4 would think at its own (slow) default.
+                thinkingLevel: run.thinkingLevel,
+                timeoutMs: Math.min(STEP_TIMEOUT_MS, left),
+            });
+        } catch (error) {
+            throw atStep(error, where({ request: step }));
+        }
         for (const source of result.sources) {
             if (sources.length < 8 && !sources.some((known) => known.url === source.url)) sources.push(source);
         }
@@ -227,7 +284,13 @@ const runTurn = async (settings: AiSettings, input: TurnInput): Promise<TurnResu
         const responses: GeminiPart[] = [];
         let onlyCards = true;
         for (const call of calls) {
-            const { response, proposed } = await answerCall(call);
+            let answered: Awaited<ReturnType<typeof answerCall>>;
+            try {
+                answered = await answerCall(call);
+            } catch (error) {
+                throw atStep(error, where({ step: 'tool_execution', request: step, tool: call.name ?? '' }));
+            }
+            const { response, proposed } = answered;
             if (!proposed) onlyCards = false;
             responses.push({ functionResponse: { ...(call.id ? { id: call.id } : {}), name: call.name ?? '', response } });
         }
@@ -238,7 +301,10 @@ const runTurn = async (settings: AiSettings, input: TurnInput): Promise<TurnResu
     }
 
     if (!reply && proposals.length === 0) {
-        throw new NoAnswerError(ending.finishReason, ending.blockReason);
+        if (ending.finishReason === 'TURN_TIMEOUT') {
+            throw atStep(new AiTimeoutError(TURN_TIMEOUT_MS, `Cast a Spell ran out of time: ${TURN_TIMEOUT_MS / 1000} s for the whole turn`), where());
+        }
+        throw atStep(new NoAnswerError(ending.finishReason, ending.blockReason), where());
     }
     return { reply, proposals, toolsUsed: [...toolsUsed], sources };
 };
@@ -252,12 +318,57 @@ export const castChat = async (
     options: { now?: Date; run?: QueryFn; smartHome?: boolean } = {},
 ): Promise<CastChatResponse> => {
     const now = options.now ?? new Date();
+    const startedAt = Date.now();
     const smartHome = options.smartHome ?? true;
-    const config = await resolveSpellAiConfig(familyId);
+    let known: SpellAiConfig | null = null;
+    let setup: Awaited<ReturnType<typeof prepareTurn>>;
+    try {
+        known = await resolveSpellAiConfig(familyId);
+        setup = await prepareTurn(familyId, request, known, now, smartHome, options.run, startedAt);
+    } catch (error) {
+        throw atStep(error, { step: 'setup', model: known?.model ?? null, thinkingLevel: known?.thinkingLevel ?? null });
+    }
+    const config: SpellAiConfig = known;
+    const { ai, input } = setup;
+    const thinkingLevel = config.thinkingLevel;
+
+    try {
+        const turn = await runTurn(ai.settings, input, { step: 'primary_turn', thinkingLevel });
+        return { ...turn, model: config.model, fallbackUsed: false };
+    } catch (error) {
+        const reason = fallbackReasonOf(error);
+        const left = input.deadline - Date.now();
+        if (!reason || !config.fallbackModel || left < MIN_FALLBACK_MS) throw error;
+        const failed = stepOf(error);
+        logger.warn('cast_spell.fallback', {
+            model: config.model,
+            fallback: config.fallbackModel,
+            reason,
+            thinkingLevel,
+            step: failed?.step ?? 'primary_turn',
+            request: failed?.request,
+            leftMs: left,
+            ...(error instanceof AiRateLimitError ? { daily: error.daily } : {}),
+        });
+        const turn = await runTurn({ ...ai.settings, model: config.fallbackModel }, input, { step: 'fallback_turn', thinkingLevel, fallbackReason: reason });
+        return { ...turn, model: config.fallbackModel, fallbackUsed: true };
+    }
+};
+
+/** Everything a turn needs before Gemini is asked. Throws SpellNotConfiguredError without a key. */
+const prepareTurn = async (
+    familyId: string,
+    request: CastChatRequest,
+    config: SpellAiConfig,
+    now: Date,
+    smartHome: boolean,
+    run: QueryFn | undefined,
+    startedAt: number,
+) => {
     const ai = await resolveGeminiAi(familyId, config.model);
     if (!ai) throw new SpellNotConfiguredError();
 
-    const read = readOnly(options.run ?? query);
+    const read = readOnly(run ?? query);
     const [family, categories] = await Promise.all([
         read('SELECT timezone, household_prefs FROM users WHERE id = $1', [familyId]),
         getFamilyCategories(familyId),
@@ -278,15 +389,8 @@ export const castChat = async (
         shoppingCategories: categories.shopping,
         searchGrounding: config.searchGrounding,
         smartHome,
-        deadline: Date.now() + TURN_TIMEOUT_MS,
+        // From when the question arrived: the setup counts too.
+        deadline: startedAt + TURN_TIMEOUT_MS,
     };
-
-    try {
-        return { ...(await runTurn(ai.settings, input)), model: config.model, fallbackUsed: false };
-    } catch (error) {
-        if (!(error instanceof AiRateLimitError) || !config.fallbackModel) throw error;
-        logger.warn('cast_spell.rate_limited', { model: config.model, fallback: config.fallbackModel, daily: error.daily });
-        const turn = await runTurn({ ...ai.settings, model: config.fallbackModel }, input);
-        return { ...turn, model: config.fallbackModel, fallbackUsed: true };
-    }
+    return { ai, input };
 };

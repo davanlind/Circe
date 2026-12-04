@@ -46,6 +46,7 @@
         "unauthorized": "Google rechazó la clave de Gemini. Revisa GEMINI_API_KEY en el servidor o la clave guardada en Ajustes > Asistente de IA.",
         "modelNotFound": "Google no conoce este modelo de Gemini. Revisa GEMINI_SPELL_MODEL en el servidor, o el modelo del asistente en Ajustes > Asistente de IA.",
         "unreachable": "No se pudo contactar con Google Gemini. Inténtalo en un momento.",
+        "timeout": "Google Gemini tardó demasiado en responder. Inténtalo en un momento o pregunta algo más corto.",
         "busy": "Demasiadas preguntas a la vez. Dales un minuto a las estrellas e inténtalo de nuevo.",
         "wait": "Demasiadas preguntas a la vez. Inténtalo de nuevo en {{seconds}} segundos.",
         "daily": "La cuota gratuita de Gemini de hoy se ha agotado. Vuelve mañana.",

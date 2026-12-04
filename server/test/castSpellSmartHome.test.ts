@@ -208,7 +208,7 @@ describe('what is sent to Gemini 4', () => {
         expect((await chat('Lights off')).body.data.fallbackUsed).toBe(true);
         expect(google.bodies).toHaveLength(4);
         for (const body of google.bodies) {
-            expect(body.generationConfig).toEqual({ thinkingConfig: { thinkingLevel: 'MEDIUM' } });
+            expect(body.generationConfig).toEqual({ thinkingConfig: { thinkingLevel: 'LOW' } });
             // The tools speak of temperatures: the settings are what is checked.
             const { tools: _tools, contents: _contents, systemInstruction: _system, ...settings } = body;
             expect(JSON.stringify(settings)).not.toMatch(FORBIDDEN);
@@ -292,7 +292,8 @@ describe('a failed question', () => {
         ['AI_UNAUTHORIZED', 502, refused(400, { status: 'INVALID_ARGUMENT', message: 'API key not valid.', details: [{ reason: 'API_KEY_INVALID' }] }), 'API_KEY_INVALID'],
         ['AI_MODEL_NOT_FOUND', 502, refused(404, { status: 'NOT_FOUND', message: 'models/gemini-4-hydrogen is not found' }), 'HTTP 404 NOT_FOUND'],
         ['AI_REQUEST_REFUSED', 502, refused(400, { status: 'INVALID_ARGUMENT', message: 'Thinking level is not supported' }), 'Thinking level is not supported'],
-        ['AI_OVERLOADED', 502, refused(503, { status: 'UNAVAILABLE', message: 'Overloaded' }), 'HTTP 503 UNAVAILABLE'],
+        // 503 and 504 go to the fallback model first (castSpell.test.ts).
+        ['AI_OVERLOADED', 502, refused(500, { status: 'INTERNAL', message: 'Internal error' }), 'HTTP 500 INTERNAL'],
         ['AI_BLOCKED', 502, json({ promptFeedback: { blockReason: 'PROHIBITED_CONTENT' } }), 'PROHIBITED_CONTENT'],
         ['AI_TRUNCATED', 502, json({ candidates: [{ content: { parts: [{ text: 'hm', thought: true }] }, finishReason: 'MAX_TOKENS' }] }), 'MAX_TOKENS'],
         ['AI_INVALID_RESPONSE', 502, json({ candidates: [{ finishReason: 'STOP' }] }), 'STOP'],

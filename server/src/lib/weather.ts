@@ -135,12 +135,12 @@ export const setForecastFetcherForTests = (replacement: Fetcher | null): void =>
     cache.clear();
 };
 
-/** One request to Open-Meteo; throws when it does not answer with JSON. */
-export const askOpenMeteo = async (url: string): Promise<unknown> => {
+/** One request to Open-Meteo, body included within 	imeoutMs; throws when it does not answer with JSON. */
+export const askOpenMeteo = async (url: string, timeoutMs: number = TIMEOUT_MS): Promise<unknown> => {
     const response = await fetcher(url, {
         headers: { Accept: 'application/json', 'User-Agent': USER_AGENT },
         redirect: 'error',
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();

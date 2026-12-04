@@ -46,6 +46,7 @@
         "unauthorized": "Google 拒绝了 Gemini 密钥。请检查服务器上的 GEMINI_API_KEY，或 设置 > AI 助手 中保存的密钥。",
         "modelNotFound": "Google 不识别此 Gemini 模型。请检查服务器上的 GEMINI_SPELL_MODEL，或“设置 > AI 助手”中的助手模型。",
         "unreachable": "无法连接 Google Gemini。请稍后再试。",
+        "timeout": "Google Gemini 回答太慢。请稍后再试，或问一个更简短的问题。",
         "busy": "问题太多了。给星辰一分钟，然后再试。",
         "wait": "问题太多了。请在 {{seconds}} 秒后再试。",
         "daily": "今天的 Gemini 免费额度已用完，明天会恢复。",

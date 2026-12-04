@@ -87,9 +87,12 @@ services:
       # Circe: Cast a Spell (same key). Empty model = the Assistant model saved
       # in Settings > AI assistant (Google Gemini, assistant on), else
       # gemini-4-hydrogen; set, it overrides the card. The fallback answers when
-      # the main model is rate limited (HTTP 429); set it to nothing for no fallback.
+      # the main model is rate limited (HTTP 429), unavailable (503/504) or slower
+      # than 28 s on one request; set it to nothing for no fallback. Thinking
+      # level: LOW (default, quick) or MEDIUM.
       GEMINI_SPELL_MODEL: ${GEMINI_SPELL_MODEL:-}
       GEMINI_SPELL_FALLBACK_MODEL: ${GEMINI_SPELL_FALLBACK_MODEL-gemini-3.8-flash}
+      GEMINI_SPELL_THINKING_LEVEL: ${GEMINI_SPELL_THINKING_LEVEL:-LOW}
       GEMINI_ENABLE_SEARCH_GROUNDING: ${GEMINI_ENABLE_SEARCH_GROUNDING:-false}
     ports:
       - "3001:3001"

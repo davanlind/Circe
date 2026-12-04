@@ -46,6 +46,7 @@
         "unauthorized": "Google refused the Gemini key. Check GEMINI_API_KEY on the server, or the key saved in Settings > AI assistant.",
         "modelNotFound": "Google does not know this Gemini model. Check GEMINI_SPELL_MODEL on the server, or the Assistant model in Settings > AI assistant.",
         "unreachable": "Google Gemini could not be reached. Try again in a moment.",
+        "timeout": "Google Gemini took too long to answer. Try again in a moment, or ask something shorter.",
         "busy": "Too many questions at once. Give the stars a minute, then try again.",
         "wait": "Too many questions at once. Try again in {{seconds}} seconds.",
         "daily": "Today's free Gemini allowance is used up. It comes back tomorrow.",

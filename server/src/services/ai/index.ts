@@ -72,6 +72,18 @@ export class AiRateLimitError extends AiError {
     }
 }
 
+/**
+ * Circe: the provider did not answer in time (our own abort fired). Still
+ * AI_UNREACHABLE for the assistant's routes, so their words do not change;
+ * Cast a Spell tells it apart, falls back on another model and says "too slow".
+ */
+export class AiTimeoutError extends AiError {
+    constructor(readonly timeoutMs: number, message = `The AI provider did not answer within ${Math.round(timeoutMs / 1000)} s`) {
+        super('AI_UNREACHABLE', message);
+        this.name = 'AiTimeoutError';
+    }
+}
+
 /** All providers share the same hard timeout. */
 export const AI_TIMEOUT_MS = 60_000;
 /** The connection test waits longer: the first call to a local model loads it. */
@@ -117,8 +129,8 @@ const TLS_CODES = ['CERT_HAS_EXPIRED', 'DEPTH_ZERO_SELF_SIGNED_CERT', 'SELF_SIGN
  * its `cause`.
  */
 export function describeFetchFailure(error: unknown, url: string, elapsedMs: number, timeoutMs: number): AiError {
-    if (error instanceof Error && error.name === 'AbortError') {
-        return new AiError('AI_UNREACHABLE', `Le fournisseur IA n'a pas répondu en ${Math.round(timeoutMs / 1000)} s`);
+    if (error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError')) {
+        return new AiTimeoutError(timeoutMs);
     }
     const cause = error instanceof Error ? (error as { cause?: unknown }).cause : undefined;
     const causeMessage = cause instanceof Error ? cause.message : typeof cause === 'string' ? cause : '';
@@ -133,21 +145,21 @@ export function describeFetchFailure(error: unknown, url: string, elapsedMs: num
     const elapsed = `${Math.round(elapsedMs / 1000)} s`;
 
     if (code === 'ECONNREFUSED') {
-        return new AiError('AI_UNREACHABLE', `Connexion refusée par ${host} : rien n'écoute à cette adresse`);
+        return new AiError('AI_UNREACHABLE', `Connection refused by ${host}: nothing is listening at that address`);
     }
     if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') {
-        return new AiError('AI_UNREACHABLE', `Nom d'hôte introuvable : ${host}`);
+        return new AiError('AI_UNREACHABLE', `Host name not found: ${host}`);
     }
     if (code === 'ECONNRESET' || code === 'EPIPE' || code === 'UND_ERR_SOCKET' || text.includes('other side closed') || text.includes('socket hang up')) {
-        return new AiError('AI_CONNECTION_DROPPED', `${host} a coupé la connexion après ${elapsed}, avant de répondre`);
+        return new AiError('AI_CONNECTION_DROPPED', `${host} dropped the connection after ${elapsed}, before answering`);
     }
     if (code === 'EHOSTUNREACH' || code === 'ENETUNREACH' || code === 'ETIMEDOUT' || code === 'UND_ERR_CONNECT_TIMEOUT') {
-        return new AiError('AI_UNREACHABLE', `${host} est injoignable (${code})`);
+        return new AiError('AI_UNREACHABLE', `${host} cannot be reached (${code})`);
     }
     if (TLS_CODES.includes(code) || code.startsWith('ERR_TLS') || code.startsWith('ERR_SSL')) {
-        return new AiError('AI_UNREACHABLE', `Certificat TLS de ${host} refusé (${code})`);
+        return new AiError('AI_UNREACHABLE', `TLS certificate of ${host} refused (${code})`);
     }
-    const detail = causeMessage || (error instanceof Error ? error.message : String(error)) || 'Fournisseur IA injoignable';
+    const detail = causeMessage || (error instanceof Error ? error.message : String(error)) || 'AI provider unreachable';
     return new AiError('AI_UNREACHABLE', code ? `${detail} (${code})` : detail);
 }
 
