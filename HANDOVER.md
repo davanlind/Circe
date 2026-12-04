@@ -12,8 +12,74 @@
 - **Cast a Spell hardening and Smart Home tools (2026-12-03):** on `feat/circe-spell-smart-home`, now on `main` (`7a8a859`). Not yet run against the live Gemini API, a real Home Assistant, PostgreSQL or real devices (checklist below).
 - **Beach Day live conditions (2026-12-03):** on `feat/circe-beach-live-conditions`, now on `main` (`9847a8f`). Open-Meteo and OpenStreetMap were checked live; the live Gemini API, PostgreSQL and real devices were not (checklists below).
 - **Morning Briefing (2026-12-04):** Kiosk card, daily Web Push, `/briefing` page, Settings section and the Cast a Spell tool `get_morning_briefing` on `feat/circe-morning-briefing` (from `main` 9847a8f), pushed, no PR. Not yet run against PostgreSQL, the live Gemini API, a real push service or real devices (checklists below).
+- **Shared Notes, Pinned Notes and polish (2026-12-04):** D / M badges, Kiosk Pinned Notes, Cast a Spell note tools, the Gemini explainer in Settings, the OpenFamily → Circe sweep and the Tab A / phone layout audit on `feat/circe-notes-and-polish`. That branch **includes the Morning Briefing** (fast-forwarded to `feat/circe-morning-briefing` 3fc765f before the work started), so merging it merges both. Pushed, no PR. Not yet run against PostgreSQL, the live Gemini API or real devices (checklists below).
 
-## Last Session (2026-12-04, branch `feat/circe-morning-briefing`, from `origin/main` 9847a8f): Circe Morning Briefing
+## Last Session (2026-12-04, branch `feat/circe-notes-and-polish`, from `feat/circe-morning-briefing` 3fc765f): Shared Notes, Kiosk Pinned Notes, branding sweep and Tab A audit
+Four things: who wrote a note is shown the household's way (a D / M badge), any note can be pinned to the wall Kiosk, Cast a Spell can read and leave notes, and a polish pass (Circe instead of OpenFamily on screen, the Gemini key explained once, and a layout audit on the phones and the Tab A). One migration (`circe/0008-pinned-notes`), no new `.env` variable. Pushed to `davanlind/Circe`, no PR.
+
+### What it does
+- **D / M badges (Posts page, Dashboard, Kiosk):** every note is signed with the first letter of its author's name on a round seal in the member's colour from the Family page (white or midnight letter, whichever reads better on that colour), with their photo instead when they have one and the initial as a small corner seal. Accounts with no member card get a hearth-gold seal.
+- **Pin to Kiosk:** any member pins any family note, or takes it down, with one tap on the Posts page (optimistic, put back with an error if the server refuses). The composer has a **Pin to Kiosk** switch, so a note can go up as it is posted. A pinned note shows **On the Kiosk** (or **On the Kiosk, pinned by Sam** when someone else pinned it). Pinning one already pinned keeps its place and who pinned it.
+- **Kiosk: Pinned Notes card:** after Quick Controls, full width, most recently pinned first, at most 6 ("More pinned on the Posts page: N"). Each note shows its words (italic, up to six lines), photo or link, the badge, the author, how long ago and who pinned it. **Take down** has five seconds of **Undo**, like the Kiosk's other taps. The card folds away when nothing is pinned, follows every screen live (the `posts` broadcast), has its own switch in **Settings > Kiosk display** (on by default), and stays up in the night quiet hours with its glow turned down. The existing **Family notes** card (the sticky notes) is unchanged.
+- **Cast a Spell:** `get_notes` runs by itself (the family's notes, newest first, up to 30: who, initial, how long ago, on the Kiosk or not, who saw it; photos are never sent to Gemini). `propose_create_note` is a card: "Leave a note for Sam that the parcel is on the bench, pin it to the Kiosk". The card's words can be edited (1000 characters at most), it says the note is signed with your initial, and has a **Pin to Kiosk** tick. **Cast** saves it as whoever tapped, marks it seen by them and tells every screen. Ten read tools and nine write tools now.
+- **Settings > AI assistant:** the model field is now **Assistant model** (the chat assistant's own model), with a line saying so. A new panel explains that one Gemini key serves Cast a Spell, the Receipt Scanner, AI Beach Suggestions and the Morning Briefing summary: the server's `GEMINI_API_KEY` first, else a Gemini key saved here with the assistant switched on. It shows which one is in use right now and each feature's model as the server reads it (`GET /api/ai/gemini`, no key ever sent to the browser). No field was duplicated.
+
+### Branding sweep (OpenFamily → Circe)
+- **Changed:** every user-facing string in the 9 languages (118 strings over auth, calendar, common, integrations, meals, server, settings, setup; `appName` is "Circe"), `index.html` (`lang="en"`, description, Open Graph / Twitter title and site name; the openfamily.fr preview image is gone, so link previews show the title only), the calendar download (`circe.ics`) and the feed's calendar name (`X-WR-CALNAME:Circe`), the data export file (`circe-export-….json`), the display page title and footer, Settings > Sign-in. The PWA manifest already said Circe.
+- **Kept on purpose:** the upstream attribution (Login footer "Circe · OpenFamily © NexaFlow", Settings > **Support OpenFamily**, now saying Circe is built on it, AGPL-3.0), links to the upstream repository and docs, Import accepting "a Circe or OpenFamily portable export", internal code comments, the `@openfamily/shared` package name, the `openfamily://` app scheme, Docker service names and `OpenFamily.png` (the installer and READMEs use it).
+- **Left for later (server, seen by few):** the e-mails (`server/src/lib/mailer.ts`, password reset and invitations), the native app return page (`nativeReturn.ts`, "Open OpenFamily", covered by `oidcNative.test.ts`), webhook sample text (`webhooks.ts`), the invite fallback "Un membre OpenFamily" (`familyInvites`) and the outgoing User-Agent strings.
+
+### Tab A and phone audit (demo build, Edge via Playwright)
+iPhone 15 (393×852), Pixel 8 Pro (448×998), Galaxy Tab A portrait (800×1280) and landscape (1280×800), each in dark, light and `?transparency=reduced`, over the Kiosk, Posts, Dashboard, Flights, Spells, Pantry (Receipt Scanner), Smart Home, Briefing, Settings and the Cast a Spell drawer with a note card.
+- **Blur:** in reduced mode no element (nor its `::before` / `::after`) has a `backdrop-filter`, on any page. The new `.member-badge` and `.pinned-note` have reduced and quiet overrides.
+- **Overflow:** no page scrolls sideways at any size. (The off-canvas side rail sits at x = -288 while closed; it is fixed and does not widen the page.)
+- **Fixed: Smart Home slider over the switch.** A dimmable light's brightness slider was pulled 8 px up into its on/off button (`-mt-2`), and its 44 px hit box covered the bottom of the button: a tap there set the brightness instead of switching the light. It now sits below (`DeviceTile.tsx`), the tile is 8 px taller.
+- **Fixed: small switches.** The 28 px switches (Settings cards, Flights, Kiosk display settings) keep their look but get a 44 px touch area from a `::before`.
+- **Checked, left as is:** the floating stack (Quick actions, Cast a Spell) and the bottom nav lie over content only until it is scrolled: at the bottom of every page nothing is left under them (`pb-28` on the Kiosk). The Cast drawer covers the floating button while open. The flyover plane and its tag are one target. Small targets remain in upstream parts (Dashboard "All" and Day / Week filters at 24-28 px, the demo banner links).
+
+### Checklist: Posts and the Kiosk (iMac deploy, then the phones and the Tab A)
+1. Deploy: the server applies `circe/0008-pinned-notes`. Existing notes stay unpinned.
+2. Phone, Posts: each note has the author's badge in their Family-page colour (a member with a photo shows the photo with a small initial). D for Dave, M for the other parent.
+3. Tap the pin on a note: **On the Kiosk** appears at once; the Tab A shows it within a couple of seconds, without a reload. Tap again: it goes from both.
+4. Pin a note the other parent wrote: it reads **On the Kiosk, pinned by …** on both phones.
+5. Post a note with **Pin to Kiosk** on: it is on the Kiosk straight away.
+6. Tab A, `?transparency=reduced`: the Pinned Notes card is solid, no blur, the words readable across the room, the coloured edge and badge on each note. **Take down**: the Undo bar for five seconds, then gone everywhere; **Undo** keeps it.
+7. Pin seven notes: six show, with "More pinned on the Posts page: 1".
+8. Inside the night quiet hours the card stays with its glow off. **Settings > Kiosk display > Pinned Notes** off: the card goes, the rest reflows.
+9. Light and dark mode, both phones: no sideways scrolling on Posts; the pin button and **Mark seen** are easy to hit (44 px).
+
+### Checklist: Cast a Spell notes
+1. "Leave a note for the family that the parcel is on the bench" → a **Leave a note** card, nothing saved yet. Change the words, tick **Pin to Kiosk**, **Cast**: the note is on Posts, signed with your initial, seen by you, and on the Kiosk.
+2. "Pin a note on the wall saying the bins go out tonight" → the card arrives with **Pin to Kiosk** ticked.
+3. "What notes are on the Kiosk?" and "Did anyone leave a note about the parcel?" answer from `get_notes`, no card.
+4. Dismiss a card: nothing is saved.
+
+### Checklist: Settings and branding
+1. **Settings > AI assistant**: with `GEMINI_API_KEY` in `.env`, the panel says the server key is in use and lists each feature's model; without it and with a saved Gemini key, it says the saved key; with neither, it says what to add.
+2. Browser tab, Home Screen name, a shared link preview and the downloaded calendar all say Circe. The Login footer keeps the OpenFamily / NexaFlow credit.
+
+### Server
+- `circe/0008-pinned-notes`: `family_posts.pinned_to_kiosk`, `pinned_at` (TIMESTAMPTZ), `pinned_by` (users, set null on delete), a check that pinned and `pinned_at` go together, a partial index `(user_id, pinned_at DESC) WHERE pinned_to_kiosk`. `core/` migrations untouched.
+- `lib/sharedNotes.ts`: `selectPinnedNotes` (the Kiosk's filtering and order, plain and tested), `noteAuthor` / `initialOf` / `isMemberColor`, `loadPinnedNotes`, `setNotePinned`. `routes/posts.ts`: `author_initial`, `author_color`, the pin fields on every post, `GET /api/posts/pinned`, `PUT /api/posts/:id/pin` `{ pinned }` (Zod strict, broadcasts `posts`), `pinned_to_kiosk` on create.
+- Cast a Spell: `services/castSpell/notes.ts` (`readNotes`, `agoText`, `proposeCreateNote`), `CreateNoteArgs` / `NotesArgs` and the strict `create_note` action in `schemas.ts`, `createNote` in `execute.ts` (one transaction, `posts` broadcast after commit), a line in `prompt.ts`.
+- `routes/ai.ts` `GET /api/ai/gemini` (`GeminiStatus` in `shared/src/gemini.ts`); `beachModel()` in `services/ai/beaches.ts`.
+
+### Client
+- `components/notes/MemberBadge.tsx`, `components/notes/KioskPinnedNotes.tsx` (`usePinnedNotes`, `hasPinnedNotes`), `lib/sharedNotes.ts` (`badgeInk`, `fetchPinnedNotes`, `pinNote`); `.member-badge` and `.pinned-note` in `liquid-glass.css`. Posts, Dashboard, Kiosk, `KioskPreferencesCard` and `units.ts` (`pinnedNotes` card) changed. Cast a Spell: the `create_note` card in `CastCard.tsx`, `lib/castSpell.ts`, a "Leave a note" example in the drawer.
+- Words in all 8 complete languages (`castSpell`, `nav` posts, `kiosk` pinned, `household` card, `ai` Gemini panel). The demo has pinned notes, pin / unpin and the note card.
+
+### Verification
+- `npm run build` passes (shared, server, i18n check, client `tsc`, Vite).
+- 373 database-free server tests pass. New: `sharedNotes.test.ts` (the badge and colour checks; pinned-only, nothing-to-show, order, limit, total and pinned-by; the pin SQL; `PUT /api/posts/:id/pin` refusals, 404, and the broadcast) and in `castSpell.test.ts` (the note tool arguments and the strict execute payload, the card reading nothing, `get_notes` and its ages, the save in one transaction with the broadcast). The suites that need PostgreSQL were not run (none on Dave's PC); CI runs them.
+- Demo build in Edge with Playwright: the audit above, and screenshots of Pinned Notes, Posts and the note card in each mode.
+- **Not tested:** PostgreSQL (the migration and the real queries), the live Gemini API with the new tools, real devices.
+
+### Follow-ups
+- The server-side OpenFamily strings listed above (e-mails first).
+- Page titles still say "Family Posts" (the upstream name); renaming the page to "Shared Notes" everywhere was left for Dave to decide.
+- A pinned note never expires; an "until" date (like a fridge note that comes down after the event) would need one more column.
+
+## Previous Session (2026-12-04, branch `feat/circe-morning-briefing`, from `origin/main` 9847a8f): Circe Morning Briefing
 The day at a glance, in three places: a card on the Kiosk, one Web Push per household per day, and Cast a Spell ("Give me my morning briefing", "What does today look like?"). A tap on the push opens the new `/briefing` page. One migration (`circe/0007-morning-briefing`), one optional `.env` variable (`GEMINI_BRIEFING_MODEL`). Pushed to `davanlind/Circe`, no PR.
 
 ### What it does
@@ -727,13 +793,13 @@ Dave's feedback on part 1: soft golden glow like the icon under each card, card 
 | Native splash | Android app launch shows the Circe tile on midnight (portrait and landscape) |
 
 ## Up Next
-1. Review `feat/circe-morning-briefing`. Deploy it (it holds `main` with the beach live conditions), set the VAPID keys, add Circe to the iPhone's Home Screen, and run its checklists above (push, Kiosk, Settings and Cast a Spell).
+1. Review `feat/circe-notes-and-polish` (it holds `feat/circe-morning-briefing`, which holds `main`). Deploy it, set the VAPID keys, add Circe to the iPhone's Home Screen, and run the checklists above: Posts and the Kiosk, Cast a Spell notes, Settings and branding, then the Morning Briefing ones (push, Kiosk, Settings and Cast a Spell).
 2. Run the beach live conditions checklists above, then connect the real Home Assistant and run the Cast a Spell and Smart Home checklists.
 3. Run the Receipt Scanner mobile test checklist above (it is on `main` and supersedes the first receipt sheet).
 4. Run the Kiosk flight settings, Smart Restock and Circe Spells / Beach Day checklists above on the Galaxy Tab A Kiosk and a phone (all are on `main`).
 5. Run the verification checklist on each device (check scrolling smoothness with the card glows on the Pixel and iPhone, and the kiosk in reduced mode).
-6. Re-skin the server-rendered pieces (emails, native return page) and the server colour defaults in the Celestial palette.
-7. Next slice: Shared Notes with `D`/`M` author badges.
+6. Re-skin and rebrand the server-rendered pieces (emails, native return page: they still say OpenFamily) and the server colour defaults in the Celestial palette.
+7. Decide whether "Family Posts" becomes "Shared Notes" in the page title and navigation.
 
 ## Open Notes / Constraints
 - Do not modify `POSTGRES_PASSWORD` on the iMac `.env` without resetting the Postgres volume.
