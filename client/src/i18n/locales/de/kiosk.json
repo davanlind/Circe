@@ -44,5 +44,14 @@
   },
   "screensaver": {
     "wake": "Berühre den Bildschirm, um zur Anzeige zurückzukehren"
+  },
+  "pinned": {
+    "title": "Angeheftete Notizen",
+    "unpin": "Abnehmen",
+    "unpinNote": "Diese Notiz vom Kiosk abnehmen",
+    "takenDown": "Abgenommen",
+    "pinnedBy": "angeheftet von {{name}}",
+    "photo": "Foto",
+    "more": "Weitere angeheftete Notizen auf der Seite Beiträge: {{count}}"
   }
 }

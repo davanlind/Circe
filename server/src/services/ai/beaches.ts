@@ -192,9 +192,13 @@ const aiStatusOf = (error: unknown): BeachSuggestionsResult['aiStatus'] => {
     return error.code === 'AI_UNAUTHORIZED' ? 'unauthorized' : 'failed';
 };
 
+/** The model AI Beach Suggestions ask: GEMINI_BEACH_MODEL, else the Receipt Scanner's. */
+export const beachModel = (env: NodeJS.ProcessEnv = process.env): string =>
+    env.GEMINI_BEACH_MODEL?.trim() || env.GEMINI_RECEIPT_MODEL?.trim() || DEFAULT_RECEIPT_MODEL;
+
 /** Three or four beaches the family might like: from Gemini when it can, else from Circe's list. */
 export async function ideasFor(familyId: string, input: BeachSuggestionInput): Promise<BeachIdeas> {
-    const model = process.env.GEMINI_BEACH_MODEL?.trim() || process.env.GEMINI_RECEIPT_MODEL?.trim() || DEFAULT_RECEIPT_MODEL;
+    const model = beachModel();
     const ai = await resolveGeminiAi(familyId, model);
     if (!ai) {
         return { suggestions: builtInSuggestions(input), source: 'built_in', aiStatus: 'not_configured', model: null };

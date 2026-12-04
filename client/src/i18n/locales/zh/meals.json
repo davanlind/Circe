@@ -50,7 +50,7 @@
     "empty": "本周 Tandoor 中没有安排任何餐食。",
     "error": "无法读取 Tandoor 膳食计划。",
     "mappingTitle": "餐次对应",
-    "mappingHelp": "请为每种 Tandoor 餐次选择对应的 OpenFamily 餐次。",
+    "mappingHelp": "请为每种 Tandoor 餐次选择对应的 Circe 餐次。",
     "skipType": "不导入",
     "previewTitle": "预览",
     "replaces": "将替换「{{name}}」",

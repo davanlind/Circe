@@ -178,11 +178,13 @@ export function createSeed(): DemoStore {
             { id: 'fn1', author_name: 'Alex', content: 'Papi & Mamie arrivent samedi midi', color: 'yellow', expires_at: null, created_at: atTime(now, 8, 5) },
             { id: 'fn2', author_name: 'Sam', content: 'Pensez au sac de piscine pour mercredi 🏊', color: 'pink', expires_at: null, created_at: atTime(addDays(now, -1), 18, 40) },
         ],
-        // Family wall, newest first like the server. Sam's post is unread, so
-        // the dashboard shows it; Alex's is the member's own.
+        // Shared Notes (the family wall), newest first like the server. Sam's
+        // post is unread, so the dashboard shows it; Alex's is the member's own.
+        // Two are pinned to the Kiosk (circe/0008), so its Pinned Notes card shows.
         posts: [
+            { id: 'fp3', user_id: 'demo-user', author_user_id: 'u-sam', author_name: 'Sam', author_avatar: null, content: 'Alex, the parcel is on the bench. The bin goes out tonight.', image_url: null, link_url: null, created_at: atTime(now, 7, 50), updated_at: atTime(now, 7, 50), seen_by: [], is_seen: false, is_own: false, pinned_to_kiosk: true, pinned_at: new Date(atTime(now, 7, 50)).toISOString(), pinned_by_name: 'Sam' },
             { id: 'fp1', user_id: 'demo-user', author_user_id: 'u-sam', author_name: 'Sam', author_avatar: null, content: "Sunday hike photos are in the shared album 📷 Noah made it to the top!", image_url: null, link_url: null, created_at: atTime(addDays(now, -1), 20, 10), updated_at: atTime(addDays(now, -1), 20, 10), seen_by: [], is_seen: false, is_own: false },
-            { id: 'fp2', user_id: 'demo-user', author_user_id: 'demo-user', author_name: 'Alex', author_avatar: null, content: 'Dentist for Mia on Thursday at 17:30, I will take her.', image_url: null, link_url: null, created_at: atTime(addDays(now, -3), 12, 45), updated_at: atTime(addDays(now, -3), 12, 45), seen_by: [{ id: 'u-sam', name: 'Sam', seen_at: atTime(addDays(now, -3), 13, 2) }], is_seen: true, is_own: true },
+            { id: 'fp2', user_id: 'demo-user', author_user_id: 'demo-user', author_name: 'Alex', author_avatar: null, content: 'Dentist for Mia on Thursday at 17:30, I will take her.', image_url: null, link_url: null, created_at: atTime(addDays(now, -3), 12, 45), updated_at: atTime(addDays(now, -3), 12, 45), seen_by: [{ id: 'u-sam', name: 'Sam', seen_at: atTime(addDays(now, -3), 13, 2) }], is_seen: true, is_own: true, pinned_to_kiosk: true, pinned_at: new Date(atTime(addDays(now, -3), 12, 45)).toISOString(), pinned_by_name: 'Sam' },
         ],
         integrations: [],
         // Pocket-money ledger: Mia has a streak going, Noah just started.

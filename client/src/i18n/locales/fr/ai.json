@@ -37,7 +37,7 @@
   },
   "settings": {
     "title": "Assistant IA",
-    "subtitle": "Connectez un modèle d'IA (local ou cloud) pour ajouter des éléments en langage naturel et suggérer des menus.",
+    "subtitle": "Connectez un modèle d'IA, sur votre serveur ou dans le cloud, pour ajouter des choses en langage courant et obtenir des idées de menus. Les sorts Gemini de Circe utilisent la même clé Gemini : voir ci-dessous.",
     "provider": "Fournisseur",
     "providers": {
       "ollama": "Ollama (local)",
@@ -49,7 +49,7 @@
     "apiKey": "Clé API",
     "keyKept": "••• (conservée)",
     "clearKey": "Effacer la clé enregistrée",
-    "model": "Modèle",
+    "model": "Modèle de l'assistant",
     "enabled": "Assistant activé",
     "privacy": "Confidentialité : la clé API est chiffrée et stockée uniquement sur VOTRE serveur. Avec Ollama, rien ne quitte la maison : les notes sont analysées en local.",
     "parentOnly": "Seuls les parents peuvent modifier ces réglages.",
@@ -58,7 +58,8 @@
     "saved": "Réglages enregistrés.",
     "test": "Tester la connexion",
     "testing": "Test en cours…",
-    "testSuccess": "Connexion réussie : le modèle répond correctement."
+    "testSuccess": "Connexion réussie : le modèle répond correctement.",
+    "modelHint": "Utilisé par cet assistant seulement : ajout en langage courant, idées de menus et mise au propre des recettes. Les sorts Gemini de Circe ci-dessous choisissent leurs propres modèles."
   },
   "errors": {
     "AI_NOT_CONFIGURED": "L'assistant IA n'est pas configuré. Rendez-vous dans les Réglages.",
@@ -70,5 +71,23 @@
     "AI_INVALID_RESPONSE": "Le modèle a renvoyé une réponse invalide. Réessayez ou changez de modèle.",
     "AI_PROVIDER_ERROR": "Le fournisseur IA a renvoyé une erreur. Réessayez.",
     "AI_NOT_ENOUGH_RECIPES": "Ajoutez au moins 5 recettes pour que l'assistant puisse composer un menu."
+  },
+  "gemini": {
+    "title": "Les sorts Gemini de Circe",
+    "explain": "Lancer un sort, le Scanner de tickets, les Plages suggérées par l'IA et le résumé du Briefing du matin utilisent Google Gemini. Ils prennent d'abord la clé GEMINI_API_KEY du serveur ; sans elle, ils utilisent la clé Google Gemini enregistrée sur cette carte tant que l'assistant est activé. Il n'y a pas de seconde clé à saisir.",
+    "key": {
+      "server": "Utilise la clé GEMINI_API_KEY du serveur. Aucune clé n'est à enregistrer ici.",
+      "saved": "Utilise la clé Google Gemini enregistrée sur cette carte.",
+      "none": "Pas encore de clé Gemini : Lancer un sort et le Scanner de tickets en attendent une, et les suggestions de plages utilisent la liste de Circe."
+    },
+    "pickGemini": "Pour utiliser une clé enregistrée ici, choisissez Google Gemini comme fournisseur, saisissez sa clé et enregistrez.",
+    "withFallback": "{{model}}, puis {{fallback}} en cas d'affluence",
+    "features": {
+      "castSpell": "Lancer un sort",
+      "receiptScanner": "Scanner de tickets",
+      "beachSuggestions": "Plages suggérées par l'IA",
+      "briefingSummary": "Résumé du Briefing du matin"
+    },
+    "modelsOnServer": "Ces modèles se règlent sur le serveur (GEMINI_SPELL_MODEL, GEMINI_RECEIPT_MODEL, GEMINI_BEACH_MODEL, GEMINI_BRIEFING_MODEL), pas avec le champ Modèle de l'assistant ci-dessus."
   }
 }

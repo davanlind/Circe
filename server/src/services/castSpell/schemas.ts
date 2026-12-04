@@ -35,6 +35,7 @@ export const READ_TOOLS = [
     'suggest_beaches',
     'get_smart_home_devices',
     'get_morning_briefing',
+    'get_notes',
 ] as const satisfies readonly CastReadTool[];
 
 export const WRITE_TOOLS = [
@@ -46,6 +47,7 @@ export const WRITE_TOOLS = [
     'propose_save_favourite_beach',
     'propose_remove_favourite_beach',
     'propose_smart_home_action',
+    'propose_create_note',
 ] as const satisfies readonly CastWriteTool[];
 
 export type ToolName = CastReadTool | CastWriteTool;
@@ -61,7 +63,9 @@ export const MAX_DEVICES_PER_CARD = 20;
 export const MAX_CALENDAR_DAYS = 92;
 export const PANTRY_LOCATIONS = ['fridge', 'freezer', 'cupboard', 'other'] as const;
 export const TASK_PRIORITIES = ['Haute', 'Moyenne', 'Basse'] as const;
-export const ACTION_KINDS = ['add_shopping_items', 'update_pantry', 'create_calendar_event', 'create_task', 'complete_task', 'save_favourite_beach', 'remove_favourite_beach', 'smart_home_action'] as const;
+export const ACTION_KINDS = ['add_shopping_items', 'update_pantry', 'create_calendar_event', 'create_task', 'complete_task', 'save_favourite_beach', 'remove_favourite_beach', 'smart_home_action', 'create_note'] as const;
+/** A Shared Note from Cast a Spell: short enough to read on the Kiosk. */
+export const MAX_NOTE_LENGTH = 1000;
 
 /** Every Home Assistant service Circe may cast. */
 export const SMART_HOME_SERVICES = [
@@ -106,6 +110,12 @@ const fitsDevice = (service: CastSmartHomeService, entityId: string): boolean =>
 /** One tap moves one lock and nothing else, so nobody unlocks a door while looking at a list of lamps. */
 const locksStandAlone = (services: readonly CastSmartHomeService[]): boolean => services.length === 1 || !services.some(isLockService);
 const eachOnce = (ids: readonly string[]): boolean => new Set(ids).size === ids.length;
+
+/** true or false, also when the model wrote it between quotes. */
+const looseBoolean = z.preprocess(
+    (value) => (value === 'true' ? true : value === 'false' ? false : value),
+    z.boolean(),
+);
 
 const brightness = z.number().int().min(1).max(100);
 const temperature = z.number().min(-50).max(150);
@@ -246,6 +256,16 @@ export const SmartHomeActionArgs = z.object({
         .refine((actions) => locksStandAlone(actions.map((action) => action.service)), {
             error: 'a lock goes alone: call this tool once per lock, and once more for the other devices',
         }),
+});
+
+export const NotesArgs = z.object({
+    query: text(100).optional(),
+    pinned_only: looseBoolean.optional(),
+});
+
+export const CreateNoteArgs = z.object({
+    content: text(MAX_NOTE_LENGTH),
+    pin_to_kiosk: looseBoolean.optional(),
 });
 
 export const TOOLS: Readonly<Record<ToolName, ToolDefinition>> = {
@@ -389,6 +409,22 @@ export const TOOLS: Readonly<Record<ToolName, ToolDefinition>> = {
         description: 'Today\'s Morning Briefing, gathered at once: today\'s events (birthdays included), the to-dos due today or overdue, pantry items to use within 48 hours, today\'s weather at home and the next good beach day with the best wind-sheltered favourite beach, plus a short summary. Only the parts the household keeps in its briefing.',
         args: SpellArgs,
         parameters: null,
+    },
+    get_notes: {
+        description: 'The family\'s Shared Notes (the Posts page), newest first, up to 30: who wrote each one (name and D / M initial), how long ago, whether it is pinned to the wall Kiosk, its words, and who has seen it.',
+        args: NotesArgs,
+        parameters: OBJ({
+            query: STR('Only notes whose words contain this, for example "parcel".'),
+            pinned_only: { type: 'BOOLEAN', description: 'Only the notes pinned to the Kiosk.' },
+        }),
+    },
+    propose_create_note: {
+        description: 'Show a card offering to leave a Shared Note for the family (the Posts page), signed with the person\'s initial, and pinned to the wall Kiosk if they want. Saves nothing: the person confirms on the card, where they can change the words and the Kiosk switch.',
+        args: CreateNoteArgs,
+        parameters: OBJ({
+            content: STR(`The note in the person's voice, addressed to whoever it is for, for example "Sam, the parcel is on the bench." In the person's language, at most ${MAX_NOTE_LENGTH} characters, no greeting or signature.`),
+            pin_to_kiosk: { type: 'BOOLEAN', description: 'True when the person asks for it on the Kiosk, the wall display or pinned. Leave out otherwise: the card has a switch for it.' },
+        }, ['content']),
     },
     get_smart_home_devices: {
         description: 'The home\'s devices that the parents share with Circe (lights, switches, scenes, scripts, climate, locks, sensors, cameras), by room, with their live state. Also says whether Home Assistant is reachable.',
@@ -564,6 +600,10 @@ const ActionSchema = z.discriminatedUnion('kind', [
             .refine(uniqueRefs, { error: 'each item has its own ref' })
             .refine((items) => eachOnce(items.map((item) => item.entityId)), { error: 'each device once' })
             .refine((items) => locksStandAlone(items.map((item) => item.service)), { error: 'a lock has a card of its own' }),
+    }),
+    z.object({
+        kind: z.literal('create_note'),
+        note: z.object({ content: text(MAX_NOTE_LENGTH), pinToKiosk: z.boolean() }).strict(),
     }),
 ]);
 

@@ -51,7 +51,7 @@ export const CURRENCIES: readonly HouseholdCurrency[] = ['AUD', 'USD', 'EUR', 'G
 export const DEFAULT_PREFERENCES: Readonly<HouseholdPreferences> = {
     units: REGION_PRESETS.AU,
     kiosk: {
-        cards: { schedule: true, meals: true, whereabouts: true, tasks: true, shopping: true, notes: true, restock: true, spells: true, smartHome: true, briefing: true },
+        cards: { schedule: true, meals: true, whereabouts: true, tasks: true, shopping: true, notes: true, restock: true, spells: true, smartHome: true, briefing: true, pinnedNotes: true },
         quietHours: { enabled: false, start: '23:00', end: '06:30', dimLevel: 0.6, pauseFlyover: true },
     },
 };

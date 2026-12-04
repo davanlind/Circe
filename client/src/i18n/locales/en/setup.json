@@ -1,7 +1,7 @@
 {
   "welcome": {
     "title": "Welcome, {{name}}",
-    "text": "Three questions and OpenFamily is ready. Everything asked here can be changed later in Settings.",
+    "text": "Three questions and Circe is ready. Everything asked here can be changed later in Settings.",
     "language": "Language"
   },
   "family": {
@@ -20,7 +20,7 @@
     "title": "It is ready",
     "text": "Your family is set up. Three things worth doing next:",
     "tipInvite": "Invite the other adults from the Family page, so that each has their own sign-in.",
-    "tipPhone": "Put OpenFamily on your phones: the Android app, or \"Add to home screen\" from the browser.",
+    "tipPhone": "Put Circe on your phones: the Android app, or \"Add to home screen\" from the browser.",
     "tipHome": "Arrange your home page with the \"Customise\" button: each member has their own."
   },
   "actions": {
@@ -28,7 +28,7 @@
     "back": "Back",
     "skip": "Skip",
     "finish": "Finish",
-    "open": "Open OpenFamily"
+    "open": "Open Circe"
   },
   "step": "Step {{current}} of {{total}}",
   "error": "Something could not be saved. Check the connection and try again."

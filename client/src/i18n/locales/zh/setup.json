@@ -1,7 +1,7 @@
 {
   "welcome": {
     "title": "欢迎，{{name}}",
-    "text": "回答三个问题，OpenFamily 就可以使用了。这里的所有选项以后都可以在设置中修改。",
+    "text": "回答三个问题，Circe 就可以使用了。这里的所有选项以后都可以在设置中修改。",
     "language": "语言"
   },
   "family": {
@@ -20,7 +20,7 @@
     "title": "一切就绪",
     "text": "你的家庭已设置完成。接下来建议做三件事：",
     "tipInvite": "在“家庭”页面邀请其他成年人，让每个人都有自己的登录账号。",
-    "tipPhone": "把 OpenFamily 放到手机上：安装 Android 应用，或在浏览器中选择“添加到主屏幕”。",
+    "tipPhone": "把 Circe 放到手机上：安装 Android 应用，或在浏览器中选择“添加到主屏幕”。",
     "tipHome": "使用“自定义”按钮整理你的主页：每位成员都有自己的主页。"
   },
   "actions": {
@@ -28,7 +28,7 @@
     "back": "返回",
     "skip": "跳过",
     "finish": "完成",
-    "open": "打开 OpenFamily"
+    "open": "打开 Circe"
   },
   "step": "第 {{current}} 步，共 {{total}} 步",
   "error": "有内容未能保存。请检查网络连接后重试。"

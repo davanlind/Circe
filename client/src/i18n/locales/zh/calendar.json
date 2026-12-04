@@ -125,7 +125,7 @@
   "external": {
     "button": "外部日历",
     "title": "外部日历",
-    "description": "订阅 Google 日历、Outlook 或其他日历，导入 .ics 文件，或分享 OpenFamily 的日历。",
+    "description": "订阅 Google 日历、Outlook 或其他日历，导入 .ics 文件，或分享 Circe 的日历。",
     "followTitle": "已订阅的日历",
     "followDescription": "其中的活动会显示在日历中，并每 30 分钟更新一次。",
     "none": "还没有订阅任何日历。",
@@ -136,7 +136,7 @@
     "whereOutlook": "Outlook.com：设置、日历、共享日历，“发布日历”，然后复制 ICS 链接。",
     "whereApple": "Apple 日历（iCloud）：将日历共享为“公开日历”并复制 webcal:// 链接。",
     "whereOther": "其他来源（学校、俱乐部、Proton……）：查找“iCal”“ICS”或“webcal”链接。",
-    "privacy": "此地址可以访问该日历：OpenFamily 会加密保存，添加后不再显示。",
+    "privacy": "此地址可以访问该日历：Circe 会加密保存，添加后不再显示。",
     "nameLabel": "名称",
     "namePlaceholder": "留空则使用日历自身的名称",
     "colorLabel": "颜色",

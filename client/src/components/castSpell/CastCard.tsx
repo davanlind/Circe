@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarPlus, Check, CheckSquare, Lightbulb, ListPlus, Loader2, MapPinOff, Package, ShieldAlert, ShoppingCart, Waves, type LucideIcon } from 'lucide-react';
+import { CalendarPlus, Check, CheckSquare, Lightbulb, ListPlus, Loader2, MapPinOff, Package, ShieldAlert, ShoppingCart, StickyNote, Waves, type LucideIcon } from 'lucide-react';
 import { useCastSpell } from '../../contexts/CastSpellContext';
 import { formatDateTime, formatTime, intlLocale } from '../../i18n/format';
 import {
     deviceVerb,
     isLockItem,
+    MAX_NOTE_LENGTH,
     PAGE_OF,
     toAction,
     type CastActionKind,
@@ -33,6 +34,7 @@ const ICONS: Readonly<Record<CastActionKind, LucideIcon>> = {
     save_favourite_beach: Waves,
     remove_favourite_beach: MapPinOff,
     smart_home_action: Lightbulb,
+    create_note: StickyNote,
 };
 
 const LOCATIONS: readonly CastPantryLocation[] = ['fridge', 'freezer', 'cupboard', 'other'];
@@ -513,6 +515,33 @@ export const CastCard: React.FC<{ card: CastCardState; onKiosk: boolean }> = ({ 
                         )}
                     </>
                 );
+            case 'create_note': {
+                const { note } = proposal;
+                const change = (next: Partial<typeof note>) => updateCard(proposal.id, { proposal: { ...proposal, note: { ...note, ...next } } });
+                return (
+                    <fieldset disabled={locked} className="space-y-3 pt-2">
+                        <Labelled label={t('card.note.words')}>
+                            <textarea
+                                value={note.content}
+                                maxLength={MAX_NOTE_LENGTH}
+                                rows={3}
+                                onChange={(e) => change({ content: e.target.value })}
+                                className={cn(WELL, 'w-full resize-none py-2')}
+                            />
+                        </Labelled>
+                        <p className="text-micro text-muted-foreground">{t('card.note.signed')}</p>
+                        <label className="flex w-fit items-center gap-2 text-caption">
+                            <Tick
+                                checked={note.pinToKiosk}
+                                label={t('card.note.pin')}
+                                disabled={locked}
+                                onChange={() => change({ pinToKiosk: !note.pinToKiosk })}
+                            />
+                            <span aria-hidden="true">{t('card.note.pin')}</span>
+                        </label>
+                    </fieldset>
+                );
+            }
         }
     })();
 

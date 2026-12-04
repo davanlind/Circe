@@ -47,7 +47,8 @@
       "meals": "今日餐食",
       "whereabouts": "今天谁在哪里",
       "tasks": "今日待办",
-      "shopping": "购物清单"
+      "shopping": "购物清单",
+      "pinnedNotes": "已固定的便条"
     },
     "allHidden": "所有展示屏卡片都已关闭。请在设置中重新开启。",
     "sheetHint": "单位、这里显示的卡片和夜间安静时段，都在设置中为全家统一设定。"

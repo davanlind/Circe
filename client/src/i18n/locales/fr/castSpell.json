@@ -20,7 +20,8 @@
         "useUp": "Que faut-il finir cette semaine ?",
         "event": "Ajoute un dîner entre amis samedi à 19 h",
         "beach": "Suggère une bonne plage calme pour samedi",
-        "lights": "Quelles lumières sont allumées ?"
+        "lights": "Quelles lumières sont allumées ?",
+        "note": "Laisse un mot : le colis est sur le banc, épinglé au Kiosque"
     },
     "input": {
         "label": "Votre message à Circé",
@@ -41,8 +42,8 @@
     },
     "failures": {
         "offline": "Circe est injoignable. Vérifiez la connexion.",
-        "notConfigured": "Lancer un sort a besoin d'une clé Gemini : définissez GEMINI_API_KEY sur le serveur.",
-        "unauthorized": "Google a refusé la clé Gemini. Vérifiez GEMINI_API_KEY sur le serveur.",
+        "notConfigured": "Lancer un sort a besoin d'une clé Gemini : définissez GEMINI_API_KEY sur le serveur, ou enregistrez une clé Google Gemini dans Paramètres > Assistant IA.",
+        "unauthorized": "Google a refusé la clé Gemini. Vérifiez GEMINI_API_KEY sur le serveur, ou la clé enregistrée dans Paramètres > Assistant IA.",
         "modelNotFound": "Google ne connaît pas ce modèle Gemini. Vérifiez GEMINI_SPELL_MODEL sur le serveur.",
         "unreachable": "Google Gemini est injoignable. Réessayez dans un instant.",
         "busy": "Trop de questions à la fois. Laissez une minute aux étoiles, puis réessayez.",
@@ -67,7 +68,8 @@
             "complete_task": "Cocher une tâche",
             "save_favourite_beach": "Enregistrer une plage favorite",
             "remove_favourite_beach": "Retirer une plage favorite",
-            "smart_home_action": "Agir sur la maison"
+            "smart_home_action": "Agir sur la maison",
+            "create_note": "Laisser un mot"
         },
         "done": {
             "add_shopping_items": "Sort lancé : sur la liste de courses",
@@ -77,7 +79,8 @@
             "complete_task": "Sort lancé : tâche cochée",
             "save_favourite_beach": "Lancé : dans vos plages favorites",
             "remove_favourite_beach": "Lancé : plus dans vos plages favorites",
-            "smart_home_action": "Sort lancé : envoyé à la maison"
+            "smart_home_action": "Sort lancé : envoyé à la maison",
+            "create_note": "Sort lancé : le mot est laissé à la famille"
         },
         "reasons": {
             "new": "Nouveau",
@@ -151,6 +154,11 @@
                 "approximate": "Cet emplacement n'est qu'approximatif. Vérifiez le repère avant de lancer.",
                 "missing": "Aucun emplacement trouvé. Sans lui, elle est classée avec les prévisions de la maison."
             }
+        },
+        "note": {
+            "words": "Le mot",
+            "signed": "Signé de votre initiale, sur la page Publications.",
+            "pin": "Épingler au Kiosque"
         }
     }
 }

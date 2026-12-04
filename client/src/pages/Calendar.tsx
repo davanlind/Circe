@@ -1720,7 +1720,7 @@ const Calendar: React.FC = () => {
                                         {t('calendar:feed.subscribeApple')}
                                     </Button>
                                 </a>
-                                <a href={feedUrl} download="openfamily.ics">
+                                <a href={feedUrl} download="circe.ics">
                                     <Button variant="secondary" size="sm">
                                         {t('calendar:feed.downloadIcs')}
                                     </Button>

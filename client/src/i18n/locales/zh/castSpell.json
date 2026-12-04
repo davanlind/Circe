@@ -20,7 +20,8 @@
         "useUp": "这周应该先吃掉什么？",
         "event": "周六晚上 7 点添加和朋友的晚餐",
         "beach": "推荐一个适合周六去的安静海滩",
-        "lights": "现在哪些灯开着？"
+        "lights": "现在哪些灯开着？",
+        "note": "留个便条说包裹在长凳上，并固定到信息屏"
     },
     "input": {
         "label": "给 Circe 的消息",
@@ -41,8 +42,8 @@
     },
     "failures": {
         "offline": "无法连接 Circe。请检查网络。",
-        "notConfigured": "施展魔法需要 Gemini 密钥：请在服务器上设置 GEMINI_API_KEY。",
-        "unauthorized": "Google 拒绝了 Gemini 密钥。请检查服务器上的 GEMINI_API_KEY。",
+        "notConfigured": "施展魔法需要 Gemini 密钥：在服务器上设置 GEMINI_API_KEY，或在 设置 > AI 助手 中保存 Google Gemini 密钥。",
+        "unauthorized": "Google 拒绝了 Gemini 密钥。请检查服务器上的 GEMINI_API_KEY，或 设置 > AI 助手 中保存的密钥。",
         "modelNotFound": "Google 不识别此 Gemini 模型。请检查服务器上的 GEMINI_SPELL_MODEL。",
         "unreachable": "无法连接 Google Gemini。请稍后再试。",
         "busy": "问题太多了。给星辰一分钟，然后再试。",
@@ -67,7 +68,8 @@
             "complete_task": "完成待办",
             "save_favourite_beach": "收藏海滩",
             "remove_favourite_beach": "移除收藏的海滩",
-            "smart_home_action": "控制家中设备"
+            "smart_home_action": "控制家中设备",
+            "create_note": "留个便条"
         },
         "done": {
             "add_shopping_items": "已施展：已在购物清单中",
@@ -77,7 +79,8 @@
             "complete_task": "已施展：待办已完成",
             "save_favourite_beach": "已施放：已加入收藏的海滩",
             "remove_favourite_beach": "已施放：已不在收藏中",
-            "smart_home_action": "已施展：已发送到家中"
+            "smart_home_action": "已施展：已发送到家中",
+            "create_note": "已施展：便条已留给家人"
         },
         "reasons": {
             "new": "新增",
@@ -151,6 +154,11 @@
                 "approximate": "这个位置只是大概。施放前请核对标记。",
                 "missing": "没有找到位置。没有位置时按家里的预报排序。"
             }
+        },
+        "note": {
+            "words": "便条内容",
+            "signed": "以你的姓名首字母署名，显示在“家庭动态”页面。",
+            "pin": "固定到信息屏"
         }
     }
 }

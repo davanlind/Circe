@@ -79,6 +79,7 @@ import { setBeachAskerForTests } from '../src/services/ai/beaches';
 import { castChat, spellAiConfig, toContents } from '../src/services/castSpell/chat';
 import { setForecastFetcherForTests } from '../src/lib/weather';
 import { buildSpellPrompt, spellTimeZone } from '../src/services/castSpell/prompt';
+import { agoText, readNotes } from '../src/services/castSpell/notes';
 import { buildProposal, lowQuantity, shoppingCategory } from '../src/services/castSpell/proposals';
 import { readOnly, type CastContext } from '../src/services/castSpell/readTools';
 import {
@@ -155,11 +156,13 @@ afterEach(() => {
 // ─── Tool schemas ────────────────────────────────────────────────────────────
 
 describe('the tools declared to Gemini', () => {
-    it('are the nine read tools and the eight write tools, and no others', () => {
+    it('are the ten read tools and the nine write tools, and no others', () => {
         expect(functionDeclarations().map((tool) => tool.name)).toEqual([...READ_TOOLS, ...WRITE_TOOLS]);
-        expect(READ_TOOLS).toHaveLength(9);
+        expect(READ_TOOLS).toHaveLength(10);
         expect(READ_TOOLS).toContain('get_morning_briefing');
-        expect(WRITE_TOOLS).toHaveLength(8);
+        expect(READ_TOOLS).toContain('get_notes');
+        expect(WRITE_TOOLS).toHaveLength(9);
+        expect(WRITE_TOOLS).toContain('propose_create_note');
         for (const name of READ_TOOLS) expect(isWriteTool(name)).toBe(false);
         for (const name of WRITE_TOOLS) {
             expect(isReadTool(name)).toBe(false);
@@ -200,6 +203,11 @@ describe('the tools declared to Gemini', () => {
         ['propose_create_task', { title: '   ' }],
         ['propose_create_task', { title: 'Mow', due_date: 'Saturday' }],
         ['propose_complete_task', {}],
+        ['propose_create_note', {}],
+        ['propose_create_note', { content: '   ' }],
+        ['propose_create_note', { content: 'x'.repeat(1001) }],
+        ['propose_create_note', { content: 'Bins', pin_to_kiosk: 'perhaps' }],
+        ['get_notes', { query: 'x'.repeat(101) }],
         ['get_calendar_events', { start_date: '2026-12-05', end_date: '2026-12-01' }],
     ] as Array<[ToolName, unknown]>)('refuse %s with %j', (name, args) => {
         expect(TOOLS[name].args.safeParse(args).success).toBe(false);
@@ -227,6 +235,18 @@ describe('the requests from the app', () => {
         expect(ok({ kind: 'delete_everything' })).toBe(false);
         expect(ok({ kind: 'add_shopping_items', items: [] })).toBe(false);
         expect(ok({ kind: 'create_task', task: { title: 'Mow', dueDate: null, priority: 'urgent', notes: null } })).toBe(false);
+    });
+
+    it('take a note card only with its words and the Kiosk switch', () => {
+        const ok = (note: unknown) => ExecuteRequestSchema.safeParse({ proposalId: PROPOSAL, action: { kind: 'create_note', note } }).success;
+        expect(ok({ content: 'Sam, the parcel is on the bench.', pinToKiosk: true })).toBe(true);
+        expect(ok({ content: 'Sam, the parcel is on the bench.', pinToKiosk: false })).toBe(true);
+        expect(ok({ content: '   ', pinToKiosk: false })).toBe(false);
+        expect(ok({ content: 'x'.repeat(1001), pinToKiosk: false })).toBe(false);
+        expect(ok({ content: 'Bins', pinToKiosk: 'yes' })).toBe(false);
+        expect(ok({ content: 'Bins' })).toBe(false);
+        // Who signs it comes from the session, never from the card.
+        expect(ok({ content: 'Bins', pinToKiosk: false, authorUserId: FAMILY })).toBe(false);
     });
 });
 
@@ -347,6 +367,7 @@ describe('read and write separation', () => {
         ['propose_create_calendar_event', { title: 'Dinner', start: '2026-12-05T19:00' }, 'create_calendar_event'],
         ['propose_create_task', { title: 'Mow the lawn', due_date: '2026-12-05', priority: 'high' }, 'create_task'],
         ['propose_complete_task', { title: 'bins' }, 'complete_task'],
+        ['propose_create_note', { content: 'Sam, the parcel is on the bench.', pin_to_kiosk: true }, 'create_note'],
     ];
 
     it.each(PROPOSALS)('%s makes a card and changes nothing', async (name, args, kind) => {
@@ -362,12 +383,12 @@ describe('read and write separation', () => {
         google.replies.push(
             says(...READ_TOOLS.map((name) => calls(name, name === 'get_calendar_events' ? { start_date: '2026-12-02', end_date: '2026-12-08' } : {}))),
             says(...PROPOSALS.map(([name, args]) => calls(name, args))),
-            says({ text: 'Five cards are waiting.' }),
+            says({ text: 'Six cards are waiting.' }),
         );
         const response = await request(app).post('/api/circe/spells/chat').send({ messages: [{ role: 'user', text: 'Do everything' }] });
         expect(response.status).toBe(200);
         expect(response.body.data.toolsUsed.sort()).toEqual([...READ_TOOLS].sort());
-        expect(response.body.data.proposals).toHaveLength(5);
+        expect(response.body.data.proposals).toHaveLength(PROPOSALS.length);
         expect(JSON.stringify(response.body)).not.toContain('test-key-not-real');
         expect(fakeDb.calls.length).toBeGreaterThan(5);
         expect(writes()).toEqual([]);
@@ -442,6 +463,65 @@ describe('the cards', () => {
         expect(await card('propose_complete_task', { title: 'paint the fence' })).toMatchObject({ ok: false, error: 'no_task_matches' });
         expect(await card('propose_complete_task', { task_id: PROPOSAL })).toMatchObject({ ok: false, error: 'no_pending_task_with_this_id' });
     });
+
+    it('carry a note in the person\'s words, on the Kiosk only when asked, reading nothing', async () => {
+        const before = fakeDb.calls.length;
+        const pinned = await card('propose_create_note', { content: '  Sam, the parcel is on the bench.  ', pin_to_kiosk: 'true' });
+        expect(pinned.proposal).toMatchObject({ kind: 'create_note', note: { content: 'Sam, the parcel is on the bench.', pinToKiosk: true } });
+        expect(pinned.proposal.id).toMatch(/^[0-9a-f-]{36}$/);
+        expect((await card('propose_create_note', { content: 'Bins out tonight' })).proposal.note.pinToKiosk).toBe(false);
+        expect(fakeDb.calls.length).toBe(before);
+    });
+});
+
+describe('the family\'s notes, read by Circe', () => {
+    const NOTE_A = '77777777-7777-4777-8777-777777777777';
+    const NOTE_B = '88888888-8888-4888-8888-888888888888';
+    const sent: Array<{ sql: string; params?: unknown[] }> = [];
+    const notesContext = (rows: Array<Record<string, unknown>>, readers: Array<Record<string, unknown>> = []): CastContext => ({
+        familyId: FAMILY,
+        read: readOnly(async (sql, params) => {
+            sent.push({ sql, params });
+            return { rows: /family_post_seen/.test(sql) ? readers : rows, rowCount: 0 } as any;
+        }),
+        now: NOW,
+        today: '2026-12-02',
+    });
+
+    beforeEach(() => { sent.length = 0; });
+
+    it('say who wrote each one, how long ago, whether it is on the Kiosk and who saw it', async () => {
+        const answer = await readNotes(notesContext([
+            { id: NOTE_A, content: 'Sam, the parcel is on the bench.', has_photo: false, link_url: null, minutes_ago: '185', pinned_to_kiosk: true, author_name: 'Dave' },
+            { id: NOTE_B, content: null, has_photo: true, link_url: null, minutes_ago: 3000, pinned_to_kiosk: false, author_name: 'Sam' },
+        ], [{ post_id: NOTE_A, name: 'Sam' }]), {});
+        expect(answer.notes).toEqual([
+            { by: 'Dave', initial: 'D', written: '3 hours ago', on_kiosk: true, words: 'Sam, the parcel is on the bench.', seen_by: ['Sam'] },
+            // compact() leaves out what is empty: nobody has seen Sam's photo yet.
+            { by: 'Sam', initial: 'S', written: '2 days ago', photo: true },
+        ]);
+        expect(sent[0].params).toEqual([FAMILY]);
+        expect(sent[0].sql).toContain('WHERE p.user_id = $1');
+        expect(sent[1].params).toEqual([FAMILY, [NOTE_A, NOTE_B]]);
+    });
+
+    it('look for words and for pinned notes only when asked', async () => {
+        const rows = [
+            { id: NOTE_A, content: 'The PARCEL is here', has_photo: false, link_url: null, minutes_ago: 1, pinned_to_kiosk: true, author_name: 'Dave' },
+            { id: NOTE_B, content: 'Bins out', has_photo: false, link_url: null, minutes_ago: 1, pinned_to_kiosk: true, author_name: 'Dave' },
+        ];
+        const found = await readNotes(notesContext(rows), { query: 'parcel', pinned_only: true });
+        expect((found.notes as unknown[]).length).toBe(1);
+        expect(sent[0].sql).toContain('AND p.pinned_to_kiosk');
+        expect(await readNotes(notesContext([]), {})).toEqual({ notes: [], notes_note: 'The family has no shared notes yet. They live on the Posts page.' });
+        expect((await readNotes(notesContext([]), { query: 'nothing' })).notes_note).toBe('No shared note matches.');
+    });
+
+    it('put an age in words', () => {
+        expect([null, -5, Number.NaN, 0, 1.5, 12, 59, 60, 61, 125, 60 * 24, 60 * 49].map(agoText)).toEqual([
+            null, null, null, 'just now', 'just now', '12 minutes ago', '59 minutes ago', 'an hour ago', 'an hour ago', '2 hours ago', 'yesterday', '2 days ago',
+        ]);
+    });
 });
 
 // ─── Cast: the only way to save ──────────────────────────────────────────────
@@ -514,6 +594,25 @@ describe('POST /execute', () => {
         const task = fakeDb.calls.find((call) => /INSERT INTO tasks/.test(call.text));
         expect(task?.params).toEqual([FAMILY, 'Mow', 'Cast by D', '2026-12-05', 'Haute']);
         expect(sockets.sent.map((sent) => sent.message.entity)).toEqual(['appointments', 'tasks']);
+    });
+
+    it('leaves a note signed by whoever cast it, pinned when the card says so, seen by them, and tells the Kiosk', async () => {
+        const response = await execute({ kind: 'create_note', note: { content: 'Sam, the parcel is on the bench.', pinToKiosk: true } });
+        expect(response.status).toBe(200);
+        expect(response.body.data).toMatchObject({ kind: 'create_note', saved: 1 });
+        const note = fakeDb.calls.find((call) => /INSERT INTO family_posts/.test(call.text));
+        expect(note?.params).toEqual([FAMILY, FAMILY, 'Sam, the parcel is on the bench.', true]);
+        expect(note?.text).toMatch(/CASE WHEN \$4::boolean THEN now\(\) END/);
+        const seen = fakeDb.calls.find((call) => /INSERT INTO family_post_seen/.test(call.text));
+        expect(seen?.params).toEqual(['new-1', FAMILY]);
+        const all = statements();
+        expect(all.indexOf('INSERT INTO family_posts')).toBeGreaterThan(all.indexOf('BEGIN'));
+        expect(all[all.length - 1]).toBe('COMMIT');
+        expect(sockets.sent).toEqual([{ familyId: FAMILY, message: { type: 'update', entity: 'posts', action: 'created' } }]);
+
+        await execute({ kind: 'create_note', note: { content: 'Bins out tonight', pinToKiosk: false } });
+        const plain = fakeDb.calls.filter((call) => /INSERT INTO family_posts/.test(call.text))[1];
+        expect(plain?.params?.[3]).toBe(false);
     });
 
     it('leaves a child\'s chore worth points for a parent to approve, and pays a parent\'s tick', async () => {

@@ -44,5 +44,14 @@
   },
   "screensaver": {
     "wake": "Touchez l'écran pour retrouver l'affichage"
+  },
+  "pinned": {
+    "title": "Mots épinglés",
+    "unpin": "Retirer",
+    "unpinNote": "Retirer ce mot du Kiosque",
+    "takenDown": "Retiré",
+    "pinnedBy": "épinglé par {{name}}",
+    "photo": "Photo",
+    "more": "Autres mots épinglés sur la page Publications : {{count}}"
   }
 }

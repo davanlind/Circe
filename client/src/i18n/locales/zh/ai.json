@@ -37,7 +37,7 @@
   },
   "settings": {
     "title": "AI 助手",
-    "subtitle": "连接本地或云端 AI 模型，用自然语言添加事项并获取菜单建议。",
+    "subtitle": "连接一个 AI 模型（自己的服务器或云端），用日常语言添加内容并获得菜单建议。Circe 的 Gemini 魔法使用同一个 Gemini 密钥：见下方。",
     "provider": "服务提供商",
     "providers": {
       "ollama": "Ollama（本地）",
@@ -49,7 +49,7 @@
     "apiKey": "API 密钥",
     "keyKept": "•••（已保留）",
     "clearKey": "清除已保存的密钥",
-    "model": "模型",
+    "model": "助手模型",
     "enabled": "启用助手",
     "privacy": "隐私说明：API 密钥经过加密，仅存储在你的服务器上。使用 Ollama 时，任何内容都不会离开家中，笔记会在本地处理。",
     "parentOnly": "只有家长可以更改这些设置。",
@@ -58,7 +58,8 @@
     "saved": "设置已保存。",
     "test": "测试连接",
     "testing": "正在测试……",
-    "testSuccess": "连接成功，模型响应正常。"
+    "testSuccess": "连接成功，模型响应正常。",
+    "modelHint": "仅供此助手使用：用日常语言添加、菜单建议和整理食谱。下方 Circe 的 Gemini 魔法会自行选择模型。"
   },
   "errors": {
     "AI_NOT_CONFIGURED": "尚未配置 AI 助手，请前往“设置”。",
@@ -70,5 +71,23 @@
     "AI_INVALID_RESPONSE": "模型返回了无效响应，请重试或切换模型。",
     "AI_PROVIDER_ERROR": "AI 服务提供商返回错误，请重试。",
     "AI_NOT_ENOUGH_RECIPES": "请至少添加 5 份食谱，以便助手编排菜单。"
+  },
+  "gemini": {
+    "title": "Circe 的 Gemini 魔法",
+    "explain": "施展魔法、小票扫描、AI 推荐海滩和晨间简报摘要都使用 Google Gemini。它们优先使用服务器上的 GEMINI_API_KEY；没有时，在助手启用期间使用此卡片上保存的 Google Gemini 密钥。无需再填写第二个密钥。",
+    "key": {
+      "server": "正在使用服务器的 GEMINI_API_KEY，无需在此保存密钥。",
+      "saved": "正在使用此卡片上保存的 Google Gemini 密钥。",
+      "none": "还没有 Gemini 密钥：施展魔法和小票扫描需要密钥，海滩推荐暂用 Circe 自带的列表。"
+    },
+    "pickGemini": "若要使用在此保存的密钥，请将提供商选为 Google Gemini，输入密钥并保存。",
+    "withFallback": "{{model}}，繁忙时用 {{fallback}}",
+    "features": {
+      "castSpell": "施展魔法",
+      "receiptScanner": "小票扫描",
+      "beachSuggestions": "AI 推荐海滩",
+      "briefingSummary": "晨间简报摘要"
+    },
+    "modelsOnServer": "这些模型在服务器上设置（GEMINI_SPELL_MODEL、GEMINI_RECEIPT_MODEL、GEMINI_BEACH_MODEL、GEMINI_BRIEFING_MODEL），而不是上方的“助手模型”字段。"
   }
 }

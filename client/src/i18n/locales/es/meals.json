@@ -50,7 +50,7 @@
     "empty": "No hay comidas planificadas en Tandoor para esta semana.",
     "error": "No se pudo leer el plan de comidas de Tandoor.",
     "mappingTitle": "Correspondencia de comidas",
-    "mappingHelp": "Elige a qué comida de OpenFamily corresponde cada tipo de comida de Tandoor.",
+    "mappingHelp": "Elige a qué comida de Circe corresponde cada tipo de comida de Tandoor.",
     "skipType": "No importar",
     "previewTitle": "Vista previa",
     "replaces": "reemplazará «{{name}}»",

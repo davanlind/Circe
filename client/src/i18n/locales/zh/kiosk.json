@@ -44,5 +44,14 @@
   },
   "screensaver": {
     "wake": "触摸屏幕即可返回"
+  },
+  "pinned": {
+    "title": "已固定的便条",
+    "unpin": "取下",
+    "unpinNote": "从信息屏取下这张便条",
+    "takenDown": "已取下",
+    "pinnedBy": "由 {{name}} 固定",
+    "photo": "照片",
+    "more": "“家庭动态”页面上还有更多已固定的便条：{{count}}"
   }
 }

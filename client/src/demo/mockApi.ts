@@ -8,6 +8,7 @@ import { demoFlights } from './flights';
 import { demoLookup, demoSpells } from './spells';
 import { demoSmartHome } from './smartHome';
 import { demoBriefing, demoBriefingApi } from './briefing';
+import { demoPinnedNotes, pinDemoNote, withAuthorLook } from './notes';
 import type { HouseholdPreferences } from '@openfamily/shared';
 import { DEFAULT_PREFERENCES } from '../lib/units';
 
@@ -822,14 +823,22 @@ async function route(method: string, path: string, q: Record<string, string>, bo
 
     // ── Family notes (fridge post-its) ──────────────────────────────────────────
     // ── Family wall (posts) ───────────────────────────────────────────────────
-    if (path === '/api/posts/latest') return ok((store.posts as Json[])[0] ?? null);
-    if (path === '/api/posts' && method === 'GET') return ok(store.posts);
+    if (path === '/api/posts/latest') return ok((store.posts as Json[]).map(withAuthorLook)[0] ?? null);
+    if (path === '/api/posts' && method === 'GET') return ok((store.posts as Json[]).map(withAuthorLook));
+    if (path === '/api/posts/pinned') return ok(demoPinnedNotes(store.posts as Json[]));
     if (path === '/api/posts' && method === 'POST') {
-        return ok(create('posts', {
+        const pinned = body.pinned_to_kiosk === true;
+        return ok(withAuthorLook(create('posts', {
             user_id: store.user.id, author_user_id: store.user.id, author_name: store.user.name, author_avatar: null,
             content: String(body.content || '').trim(), image_url: body.image_url ?? null, link_url: body.link_url ?? null,
             updated_at: new Date().toISOString(), seen_by: [], is_seen: true, is_own: true,
-        }));
+            pinned_to_kiosk: pinned, pinned_at: pinned ? new Date().toISOString() : null, pinned_by_name: pinned ? store.user.name : null,
+        })));
+    }
+    if (seg[1] === 'posts' && seg[2] && last === 'pin' && method === 'PUT') {
+        const post = (store.posts as Json[]).find((p) => p.id === seg[2]);
+        if (!post) throw new Error('Post not found');
+        return ok(withAuthorLook(update('posts', seg[2], pinDemoNote(post, body.pinned === true, String(store.user.name))) ?? post));
     }
     if (seg[1] === 'posts' && seg[2] && last === 'seen' && method === 'POST') {
         const post = (store.posts as Json[]).find((p) => p.id === seg[2]);
@@ -981,6 +990,12 @@ async function route(method: string, path: string, q: Record<string, string>, bo
             create,
             update: (collection, id, patch) => { update(collection, id, patch); },
             briefing: () => demoBriefing(briefingStore, pantryOn),
+            posts: store.posts as Json[],
+            createNote: (content, pinToKiosk) => create('posts', {
+                user_id: store.user.id, author_user_id: store.user.id, author_name: store.user.name, author_avatar: null,
+                content, image_url: null, link_url: null, updated_at: new Date().toISOString(), seen_by: [], is_seen: true, is_own: true,
+                pinned_to_kiosk: pinToKiosk, pinned_at: pinToKiosk ? new Date().toISOString() : null, pinned_by_name: pinToKiosk ? store.user.name : null,
+            }),
         });
         if (answer !== undefined) return answer;
     }

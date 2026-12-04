@@ -13,6 +13,7 @@ import RestockDueStrip from '../components/pantry/RestockDueStrip';
 import SpellBanner from '../components/spells/SpellBanner';
 import KioskQuickControls from '../components/smartHome/KioskQuickControls';
 import KioskMorningBriefing from '../components/briefing/KioskMorningBriefing';
+import KioskPinnedNotes, { hasPinnedNotes, usePinnedNotes } from '../components/notes/KioskPinnedNotes';
 import { CastSpellButton } from '../components/castSpell/CastSpellButton';
 import { useCastSpell } from '../contexts/CastSpellContext';
 import { useHouseholdPreferences } from '../contexts/HouseholdPreferencesContext';
@@ -165,6 +166,8 @@ const Kiosk: React.FC = () => {
     const { preferences } = useHouseholdPreferences();
     const { units } = preferences;
     const { cards, quietHours } = preferences.kiosk;
+    // Circe: Shared Notes pinned to the Kiosk, live over the WebSocket.
+    const pinnedNotes = usePinnedNotes(cards.pinnedNotes);
     const [now, setNow] = useState(new Date());
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [tasks, setTasks] = useState<Task[]>([]);
@@ -416,6 +419,7 @@ const Kiosk: React.FC = () => {
     // Cards switched off in Settings collapse; the others reflow.
     const sideCount = [cards.meals, cards.whereabouts, cards.tasks, cards.shopping].filter(Boolean).length;
     const showNotes = cards.notes && isModuleEnabled('notes') && (visibleNotes.length > 0 || dismissedNotes.length > 0);
+    const showPinned = cards.pinnedNotes && hasPinnedNotes(pinnedNotes);
 
     const mealLabel = (v: string) => t(`meals:mealTypes.${v}`, { defaultValue: v });
 
@@ -535,8 +539,11 @@ const Kiosk: React.FC = () => {
                 {/* Circe Smart Home: the pinned devices, live from Home Assistant. */}
                 {cards.smartHome && <KioskQuickControls className={cn(panelClass, 'lg:col-span-3')} quiet={quiet} />}
 
+                {/* Circe Pinned Notes: Shared Notes pinned to the wall, signed D / M; folds away when none is pinned. */}
+                {showPinned && <KioskPinnedNotes state={pinnedNotes} quiet={quiet} className="lg:col-span-3" />}
+
                 {/* Every card switched off in Settings: say where they went. */}
-                {!cards.schedule && !cards.smartHome && !cards.briefing && sideCount === 0 && !showNotes && (
+                {!cards.schedule && !cards.smartHome && !cards.briefing && sideCount === 0 && !showNotes && !showPinned && (
                     <section className={cn(panelClass, 'lg:col-span-3')}>
                         <p className="py-10 text-center text-h2 text-muted-foreground">{t('household:kiosk.allHidden')}</p>
                     </section>
@@ -846,7 +853,7 @@ const Kiosk: React.FC = () => {
                                 aria-label={t('kiosk:displaySettings.photoBackground')}
                                 onClick={() => setSettings((s) => ({ ...s, photoBackground: !s.photoBackground }))}
                                 className={cn(
-                                    'relative h-7 w-12 shrink-0 rounded-full transition-colors',
+                                    "relative h-7 w-12 shrink-0 rounded-full transition-colors focus-circe-gold before:absolute before:-inset-x-1 before:-inset-y-2 before:content-['']",
                                     settings.photoBackground ? 'bg-primary' : 'border border-border bg-surface-2'
                                 )}
                             >

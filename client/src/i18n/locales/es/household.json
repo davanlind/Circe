@@ -47,7 +47,8 @@
       "meals": "Comidas de hoy",
       "whereabouts": "Quién está dónde hoy",
       "tasks": "Por hacer hoy",
-      "shopping": "Lista de la compra"
+      "shopping": "Lista de la compra",
+      "pinnedNotes": "Notas fijadas"
     },
     "allHidden": "Todas las tarjetas del quiosco están apagadas. Vuelve a activarlas en Ajustes.",
     "sheetHint": "Las unidades, las tarjetas que se ven aquí y las horas de calma nocturnas se ajustan para todo el hogar en Ajustes."

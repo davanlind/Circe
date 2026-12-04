@@ -47,7 +47,8 @@
       "meals": "Àpats d'avui",
       "whereabouts": "Qui és on avui",
       "tasks": "Per fer avui",
-      "shopping": "Llista de la compra"
+      "shopping": "Llista de la compra",
+      "pinnedNotes": "Notes fixades"
     },
     "allHidden": "Totes les targetes del quiosc estan apagades. Torna-les a activar als Ajustos.",
     "sheetHint": "Les unitats, les targetes que es veuen aquí i les hores de calma nocturnes s'ajusten per a tota la llar als Ajustos."

@@ -266,17 +266,17 @@ export const renderDisplayPage = (snapshot: DisplaySnapshot, options: DisplayOpt
         + '<meta name="robots" content="noindex, nofollow">\n'
         + '<meta name="referrer" content="no-referrer">\n'
         + (options.refreshSeconds > 0 ? `<meta http-equiv="refresh" content="${options.refreshSeconds}">\n` : '')
-        + '<title>OpenFamily</title>\n'
+        + '<title>Circe</title>\n'
         + `<style>${CSS}</style>\n</head>\n<body>\n<div class="page">\n`
         + `<header><h1>${escapeHtml(dateFormat.format(snapshot.generatedAt))}</h1></header>\n`
         + `<main class="cols${columns.length < 2 ? ' single' : ''}">${columns.join('\n')}</main>\n`
-        + `<footer><span>OpenFamily</span><span>${escapeHtml(strings.updated.replace('{time}', nowFormat.format(snapshot.generatedAt)))}</span></footer>\n`
+        + `<footer><span>Circe</span><span>${escapeHtml(strings.updated.replace('{time}', nowFormat.format(snapshot.generatedAt)))}</span></footer>\n`
         + '</div>\n</body>\n</html>\n';
 };
 
 /** The answer for an unknown or revoked link: says nothing about why. */
 export const renderDisplayNotFound = (): string => '<!doctype html>\n'
     + '<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="robots" content="noindex, nofollow">\n'
-    + '<title>OpenFamily</title>\n</head>\n'
+    + '<title>Circe</title>\n</head>\n'
     + '<body style="margin:2rem;font-family:system-ui,sans-serif;background:#fff;color:#000">\n'
     + '<p>This display link does not exist or has been revoked.</p>\n</body>\n</html>\n';

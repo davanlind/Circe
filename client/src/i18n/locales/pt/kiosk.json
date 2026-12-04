@@ -44,5 +44,14 @@
   },
   "screensaver": {
     "wake": "Toque na tela para voltar"
+  },
+  "pinned": {
+    "title": "Recados fixados",
+    "unpin": "Retirar",
+    "unpinNote": "Retirar este recado do Quiosque",
+    "takenDown": "Retirado",
+    "pinnedBy": "fixado por {{name}}",
+    "photo": "Foto",
+    "more": "Mais recados fixados na página Publicações: {{count}}"
   }
 }

@@ -125,7 +125,7 @@
   "external": {
     "button": "Altres calendaris",
     "title": "Altres calendaris",
-    "description": "Segueix calendaris de Google Calendar, Outlook o altres serveis, importa un fitxer .ics o comparteix el calendari d’OpenFamily.",
+    "description": "Segueix calendaris de Google Calendar, Outlook o altres serveis, importa un fitxer .ics o comparteix el calendari de Circe.",
     "followTitle": "Calendaris seguits",
     "followDescription": "Els seus esdeveniments apareixen al calendari i s’actualitzen cada 30 minuts.",
     "none": "Encara no segueixes cap calendari.",
@@ -136,7 +136,7 @@
     "whereOutlook": "Outlook.com: ves a Configuració > Calendari > Calendaris compartits > «Publica un calendari» i copia l’enllaç ICS.",
     "whereApple": "Apple Calendar (iCloud): comparteix el calendari com a «calendari públic» i copia l’enllaç webcal://.",
     "whereOther": "En altres serveis (escola, club, Proton…): busca un enllaç «iCal», «ICS» o «webcal».",
-    "privacy": "Aquesta adreça dona accés al calendari. OpenFamily la conserva xifrada i no la torna a mostrar després d’afegir-la.",
+    "privacy": "Aquesta adreça dona accés al calendari. Circe la conserva xifrada i no la torna a mostrar després d’afegir-la.",
     "nameLabel": "Nom",
     "namePlaceholder": "Nom del calendari original, si es deixa buit",
     "colorLabel": "Color",

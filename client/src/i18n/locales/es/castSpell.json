@@ -20,7 +20,8 @@
         "useUp": "¿Qué deberíamos gastar esta semana?",
         "event": "Añade una cena con amigos el sábado a las 19:00",
         "beach": "Sugiere una buena playa tranquila para el sábado",
-        "lights": "¿Qué luces están encendidas?"
+        "lights": "¿Qué luces están encendidas?",
+        "note": "Deja una nota de que el paquete está en el banco, fijada en el Quiosco"
     },
     "input": {
         "label": "Tu mensaje para Circe",
@@ -41,8 +42,8 @@
     },
     "failures": {
         "offline": "No se pudo contactar con Circe. Comprueba la conexión.",
-        "notConfigured": "Lanzar un hechizo necesita una clave de Gemini: define GEMINI_API_KEY en el servidor.",
-        "unauthorized": "Google rechazó la clave de Gemini. Revisa GEMINI_API_KEY en el servidor.",
+        "notConfigured": "Lanzar un hechizo necesita una clave de Gemini: define GEMINI_API_KEY en el servidor o guarda una clave de Google Gemini en Ajustes > Asistente de IA.",
+        "unauthorized": "Google rechazó la clave de Gemini. Revisa GEMINI_API_KEY en el servidor o la clave guardada en Ajustes > Asistente de IA.",
         "modelNotFound": "Google no conoce este modelo de Gemini. Revisa GEMINI_SPELL_MODEL en el servidor.",
         "unreachable": "No se pudo contactar con Google Gemini. Inténtalo en un momento.",
         "busy": "Demasiadas preguntas a la vez. Dales un minuto a las estrellas e inténtalo de nuevo.",
@@ -67,7 +68,8 @@
             "complete_task": "Marcar una tarea",
             "save_favourite_beach": "Guardar una playa favorita",
             "remove_favourite_beach": "Quitar una playa favorita",
-            "smart_home_action": "Usar la casa"
+            "smart_home_action": "Usar la casa",
+            "create_note": "Dejar una nota"
         },
         "done": {
             "add_shopping_items": "Lanzado: en la lista de la compra",
@@ -77,7 +79,8 @@
             "complete_task": "Lanzado: tarea marcada",
             "save_favourite_beach": "Lanzado: en vuestras playas favoritas",
             "remove_favourite_beach": "Lanzado: ya no es playa favorita",
-            "smart_home_action": "Lanzado: enviado a la casa"
+            "smart_home_action": "Lanzado: enviado a la casa",
+            "create_note": "Lanzado: la nota queda para la familia"
         },
         "reasons": {
             "new": "Nuevo",
@@ -151,6 +154,11 @@
                 "approximate": "Esta ubicación es solo aproximada. Comprobad el marcador antes de lanzar.",
                 "missing": "No se ha encontrado ninguna ubicación. Sin ella, se clasifica con la previsión de casa."
             }
+        },
+        "note": {
+            "words": "La nota",
+            "signed": "Firmada con tu inicial, en la página Publicaciones.",
+            "pin": "Fijar en el Quiosco"
         }
     }
 }

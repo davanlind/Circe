@@ -125,7 +125,7 @@
   "external": {
     "button": "Weitere Kalender",
     "title": "Weitere Kalender",
-    "description": "Folge Google Kalender, Outlook oder einem beliebigen anderen Kalender, importiere eine .ics-Datei oder teile den von OpenFamily.",
+    "description": "Folge Google Kalender, Outlook oder einem beliebigen anderen Kalender, importiere eine .ics-Datei oder teile den von Circe.",
     "followTitle": "Gefolgte Kalender",
     "followDescription": "Ihre Termine erscheinen im Kalender und werden alle 30 Minuten aktualisiert.",
     "none": "Du folgst noch keinem Kalender.",
@@ -136,7 +136,7 @@
     "whereOutlook": "Outlook.com: Einstellungen, Kalender, Freigegebene Kalender, „Kalender veröffentlichen“, dann den ICS-Link kopieren.",
     "whereApple": "Apple Kalender (iCloud): Teile den Kalender als „Öffentlicher Kalender“ und kopiere den webcal://-Link.",
     "whereOther": "Woanders (Schule, Verein, Proton…): Suche nach einem „iCal“-, „ICS“- oder „webcal“-Link.",
-    "privacy": "Diese Adresse gewährt Zugriff auf den Kalender: OpenFamily speichert sie verschlüsselt und zeigt sie nach dem Hinzufügen nie wieder an.",
+    "privacy": "Diese Adresse gewährt Zugriff auf den Kalender: Circe speichert sie verschlüsselt und zeigt sie nach dem Hinzufügen nie wieder an.",
     "nameLabel": "Name",
     "namePlaceholder": "Leer lassen für den Namen des Kalenders",
     "colorLabel": "Farbe",

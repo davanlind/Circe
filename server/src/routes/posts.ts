@@ -1,11 +1,23 @@
 import { Router } from 'express';
+import { z } from 'zod';
 import { query } from '../db';
 import { authMiddleware, AuthRequest } from '../middleware/auth';
 import { broadcast } from '../lib/broadcaster';
 import { cleanContent, cleanImage, cleanLink } from '../lib/postFields';
+import { AUTHOR_LOOK_SQL, initialOf, isMemberColor, loadPinnedNotes, setNotePinned } from '../lib/sharedNotes';
+
+// Shared Notes (Family Posts). Circe adds who wrote each one the household's
+// way (author_initial and author_color: the D / M badge) and Pinned Notes
+// (circe/0008): any member pins a note to the wall Kiosk, or takes it down.
+//
+//   GET  /api/posts/pinned     PinnedNotesResponse, for the Kiosk card
+//   PUT  /api/posts/:id/pin    { pinned: boolean }
 
 const router = Router();
 router.use(authMiddleware);
+
+const PinRequestSchema = z.object({ pinned: z.boolean() }).strict();
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const loadPosts = async (
     ownerId: string,
@@ -33,18 +45,18 @@ const loadPosts = async (
             p.link_url,
             p.created_at,
             p.updated_at,
+            p.pinned_to_kiosk,
+            p.pinned_at,
             u.name AS author_name,
-            COALESCE(fm.avatar_url, u.avatar_url) AS author_avatar
+            COALESCE(fm.avatar_url, u.avatar_url) AS author_avatar,
+            fm.color AS author_color,
+            pb.name AS pinned_by_name
          FROM family_posts p
          JOIN users u
            ON u.id = p.author_user_id
-         LEFT JOIN LATERAL (
-             SELECT avatar_url
-             FROM family_members
-             WHERE user_id = p.user_id
-               AND linked_user_id = p.author_user_id
-             LIMIT 1
-         ) fm ON TRUE
+         LEFT JOIN users pb
+           ON pb.id = p.pinned_by
+         ${AUTHOR_LOOK_SQL}
          WHERE p.user_id = $1
          ${postFilter}
          ORDER BY p.created_at DESC
@@ -81,6 +93,11 @@ const loadPosts = async (
 
         return {
             ...post,
+            pinned_to_kiosk: post.pinned_to_kiosk === true,
+            pinned_at: post.pinned_at instanceof Date ? post.pinned_at.toISOString() : post.pinned_at ?? null,
+            author_initial: initialOf(post.author_name),
+            author_color: isMemberColor(post.author_color) ? post.author_color.trim().toUpperCase() : null,
+            pinned_by_name: post.pinned_by_name ?? null,
             seen_by: seenBy,
             is_seen: seenBy.some((row: any) => row.id === actualUserId),
             is_own: post.author_user_id === actualUserId,
@@ -138,6 +155,19 @@ router.get('/latest', async (req: AuthRequest, res) => {
     }
 });
 
+// The notes pinned to the Kiosk, most recently pinned first (lib/sharedNotes).
+router.get('/pinned', async (req: AuthRequest, res) => {
+    try {
+        if (!req.userId) {
+            return res.status(401).json({ success: false, error: 'Invalid authentication' });
+        }
+        return res.json({ success: true, data: await loadPinnedNotes(req.userId) });
+    } catch (error) {
+        console.error('Get pinned notes error:', error);
+        return res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+});
+
 router.post('/', async (req: AuthRequest, res) => {
     try {
         if (!req.userId || !req.actualUserId) {
@@ -165,6 +195,8 @@ router.post('/', async (req: AuthRequest, res) => {
         const content = cleanContent(req.body?.content);
         const imageUrl = cleanImage(req.body?.image_url);
         const linkUrl = cleanLink(req.body?.link_url);
+        // Circe: pinned to the Kiosk as it is posted, when the composer's switch is on.
+        const pinned = req.body?.pinned_to_kiosk === true;
 
         if (!content && !imageUrl && !linkUrl) {
             return res.status(400).json({
@@ -179,9 +211,12 @@ router.post('/', async (req: AuthRequest, res) => {
                 author_user_id,
                 content,
                 image_url,
-                link_url
+                link_url,
+                pinned_to_kiosk,
+                pinned_at,
+                pinned_by
              )
-             VALUES ($1, $2, $3, $4, $5)
+             VALUES ($1, $2, $3, $4, $5, $6::boolean, CASE WHEN $6::boolean THEN now() END, CASE WHEN $6::boolean THEN $2::uuid END)
              RETURNING id`,
             [
                 req.userId,
@@ -189,6 +224,7 @@ router.post('/', async (req: AuthRequest, res) => {
                 content,
                 imageUrl,
                 linkUrl,
+                pinned,
             ]
         );
 
@@ -377,6 +413,32 @@ router.delete('/:id', async (req: AuthRequest, res) => {
             success: false,
             error: 'Internal server error',
         });
+    }
+});
+
+// Pin a note to the Kiosk or take it down: any member, any note of the family,
+// like a note on the fridge door.
+router.put('/:id/pin', async (req: AuthRequest, res) => {
+    try {
+        if (!req.userId || !req.actualUserId) {
+            return res.status(401).json({ success: false, error: 'Invalid authentication' });
+        }
+        const parsed = PinRequestSchema.safeParse(req.body ?? {});
+        if (!parsed.success || !UUID.test(req.params.id)) {
+            return res.status(400).json({ success: false, error: 'invalid_request' });
+        }
+
+        const found = await setNotePinned(req.userId, req.params.id, parsed.data.pinned, req.actualUserId);
+        if (!found) {
+            return res.status(404).json({ success: false, error: 'Post not found' });
+        }
+
+        const posts = await loadPosts(req.userId, req.actualUserId, 1, req.params.id);
+        broadcast(req.userId, { type: 'update', entity: 'posts', action: 'updated' });
+        return res.json({ success: true, data: posts[0] });
+    } catch (error) {
+        console.error('Pin post error:', error);
+        return res.status(500).json({ success: false, error: 'Internal server error' });
     }
 });
 

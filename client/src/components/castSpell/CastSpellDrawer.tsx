@@ -10,7 +10,7 @@ import { Emblem } from '../ui/Emblem';
 import { CastCard } from './CastCard';
 import { SpellText } from './SpellText';
 
-const EXAMPLES = ['butterChicken', 'useUp', 'event', 'beach', 'lights'] as const;
+const EXAMPLES = ['butterChicken', 'useUp', 'event', 'note', 'beach', 'lights'] as const;
 
 /** The wall display puts the conversation away by itself, so that its screensaver and quiet hours come back. */
 const KIOSK_IDLE_MS = 3 * 60_000;

@@ -1,7 +1,7 @@
 {
   "welcome": {
     "title": "Willkommen, {{name}}",
-    "text": "Drei Fragen, dann ist OpenFamily bereit. Alles, was hier gefragt wird, lässt sich später in den Einstellungen ändern.",
+    "text": "Drei Fragen, dann ist Circe bereit. Alles, was hier gefragt wird, lässt sich später in den Einstellungen ändern.",
     "language": "Sprache"
   },
   "family": {
@@ -20,7 +20,7 @@
     "title": "Alles bereit",
     "text": "Deine Familie ist eingerichtet. Drei Dinge, die sich jetzt lohnen:",
     "tipInvite": "Lade die anderen Erwachsenen über die Seite Familie ein, damit jede Person ihre eigene Anmeldung hat.",
-    "tipPhone": "Bring OpenFamily auf eure Handys: die Android-App oder „Zum Startbildschirm hinzufügen“ im Browser.",
+    "tipPhone": "Bring Circe auf eure Handys: die Android-App oder „Zum Startbildschirm hinzufügen“ im Browser.",
     "tipHome": "Richte deine Startseite mit der Schaltfläche „Anpassen“ ein: Jedes Mitglied hat seine eigene."
   },
   "actions": {
@@ -28,7 +28,7 @@
     "back": "Zurück",
     "skip": "Überspringen",
     "finish": "Fertig",
-    "open": "OpenFamily öffnen"
+    "open": "Circe öffnen"
   },
   "step": "Schritt {{current}} von {{total}}",
   "error": "Etwas konnte nicht gespeichert werden. Prüfe die Verbindung und versuche es erneut."

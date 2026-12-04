@@ -1,6 +1,6 @@
 {
   "title": "连接到你的服务器",
-  "subtitle": "OpenFamily 是自托管应用，请将客户端连接到你自己的服务器。",
+  "subtitle": "Circe 是自托管应用，请将客户端连接到你自己的服务器。",
   "urlLabel": "服务器地址",
   "placeholder": "http://192.168.1.10:3001",
   "hint": "使用你在浏览器中打开的同一地址（例如 http://192.168.1.10:3001），或使用 HTTPS / Tailscale 地址。",

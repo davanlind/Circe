@@ -125,7 +125,7 @@
   "external": {
     "button": "Agendas externas",
     "title": "Agendas externas",
-    "description": "Acompanhe o Google Agenda, o Outlook ou qualquer outra agenda, importe um arquivo .ics ou compartilhe a do OpenFamily.",
+    "description": "Acompanhe o Google Agenda, o Outlook ou qualquer outra agenda, importe um arquivo .ics ou compartilhe a da Circe.",
     "followTitle": "Agendas acompanhadas",
     "followDescription": "Os eventos aparecem no calendário e são atualizados a cada 30 minutos.",
     "none": "Nenhuma agenda acompanhada ainda.",
@@ -136,7 +136,7 @@
     "whereOutlook": "Outlook.com: Configurações, Calendário, Calendários compartilhados, “Publicar um calendário” e copie o link ICS.",
     "whereApple": "Calendário da Apple (iCloud): compartilhe a agenda como “Calendário público” e copie o link webcal://.",
     "whereOther": "Em outros lugares (escola, clube, Proton…): procure um link “iCal”, “ICS” ou “webcal”.",
-    "privacy": "Este endereço dá acesso à agenda: o OpenFamily o guarda criptografado e não o mostra de novo depois de adicionado.",
+    "privacy": "Este endereço dá acesso à agenda: a Circe o guarda criptografado e não o mostra de novo depois de adicionado.",
     "nameLabel": "Nome",
     "namePlaceholder": "O nome da própria agenda se vazio",
     "colorLabel": "Cor",

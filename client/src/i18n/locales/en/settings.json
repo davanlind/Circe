@@ -58,7 +58,7 @@
   },
   "import": {
     "title": "Import data",
-    "subtitle": "Restore an OpenFamily portable export. Existing records are kept and duplicates are skipped; family-wide preferences from the file are restored.",
+    "subtitle": "Restore a Circe or OpenFamily portable export. Existing records are kept and duplicates are skipped; family-wide preferences from the file are restored.",
     "success": "Import successful",
     "itemsImported_one": "item imported",
     "itemsImported_other": "items imported",
@@ -107,7 +107,7 @@
   },
   "support": {
     "title": "Support OpenFamily",
-    "subtitle": "OpenFamily is free and open source, self-hosted on your own server. If it helps your family, you can support its development. It stays free either way.",
+    "subtitle": "Circe is built on OpenFamily, free and open-source software by NexaFlow (AGPL-3.0). If Circe helps your family, you can support the upstream project's development.",
     "sponsor": "Buy me a coffee",
     "star": "Star on GitHub",
     "sponsorGithub": "Sponsor on GitHub"
@@ -131,7 +131,7 @@
   },
   "signIn": {
     "title": "Sign-in",
-    "subtitle": "How you sign in to OpenFamily, on this device and others.",
+    "subtitle": "How you sign in to Circe, on this device and others.",
     "ssoLinked": "Your account is linked to {{name}}.",
     "ssoNotLinked": "Link your {{name}} account to sign in with it.",
     "link": "Link {{name}}",
@@ -204,7 +204,7 @@
   },
   "webhooks": {
     "title": "Webhooks",
-    "subtitle": "Have OpenFamily call an address when the family's data changes: Home Assistant, n8n, Node-RED, a script. The call says what kind of thing changed; the program then reads what it needs with an API token.",
+    "subtitle": "Have Circe call an address when the family's data changes: Home Assistant, n8n, Node-RED, a script. The call says what kind of thing changed; the program then reads what it needs with an API token.",
     "empty": "No webhook yet.",
     "nameLabel": "Name",
     "namePlaceholder": "Home Assistant",

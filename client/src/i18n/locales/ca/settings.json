@@ -58,7 +58,7 @@
   },
   "import": {
     "title": "Importa dades",
-    "subtitle": "Restaura una exportació portable d’OpenFamily. Es conserven els registres existents i se n’ometen els duplicats; també es restauren les preferències familiars del fitxer.",
+    "subtitle": "Restaura una exportació portable de Circe o d’OpenFamily. Es conserven els registres existents i se n’ometen els duplicats; també es restauren les preferències familiars del fitxer.",
     "success": "Importació correcta",
     "itemsImported_one": "element importat",
     "itemsImported_other": "elements importats",
@@ -107,7 +107,7 @@
   },
   "support": {
     "title": "Dona suport a OpenFamily",
-    "subtitle": "OpenFamily és gratuït i de codi obert, i s’allotja al teu servidor. Si és útil per a la teva família, pots donar suport al seu desenvolupament: continuarà sent gratuït en qualsevol cas.",
+    "subtitle": "Circe està construïda sobre OpenFamily, programari lliure i de codi obert de NexaFlow (AGPL-3.0). Si Circe és útil per a la teva família, pots donar suport al desenvolupament del projecte original.",
     "sponsor": "Convida'm a un cafè",
     "star": "Dona una estrella a GitHub",
     "sponsorGithub": "Patrocina a GitHub"
@@ -131,7 +131,7 @@
   },
   "signIn": {
     "title": "Inici de sessió",
-    "subtitle": "Com inicies la sessió a OpenFamily, en aquest dispositiu i en els altres.",
+    "subtitle": "Com inicies la sessió a Circe, en aquest dispositiu i en els altres.",
     "ssoLinked": "El teu compte està enllaçat amb {{name}}.",
     "ssoNotLinked": "Enllaça el teu compte de {{name}} per iniciar-hi la sessió.",
     "link": "Enllaça {{name}}",
@@ -204,7 +204,7 @@
   },
   "webhooks": {
     "title": "Webhooks",
-    "subtitle": "Fes que OpenFamily cridi una adreça quan canviïn les dades de la família: Home Assistant, n8n, Node-RED, un script. La crida diu què ha canviat; després el programa llegeix el que necessita amb un testimoni d'API.",
+    "subtitle": "Fes que Circe cridi una adreça quan canviïn les dades de la família: Home Assistant, n8n, Node-RED, un script. La crida diu què ha canviat; després el programa llegeix el que necessita amb un testimoni d'API.",
     "empty": "Encara no hi ha cap webhook.",
     "nameLabel": "Nom",
     "namePlaceholder": "Home Assistant",

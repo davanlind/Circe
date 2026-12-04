@@ -97,7 +97,7 @@
       },
       "calendars": {
         "name": "Google 日历、Apple 日历、Outlook",
-        "desc": "在任何日历应用中订阅家庭日历，或在 OpenFamily 中关注它们的日历。"
+        "desc": "在任何日历应用中订阅家庭日历，或在 Circe 中关注它们的日历。"
       },
       "displays": {
         "name": "电子墨水相框和壁挂屏幕",

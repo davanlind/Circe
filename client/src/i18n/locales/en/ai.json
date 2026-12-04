@@ -37,7 +37,7 @@
   },
   "settings": {
     "title": "AI assistant",
-    "subtitle": "Connect an AI model (local or cloud) to add items in natural language and get menu suggestions.",
+    "subtitle": "Connect an AI model, on your own server or in the cloud, to add things in plain words and get menu suggestions. Circe's Gemini spells use the same Gemini key: see below.",
     "provider": "Provider",
     "providers": {
       "ollama": "Ollama (local)",
@@ -49,7 +49,7 @@
     "apiKey": "API key",
     "keyKept": "••• (kept)",
     "clearKey": "Clear the stored key",
-    "model": "Model",
+    "model": "Assistant model",
     "enabled": "Assistant enabled",
     "privacy": "Privacy: the API key is encrypted and stored only on YOUR server. With Ollama nothing leaves the house: notes are processed locally.",
     "parentOnly": "Only parents can change these settings.",
@@ -58,7 +58,8 @@
     "saved": "Settings saved.",
     "test": "Test connection",
     "testing": "Testing…",
-    "testSuccess": "Connection successful: the model responds correctly."
+    "testSuccess": "Connection successful: the model responds correctly.",
+    "modelHint": "Used by this assistant only: adding in plain words, menu suggestions and recipe tidy-ups. Circe's Gemini spells below choose their own models."
   },
   "errors": {
     "AI_NOT_CONFIGURED": "The AI assistant is not configured. Head to Settings.",
@@ -70,5 +71,23 @@
     "AI_INVALID_RESPONSE": "The model returned an invalid response. Retry or switch models.",
     "AI_PROVIDER_ERROR": "The AI provider returned an error. Please try again.",
     "AI_NOT_ENOUGH_RECIPES": "Add at least 5 recipes so the assistant can compose a menu."
+  },
+  "gemini": {
+    "title": "Circe's Gemini spells",
+    "explain": "Cast a Spell, the Receipt Scanner, AI Beach Suggestions and the Morning Briefing summary use Google Gemini. They take the server's GEMINI_API_KEY first; without one, they use the Google Gemini key saved on this card while the assistant is enabled. There is no second key to enter.",
+    "key": {
+      "server": "Using the server's GEMINI_API_KEY. No key needs saving here.",
+      "saved": "Using the Google Gemini key saved on this card.",
+      "none": "No Gemini key yet: Cast a Spell and the Receipt Scanner wait for one, and Beach Suggestions use Circe's own list."
+    },
+    "pickGemini": "To use a key saved here, choose Google Gemini as the provider, enter its key and save.",
+    "withFallback": "{{model}}, then {{fallback}} when busy",
+    "features": {
+      "castSpell": "Cast a Spell",
+      "receiptScanner": "Receipt Scanner",
+      "beachSuggestions": "AI Beach Suggestions",
+      "briefingSummary": "Morning Briefing summary"
+    },
+    "modelsOnServer": "These models are set on the server (GEMINI_SPELL_MODEL, GEMINI_RECEIPT_MODEL, GEMINI_BEACH_MODEL, GEMINI_BRIEFING_MODEL), not by the Assistant model field above."
   }
 }

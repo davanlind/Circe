@@ -367,7 +367,7 @@ const Flights: React.FC = () => {
                                             aria-label={t('settings.enabled')}
                                             onClick={() => change({ enabled: !draft.enabled })}
                                             className={cn(
-                                                'relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50',
+                                                "relative h-7 w-12 shrink-0 rounded-full transition-colors focus-circe-gold before:absolute before:-inset-x-1 before:-inset-y-2 before:content-[''] disabled:opacity-50",
                                                 draft.enabled ? 'bg-primary' : 'border border-border bg-surface-2'
                                             )}
                                         >

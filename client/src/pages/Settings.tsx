@@ -22,6 +22,8 @@ import { isNative, getServerUrl, clearServerUrl } from '../lib/serverConfig';
 import { useCategories, CATEGORY_MODULES, type CategoryModule } from '../hooks/useCategories';
 import { refreshAiStatus } from '../lib/aiStatus';
 import { aiErrorKey } from '../components/app/MagicInput';
+import { cn } from '../lib/utils';
+import type { GeminiStatus } from '@openfamily/shared';
 
 interface ImportCounts {
     family_settings?: number;
@@ -93,6 +95,17 @@ const AiAssistantCard: React.FC<{ isParent: boolean }> = ({ isParent }) => {
     const [saveSuccess, setSaveSuccess] = useState(false);
     const [testing, setTesting] = useState(false);
     const [testResult, setTestResult] = useState<{ success: boolean; message: string; detail?: string } | null>(null);
+    // Circe: which Gemini key and models Circe's own features use (server side).
+    const [gemini, setGemini] = useState<GeminiStatus | null>(null);
+
+    const loadGemini = async () => {
+        try {
+            const response = await api.get<{ success: boolean; data: GeminiStatus }>('/api/ai/gemini');
+            if (response.success && response.data?.models) setGemini(response.data);
+        } catch {
+            // An older server: the card simply shows no status.
+        }
+    };
 
     useEffect(() => {
         const load = async () => {
@@ -112,6 +125,7 @@ const AiAssistantCard: React.FC<{ isParent: boolean }> = ({ isParent }) => {
             }
         };
         void load();
+        void loadGemini();
     }, []);
 
     const aiError = (err: unknown): string => {
@@ -148,6 +162,7 @@ const AiAssistantCard: React.FC<{ isParent: boolean }> = ({ isParent }) => {
                 setApiKeyCleared(false);
                 setHasApiKey(Boolean(response.data.has_api_key));
                 await refreshAiStatus();
+                await loadGemini();
             }
         } catch (err) {
             setSaveError(aiError(err));
@@ -273,13 +288,16 @@ const AiAssistantCard: React.FC<{ isParent: boolean }> = ({ isParent }) => {
                                     </div>
                                 )}
 
-                                <Input
-                                    label={t('ai:settings.model')}
-                                    value={model}
-                                    onChange={(e) => setModel(e.target.value)}
-                                    placeholder={AI_MODEL_PLACEHOLDERS[provider]}
-                                    disabled={!isParent}
-                                />
+                                <div>
+                                    <Input
+                                        label={t('ai:settings.model')}
+                                        value={model}
+                                        onChange={(e) => setModel(e.target.value)}
+                                        placeholder={AI_MODEL_PLACEHOLDERS[provider]}
+                                        disabled={!isParent}
+                                    />
+                                    <p className="mt-1.5 text-micro text-muted-foreground">{t('ai:settings.modelHint')}</p>
+                                </div>
 
                                 <label className="flex cursor-pointer items-center gap-2">
                                     <input
@@ -295,6 +313,47 @@ const AiAssistantCard: React.FC<{ isParent: boolean }> = ({ isParent }) => {
                                 <p className="rounded-input bg-surface-2 px-3 py-2 text-micro text-muted-foreground">
                                     {t('ai:settings.privacy')}
                                 </p>
+
+                                {/* Circe's Gemini features: one key, their own models. */}
+                                <div className="rounded-input border border-hearth/30 bg-hearth/5 px-3 py-3">
+                                    <p className="flex items-center gap-1.5 text-caption font-semibold text-foreground">
+                                        <Sparkles className="h-4 w-4 shrink-0 text-hearth" aria-hidden="true" />
+                                        {t('ai:gemini.title')}
+                                    </p>
+                                    <p className="mt-1 text-micro text-muted-foreground">{t('ai:gemini.explain')}</p>
+                                    {gemini && (
+                                        <>
+                                            <p className={cn(
+                                                'mt-2 flex items-start gap-1.5 text-micro font-medium',
+                                                gemini.keySource === 'none' ? 'text-warning' : 'text-success'
+                                            )}>
+                                                {gemini.keySource === 'none'
+                                                    ? <AlertCircle className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
+                                                    : <CheckCircle className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />}
+                                                {t(`ai:gemini.key.${gemini.keySource}`)}
+                                            </p>
+                                            {gemini.keySource === 'none' && provider !== 'gemini' && (
+                                                <p className="mt-1 text-micro text-muted-foreground">{t('ai:gemini.pickGemini')}</p>
+                                            )}
+                                            <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-micro">
+                                                {([
+                                                    ['castSpell', gemini.models.castSpellFallback
+                                                        ? t('ai:gemini.withFallback', { model: gemini.models.castSpell, fallback: gemini.models.castSpellFallback })
+                                                        : gemini.models.castSpell],
+                                                    ['receiptScanner', gemini.models.receiptScanner],
+                                                    ['beachSuggestions', gemini.models.beachSuggestions],
+                                                    ['briefingSummary', gemini.models.briefingSummary],
+                                                ] as const).map(([feature, value]) => (
+                                                    <React.Fragment key={feature}>
+                                                        <dt className="text-muted-foreground">{t(`ai:gemini.features.${feature}`)}</dt>
+                                                        <dd className="break-words font-mono text-foreground">{value}</dd>
+                                                    </React.Fragment>
+                                                ))}
+                                            </dl>
+                                            <p className="mt-2 text-micro text-muted-foreground">{t('ai:gemini.modelsOnServer')}</p>
+                                        </>
+                                    )}
+                                </div>
 
                                 {saveError && (
                                     <p className="flex items-center gap-1 text-micro text-destructive">
@@ -777,7 +836,7 @@ const Settings: React.FC = () => {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `openfamily-export-${new Date().toISOString().split('T')[0]}.json`;
+            a.download = `circe-export-${new Date().toISOString().split('T')[0]}.json`;
             a.click();
             URL.revokeObjectURL(url);
         } catch (error) {

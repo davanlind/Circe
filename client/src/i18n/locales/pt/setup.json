@@ -1,7 +1,7 @@
 {
   "welcome": {
     "title": "Boas-vindas, {{name}}",
-    "text": "Três perguntas e o OpenFamily estará pronto. Tudo o que é perguntado aqui pode ser alterado depois nas Configurações.",
+    "text": "Três perguntas e a Circe estará pronta. Tudo o que é perguntado aqui pode ser alterado depois nas Configurações.",
     "language": "Idioma"
   },
   "family": {
@@ -20,7 +20,7 @@
     "title": "Tudo pronto",
     "text": "Sua família está configurada. Três coisas que valem a pena fazer agora:",
     "tipInvite": "Convide os outros adultos pela página Família, para que cada um tenha seu próprio acesso.",
-    "tipPhone": "Coloque o OpenFamily nos celulares: o aplicativo Android ou \"Adicionar à tela inicial\" pelo navegador.",
+    "tipPhone": "Coloque a Circe nos celulares: o aplicativo Android ou \"Adicionar à tela inicial\" pelo navegador.",
     "tipHome": "Organize sua página inicial com o botão \"Personalizar\": cada membro tem a sua."
   },
   "actions": {
@@ -28,7 +28,7 @@
     "back": "Voltar",
     "skip": "Pular",
     "finish": "Concluir",
-    "open": "Abrir o OpenFamily"
+    "open": "Abrir a Circe"
   },
   "step": "Etapa {{current}} de {{total}}",
   "error": "Algo não pôde ser salvo. Verifique a conexão e tente novamente."

@@ -20,7 +20,8 @@
         "useUp": "Was sollten wir diese Woche aufbrauchen?",
         "event": "Trag ein Abendessen mit Freunden am Samstag um 19 Uhr ein",
         "beach": "Schlag einen guten ruhigen Strand für Samstag vor",
-        "lights": "Welche Lampen sind an?"
+        "lights": "Welche Lampen sind an?",
+        "note": "Hinterlass eine Notiz, dass das Paket auf der Bank liegt, am Kiosk angeheftet"
     },
     "input": {
         "label": "Deine Nachricht an Circe",
@@ -41,8 +42,8 @@
     },
     "failures": {
         "offline": "Circe ist nicht erreichbar. Prüfe die Verbindung.",
-        "notConfigured": "Zauber wirken braucht einen Gemini-Schlüssel: Setze GEMINI_API_KEY auf dem Server.",
-        "unauthorized": "Google hat den Gemini-Schlüssel abgelehnt. Prüfe GEMINI_API_KEY auf dem Server.",
+        "notConfigured": "Zauber wirken braucht einen Gemini-Schlüssel: Setze GEMINI_API_KEY auf dem Server oder speichere einen Google-Gemini-Schlüssel unter Einstellungen > KI-Assistent.",
+        "unauthorized": "Google hat den Gemini-Schlüssel abgelehnt. Prüfe GEMINI_API_KEY auf dem Server oder den unter Einstellungen > KI-Assistent gespeicherten Schlüssel.",
         "modelNotFound": "Google kennt dieses Gemini-Modell nicht. Prüfe GEMINI_SPELL_MODEL auf dem Server.",
         "unreachable": "Google Gemini ist nicht erreichbar. Versuche es gleich noch einmal.",
         "busy": "Zu viele Fragen auf einmal. Gib den Sternen eine Minute und versuche es dann erneut.",
@@ -67,7 +68,8 @@
             "complete_task": "Aufgabe abhaken",
             "save_favourite_beach": "Lieblingsstrand speichern",
             "remove_favourite_beach": "Lieblingsstrand entfernen",
-            "smart_home_action": "Das Haus steuern"
+            "smart_home_action": "Das Haus steuern",
+            "create_note": "Eine Notiz hinterlassen"
         },
         "done": {
             "add_shopping_items": "Gewirkt: auf der Einkaufsliste",
@@ -77,7 +79,8 @@
             "complete_task": "Gewirkt: abgehakt",
             "save_favourite_beach": "Gewirkt: bei euren Lieblingsstränden",
             "remove_favourite_beach": "Gewirkt: kein Lieblingsstrand mehr",
-            "smart_home_action": "Gewirkt: ans Haus gesendet"
+            "smart_home_action": "Gewirkt: ans Haus gesendet",
+            "create_note": "Gewirkt: Die Notiz ist für die Familie da"
         },
         "reasons": {
             "new": "Neu",
@@ -151,6 +154,11 @@
                 "approximate": "Dieser Ort ist nur ungefähr. Prüft die Markierung vor dem Wirken.",
                 "missing": "Kein Ort gefunden. Ohne ihn wird er mit der Vorhersage für zu Hause eingestuft."
             }
+        },
+        "note": {
+            "words": "Die Notiz",
+            "signed": "Mit deinem Anfangsbuchstaben unterschrieben, auf der Seite Beiträge.",
+            "pin": "Am Kiosk anheften"
         }
     }
 }

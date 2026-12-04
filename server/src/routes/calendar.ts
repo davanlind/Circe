@@ -51,7 +51,7 @@ export const buildICS = (appointments: any[], zone: string, now: Date = new Date
         'PRODID:-//OpenFamily//Calendrier//FR',
         'CALSCALE:GREGORIAN',
         'METHOD:PUBLISH',
-        'X-WR-CALNAME:OpenFamily',
+        'X-WR-CALNAME:Circe',
         `X-WR-TIMEZONE:${zone}`,
     ];
 

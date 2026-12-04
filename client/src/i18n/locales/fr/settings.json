@@ -58,7 +58,7 @@
   },
   "import": {
     "title": "Importer des données",
-    "subtitle": "Restaure un export portable OpenFamily. Les données existantes sont conservées et les doublons ignorés ; les préférences familiales du fichier sont restaurées.",
+    "subtitle": "Restaure un export portable Circe ou OpenFamily. Les données existantes sont conservées et les doublons ignorés ; les préférences familiales du fichier sont restaurées.",
     "success": "Import réussi",
     "itemsImported_one": "élément importé",
     "itemsImported_other": "éléments importés",
@@ -107,7 +107,7 @@
   },
   "support": {
     "title": "Soutenir OpenFamily",
-    "subtitle": "OpenFamily est gratuit, open source et auto-hébergé sur votre propre serveur. Si l'application aide votre famille, vous pouvez soutenir son développement. Elle restera gratuite dans tous les cas.",
+    "subtitle": "Circe est construite sur OpenFamily, un logiciel libre et open source de NexaFlow (AGPL-3.0). Si Circe aide votre famille, vous pouvez soutenir le développement du projet d'origine.",
     "sponsor": "Offrir un café",
     "star": "Mettre une étoile sur GitHub",
     "sponsorGithub": "Sponsoriser sur GitHub"
@@ -131,7 +131,7 @@
   },
   "signIn": {
     "title": "Connexion",
-    "subtitle": "Comment vous vous connectez à OpenFamily, sur cet appareil et les autres.",
+    "subtitle": "Comment vous vous connectez à Circe, sur cet appareil et les autres.",
     "ssoLinked": "Votre compte est lié à {{name}}.",
     "ssoNotLinked": "Liez votre compte {{name}} pour vous connecter avec.",
     "link": "Lier {{name}}",
@@ -204,7 +204,7 @@
   },
   "webhooks": {
     "title": "Webhooks",
-    "subtitle": "Faites appeler une adresse par OpenFamily quand les données de la famille changent : Home Assistant, n8n, Node-RED, un script. L'appel dit ce qui a changé ; le programme lit ensuite ce dont il a besoin avec un jeton d'API.",
+    "subtitle": "Faites appeler une adresse par Circe quand les données de la famille changent : Home Assistant, n8n, Node-RED, un script. L'appel dit ce qui a changé ; le programme lit ensuite ce dont il a besoin avec un jeton d'API.",
     "empty": "Aucun webhook pour l'instant.",
     "nameLabel": "Nom",
     "namePlaceholder": "Home Assistant",

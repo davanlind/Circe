@@ -50,7 +50,7 @@
     "empty": "今週はTandoorに食事が予定されていません。",
     "error": "Tandoorの献立を読み取れませんでした。",
     "mappingTitle": "食事の対応付け",
-    "mappingHelp": "Tandoorの各食事タイプに対応するOpenFamilyの食事を選んでください。",
+    "mappingHelp": "Tandoorの各食事タイプに対応するCirceの食事を選んでください。",
     "skipType": "インポートしない",
     "previewTitle": "プレビュー",
     "replaces": "「{{name}}」を置き換えます",

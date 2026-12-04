@@ -197,4 +197,20 @@ export const circeMigrations: readonly Migration[] = [
             )`,
         ],
     },
+    {
+        // Pinned Notes (lib/sharedNotes): a Shared Note (family_posts, core
+        // migration 026, untouched) pinned to the wall Kiosk. Any member pins or
+        // takes one down with one tap; pinned_at orders the Kiosk card, most
+        // recently pinned first, and pinned_by names who did it (D / M). Both
+        // are NULL while the note is not pinned.
+        id: 'circe/0008-pinned-notes',
+        statements: [
+            `ALTER TABLE family_posts
+                ADD COLUMN pinned_to_kiosk BOOLEAN NOT NULL DEFAULT false,
+                ADD COLUMN pinned_at TIMESTAMPTZ,
+                ADD COLUMN pinned_by UUID REFERENCES users(id) ON DELETE SET NULL,
+                ADD CONSTRAINT family_posts_pinned_whole CHECK (pinned_to_kiosk = (pinned_at IS NOT NULL))`,
+            'CREATE INDEX idx_family_posts_pinned ON family_posts(user_id, pinned_at DESC) WHERE pinned_to_kiosk',
+        ],
+    },
 ];

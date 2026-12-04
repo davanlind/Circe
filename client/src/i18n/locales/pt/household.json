@@ -47,7 +47,8 @@
       "meals": "Refeições de hoje",
       "whereabouts": "Quem está onde hoje",
       "tasks": "A fazer hoje",
-      "shopping": "Lista de compras"
+      "shopping": "Lista de compras",
+      "pinnedNotes": "Recados fixados"
     },
     "allHidden": "Todos os cartões do quiosque estão desligados. Ative-os de novo nas Configurações.",
     "sheetHint": "As unidades, os cartões mostrados aqui e as horas de silêncio noturnas são definidos para toda a casa nas Configurações."

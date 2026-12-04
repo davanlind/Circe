@@ -44,5 +44,14 @@
   },
   "screensaver": {
     "wake": "Touch the screen to bring the display back"
+  },
+  "pinned": {
+    "title": "Pinned Notes",
+    "unpin": "Take down",
+    "unpinNote": "Take this note down from the Kiosk",
+    "takenDown": "Taken down",
+    "pinnedBy": "pinned by {{name}}",
+    "photo": "Photo",
+    "more": "More pinned on the Posts page: {{count}}"
   }
 }

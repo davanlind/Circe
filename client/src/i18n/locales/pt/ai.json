@@ -37,7 +37,7 @@
   },
   "settings": {
     "title": "Assistente de IA",
-    "subtitle": "Conecte um modelo de IA (local ou na nuvem) para adicionar itens em linguagem natural e receber sugestões de cardápio.",
+    "subtitle": "Ligue um modelo de IA, no seu próprio servidor ou na nuvem, para adicionar coisas por palavras suas e receber ideias de menus. Os feitiços Gemini da Circe usam a mesma chave do Gemini: veja abaixo.",
     "provider": "Provedor de IA",
     "providers": {
       "ollama": "Ollama (Local / Autohospedado)",
@@ -49,7 +49,7 @@
     "apiKey": "Chave de API (API Key)",
     "keyKept": "••• (mantida com segurança)",
     "clearKey": "Remover chave salva",
-    "model": "Modelo (Model)",
+    "model": "Modelo do assistente",
     "enabled": "Assistente de IA ativado",
     "privacy": "Privacidade: a chave de API é criptografada e salva apenas no SEU próprio servidor. Com o Ollama, nada sai da sua rede local.",
     "parentOnly": "Apenas os responsáveis podem alterar estas configurações.",
@@ -58,7 +58,8 @@
     "saved": "Configurações salvas com sucesso.",
     "test": "Testar conexão",
     "testing": "Testando conexão…",
-    "testSuccess": "Conexão bem-sucedida! O modelo respondeu corretamente."
+    "testSuccess": "Conexão bem-sucedida! O modelo respondeu corretamente.",
+    "modelHint": "Usado só por este assistente: adicionar por palavras suas, ideias de menus e arrumar receitas. Os feitiços Gemini da Circe abaixo escolhem os seus próprios modelos."
   },
   "errors": {
     "AI_NOT_CONFIGURED": "O assistente de IA não está configurado. Acesse as Configurações.",
@@ -70,5 +71,23 @@
     "AI_INVALID_RESPONSE": "O modelo retornou uma resposta inválida. Tente novamente ou mude o modelo.",
     "AI_PROVIDER_ERROR": "O provedor de IA retornou um erro. Tente novamente.",
     "AI_NOT_ENOUGH_RECIPES": "Cadastre pelo menos 5 receitas para que o assistente possa sugerir um cardápio."
+  },
+  "gemini": {
+    "title": "Os feitiços Gemini da Circe",
+    "explain": "Lançar um feitiço, o Leitor de talões, as Praias sugeridas pela IA e o texto do Resumo da manhã usam o Google Gemini. Primeiro usam a GEMINI_API_KEY do servidor; sem ela, usam a chave do Google Gemini guardada neste cartão enquanto o assistente estiver ativo. Não há uma segunda chave para introduzir.",
+    "key": {
+      "server": "Usa a GEMINI_API_KEY do servidor. Não é preciso guardar nenhuma chave aqui.",
+      "saved": "Usa a chave do Google Gemini guardada neste cartão.",
+      "none": "Ainda não há chave do Gemini: Lançar um feitiço e o Leitor de talões esperam por uma, e as sugestões de praias usam a lista da Circe."
+    },
+    "pickGemini": "Para usar uma chave guardada aqui, escolha Google Gemini como fornecedor, introduza a chave e guarde.",
+    "withFallback": "{{model}}, e {{fallback}} quando está ocupado",
+    "features": {
+      "castSpell": "Lançar um feitiço",
+      "receiptScanner": "Leitor de talões",
+      "beachSuggestions": "Praias sugeridas pela IA",
+      "briefingSummary": "Texto do Resumo da manhã"
+    },
+    "modelsOnServer": "Estes modelos definem-se no servidor (GEMINI_SPELL_MODEL, GEMINI_RECEIPT_MODEL, GEMINI_BEACH_MODEL, GEMINI_BRIEFING_MODEL), não no campo Modelo do assistente acima."
   }
 }

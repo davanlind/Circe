@@ -97,7 +97,7 @@
       },
       "calendars": {
         "name": "Google Calendar、Apple Calendar、Outlook",
-        "desc": "どのカレンダーアプリからでも家族のカレンダーを購読できます。逆に、相手のカレンダーを OpenFamily でフォローすることもできます。"
+        "desc": "どのカレンダーアプリからでも家族のカレンダーを購読できます。逆に、相手のカレンダーを Circe でフォローすることもできます。"
       },
       "displays": {
         "name": "電子ペーパーフレームと壁掛け画面",

@@ -66,7 +66,7 @@
     },
     "nextcloud": {
       "tagline": "Nuvem pessoal",
-      "description": "Importe os eventos do seu calendário Nextcloud para seus compromissos no OpenFamily.",
+      "description": "Importe os eventos do seu calendário Nextcloud para seus compromissos na Circe.",
       "urlLabel": "URL do Nextcloud",
       "urlPlaceholder": "https://cloud.meudominio.com",
       "userLabel": "Nome de usuário",
@@ -97,7 +97,7 @@
       },
       "calendars": {
         "name": "Google Agenda, Calendário da Apple, Outlook",
-        "desc": "Assine o calendário da família em qualquer aplicativo de calendário, ou siga os deles no OpenFamily."
+        "desc": "Assine o calendário da família em qualquer aplicativo de calendário, ou siga os deles na Circe."
       },
       "displays": {
         "name": "Molduras e-paper e telas de parede",

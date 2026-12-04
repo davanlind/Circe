@@ -20,8 +20,10 @@ export const Switch: React.FC<{
         aria-label={label}
         disabled={disabled}
         onClick={() => onChange(!checked)}
+        // The pill is 28px tall; the ::before stretches the touch area to 44px
+        // on a phone or the wall tablet without changing how it looks.
         className={cn(
-            'relative h-7 w-12 shrink-0 rounded-full transition-colors focus-circe-gold disabled:cursor-not-allowed disabled:opacity-50',
+            "relative h-7 w-12 shrink-0 rounded-full transition-colors focus-circe-gold before:absolute before:-inset-x-1 before:-inset-y-2 before:content-[''] disabled:cursor-not-allowed disabled:opacity-50",
             checked ? 'bg-primary' : 'border border-border bg-surface-2'
         )}
     >

@@ -47,7 +47,8 @@
       "meals": "Today's meals",
       "whereabouts": "Who's where today",
       "tasks": "To do today",
-      "shopping": "Shopping list"
+      "shopping": "Shopping list",
+      "pinnedNotes": "Pinned Notes"
     },
     "allHidden": "Every Kiosk card is switched off. Turn them back on in Settings.",
     "sheetHint": "Units, the cards shown here and night quiet hours are set for the whole household in Settings."

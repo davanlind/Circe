@@ -1,7 +1,7 @@
 {
   "welcome": {
     "title": "Et donem la benvinguda, {{name}}",
-    "text": "Tres preguntes i OpenFamily estarà a punt. Tot el que es pregunta aquí es pot canviar després a la Configuració.",
+    "text": "Tres preguntes i Circe estarà a punt. Tot el que es pregunta aquí es pot canviar després a la Configuració.",
     "language": "Idioma"
   },
   "family": {
@@ -20,7 +20,7 @@
     "title": "Tot a punt",
     "text": "La teva família està configurada. Tres coses que val la pena fer ara:",
     "tipInvite": "Convida els altres adults des de la pàgina Família, perquè cadascú tingui el seu accés.",
-    "tipPhone": "Posa OpenFamily als telèfons: l'aplicació d'Android o «Afegeix a la pantalla d'inici» des del navegador.",
+    "tipPhone": "Posa Circe als telèfons: l'aplicació d'Android o «Afegeix a la pantalla d'inici» des del navegador.",
     "tipHome": "Organitza la teva pàgina d'inici amb el botó «Personalitza»: cada membre té la seva."
   },
   "actions": {
@@ -28,7 +28,7 @@
     "back": "Enrere",
     "skip": "Omet",
     "finish": "Acaba",
-    "open": "Obre OpenFamily"
+    "open": "Obre Circe"
   },
   "step": "Pas {{current}} de {{total}}",
   "error": "No s'ha pogut desar alguna cosa. Comprova la connexió i torna-ho a provar."

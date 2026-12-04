@@ -191,6 +191,28 @@ const removeBeach = async (tx: Tx, { removal }: Extract<ParsedAction, { kind: 'r
 };
 
 /**
+ * A Shared Note, as the Posts page would post it: written by whoever tapped
+ * Cast (their D / M badge), already seen by them, and pinned to the Kiosk when
+ * the card's switch was on.
+ */
+const createNote = async (tx: Tx, { note }: Extract<ParsedAction, { kind: 'create_note' }>, actor: CastActor, notify: Notify) => {
+    if (!actor.actorId) throw new Error('cast_spell: a note needs its author');
+    const inserted = await tx.query(
+        `INSERT INTO family_posts (user_id, author_user_id, content, pinned_to_kiosk, pinned_at, pinned_by)
+         VALUES ($1, $2, $3, $4::boolean, CASE WHEN $4::boolean THEN now() END, CASE WHEN $4::boolean THEN $2::uuid END)
+         RETURNING id`,
+        [actor.familyId, actor.actorId, note.content, note.pinToKiosk],
+    );
+    const id = inserted.rows[0].id as string;
+    await tx.query(
+        'INSERT INTO family_post_seen (post_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+        [id, actor.actorId],
+    );
+    tx.afterCommit(() => notify('posts', 'created'));
+    return result('create_note', [id]);
+};
+
+/**
  * Applies one confirmed card inside `tx`. Throws CastConflictError before
  * writing anything when the household moved on; any other error rolls back too.
  */
@@ -203,5 +225,6 @@ export const executeCast = async (tx: Tx, action: ParsedAction, actor: CastActor
         case 'complete_task': return completeTask(tx, action, actor, notify);
         case 'save_favourite_beach': return saveBeach(tx, action, actor, notify);
         case 'remove_favourite_beach': return removeBeach(tx, action, actor, notify);
+        case 'create_note': return createNote(tx, action, actor, notify);
     }
 };

@@ -37,7 +37,7 @@
   },
   "settings": {
     "title": "Assistent d'IA",
-    "subtitle": "Connecta un model d’IA (local o al núvol) per afegir elements en llenguatge natural i obtenir suggeriments de menús.",
+    "subtitle": "Connecta un model d'IA, al teu propi servidor o al núvol, per afegir coses amb les teves paraules i rebre idees de menús. Els encanteris Gemini de Circe fan servir la mateixa clau de Gemini: mira a sota.",
     "provider": "Proveïdor",
     "providers": {
       "ollama": "Ollama (local)",
@@ -49,7 +49,7 @@
     "apiKey": "Clau de l'API",
     "keyKept": "••• (es conserva)",
     "clearKey": "Esborra la clau desada",
-    "model": "Model",
+    "model": "Model de l'assistent",
     "enabled": "Assistent activat",
     "privacy": "Privadesa: la clau de l’API s’encripta i només es desa al TEU servidor. Amb Ollama, res no surt de casa: les notes es processen localment.",
     "parentOnly": "Només els pares poden canviar aquesta configuració.",
@@ -58,7 +58,8 @@
     "saved": "S'han desat els paràmetres.",
     "test": "Prova la connexió",
     "testing": "Provant…",
-    "testSuccess": "Connexió correcta: el model respon bé."
+    "testSuccess": "Connexió correcta: el model respon bé.",
+    "modelHint": "Només per a aquest assistent: afegir amb les teves paraules, idees de menús i endreçar receptes. Els encanteris Gemini de Circe de sota trien els seus propis models."
   },
   "errors": {
     "AI_NOT_CONFIGURED": "L’assistent d’IA no està configurat. Ves a Configuració.",
@@ -70,5 +71,23 @@
     "AI_INVALID_RESPONSE": "El model ha retornat una resposta no vàlida. Torna-ho a provar o canvia de model.",
     "AI_PROVIDER_ERROR": "El proveïdor d'IA ha retornat un error. Torna-ho a provar.",
     "AI_NOT_ENOUGH_RECIPES": "Afegeix almenys 5 receptes perquè l'assistent pugui preparar un menú."
+  },
+  "gemini": {
+    "title": "Els encanteris Gemini de Circe",
+    "explain": "Llança un encanteri, l'Escàner de tiquets, les Platges suggerides per la IA i el text del Resum del matí fan servir Google Gemini. Primer agafen la GEMINI_API_KEY del servidor; sense ella, fan servir la clau de Google Gemini desada en aquesta targeta mentre l'assistent estigui activat. No cal introduir una segona clau.",
+    "key": {
+      "server": "Fa servir la GEMINI_API_KEY del servidor. No cal desar cap clau aquí.",
+      "saved": "Fa servir la clau de Google Gemini desada en aquesta targeta.",
+      "none": "Encara no hi ha clau de Gemini: Llança un encanteri i l'Escàner de tiquets n'esperen una, i les suggerències de platges fan servir la llista de Circe."
+    },
+    "pickGemini": "Per fer servir una clau desada aquí, tria Google Gemini com a proveïdor, introdueix-ne la clau i desa.",
+    "withFallback": "{{model}}, i {{fallback}} si està saturat",
+    "features": {
+      "castSpell": "Llança un encanteri",
+      "receiptScanner": "Escàner de tiquets",
+      "beachSuggestions": "Platges suggerides per la IA",
+      "briefingSummary": "Text del Resum del matí"
+    },
+    "modelsOnServer": "Aquests models es configuren al servidor (GEMINI_SPELL_MODEL, GEMINI_RECEIPT_MODEL, GEMINI_BEACH_MODEL, GEMINI_BRIEFING_MODEL), no amb el camp Model de l'assistent de dalt."
   }
 }

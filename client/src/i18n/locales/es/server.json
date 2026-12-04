@@ -1,6 +1,6 @@
 {
   "title": "Conecta con tu servidor",
-  "subtitle": "OpenFamily es autoalojado: conecta la aplicación con tu propio servidor.",
+  "subtitle": "Circe es autoalojada: conecta la aplicación con tu propio servidor.",
   "urlLabel": "Dirección del servidor",
   "placeholder": "http://192.168.1.10:3001",
   "hint": "Usa la misma dirección que abres en el navegador, por ejemplo http://192.168.1.10:3001, o tu dirección HTTPS / Tailscale.",

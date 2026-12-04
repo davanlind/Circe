@@ -83,8 +83,14 @@
       "seen": "No s'ha pogut marcar la publicació com a vista.",
       "empty": "Afegeix primer una mica de text, una foto o un enllaç.",
       "image": "No s’ha pogut fer servir aquesta foto.",
-      "imageTooLarge": "La foto encara és massa gran després de canviar-ne la mida."
-    }
+      "imageTooLarge": "La foto encara és massa gran després de canviar-ne la mida.",
+      "pin": "No s'ha pogut canviar la fixació al Quiosc. Torna-ho a provar."
+    },
+    "pin": "Fixar al Quiosc",
+    "unpin": "Treure del Quiosc",
+    "pinned": "Al Quiosc",
+    "pinnedBy": "Al Quiosc, fixada per {{name}}",
+    "pinOnPost": "Fixar al Quiosc"
   },
   "rail": {
     "label": "Seccions"

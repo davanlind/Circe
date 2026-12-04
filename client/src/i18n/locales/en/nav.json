@@ -83,8 +83,14 @@
       "seen": "Could not mark the post as seen.",
       "empty": "Add some text, a photo, or a link first.",
       "image": "That photo could not be used.",
-      "imageTooLarge": "That photo is still too large after resizing."
-    }
+      "imageTooLarge": "That photo is still too large after resizing.",
+      "pin": "Could not change the Kiosk pin. Try again."
+    },
+    "pin": "Pin to Kiosk",
+    "unpin": "Take down from the Kiosk",
+    "pinned": "On the Kiosk",
+    "pinnedBy": "On the Kiosk, pinned by {{name}}",
+    "pinOnPost": "Pin to Kiosk"
   },
   "rail": {
     "label": "Sections"

@@ -27,7 +27,31 @@ export interface DemoCastStore {
     update: (collection: 'pantry' | 'tasks', id: string, patch: Json) => void;
     /** Today's Morning Briefing, as the demo builds it (demo/briefing.ts). */
     briefing?: () => MorningBriefing;
+    /** Shared Notes (the Posts page), newest first, and a new one signed by the demo member. */
+    posts?: Json[];
+    createNote?: (content: string, pinToKiosk: boolean) => Json;
 }
+
+// ── Shared Notes ─────────────────────────────────────────────────────────────
+
+const notesAnswer = (said: string, store: DemoCastStore): CastChatResponse | null => {
+    if (!/\bnotes?\b|\bpinned\b/.test(said)) return null;
+    if (/leave|write|tell|post|pin .* note|note for/.test(said)) {
+        const wanted = /pin|kiosk|wall/.test(said);
+        return answer('The note is ready to cast. It is signed with your initial.', [{
+            id: uid(),
+            kind: 'create_note',
+            note: { content: 'Sam, the parcel is on the bench.', pinToKiosk: wanted },
+        }]);
+    }
+    const posts = (store.posts ?? []).slice(0, 4);
+    if (posts.length === 0) return answer('There are no shared notes yet. They live on the Posts page.', [], ['get_notes']);
+    return answer(
+        `The latest notes:\n${posts.map((post) => `- **${String(post.author_name)}**: ${String(post.content ?? '(a photo)')}${post.pinned_to_kiosk ? ' (on the Kiosk)' : ''}`).join('\n')}`,
+        [],
+        ['get_notes'],
+    );
+};
 
 // ── The morning briefing ─────────────────────────────────────────────────────
 
@@ -224,6 +248,8 @@ const chat = (body: CastChatRequest, store: DemoCastStore): CastChatResponse => 
     const said = body.messages[body.messages.length - 1]?.text.toLowerCase() ?? '';
     const briefing = briefingAnswer(said, store);
     if (briefing) return briefing;
+    const notes = notesAnswer(said, store);
+    if (notes) return notes;
     const house = houseAnswer(said);
     if (house) return house;
     const beach = beachAnswer(said);
@@ -295,6 +321,9 @@ const execute = async ({ action }: CastExecuteRequest, store: DemoCastStore): Pr
         case 'remove_favourite_beach':
             removeDemoBeach(action.removal.beachId);
             ids.push(action.removal.beachId);
+            break;
+        case 'create_note':
+            if (store.createNote) keep(store.createNote(action.note.content, action.note.pinToKiosk));
             break;
     }
     return { kind: action.kind, saved: ids.length, ids, pendingApproval: false };

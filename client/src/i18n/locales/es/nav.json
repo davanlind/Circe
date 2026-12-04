@@ -83,8 +83,14 @@
       "seen": "No se pudo marcar la publicación como vista.",
       "empty": "Añade primero texto, una foto o un enlace.",
       "image": "No se pudo usar esa foto.",
-      "imageTooLarge": "La foto sigue siendo demasiado grande después de redimensionarla."
-    }
+      "imageTooLarge": "La foto sigue siendo demasiado grande después de redimensionarla.",
+      "pin": "No se pudo cambiar la fijación en el Quiosco. Inténtalo de nuevo."
+    },
+    "pin": "Fijar en el Quiosco",
+    "unpin": "Quitar del Quiosco",
+    "pinned": "En el Quiosco",
+    "pinnedBy": "En el Quiosco, fijada por {{name}}",
+    "pinOnPost": "Fijar en el Quiosco"
   },
   "rail": {
     "label": "Secciones"

@@ -126,7 +126,7 @@
     "invalidJson": "無効なJSONファイルです。",
     "itemsImported_one": "アイテムをインポートしました",
     "itemsImported_other": "アイテムをインポートしました",
-    "subtitle": "OpenFamilyのポータブルエクスポートを復元します。既存の記録は残り、重複はスキップされます。ファイル内の家族全体の設定は復元されます。",
+    "subtitle": "Circe または OpenFamily のポータブルエクスポートを復元します。既存の記録は残り、重複はスキップされます。ファイル内の家族全体の設定は復元されます。",
     "success": "インポートが完了しました",
     "title": "データをインポート"
   },
@@ -201,7 +201,7 @@
     "relinkNote": "連携を解除すると、{{name}} でサインインしてもこのアカウントは開けなくなります。ここで再び連携できます。",
     "ssoLinked": "アカウントは {{name}} と連携しています。",
     "ssoNotLinked": "{{name}} アカウントを連携すると、それでサインインできます。",
-    "subtitle": "このデバイスや他のデバイスで、OpenFamilyにどうサインインするか。",
+    "subtitle": "このデバイスや他のデバイスで、Circeにどうサインインするか。",
     "title": "サインイン",
     "unlink": "連携を解除",
     "unlinkNeedsPassword": "アカウントにまだパスワードが設定されていません。連携を解除するには、サインイン画面の「パスワードをお忘れですか？」からパスワードを設定してください。",
@@ -213,7 +213,7 @@
     "sponsor": "コーヒーをおごる",
     "sponsorGithub": "GitHubでスポンサーになる",
     "star": "GitHubでスターを付ける",
-    "subtitle": "OpenFamilyは無料のオープンソースで、自分のサーバーで運用します。家族の役に立っているなら、開発を応援できます。応援しなくても無料のままです。",
+    "subtitle": "Circe は NexaFlow の無料オープンソースソフトウェア OpenFamily（AGPL-3.0）をもとに作られています。Circe が家族の役に立っているなら、元のプロジェクトの開発を応援できます。",
     "title": "OpenFamilyを応援"
   },
   "timeZone": {
@@ -254,7 +254,7 @@
     "offAfterFailures": "失敗が続いたため無効になりました",
     "remove": "削除",
     "secret": "署名用シークレット",
-    "subtitle": "家族のデータが変わったときに、OpenFamilyからアドレスを呼び出させます。Home Assistant、n8n、Node-RED、スクリプトなど。呼び出しでは何が変わったかの種類だけを伝え、プログラムはAPIトークンで必要なものを読みます。",
+    "subtitle": "家族のデータが変わったときに、Circeからアドレスを呼び出させます。Home Assistant、n8n、Node-RED、スクリプトなど。呼び出しでは何が変わったかの種類だけを伝え、プログラムはAPIトークンで必要なものを読みます。",
     "test": "テストを送信",
     "testFailed": "呼び出しに失敗しました：{{reason}}。",
     "testOk": "アドレスが応答しました（{{status}}）。",

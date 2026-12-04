@@ -125,7 +125,7 @@
   "external": {
     "button": "Calendarios externos",
     "title": "Calendarios externos",
-    "description": "Sigue Google Calendar, Outlook o cualquier otro calendario, importa un archivo .ics o comparte el de OpenFamily.",
+    "description": "Sigue Google Calendar, Outlook o cualquier otro calendario, importa un archivo .ics o comparte el de Circe.",
     "followTitle": "Calendarios seguidos",
     "followDescription": "Sus eventos aparecen en el calendario y se actualizan cada 30 minutos.",
     "none": "Todavía no sigues ningún calendario.",
@@ -136,7 +136,7 @@
     "whereOutlook": "Outlook.com: Configuración, Calendario, Calendarios compartidos, «Publicar un calendario» y copia el enlace ICS.",
     "whereApple": "Calendario de Apple (iCloud): comparte el calendario como «Calendario público» y copia el enlace webcal://.",
     "whereOther": "En otros sitios (colegio, club, Proton…): busca un enlace «iCal», «ICS» o «webcal».",
-    "privacy": "Esta dirección da acceso al calendario: OpenFamily la guarda cifrada y no la vuelve a mostrar después de añadirla.",
+    "privacy": "Esta dirección da acceso al calendario: Circe la guarda cifrada y no la vuelve a mostrar después de añadirla.",
     "nameLabel": "Nombre",
     "namePlaceholder": "El nombre del propio calendario si está vacío",
     "colorLabel": "Color",

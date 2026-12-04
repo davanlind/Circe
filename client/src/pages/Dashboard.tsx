@@ -18,6 +18,7 @@ import { Emblem, type EmblemName } from '../components/ui/Emblem';
 import { SECTION_EMBLEMS } from '../design/sectionEmblems';
 import { useNavigate } from 'react-router-dom';
 import FamilyNotes, { type FamilyNote } from '../components/app/FamilyNotes';
+import { MemberBadge } from '../components/notes/MemberBadge';
 
 interface DashboardStats {
     upcomingAppointments: number;
@@ -104,6 +105,9 @@ interface LatestFamilyPost {
     id: string;
     author_name: string;
     author_avatar?: string | null;
+    /** Circe: the D / M badge. */
+    author_initial?: string;
+    author_color?: string | null;
     content?: string | null;
     image_url?: string | null;
     link_url?: string | null;
@@ -589,17 +593,12 @@ const Dashboard: React.FC = () => {
                     </div>
 
                     <div className="flex items-start gap-3">
-                        {latestPost.author_avatar ? (
-                            <img
-                                src={latestPost.author_avatar}
-                                alt={latestPost.author_name}
-                                className="h-9 w-9 shrink-0 rounded-full object-cover"
-                            />
-                        ) : (
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-caption font-semibold text-primary">
-                                {latestPost.author_name.charAt(0) || '?'}
-                            </div>
-                        )}
+                        <MemberBadge
+                            name={latestPost.author_name}
+                            initial={latestPost.author_initial}
+                            color={latestPost.author_color}
+                            avatar={latestPost.author_avatar}
+                        />
 
                         <div className="min-w-0 flex-1">
                             <p className="text-caption font-semibold text-foreground">

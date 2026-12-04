@@ -58,7 +58,7 @@
   },
   "import": {
     "title": "Importar dados",
-    "subtitle": "Restaure uma exportação portátil do OpenFamily. Os registros existentes são mantidos e duplicados são ignorados; as preferências familiares do arquivo são restauradas.",
+    "subtitle": "Restaure uma exportação portátil da Circe ou do OpenFamily. Os registros existentes são mantidos e duplicados são ignorados; as preferências familiares do arquivo são restauradas.",
     "success": "Importação concluída com sucesso",
     "itemsImported_one": "item importado",
     "itemsImported_other": "itens importados",
@@ -107,7 +107,7 @@
   },
   "support": {
     "title": "Apoie o OpenFamily",
-    "subtitle": "O OpenFamily é gratuito e de código aberto, instalado no seu próprio servidor. Se ajuda sua família, você pode apoiar seu desenvolvimento.",
+    "subtitle": "A Circe é construída sobre o OpenFamily, software livre e de código aberto da NexaFlow (AGPL-3.0). Se a Circe ajuda a sua família, pode apoiar o desenvolvimento do projeto original.",
     "sponsor": "Pagar um café ao criador",
     "star": "Dar estrela no GitHub",
     "sponsorGithub": "Apoiar no GitHub"
@@ -131,7 +131,7 @@
   },
   "signIn": {
     "title": "Login",
-    "subtitle": "Como você entra no OpenFamily, neste dispositivo e nos outros.",
+    "subtitle": "Como você entra na Circe, neste dispositivo e nos outros.",
     "ssoLinked": "Sua conta está vinculada a {{name}}.",
     "ssoNotLinked": "Vincule sua conta {{name}} para entrar com ela.",
     "link": "Vincular {{name}}",
@@ -204,7 +204,7 @@
   },
   "webhooks": {
     "title": "Webhooks",
-    "subtitle": "Faça o OpenFamily chamar um endereço quando os dados da família mudarem: Home Assistant, n8n, Node-RED, um script. A chamada diz o que mudou; o programa lê depois o que precisa com um token de API.",
+    "subtitle": "Faça a Circe chamar um endereço quando os dados da família mudarem: Home Assistant, n8n, Node-RED, um script. A chamada diz o que mudou; o programa lê depois o que precisa com um token de API.",
     "empty": "Nenhum webhook por enquanto.",
     "nameLabel": "Nome",
     "namePlaceholder": "Home Assistant",

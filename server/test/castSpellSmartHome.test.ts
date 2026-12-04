@@ -249,7 +249,7 @@ describe('a tool that fails', () => {
     });
 
     it.each([...READ_TOOLS])('%s does not end the conversation when the database does not answer', async (name) => {
-        fakeDb.failOn = /FROM (?:pantry_items|shopping_items|recipes|appointments|family_members|tasks|spell_rules|favourite_beaches|smart_home_entities)/;
+        fakeDb.failOn = /FROM (?:pantry_items|shopping_items|recipes|appointments|family_members|tasks|spell_rules|favourite_beaches|smart_home_entities|family_posts)/;
         google.replies.push(says(calls(name, name === 'get_calendar_events' ? { start_date: '2026-12-02', end_date: '2026-12-08' } : {})), says({ text: 'I cannot see that now.' }));
         const response = await chat('What is there?');
         expect([response.status, response.body.data.reply]).toEqual([200, 'I cannot see that now.']);

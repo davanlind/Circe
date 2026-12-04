@@ -20,7 +20,8 @@
         "useUp": "Què hauríem de gastar aquesta setmana?",
         "event": "Afegeix un sopar amb amics dissabte a les 19:00",
         "beach": "Suggereix una bona platja tranquil·la per dissabte",
-        "lights": "Quins llums estan encesos?"
+        "lights": "Quins llums estan encesos?",
+        "note": "Deixa una nota que el paquet és al banc, fixada al Quiosc"
     },
     "input": {
         "label": "El teu missatge per a Circe",
@@ -41,8 +42,8 @@
     },
     "failures": {
         "offline": "No s'ha pogut contactar amb Circe. Comprova la connexió.",
-        "notConfigured": "Llança un encanteri necessita una clau de Gemini: defineix GEMINI_API_KEY al servidor.",
-        "unauthorized": "Google ha rebutjat la clau de Gemini. Revisa GEMINI_API_KEY al servidor.",
+        "notConfigured": "Llançar un encanteri necessita una clau de Gemini: defineix GEMINI_API_KEY al servidor o desa una clau de Google Gemini a Configuració > Assistent d'IA.",
+        "unauthorized": "Google ha rebutjat la clau de Gemini. Revisa GEMINI_API_KEY al servidor o la clau desada a Configuració > Assistent d'IA.",
         "modelNotFound": "Google no coneix aquest model de Gemini. Revisa GEMINI_SPELL_MODEL al servidor.",
         "unreachable": "No s'ha pogut contactar amb Google Gemini. Torna-ho a provar d'aquí a un moment.",
         "busy": "Massa preguntes alhora. Dona un minut a les estrelles i torna-ho a provar.",
@@ -67,7 +68,8 @@
             "complete_task": "Marca una tasca",
             "save_favourite_beach": "Desar una platja preferida",
             "remove_favourite_beach": "Treure una platja preferida",
-            "smart_home_action": "Fer servir la casa"
+            "smart_home_action": "Fer servir la casa",
+            "create_note": "Deixar una nota"
         },
         "done": {
             "add_shopping_items": "Llançat: a la llista de la compra",
@@ -77,7 +79,8 @@
             "complete_task": "Llançat: tasca marcada",
             "save_favourite_beach": "Llançat: a les vostres platges preferides",
             "remove_favourite_beach": "Llançat: ja no és platja preferida",
-            "smart_home_action": "Llançat: enviat a la casa"
+            "smart_home_action": "Llançat: enviat a la casa",
+            "create_note": "Llançat: la nota queda per a la família"
         },
         "reasons": {
             "new": "Nou",
@@ -151,6 +154,11 @@
                 "approximate": "Aquesta ubicació és només aproximada. Comproveu el marcador abans de llançar.",
                 "missing": "No s'ha trobat cap ubicació. Sense, es classifica amb la previsió de casa."
             }
+        },
+        "note": {
+            "words": "La nota",
+            "signed": "Signada amb la teva inicial, a la pàgina Publicacions.",
+            "pin": "Fixar al Quiosc"
         }
     }
 }

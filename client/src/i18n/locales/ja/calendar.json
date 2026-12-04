@@ -125,7 +125,7 @@
   "external": {
     "button": "他のカレンダー",
     "title": "他のカレンダー",
-    "description": "Googleカレンダー、Outlook、その他のカレンダーをフォローしたり、.icsファイルを読み込んだり、OpenFamilyのカレンダーを共有したりできます。",
+    "description": "Googleカレンダー、Outlook、その他のカレンダーをフォローしたり、.icsファイルを読み込んだり、Circeのカレンダーを共有したりできます。",
     "followTitle": "フォロー中のカレンダー",
     "followDescription": "その予定はカレンダーに表示され、30分ごとに更新されます。",
     "none": "フォロー中のカレンダーはまだありません。",
@@ -136,7 +136,7 @@
     "whereOutlook": "Outlook.com：設定、カレンダー、共有予定表の順に開き、「予定表を公開」してICSリンクをコピーします。",
     "whereApple": "Appleカレンダー（iCloud）：カレンダーを「公開カレンダー」として共有し、webcal://リンクをコピーします。",
     "whereOther": "その他（学校、クラブ、Protonなど）：「iCal」「ICS」「webcal」のリンクを探してください。",
-    "privacy": "このアドレスでカレンダーにアクセスできます：OpenFamilyはアドレスを暗号化して保管し、追加後は二度と表示しません。",
+    "privacy": "このアドレスでカレンダーにアクセスできます：Circeはアドレスを暗号化して保管し、追加後は二度と表示しません。",
     "nameLabel": "名前",
     "namePlaceholder": "空欄の場合はカレンダー自体の名前",
     "colorLabel": "色",

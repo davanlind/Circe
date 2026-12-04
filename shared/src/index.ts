@@ -7,3 +7,5 @@ export * from './spells';
 export * from './castSpell';
 export * from './smartHome';
 export * from './briefing';
+export * from './notes';
+export * from './gemini';

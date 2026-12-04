@@ -58,7 +58,7 @@
   },
   "import": {
     "title": "导入数据",
-    "subtitle": "恢复 OpenFamily 可移植导出。现有记录会保留，重复项会跳过；文件中的家庭级偏好会被恢复。",
+    "subtitle": "恢复 Circe 或 OpenFamily 可移植导出。现有记录会保留，重复项会跳过；文件中的家庭级偏好会被恢复。",
     "success": "导入成功",
     "itemsImported_one": "个项目已导入",
     "itemsImported_other": "个项目已导入",
@@ -107,7 +107,7 @@
   },
   "support": {
     "title": "支持 OpenFamily",
-    "subtitle": "OpenFamily 是免费开源的，自托管在你自己的服务器上。如果它对你的家庭有帮助，你可以支持它的开发。无论如何它都会保持免费。",
+    "subtitle": "Circe 基于 NexaFlow 的免费开源软件 OpenFamily（AGPL-3.0）构建。如果 Circe 对你的家庭有帮助，你可以支持上游项目的开发。",
     "sponsor": "请我喝杯咖啡",
     "star": "在 GitHub 上加星",
     "sponsorGithub": "在 GitHub 上赞助"
@@ -131,7 +131,7 @@
   },
   "signIn": {
     "title": "登录",
-    "subtitle": "您在此设备及其他设备上登录 OpenFamily 的方式。",
+    "subtitle": "您在此设备及其他设备上登录 Circe 的方式。",
     "ssoLinked": "您的账户已关联 {{name}}。",
     "ssoNotLinked": "关联您的 {{name}} 账户即可用它登录。",
     "link": "关联 {{name}}",
@@ -204,7 +204,7 @@
   },
   "webhooks": {
     "title": "Webhook",
-    "subtitle": "当家庭数据发生变化时，让 OpenFamily 调用一个地址：Home Assistant、n8n、Node-RED 或脚本。调用只说明哪类内容发生了变化；之后程序再用 API 令牌读取所需内容。",
+    "subtitle": "当家庭数据发生变化时，让 Circe 调用一个地址：Home Assistant、n8n、Node-RED 或脚本。调用只说明哪类内容发生了变化；之后程序再用 API 令牌读取所需内容。",
     "empty": "还没有 Webhook。",
     "nameLabel": "名称",
     "namePlaceholder": "Home Assistant",

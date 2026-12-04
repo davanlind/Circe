@@ -22,6 +22,11 @@ import {
 } from '../services/ai/assistant';
 import { getFamilyCategories } from './categories';
 import logger from '../lib/logger';
+import type { GeminiStatus } from '@openfamily/shared';
+import { DEFAULT_RECEIPT_MODEL, resolveGeminiAi } from '../services/ai/receipt';
+import { beachModel } from '../services/ai/beaches';
+import { summaryModel } from '../services/briefing/aiSummary';
+import { spellAiConfig } from '../services/castSpell/chat';
 
 const router = Router();
 router.use(authMiddleware);
@@ -94,6 +99,30 @@ router.get('/settings', async (req: AuthRequest, res) => {
         });
     } catch (error) {
         console.error('Get AI settings error:', error);
+        res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+});
+
+// GET /api/ai/gemini — Circe: which Gemini key and models Cast a Spell, the
+// Receipt Scanner, AI Beach Suggestions and the Morning Briefing use, for the
+// AI assistant card. Where the key comes from, never the key.
+router.get('/gemini', async (req: AuthRequest, res) => {
+    try {
+        const ai = await resolveGeminiAi(req.userId!, DEFAULT_RECEIPT_MODEL);
+        const spell = spellAiConfig();
+        const status: GeminiStatus = {
+            keySource: !ai ? 'none' : ai.keySource === 'env' ? 'server' : 'saved',
+            models: {
+                castSpell: spell.model,
+                castSpellFallback: spell.fallbackModel ?? '',
+                receiptScanner: process.env.GEMINI_RECEIPT_MODEL?.trim() || DEFAULT_RECEIPT_MODEL,
+                beachSuggestions: beachModel(),
+                briefingSummary: summaryModel(),
+            },
+        };
+        res.json({ success: true, data: status });
+    } catch (error) {
+        logger.error('ai.gemini_status_error', { error: error instanceof Error ? error.message : String(error) });
         res.status(500).json({ success: false, error: 'Internal server error' });
     }
 });

@@ -44,5 +44,14 @@
   },
   "screensaver": {
     "wake": "Toca la pantalla para volver"
+  },
+  "pinned": {
+    "title": "Notas fijadas",
+    "unpin": "Quitar",
+    "unpinNote": "Quitar esta nota del Quiosco",
+    "takenDown": "Quitada",
+    "pinnedBy": "fijada por {{name}}",
+    "photo": "Foto",
+    "more": "Más notas fijadas en la página Publicaciones: {{count}}"
   }
 }

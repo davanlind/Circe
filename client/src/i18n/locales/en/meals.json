@@ -50,7 +50,7 @@
     "empty": "No meal is planned in Tandoor for this week.",
     "error": "Could not read the Tandoor meal plan.",
     "mappingTitle": "Meal matching",
-    "mappingHelp": "Choose which OpenFamily meal each Tandoor meal type corresponds to.",
+    "mappingHelp": "Choose which Circe meal each Tandoor meal type corresponds to.",
     "skipType": "Don't import",
     "previewTitle": "Preview",
     "replaces": "will replace “{{name}}”",

@@ -39,9 +39,9 @@ export interface HouseholdUnits {
 /**
  * The Kiosk dashboard's cards, each of which can be switched off. `spells`: the
  * Circe Spells banner; `smartHome`: Smart Home Quick Controls; `briefing`: the
- * Morning Briefing.
+ * Morning Briefing; `pinnedNotes`: the Shared Notes pinned to the Kiosk.
  */
-export type KioskCard = 'schedule' | 'meals' | 'whereabouts' | 'tasks' | 'shopping' | 'notes' | 'restock' | 'spells' | 'smartHome' | 'briefing';
+export type KioskCard = 'schedule' | 'meals' | 'whereabouts' | 'tasks' | 'shopping' | 'notes' | 'restock' | 'spells' | 'smartHome' | 'briefing' | 'pinnedNotes';
 
 /** The Kiosk's night: dimmed, and optionally without the flyover glow and pop-ups. */
 export interface KioskQuietHours {

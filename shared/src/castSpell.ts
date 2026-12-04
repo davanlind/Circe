@@ -19,7 +19,8 @@ export type CastReadTool =
     | 'get_spells_and_beach_day'
     | 'suggest_beaches'
     | 'get_smart_home_devices'
-    | 'get_morning_briefing';
+    | 'get_morning_briefing'
+    | 'get_notes';
 
 /** What Circe can only propose. */
 export type CastWriteTool =
@@ -30,7 +31,8 @@ export type CastWriteTool =
     | 'propose_complete_task'
     | 'propose_save_favourite_beach'
     | 'propose_remove_favourite_beach'
-    | 'propose_smart_home_action';
+    | 'propose_smart_home_action'
+    | 'propose_create_note';
 
 export type CastActionKind =
     | 'add_shopping_items'
@@ -40,7 +42,8 @@ export type CastActionKind =
     | 'complete_task'
     | 'save_favourite_beach'
     | 'remove_favourite_beach'
-    | 'smart_home_action';
+    | 'smart_home_action'
+    | 'create_note';
 
 export type CastPantryLocation = 'fridge' | 'freezer' | 'cupboard' | 'other';
 /** Stored as the Tasks page stores them. */
@@ -115,6 +118,13 @@ export interface CastBeachRemoval {
     name: string;
 }
 
+/** A Shared Note (the Posts page), signed by whoever taps Cast. */
+export interface CastNote {
+    content: string;
+    /** Also on the wall Kiosk's Pinned Notes, until someone takes it down. */
+    pinToKiosk: boolean;
+}
+
 /** The Home Assistant services Circe may cast, and no others. */
 export type CastSmartHomeService =
     | 'light/turn_on'
@@ -150,7 +160,8 @@ export type CastAction =
     | { kind: 'save_favourite_beach'; beach: CastBeach }
     | { kind: 'remove_favourite_beach'; removal: CastBeachRemoval }
     /** A lock is always the only item of its card. */
-    | { kind: 'smart_home_action'; items: CastSmartHomeItem[] };
+    | { kind: 'smart_home_action'; items: CastSmartHomeItem[] }
+    | { kind: 'create_note'; note: CastNote };
 
 // ─── What is proposed (a Cast card) ──────────────────────────────────────────
 
@@ -201,7 +212,8 @@ export type CastProposal =
     | { id: string; kind: 'complete_task'; completion: CastCompletionProposal }
     | { id: string; kind: 'save_favourite_beach'; beach: CastBeachProposal }
     | { id: string; kind: 'remove_favourite_beach'; removal: CastBeachRemovalProposal }
-    | { id: string; kind: 'smart_home_action'; items: CastSmartHomeItemProposal[] };
+    | { id: string; kind: 'smart_home_action'; items: CastSmartHomeItemProposal[] }
+    | { id: string; kind: 'create_note'; note: CastNote };
 
 // ─── POST /api/circe/spells/chat ─────────────────────────────────────────────
 

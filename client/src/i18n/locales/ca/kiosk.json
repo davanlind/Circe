@@ -44,5 +44,14 @@
   },
   "screensaver": {
     "wake": "Toca la pantalla per tornar"
+  },
+  "pinned": {
+    "title": "Notes fixades",
+    "unpin": "Treure",
+    "unpinNote": "Treure aquesta nota del Quiosc",
+    "takenDown": "Treta",
+    "pinnedBy": "fixada per {{name}}",
+    "photo": "Foto",
+    "more": "Més notes fixades a la pàgina Publicacions: {{count}}"
   }
 }

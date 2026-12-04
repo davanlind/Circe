@@ -37,7 +37,7 @@
   },
   "settings": {
     "title": "KI-Assistent",
-    "subtitle": "Verbinde ein KI-Modell (lokal oder in der Cloud), um Einträge in natürlicher Sprache hinzuzufügen und Menüvorschläge zu erhalten.",
+    "subtitle": "Verbinde ein KI-Modell, auf deinem eigenen Server oder in der Cloud, um Dinge in Alltagssprache hinzuzufügen und Menüvorschläge zu bekommen. Circes Gemini-Zauber nutzen denselben Gemini-Schlüssel: siehe unten.",
     "provider": "Anbieter",
     "providers": {
       "ollama": "Ollama (lokal)",
@@ -49,7 +49,7 @@
     "apiKey": "API-Schlüssel",
     "keyKept": "••• (beibehalten)",
     "clearKey": "Gespeicherten Schlüssel löschen",
-    "model": "Modell",
+    "model": "Modell des Assistenten",
     "enabled": "Assistent aktiviert",
     "privacy": "Datenschutz: Der API-Schlüssel wird verschlüsselt und nur auf DEINEM Server gespeichert. Mit Ollama verlässt nichts das Haus: Notizen werden lokal verarbeitet.",
     "parentOnly": "Nur Eltern können diese Einstellungen ändern.",
@@ -58,7 +58,8 @@
     "saved": "Einstellungen gespeichert.",
     "test": "Verbindung testen",
     "testing": "Wird getestet…",
-    "testSuccess": "Verbindung erfolgreich: das Modell antwortet korrekt."
+    "testSuccess": "Verbindung erfolgreich: das Modell antwortet korrekt.",
+    "modelHint": "Nur für diesen Assistenten: Hinzufügen in Alltagssprache, Menüvorschläge und Rezepte aufräumen. Circes Gemini-Zauber unten wählen ihre eigenen Modelle."
   },
   "errors": {
     "AI_NOT_CONFIGURED": "Der KI-Assistent ist nicht eingerichtet. Gehe zu den Einstellungen.",
@@ -70,5 +71,23 @@
     "AI_INVALID_RESPONSE": "Das Modell hat eine ungültige Antwort geliefert. Versuche es erneut oder wechsle das Modell.",
     "AI_PROVIDER_ERROR": "Der KI-Anbieter hat einen Fehler gemeldet. Bitte versuche es erneut.",
     "AI_NOT_ENOUGH_RECIPES": "Füge mindestens 5 Rezepte hinzu, damit der Assistent ein Menü zusammenstellen kann."
+  },
+  "gemini": {
+    "title": "Circes Gemini-Zauber",
+    "explain": "Zauber wirken, der Kassenbon-Scanner, die KI-Strandvorschläge und die Zusammenfassung des Morgenbriefings nutzen Google Gemini. Sie nehmen zuerst den GEMINI_API_KEY des Servers; ohne ihn nutzen sie den auf dieser Karte gespeicherten Google-Gemini-Schlüssel, solange der Assistent aktiviert ist. Ein zweiter Schlüssel ist nicht nötig.",
+    "key": {
+      "server": "Nutzt den GEMINI_API_KEY des Servers. Hier muss kein Schlüssel gespeichert werden.",
+      "saved": "Nutzt den auf dieser Karte gespeicherten Google-Gemini-Schlüssel.",
+      "none": "Noch kein Gemini-Schlüssel: Zauber wirken und der Kassenbon-Scanner warten darauf, und die Strandvorschläge kommen aus Circes eigener Liste."
+    },
+    "pickGemini": "Um hier einen Schlüssel zu speichern, wähle Google Gemini als Anbieter, gib den Schlüssel ein und speichere.",
+    "withFallback": "{{model}}, bei Andrang {{fallback}}",
+    "features": {
+      "castSpell": "Zauber wirken",
+      "receiptScanner": "Kassenbon-Scanner",
+      "beachSuggestions": "KI-Strandvorschläge",
+      "briefingSummary": "Zusammenfassung des Morgenbriefings"
+    },
+    "modelsOnServer": "Diese Modelle werden auf dem Server festgelegt (GEMINI_SPELL_MODEL, GEMINI_RECEIPT_MODEL, GEMINI_BEACH_MODEL, GEMINI_BRIEFING_MODEL), nicht im Feld Modell des Assistenten oben."
   }
 }

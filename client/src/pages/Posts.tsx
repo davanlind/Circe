@@ -6,6 +6,8 @@ import {
     ExternalLink,
     ImagePlus,
     MessageSquare,
+    Pin,
+    PinOff,
     Send,
     Trash2,
     X,
@@ -14,6 +16,9 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { formatDateTime } from '../i18n/format';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
+import { pinNote } from '../lib/sharedNotes';
+import { cn } from '../lib/utils';
+import { MemberBadge } from '../components/notes/MemberBadge';
 
 interface SeenPerson {
     id: string;
@@ -34,6 +39,13 @@ interface FamilyPost {
     seen_by: SeenPerson[];
     is_seen: boolean;
     is_own: boolean;
+    /** Circe: the D / M badge (the author's initial, in their member colour). */
+    author_initial?: string;
+    author_color?: string | null;
+    /** Circe: pinned to the wall Kiosk (circe/0008), by whom. */
+    pinned_to_kiosk?: boolean;
+    pinned_at?: string | null;
+    pinned_by_name?: string | null;
 }
 
 const MAX_DATA_URL = 1_500_000;
@@ -129,6 +141,9 @@ const Posts: React.FC = () => {
     const [linkUrl, setLinkUrl] = useState('');
     const [editingId, setEditingId] =
         useState<string | null>(null);
+    // Circe: a new note can go straight onto the Kiosk.
+    const [pinToKiosk, setPinToKiosk] = useState(false);
+    const [pinning, setPinning] = useState<string | null>(null);
 
     const fileInput = useRef<HTMLInputElement>(null);
     const composerRef = useRef<HTMLDivElement>(null);
@@ -167,6 +182,7 @@ const Posts: React.FC = () => {
         setImageUrl('');
         setLinkUrl('');
         setEditingId(null);
+        setPinToKiosk(false);
         setError('');
 
         if (fileInput.current) {
@@ -217,7 +233,7 @@ const Posts: React.FC = () => {
                     payload
                 );
             } else {
-                await api.post('/api/posts', payload);
+                await api.post('/api/posts', { ...payload, pinned_to_kiosk: pinToKiosk });
             }
 
             resetComposer();
@@ -282,6 +298,23 @@ const Posts: React.FC = () => {
                     ? err.message
                     : t('posts.errors.seen')
             );
+        }
+    };
+
+    // One tap pins a note to the wall Kiosk or takes it down, for every screen.
+    const togglePin = async (post: FamilyPost) => {
+        const pinned = !post.pinned_to_kiosk;
+        setPinning(post.id);
+        setError('');
+        setPosts((current) => current.map((other) => (other.id === post.id ? { ...other, pinned_to_kiosk: pinned } : other)));
+        try {
+            await pinNote(post.id, pinned);
+            await loadPosts();
+        } catch {
+            setPosts((current) => current.map((other) => (other.id === post.id ? { ...other, pinned_to_kiosk: !pinned } : other)));
+            setError(t('posts.errors.pin'));
+        } finally {
+            setPinning(null);
         }
     };
 
@@ -404,6 +437,24 @@ const Posts: React.FC = () => {
                         {t('posts.addPhoto')}
                     </button>
 
+                    {!editingId && (
+                        <button
+                            type="button"
+                            disabled={saving}
+                            aria-pressed={pinToKiosk}
+                            onClick={() => setPinToKiosk((on) => !on)}
+                            className={cn(
+                                'focus-circe-gold inline-flex min-h-[40px] items-center rounded-input border px-4 text-caption font-medium transition-colors disabled:opacity-50',
+                                pinToKiosk
+                                    ? 'border-hearth/60 bg-hearth/15 text-hearth'
+                                    : 'border-border bg-surface-2 hover:bg-surface-3'
+                            )}
+                        >
+                            <Pin className={cn('mr-2 h-4 w-4', pinToKiosk && 'icon-glow')} />
+                            {t('posts.pinOnPost')}
+                        </button>
+                    )}
+
                     <div className="flex-1" />
 
                     {editingId && (
@@ -458,25 +509,16 @@ const Posts: React.FC = () => {
                             }`}
                         >
                             <div className="flex items-start gap-3">
-                                {post.author_avatar ? (
-                                    <img
-                                        src={
-                                            post.author_avatar
-                                        }
-                                        alt={post.author_name}
-                                        className="h-10 w-10 shrink-0 rounded-full object-cover"
-                                    />
-                                ) : (
-                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft font-semibold text-primary">
-                                        {post.author_name.charAt(
-                                            0
-                                        ) || '?'}
-                                    </div>
-                                )}
+                                <MemberBadge
+                                    name={post.author_name}
+                                    initial={post.author_initial}
+                                    color={post.author_color}
+                                    avatar={post.author_avatar}
+                                />
 
                                 <div className="min-w-0 flex-1">
                                     <div className="flex flex-wrap items-start justify-between gap-2">
-                                        <div>
+                                        <div className="min-w-0">
                                             <p className="font-semibold text-foreground">
                                                 {
                                                     post.author_name
@@ -493,7 +535,37 @@ const Posts: React.FC = () => {
                                                         'posts.edited'
                                                     )}`}
                                             </p>
+
+                                            {post.pinned_to_kiosk && (
+                                                <p className="mt-1 inline-flex items-center gap-1 rounded-full border border-hearth/40 bg-hearth/10 px-2 py-0.5 text-micro font-semibold text-hearth">
+                                                    <Pin className="h-3 w-3" aria-hidden="true" />
+                                                    {post.pinned_by_name && post.pinned_by_name !== post.author_name
+                                                        ? t('posts.pinnedBy', { name: post.pinned_by_name })
+                                                        : t('posts.pinned')}
+                                                </p>
+                                            )}
                                         </div>
+
+                                        <div className="flex items-center gap-1">
+                                            {/* Any member pins any note to the Kiosk, like a note on the fridge door. */}
+                                            <button
+                                                type="button"
+                                                disabled={pinning === post.id}
+                                                aria-pressed={post.pinned_to_kiosk === true}
+                                                onClick={() => void togglePin(post)}
+                                                className={cn(
+                                                    'focus-circe-gold flex h-11 w-11 items-center justify-center rounded-input transition-colors disabled:opacity-50',
+                                                    post.pinned_to_kiosk
+                                                        ? 'text-hearth hover:bg-hearth/10'
+                                                        : 'text-muted-foreground hover:bg-surface-2'
+                                                )}
+                                                aria-label={post.pinned_to_kiosk ? t('posts.unpin') : t('posts.pin')}
+                                                title={post.pinned_to_kiosk ? t('posts.unpin') : t('posts.pin')}
+                                            >
+                                                {post.pinned_to_kiosk
+                                                    ? <PinOff className="h-4 w-4" />
+                                                    : <Pin className="h-4 w-4" />}
+                                            </button>
 
                                         {post.is_own && (
                                             <div className="flex items-center gap-1">
@@ -502,7 +574,7 @@ const Posts: React.FC = () => {
                                                     onClick={() =>
                                                         edit(post)
                                                     }
-                                                    className="rounded-input p-2 text-muted-foreground hover:bg-surface-2"
+                                                    className="focus-circe-gold flex h-11 w-11 items-center justify-center rounded-input text-muted-foreground hover:bg-surface-2"
                                                     aria-label={t(
                                                         'posts.edit'
                                                     )}
@@ -517,7 +589,7 @@ const Posts: React.FC = () => {
                                                             post
                                                         )
                                                     }
-                                                    className="rounded-input p-2 text-danger/70 hover:bg-danger/10"
+                                                    className="focus-circe-gold flex h-11 w-11 items-center justify-center rounded-input text-danger/70 hover:bg-danger/10"
                                                     aria-label={t(
                                                         'posts.delete'
                                                     )}
@@ -526,6 +598,7 @@ const Posts: React.FC = () => {
                                                 </button>
                                             </div>
                                         )}
+                                        </div>
                                     </div>
 
                                     {post.content && (
@@ -593,7 +666,7 @@ const Posts: React.FC = () => {
                                                     post
                                                 )
                                             }
-                                            className={`inline-flex items-center gap-1.5 rounded-input px-3 py-1.5 text-caption font-medium ${
+                                            className={`inline-flex min-h-11 items-center gap-1.5 rounded-input px-3 text-caption font-medium ${
                                                 post.is_seen
                                                     ? 'text-success'
                                                     : 'bg-primary-soft text-primary hover:bg-primary/15'

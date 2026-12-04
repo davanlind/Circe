@@ -119,7 +119,10 @@ export const SwitchTile: React.FC<TileProps> = ({ entity, ready, inset, send }) 
                 </span>
             </button>
             {state?.light?.dimmable && (
-                <div className="-mt-2 px-4 pb-1">
+                // Below the tap area, never over it: the slider's 44px hit box
+                // used to cover the bottom of the on/off button, so a tap there
+                // set the brightness instead of switching the light.
+                <div className="px-4 pb-1">
                     <BrightnessSlider
                         label={t('controls.brightness', { name })}
                         value={state.light.brightnessPct}

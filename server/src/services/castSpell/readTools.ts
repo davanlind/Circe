@@ -14,8 +14,9 @@ import { listAppointments } from '../../routes/appointments';
 import { beachDayOf, suggestBeaches } from './beaches';
 import { readMorningBriefing } from './briefing';
 import { compact } from './compact';
+import { readNotes } from './notes';
 import { MAX_CALENDAR_DAYS, TOOLS } from './schemas';
-import type { CalendarArgs, PantryArgs, RecipeArgs, ShoppingArgs, SmartHomeArgs, SuggestBeachesArgs, TaskArgs } from './schemas';
+import type { CalendarArgs, NotesArgs, PantryArgs, RecipeArgs, ShoppingArgs, SmartHomeArgs, SuggestBeachesArgs, TaskArgs } from './schemas';
 import { readSmartHome } from './smartHome';
 
 export interface CastContext {
@@ -238,5 +239,6 @@ export const runReadTool = async (name: CastReadTool, args: unknown, context: Ca
         case 'suggest_beaches': return suggestBeaches(context, checked as z.infer<typeof SuggestBeachesArgs>);
         case 'get_smart_home_devices': return readSmartHome(context, checked as z.infer<typeof SmartHomeArgs>);
         case 'get_morning_briefing': return readMorningBriefing(context);
+        case 'get_notes': return readNotes(context, checked as z.infer<typeof NotesArgs>);
     }
 };

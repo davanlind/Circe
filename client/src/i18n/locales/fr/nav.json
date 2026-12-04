@@ -83,8 +83,14 @@
       "seen": "Impossible de marquer la publication comme vue.",
       "empty": "Ajoutez du texte, une photo ou un lien.",
       "image": "Cette photo ne peut pas être utilisée.",
-      "imageTooLarge": "Cette photo est encore trop volumineuse après redimensionnement."
-    }
+      "imageTooLarge": "Cette photo est encore trop volumineuse après redimensionnement.",
+      "pin": "Impossible de modifier l'épingle du Kiosque. Réessayez."
+    },
+    "pin": "Épingler au Kiosque",
+    "unpin": "Retirer du Kiosque",
+    "pinned": "Sur le Kiosque",
+    "pinnedBy": "Sur le Kiosque, épinglé par {{name}}",
+    "pinOnPost": "Épingler au Kiosque"
   },
   "rail": {
     "label": "Sections"

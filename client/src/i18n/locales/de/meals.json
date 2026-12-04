@@ -50,7 +50,7 @@
     "empty": "In Tandoor ist für diese Woche keine Mahlzeit geplant.",
     "error": "Der Tandoor-Essensplan konnte nicht gelesen werden.",
     "mappingTitle": "Zuordnung der Mahlzeiten",
-    "mappingHelp": "Wähle, welcher OpenFamily-Mahlzeit jede Tandoor-Mahlzeitart entspricht.",
+    "mappingHelp": "Wähle, welcher Circe-Mahlzeit jede Tandoor-Mahlzeitart entspricht.",
     "skipType": "Nicht importieren",
     "previewTitle": "Vorschau",
     "replaces": "ersetzt „{{name}}“",

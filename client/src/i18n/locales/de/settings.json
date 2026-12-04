@@ -58,7 +58,7 @@
   },
   "import": {
     "title": "Daten importieren",
-    "subtitle": "Stelle einen portablen OpenFamily-Export wieder her. Vorhandene Einträge bleiben erhalten, Duplikate werden übersprungen; familienweite Einstellungen aus der Datei werden wiederhergestellt.",
+    "subtitle": "Stelle einen portablen Circe- oder OpenFamily-Export wieder her. Vorhandene Einträge bleiben erhalten, Duplikate werden übersprungen; familienweite Einstellungen aus der Datei werden wiederhergestellt.",
     "success": "Import erfolgreich",
     "itemsImported_one": "Eintrag importiert",
     "itemsImported_other": "Einträge importiert",
@@ -107,7 +107,7 @@
   },
   "support": {
     "title": "OpenFamily unterstützen",
-    "subtitle": "OpenFamily ist kostenlos und Open Source und läuft selbst gehostet auf deinem eigenen Server. Wenn es deiner Familie hilft, kannst du die Entwicklung unterstützen. Kostenlos bleibt es so oder so.",
+    "subtitle": "Circe baut auf OpenFamily auf, freier Open-Source-Software von NexaFlow (AGPL-3.0). Wenn Circe deiner Familie hilft, kannst du die Entwicklung des Ursprungsprojekts unterstützen.",
     "sponsor": "Spendiere mir einen Kaffee",
     "star": "Auf GitHub mit Stern markieren",
     "sponsorGithub": "Auf GitHub sponsern"
@@ -131,7 +131,7 @@
   },
   "signIn": {
     "title": "Anmeldung",
-    "subtitle": "Wie du dich bei OpenFamily anmeldest, auf diesem und anderen Geräten.",
+    "subtitle": "Wie du dich bei Circe anmeldest, auf diesem und anderen Geräten.",
     "ssoLinked": "Dein Konto ist mit {{name}} verknüpft.",
     "ssoNotLinked": "Verknüpfe dein {{name}}-Konto, um dich damit anzumelden.",
     "link": "{{name}} verknüpfen",
@@ -204,7 +204,7 @@
   },
   "webhooks": {
     "title": "Webhooks",
-    "subtitle": "Lass OpenFamily eine Adresse aufrufen, wenn sich die Daten der Familie ändern: Home Assistant, n8n, Node-RED, ein Skript. Der Aufruf sagt, was sich geändert hat; das Programm liest dann mit einem API-Token, was es braucht.",
+    "subtitle": "Lass Circe eine Adresse aufrufen, wenn sich die Daten der Familie ändern: Home Assistant, n8n, Node-RED, ein Skript. Der Aufruf sagt, was sich geändert hat; das Programm liest dann mit einem API-Token, was es braucht.",
     "empty": "Noch kein Webhook.",
     "nameLabel": "Name",
     "namePlaceholder": "Home Assistant",

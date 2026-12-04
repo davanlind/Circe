@@ -47,7 +47,8 @@
       "meals": "Heutige Mahlzeiten",
       "whereabouts": "Wer ist heute wo",
       "tasks": "Heute zu tun",
-      "shopping": "Einkaufsliste"
+      "shopping": "Einkaufsliste",
+      "pinnedNotes": "Angeheftete Notizen"
     },
     "allHidden": "Alle Kiosk-Karten sind ausgeschaltet. In den Einstellungen wieder einschalten.",
     "sheetHint": "Einheiten, die hier gezeigten Karten und die nächtlichen Ruhezeiten werden für den ganzen Haushalt in den Einstellungen festgelegt."

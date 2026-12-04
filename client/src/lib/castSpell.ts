@@ -38,6 +38,8 @@ export type {
  */
 
 export const MAX_MESSAGE_LENGTH = 2000;
+/** As the server takes it (MAX_NOTE_LENGTH): short enough to read on the Kiosk. */
+export const MAX_NOTE_LENGTH = 1000;
 const MAX_MESSAGES = 60;
 const MAX_CARDS = 30;
 
@@ -146,6 +148,7 @@ export const summaryOf = ({ proposal, off, status, failed }: CastCardState): str
                     failed?.some(({ ref }) => ref === item.ref) ? '(did not respond)' : '',
                 ].filter(Boolean).join(' '))
                 .join(', ');
+            case 'create_note': return `${proposal.note.content}${proposal.note.pinToKiosk ? ' (pinned to the Kiosk)' : ''}`;
         }
     })();
     return text.slice(0, 480);
@@ -235,6 +238,11 @@ export const toAction = ({ proposal, off }: CastCardState): CastAction | null =>
                 })),
             };
         }
+        case 'create_note': {
+            const content = proposal.note.content.trim();
+            if (!content || content.length > MAX_NOTE_LENGTH) return null;
+            return { kind: proposal.kind, note: { content, pinToKiosk: proposal.note.pinToKiosk } };
+        }
     }
 };
 
@@ -248,6 +256,7 @@ export const PAGE_OF: Readonly<Record<CastActionKind, string>> = {
     save_favourite_beach: '/spells',
     remove_favourite_beach: '/spells',
     smart_home_action: '/smart-home',
+    create_note: '/posts',
 };
 
 // ── The session ──────────────────────────────────────────────────────────────

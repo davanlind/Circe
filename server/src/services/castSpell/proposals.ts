@@ -18,12 +18,14 @@ import { itemSimilarity, SAME_ITEM_THRESHOLD } from '../../lib/itemNames';
 import { addDays } from '../../lib/timeZone';
 import { measureOf } from '../receiptScanner/units';
 import { proposeRemoveBeach, proposeSaveBeach } from './beaches';
+import { proposeCreateNote } from './notes';
 import { loadPantry, numberOrNull, type CastContext, type PantryRow, type TaskRow } from './readTools';
 import { PANTRY_LOCATIONS, TOOLS } from './schemas';
 import type {
     AddShoppingArgs,
     CompleteTaskArgs,
     CreateEventArgs,
+    CreateNoteArgs,
     CreateTaskArgs,
     RemoveBeachArgs,
     SaveBeachArgs,
@@ -291,5 +293,6 @@ export const buildProposal = async (
         case 'propose_save_favourite_beach': return proposeSaveBeach(checked as z.infer<typeof SaveBeachArgs>, context);
         case 'propose_remove_favourite_beach': return proposeRemoveBeach(checked as z.infer<typeof RemoveBeachArgs>, context);
         case 'propose_smart_home_action': return proposeSmartHome(checked as z.infer<typeof SmartHomeActionArgs>, context);
+        case 'propose_create_note': return proposeCreateNote(checked as z.infer<typeof CreateNoteArgs>);
     }
 };

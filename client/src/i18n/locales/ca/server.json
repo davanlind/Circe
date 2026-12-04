@@ -1,6 +1,6 @@
 {
   "title": "Connecta't al servidor",
-  "subtitle": "OpenFamily s'allotja al teu servidor: configura l'aplicació perquè s'hi connecti.",
+  "subtitle": "Circe s'allotja al teu servidor: configura l'aplicació perquè s'hi connecti.",
   "urlLabel": "Adreça del servidor",
   "placeholder": "http://192.168.1.10:3001",
   "hint": "Fes servir la mateixa adreça que obres al navegador (p. ex., http://192.168.1.10:3001) o bé la teva adreça HTTPS o de Tailscale.",

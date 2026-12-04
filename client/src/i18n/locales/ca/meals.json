@@ -50,7 +50,7 @@
     "empty": "No hi ha cap àpat planificat a Tandoor per a aquesta setmana.",
     "error": "No s'ha pogut llegir el pla d'àpats de Tandoor.",
     "mappingTitle": "Correspondència d'àpats",
-    "mappingHelp": "Tria a quin àpat d'OpenFamily correspon cada tipus d'àpat de Tandoor.",
+    "mappingHelp": "Tria a quin àpat de Circe correspon cada tipus d'àpat de Tandoor.",
     "skipType": "No ho importis",
     "previewTitle": "Previsualització",
     "replaces": "substituirà «{{name}}»",

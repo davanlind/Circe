@@ -44,5 +44,14 @@
   },
   "screensaver": {
     "wake": "画面に触れると表示が戻ります"
+  },
+  "pinned": {
+    "title": "固定されたメモ",
+    "unpin": "外す",
+    "unpinNote": "このメモをキオスクから外す",
+    "takenDown": "外しました",
+    "pinnedBy": "{{name}} が固定",
+    "photo": "写真",
+    "more": "投稿ページにほかの固定メモ：{{count}}"
   }
 }

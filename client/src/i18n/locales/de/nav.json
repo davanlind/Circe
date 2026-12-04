@@ -83,8 +83,14 @@
       "seen": "Der Beitrag konnte nicht als gesehen markiert werden.",
       "empty": "Füge zuerst Text, ein Foto oder einen Link hinzu.",
       "image": "Dieses Foto kann nicht verwendet werden.",
-      "imageTooLarge": "Dieses Foto ist auch nach dem Verkleinern noch zu groß."
-    }
+      "imageTooLarge": "Dieses Foto ist auch nach dem Verkleinern noch zu groß.",
+      "pin": "Die Kiosk-Anheftung konnte nicht geändert werden. Versuche es erneut."
+    },
+    "pin": "Am Kiosk anheften",
+    "unpin": "Vom Kiosk abnehmen",
+    "pinned": "Am Kiosk",
+    "pinnedBy": "Am Kiosk, angeheftet von {{name}}",
+    "pinOnPost": "Am Kiosk anheften"
   },
   "rail": {
     "label": "Bereiche"
