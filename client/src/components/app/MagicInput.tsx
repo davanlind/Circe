@@ -67,6 +67,10 @@ const AI_ERROR_CODES = [
     'AI_INVALID_RESPONSE',
     'AI_PROVIDER_ERROR',
     'AI_NOT_ENOUGH_RECIPES',
+    // Saving the settings (Settings > AI assistant).
+    'AI_PROVIDER_INVALID',
+    'AI_MODEL_REQUIRED',
+    'AI_SETTINGS_SAVE_FAILED',
 ];
 
 /** Maps a server error to its `ai:errors.*` i18n key, or null for raw display. */

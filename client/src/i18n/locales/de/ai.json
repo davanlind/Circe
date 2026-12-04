@@ -59,7 +59,15 @@
     "test": "Verbindung testen",
     "testing": "Wird getestet…",
     "testSuccess": "Verbindung erfolgreich: das Modell antwortet korrekt.",
-    "modelHint": "Nur für diesen Assistenten: Hinzufügen in Alltagssprache, Menüvorschläge und Rezepte aufräumen. Circes Gemini-Zauber unten wählen ihre eigenen Modelle."
+    "modelHint": "Wird vom Assistenten genutzt (Hinzufügen in Alltagssprache, Menüvorschläge, Rezepte aufräumen) und, mit Google Gemini als Anbieter, von Zauber wirken, sofern GEMINI_SPELL_MODEL auf dem Server nicht gesetzt ist.",
+    "modelDefault": "Bleibt das Feld leer, wird {{model}} gespeichert.",
+    "modelOverridden": "Zauber wirken nutzt {{model}}, festgelegt durch {{envVar}} in der .env des Servers, die dieses Feld übersteuert. Die Funktionen des Assistenten nutzen weiterhin das hier gespeicherte Modell.",
+    "serverKey": "Du kannst das Feld leer lassen: Der GEMINI_API_KEY des Servers wird genutzt und hat Vorrang vor einem hier gespeicherten Schlüssel.",
+    "serverKeyPlaceholder": "Serverschlüssel in Gebrauch (GEMINI_API_KEY)",
+    "savedModel": "Modell des Assistenten: {{model}}",
+    "savedNoKey": "Gespeichert, aber für diesen Anbieter gibt es noch keinen API-Schlüssel, daher kann der Assistent nicht antworten. Gib hier einen ein (für Google Gemini geht auch der GEMINI_API_KEY des Servers).",
+    "saveFailed": "Die KI-Einstellungen konnten nicht gespeichert werden",
+    "loadFailed": "Die gespeicherten KI-Einstellungen konnten nicht geladen werden ({{reason}}). Die Felder zeigen womöglich nicht, was gespeichert ist."
   },
   "errors": {
     "AI_NOT_CONFIGURED": "Der KI-Assistent ist nicht eingerichtet. Gehe zu den Einstellungen.",
@@ -70,11 +78,14 @@
     "AI_MODEL_NOT_FOUND": "Modell beim Anbieter nicht gefunden. Prüfe den Namen (z. B. llama3.1).",
     "AI_INVALID_RESPONSE": "Das Modell hat eine ungültige Antwort geliefert. Versuche es erneut oder wechsle das Modell.",
     "AI_PROVIDER_ERROR": "Der KI-Anbieter hat einen Fehler gemeldet. Bitte versuche es erneut.",
-    "AI_NOT_ENOUGH_RECIPES": "Füge mindestens 5 Rezepte hinzu, damit der Assistent ein Menü zusammenstellen kann."
+    "AI_NOT_ENOUGH_RECIPES": "Füge mindestens 5 Rezepte hinzu, damit der Assistent ein Menü zusammenstellen kann.",
+    "AI_PROVIDER_INVALID": "Wähle einen Anbieter.",
+    "AI_MODEL_REQUIRED": "Gib einen Modellnamen ein.",
+    "AI_SETTINGS_SAVE_FAILED": "Der Server konnte die Einstellungen nicht speichern. Sein Protokoll nennt den Grund (ai.settings_save_error)."
   },
   "gemini": {
     "title": "Circes Gemini-Zauber",
-    "explain": "Zauber wirken, der Kassenbon-Scanner, die KI-Strandvorschläge und die Zusammenfassung des Morgenbriefings nutzen Google Gemini. Sie nehmen zuerst den GEMINI_API_KEY des Servers; ohne ihn nutzen sie den auf dieser Karte gespeicherten Google-Gemini-Schlüssel, solange der Assistent aktiviert ist. Ein zweiter Schlüssel ist nicht nötig.",
+    "explain": "Zauber wirken, der Kassenbon-Scanner, die KI-Strandvorschläge und die Zusammenfassung des Morgenbriefings nutzen Google Gemini, ebenso dieser Assistent, wenn Google Gemini sein Anbieter ist. Sie nehmen zuerst den GEMINI_API_KEY des Servers; ohne ihn den auf dieser Karte gespeicherten Google-Gemini-Schlüssel, solange der Assistent aktiviert ist. Ein zweiter Schlüssel ist nicht nötig.",
     "key": {
       "server": "Nutzt den GEMINI_API_KEY des Servers. Hier muss kein Schlüssel gespeichert werden.",
       "saved": "Nutzt den auf dieser Karte gespeicherten Google-Gemini-Schlüssel.",
@@ -88,6 +99,11 @@
       "beachSuggestions": "KI-Strandvorschläge",
       "briefingSummary": "Zusammenfassung des Morgenbriefings"
     },
-    "modelsOnServer": "Diese Modelle werden auf dem Server festgelegt (GEMINI_SPELL_MODEL, GEMINI_RECEIPT_MODEL, GEMINI_BEACH_MODEL, GEMINI_BRIEFING_MODEL), nicht im Feld Modell des Assistenten oben."
+    "modelsOnServer": "Zauber wirken folgt dem Modell des Assistenten, solange Google Gemini der Anbieter und der Assistent aktiviert ist, außer GEMINI_SPELL_MODEL ist auf dem Server gesetzt. Die anderen Funktionen nehmen ihr Modell nur aus der .env des Servers.",
+    "origin": {
+      "env": "Festgelegt durch {{envVar}} in der .env des Servers",
+      "assistant": "Das Modell des Assistenten oben",
+      "default": "Circes Standard; {{envVar}} in der .env des Servers ändert ihn"
+    }
   }
 }

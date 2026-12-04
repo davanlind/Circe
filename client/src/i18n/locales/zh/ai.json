@@ -59,7 +59,15 @@
     "test": "测试连接",
     "testing": "正在测试……",
     "testSuccess": "连接成功，模型响应正常。",
-    "modelHint": "仅供此助手使用：用日常语言添加、菜单建议和整理食谱。下方 Circe 的 Gemini 魔法会自行选择模型。"
+    "modelHint": "供助手使用（用日常语言添加、菜单建议、整理食谱）；当提供商为 Google Gemini 时，施展魔法也会使用，除非服务器设置了 GEMINI_SPELL_MODEL。",
+    "modelDefault": "留空时将保存 {{model}}。",
+    "modelOverridden": "施展魔法使用 {{model}}，由服务器 .env 中的 {{envVar}} 设置，优先于此字段。助手自身的功能仍使用此处保存的模型。",
+    "serverKey": "可以留空：正在使用服务器的 GEMINI_API_KEY，它优先于此处保存的密钥。",
+    "serverKeyPlaceholder": "正在使用服务器密钥（GEMINI_API_KEY）",
+    "savedModel": "助手模型：{{model}}",
+    "savedNoKey": "已保存，但此提供商还没有 API 密钥，助手暂时无法回答。请在此输入密钥（使用 Google Gemini 时，服务器的 GEMINI_API_KEY 也可以）。",
+    "saveFailed": "无法保存 AI 设置",
+    "loadFailed": "无法加载已保存的 AI 设置（{{reason}}）。字段显示的可能不是已保存的内容。"
   },
   "errors": {
     "AI_NOT_CONFIGURED": "尚未配置 AI 助手，请前往“设置”。",
@@ -70,11 +78,14 @@
     "AI_MODEL_NOT_FOUND": "服务提供商中未找到该模型，请检查模型名称（例如 llama3.1）。",
     "AI_INVALID_RESPONSE": "模型返回了无效响应，请重试或切换模型。",
     "AI_PROVIDER_ERROR": "AI 服务提供商返回错误，请重试。",
-    "AI_NOT_ENOUGH_RECIPES": "请至少添加 5 份食谱，以便助手编排菜单。"
+    "AI_NOT_ENOUGH_RECIPES": "请至少添加 5 份食谱，以便助手编排菜单。",
+    "AI_PROVIDER_INVALID": "请选择提供商。",
+    "AI_MODEL_REQUIRED": "请输入模型名称。",
+    "AI_SETTINGS_SAVE_FAILED": "服务器无法保存设置，原因见服务器日志（ai.settings_save_error）。"
   },
   "gemini": {
     "title": "Circe 的 Gemini 魔法",
-    "explain": "施展魔法、小票扫描、AI 推荐海滩和晨间简报摘要都使用 Google Gemini。它们优先使用服务器上的 GEMINI_API_KEY；没有时，在助手启用期间使用此卡片上保存的 Google Gemini 密钥。无需再填写第二个密钥。",
+    "explain": "施展魔法、小票扫描、AI 推荐海滩和晨间简报摘要都使用 Google Gemini；当助手的提供商为 Google Gemini 时，助手也一样。它们优先使用服务器上的 GEMINI_API_KEY；没有时，在助手启用期间使用此卡片上保存的 Google Gemini 密钥。无需再填写第二个密钥。",
     "key": {
       "server": "正在使用服务器的 GEMINI_API_KEY，无需在此保存密钥。",
       "saved": "正在使用此卡片上保存的 Google Gemini 密钥。",
@@ -88,6 +99,11 @@
       "beachSuggestions": "AI 推荐海滩",
       "briefingSummary": "晨间简报摘要"
     },
-    "modelsOnServer": "这些模型在服务器上设置（GEMINI_SPELL_MODEL、GEMINI_RECEIPT_MODEL、GEMINI_BEACH_MODEL、GEMINI_BRIEFING_MODEL），而不是上方的“助手模型”字段。"
+    "modelsOnServer": "当提供商为 Google Gemini 且助手已启用时，施展魔法使用上方的助手模型，除非服务器设置了 GEMINI_SPELL_MODEL。其他功能只使用服务器 .env 中的模型。",
+    "origin": {
+      "env": "由服务器 .env 中的 {{envVar}} 设置",
+      "assistant": "上方的助手模型",
+      "default": "Circe 默认值；可通过服务器 .env 中的 {{envVar}} 更改"
+    }
   }
 }

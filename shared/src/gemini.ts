@@ -8,9 +8,24 @@
  */
 export type GeminiKeySource = 'server' | 'saved' | 'none';
 
+/**
+ * Where a feature's model comes from: a variable of the server's .env, the
+ * Assistant model saved on the AI assistant card (Cast a Spell only, with
+ * Google Gemini as the provider and the assistant on), or Circe's default.
+ */
+export type GeminiModelSource = 'env' | 'assistant' | 'default';
+
+export interface GeminiModelOrigin {
+    source: GeminiModelSource;
+    /** The .env variable that set the model (source 'env'), else the one that would. */
+    envVar: string;
+}
+
+export type GeminiFeature = 'castSpell' | 'receiptScanner' | 'beachSuggestions' | 'briefingSummary';
+
 export interface GeminiStatus {
     keySource: GeminiKeySource;
-    /** The models each feature asks, from the server's environment (never a key). */
+    /** The models each feature asks (never a key). */
     models: {
         castSpell: string;
         /** Empty when no fallback is set. */
@@ -19,4 +34,6 @@ export interface GeminiStatus {
         beachSuggestions: string;
         briefingSummary: string;
     };
+    /** Where each model comes from. Absent from servers before 2026-12-04. */
+    origins?: Record<GeminiFeature, GeminiModelOrigin>;
 }

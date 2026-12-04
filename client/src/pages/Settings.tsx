@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../lib/api';
 import { Download, Upload, CheckCircle, AlertCircle, Loader2, Bell, BellOff, Languages, Camera, Trash2, Sparkles, LayoutGrid, Server, Tags, ArrowUp, ArrowDown, Plus, Heart, Star, Share } from 'lucide-react';
-import { Card, CardContent, Button, Input, Select } from '../components/ui';
+import { Card, CardContent, Button, Input, Select, useToast } from '../components/ui';
 import { LanguageSwitcher } from '../components/ui/LanguageSwitcher';
 import RegionalPreferences from '../components/app/RegionalPreferences';
 import SignInCard from '../components/app/SignInCard';
@@ -68,6 +68,9 @@ const AI_BASE_URL_PLACEHOLDERS: Record<AiProvider, string> = {
     gemini: '',
 };
 
+/** Which key the assistant uses: the server's GEMINI_API_KEY, the one saved here, or none. */
+type AiKeySource = 'server' | 'saved' | 'none';
+
 interface AiSettingsData {
     configured: boolean;
     enabled: boolean;
@@ -75,28 +78,46 @@ interface AiSettingsData {
     base_url?: string | null;
     model?: string;
     has_api_key?: boolean;
+    /** Sent by servers since 2026-12-04. */
+    key_source?: AiKeySource;
 }
 
 // "Assistant IA" card — visible to everyone, editable by parents only.
 // The API key is write-only: it is encrypted at rest server-side and never
 // returned by the API (`has_api_key` only signals that one is stored).
+// Save is never held back by an empty key or model: an empty key keeps the
+// stored one (or the server's GEMINI_API_KEY), an empty model saves the one
+// shown in grey, and every save ends in a toast and a line on the card.
 const AiAssistantCard: React.FC<{ isParent: boolean }> = ({ isParent }) => {
     const { t } = useTranslation(['ai', 'common']);
+    const { showToast } = useToast();
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState('');
     const [provider, setProvider] = useState<AiProvider>('ollama');
     const [baseUrl, setBaseUrl] = useState('');
     const [apiKey, setApiKey] = useState('');
     const [hasApiKey, setHasApiKey] = useState(false);
+    const [keySource, setKeySource] = useState<AiKeySource | undefined>(undefined);
     const [apiKeyCleared, setApiKeyCleared] = useState(false);
     const [model, setModel] = useState('');
     const [enabled, setEnabled] = useState(true);
     const [saving, setSaving] = useState(false);
     const [saveError, setSaveError] = useState('');
     const [saveSuccess, setSaveSuccess] = useState(false);
+    // A save that worked but leaves the assistant without a key.
+    const [saveNote, setSaveNote] = useState('');
     const [testing, setTesting] = useState(false);
     const [testResult, setTestResult] = useState<{ success: boolean; message: string; detail?: string } | null>(null);
     // Circe: which Gemini key and models Circe's own features use (server side).
     const [gemini, setGemini] = useState<GeminiStatus | null>(null);
+
+    const aiError = (err: unknown): string => {
+        const key = aiErrorKey(err);
+        if (key) return t(`ai:errors.${key}`);
+        // The server's own words (a rate limit, "Failed to fetch" when it
+        // cannot be reached...) beat a generic line.
+        return err instanceof Error && err.message ? err.message : t('ai:errors.AI_PROVIDER_ERROR');
+    };
 
     const loadGemini = async () => {
         try {
@@ -107,65 +128,95 @@ const AiAssistantCard: React.FC<{ isParent: boolean }> = ({ isParent }) => {
         }
     };
 
-    useEffect(() => {
-        const load = async () => {
-            try {
-                const response = await api.get<{ success: boolean; data: AiSettingsData }>('/api/ai/settings');
-                if (response.success && response.data.configured) {
-                    setProvider(response.data.provider ?? 'ollama');
-                    setBaseUrl(response.data.base_url ?? '');
-                    setModel(response.data.model ?? '');
-                    setEnabled(response.data.enabled);
-                    setHasApiKey(Boolean(response.data.has_api_key));
-                }
-            } catch (err) {
-                console.error('Failed to load AI settings:', err);
-            } finally {
-                setLoading(false);
+    const loadSettings = async () => {
+        setLoading(true);
+        setLoadError('');
+        try {
+            const response = await api.get<{ success: boolean; data: AiSettingsData }>('/api/ai/settings');
+            if (!response?.success || !response.data) throw new Error(t('common:states.error'));
+            if (response.data.configured) {
+                setProvider(response.data.provider ?? 'ollama');
+                setBaseUrl(response.data.base_url ?? '');
+                setModel(response.data.model ?? '');
+                setEnabled(response.data.enabled);
+                setHasApiKey(Boolean(response.data.has_api_key));
             }
-        };
-        void load();
+            setKeySource(response.data.key_source);
+        } catch (err) {
+            // Never a silent blank form: say the saved settings could not be read.
+            console.error('Failed to load AI settings:', err);
+            setLoadError(aiError(err));
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        void loadSettings();
         void loadGemini();
+        // Once, when the card opens; Retry calls them again.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const aiError = (err: unknown): string => {
-        const key = aiErrorKey(err);
-        if (key) return t(`ai:errors.${key}`);
-        return err instanceof Error ? err.message : t('ai:errors.AI_PROVIDER_ERROR');
-    };
+    // An empty model field saves (and tests) this one, shown in grey. For
+    // Gemini it is the model Cast a Spell asks right now, so saving the
+    // field empty changes nothing for it.
+    const defaultModel = provider === 'gemini' && gemini?.models.castSpell
+        ? gemini.models.castSpell
+        : AI_MODEL_PLACEHOLDERS[provider];
+    const modelToSave = model.trim() || defaultModel;
+    const serverGeminiKey = provider === 'gemini' && (gemini?.keySource === 'server' || keySource === 'server');
+    const spellOrigin = gemini?.origins?.castSpell;
+    // GEMINI_SPELL_MODEL decides Cast a Spell's model, whatever this field says.
+    const spellOverridden = provider === 'gemini' && spellOrigin?.source === 'env' && gemini?.models.castSpell !== modelToSave;
 
     const handleProviderChange = (value: string) => {
         const next = value as AiProvider;
         setProvider(next);
         setTestResult(null);
         setSaveSuccess(false);
+        setSaveNote('');
     };
 
     const handleSave = async () => {
         setSaving(true);
         setSaveError('');
         setSaveSuccess(false);
+        setSaveNote('');
         setTestResult(null);
         try {
             const trimmedKey = apiKey.trim();
             const response = await api.put<{ success: boolean; data: AiSettingsData }>('/api/ai/settings', {
                 provider,
                 base_url: provider === 'anthropic' || provider === 'gemini' ? null : baseUrl.trim() || null,
-                // '' keeps the stored key, explicit null clears it.
-                api_key: trimmedKey ? trimmedKey : apiKeyCleared ? null : '',
-                model: model.trim(),
+                // No api_key keeps the stored one (never overwritten with an
+                // empty string); explicit null clears it.
+                ...(trimmedKey ? { api_key: trimmedKey } : apiKeyCleared ? { api_key: null } : {}),
+                model: modelToSave,
                 enabled,
             });
-            if (response.success) {
-                setSaveSuccess(true);
-                setApiKey('');
-                setApiKeyCleared(false);
-                setHasApiKey(Boolean(response.data.has_api_key));
-                await refreshAiStatus();
-                await loadGemini();
-            }
+            if (!response?.success || !response.data) throw new Error(t('ai:settings.saveFailed'));
+            const saved = response.data;
+            setModel(saved.model ?? modelToSave);
+            setEnabled(saved.enabled);
+            setApiKey('');
+            setApiKeyCleared(false);
+            setHasApiKey(Boolean(saved.has_api_key));
+            setKeySource(saved.key_source);
+            setSaveSuccess(true);
+            const noKey = provider !== 'ollama' && saved.key_source === 'none';
+            if (noKey) setSaveNote(t('ai:settings.savedNoKey'));
+            showToast({
+                title: t('ai:settings.saved'),
+                description: noKey ? t('ai:settings.savedNoKey') : t('ai:settings.savedModel', { model: saved.model ?? modelToSave }),
+            });
+            // Bring the rest of the app along; a failure there is not a failed save.
+            void refreshAiStatus();
+            void loadGemini();
         } catch (err) {
-            setSaveError(aiError(err));
+            const reason = aiError(err);
+            setSaveError(reason);
+            showToast({ title: t('ai:settings.saveFailed'), description: reason });
         } finally {
             setSaving(false);
         }
@@ -175,12 +226,13 @@ const AiAssistantCard: React.FC<{ isParent: boolean }> = ({ isParent }) => {
         setTesting(true);
         setTestResult(null);
         setSaveSuccess(false);
+        setSaveNote('');
         try {
             const response = await api.post<{ success: boolean; message?: string; elapsed_ms?: number }>('/api/ai/test', {
                 provider,
                 base_url: provider === 'anthropic' || provider === 'gemini' ? undefined : baseUrl.trim() || undefined,
                 api_key: apiKey.trim() || undefined,
-                model: model.trim() || undefined,
+                model: modelToSave,
             });
             // How long the model took says a lot about the setup: a first call that
             // loads the model can take a minute, the next ones a second.
@@ -219,6 +271,26 @@ const AiAssistantCard: React.FC<{ isParent: boolean }> = ({ isParent }) => {
                             </div>
                         ) : (
                             <div className="mt-4 space-y-4">
+                                {loadError && (
+                                    <div
+                                        role="alert"
+                                        className="flex flex-wrap items-center gap-2 rounded-input border border-destructive/40 bg-destructive/10 px-3 py-2 text-micro text-destructive"
+                                    >
+                                        <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                        <span className="min-w-0 flex-1 break-words">{t('ai:settings.loadFailed', { reason: loadError })}</span>
+                                        <Button
+                                            size="sm"
+                                            variant="secondary"
+                                            onClick={() => {
+                                                void loadSettings();
+                                                void loadGemini();
+                                            }}
+                                        >
+                                            {t('common:actions.retry')}
+                                        </Button>
+                                    </div>
+                                )}
+
                                 {!isParent && (
                                     <p className="flex items-center gap-1 text-micro text-muted-foreground">
                                         <AlertCircle className="h-4 w-4 shrink-0" />
@@ -266,13 +338,21 @@ const AiAssistantCard: React.FC<{ isParent: boolean }> = ({ isParent }) => {
                                             placeholder={
                                                 hasApiKey && !apiKeyCleared
                                                     ? t('ai:settings.keyKept')
-                                                    : provider === 'gemini'
-                                                        ? 'AIza…'
-                                                        : 'sk-…'
+                                                    : serverGeminiKey
+                                                        ? t('ai:settings.serverKeyPlaceholder')
+                                                        : provider === 'gemini'
+                                                            ? 'AIza…'
+                                                            : 'sk-…'
                                             }
                                             disabled={!isParent}
                                             autoComplete="off"
                                         />
+                                        {serverGeminiKey && (
+                                            <p className="mt-1.5 flex items-start gap-1.5 text-micro text-success">
+                                                <CheckCircle className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
+                                                {t('ai:settings.serverKey')}
+                                            </p>
+                                        )}
                                         {isParent && hasApiKey && !apiKeyCleared && (
                                             <button
                                                 type="button"
@@ -292,11 +372,26 @@ const AiAssistantCard: React.FC<{ isParent: boolean }> = ({ isParent }) => {
                                     <Input
                                         label={t('ai:settings.model')}
                                         value={model}
-                                        onChange={(e) => setModel(e.target.value)}
-                                        placeholder={AI_MODEL_PLACEHOLDERS[provider]}
+                                        onChange={(e) => {
+                                            setModel(e.target.value);
+                                            setSaveSuccess(false);
+                                            setSaveNote('');
+                                        }}
+                                        placeholder={defaultModel}
                                         disabled={!isParent}
                                     />
-                                    <p className="mt-1.5 text-micro text-muted-foreground">{t('ai:settings.modelHint')}</p>
+                                    <p className="mt-1.5 text-micro text-muted-foreground">
+                                        {t('ai:settings.modelHint')}
+                                        {isParent && !model.trim() && <> {t('ai:settings.modelDefault', { model: defaultModel })}</>}
+                                    </p>
+                                    {spellOverridden && spellOrigin && gemini && (
+                                        <p className="mt-1.5 flex items-start gap-1.5 text-micro text-warning">
+                                            <AlertCircle className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
+                                            <span className="min-w-0 break-words">
+                                                {t('ai:settings.modelOverridden', { model: gemini.models.castSpell, envVar: spellOrigin.envVar })}
+                                            </span>
+                                        </p>
+                                    )}
                                 </div>
 
                                 <label className="flex cursor-pointer items-center gap-2">
@@ -323,10 +418,10 @@ const AiAssistantCard: React.FC<{ isParent: boolean }> = ({ isParent }) => {
                                     <p className="mt-1 text-micro text-muted-foreground">{t('ai:gemini.explain')}</p>
                                     {gemini && (
                                         <>
-                                            <p className={cn(
-                                                'mt-2 flex items-start gap-1.5 text-micro font-medium',
+                                            {/* Not cn(): tailwind-merge takes text-micro for a colour and drops it. */}
+                                            <p className={`mt-2 flex items-start gap-1.5 text-micro font-medium ${
                                                 gemini.keySource === 'none' ? 'text-warning' : 'text-success'
-                                            )}>
+                                            }`}>
                                                 {gemini.keySource === 'none'
                                                     ? <AlertCircle className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
                                                     : <CheckCircle className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />}
@@ -335,7 +430,8 @@ const AiAssistantCard: React.FC<{ isParent: boolean }> = ({ isParent }) => {
                                             {gemini.keySource === 'none' && provider !== 'gemini' && (
                                                 <p className="mt-1 text-micro text-muted-foreground">{t('ai:gemini.pickGemini')}</p>
                                             )}
-                                            <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-micro">
+                                            {/* Stacked on a phone, so model and variable names stay whole. */}
+                                            <dl className="mt-2 grid grid-cols-1 gap-y-0.5 text-micro sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-3 sm:gap-y-1.5">
                                                 {([
                                                     ['castSpell', gemini.models.castSpellFallback
                                                         ? t('ai:gemini.withFallback', { model: gemini.models.castSpell, fallback: gemini.models.castSpellFallback })
@@ -343,12 +439,27 @@ const AiAssistantCard: React.FC<{ isParent: boolean }> = ({ isParent }) => {
                                                     ['receiptScanner', gemini.models.receiptScanner],
                                                     ['beachSuggestions', gemini.models.beachSuggestions],
                                                     ['briefingSummary', gemini.models.briefingSummary],
-                                                ] as const).map(([feature, value]) => (
-                                                    <React.Fragment key={feature}>
-                                                        <dt className="text-muted-foreground">{t(`ai:gemini.features.${feature}`)}</dt>
-                                                        <dd className="break-words font-mono text-foreground">{value}</dd>
-                                                    </React.Fragment>
-                                                ))}
+                                                ] as const).map(([feature, value]) => {
+                                                    const origin = gemini.origins?.[feature];
+                                                    return (
+                                                        <React.Fragment key={feature}>
+                                                            <dt className="mt-1.5 font-medium text-muted-foreground first:mt-0 sm:mt-0 sm:font-normal">{t(`ai:gemini.features.${feature}`)}</dt>
+                                                            <dd className="min-w-0 break-words text-foreground">
+                                                                <span className="font-mono">{value}</span>
+                                                                {origin && (
+                                                                    <span className={cn(
+                                                                        'block',
+                                                                        origin.source === 'env' ? 'text-hearth' : 'text-muted-foreground'
+                                                                    )}>
+                                                                        {origin.source === 'assistant'
+                                                                            ? t('ai:gemini.origin.assistant')
+                                                                            : t(`ai:gemini.origin.${origin.source}`, { envVar: origin.envVar })}
+                                                                    </span>
+                                                                )}
+                                                            </dd>
+                                                        </React.Fragment>
+                                                    );
+                                                })}
                                             </dl>
                                             <p className="mt-2 text-micro text-muted-foreground">{t('ai:gemini.modelsOnServer')}</p>
                                         </>
@@ -356,22 +467,30 @@ const AiAssistantCard: React.FC<{ isParent: boolean }> = ({ isParent }) => {
                                 </div>
 
                                 {saveError && (
-                                    <p className="flex items-center gap-1 text-micro text-destructive">
-                                        <AlertCircle className="h-4 w-4 shrink-0" />
-                                        {saveError}
+                                    <p role="alert" className="flex items-start gap-1 text-micro text-destructive">
+                                        <AlertCircle className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
+                                        <span className="min-w-0 break-words">{t('ai:settings.saveFailed')}: {saveError}</span>
                                     </p>
                                 )}
                                 {saveSuccess && (
-                                    <p className="flex items-center gap-1 text-micro text-green-600 dark:text-green-400">
-                                        <CheckCircle className="h-4 w-4 shrink-0" />
-                                        {t('ai:settings.saved')}
+                                    <p role="status" className="flex items-start gap-1 text-micro text-success">
+                                        <CheckCircle className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
+                                        <span className="min-w-0 break-words">
+                                            {t('ai:settings.saved')} {t('ai:settings.savedModel', { model: modelToSave })}
+                                        </span>
+                                    </p>
+                                )}
+                                {saveNote && (
+                                    <p role="status" className="flex items-start gap-1 text-micro text-warning">
+                                        <AlertCircle className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
+                                        <span className="min-w-0 break-words">{saveNote}</span>
                                     </p>
                                 )}
                                 {testResult && (
                                     <p
                                         className={`flex items-center gap-1 text-micro ${
                                             testResult.success
-                                                ? 'text-green-600 dark:text-green-400'
+                                                ? 'text-success'
                                                 : 'text-destructive'
                                         }`}
                                     >
@@ -391,7 +510,7 @@ const AiAssistantCard: React.FC<{ isParent: boolean }> = ({ isParent }) => {
 
                                 {isParent && (
                                     <div className="flex flex-wrap gap-2">
-                                        <Button onClick={() => void handleSave()} disabled={saving || !model.trim()}>
+                                        <Button onClick={() => void handleSave()} disabled={saving}>
                                             {saving ? (
                                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                             ) : (
@@ -402,7 +521,7 @@ const AiAssistantCard: React.FC<{ isParent: boolean }> = ({ isParent }) => {
                                         <Button
                                             variant="secondary"
                                             onClick={() => void handleTest()}
-                                            disabled={testing || !model.trim()}
+                                            disabled={testing}
                                         >
                                             {testing ? (
                                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

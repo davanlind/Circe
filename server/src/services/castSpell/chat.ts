@@ -18,6 +18,7 @@ import type {
     CastProposal,
     CastReadTool,
     CastSource,
+    GeminiModelSource,
 } from '@openfamily/shared';
 import { query, type QueryFn } from '../../db';
 import { parseHouseholdPreferences } from '../../lib/householdPreferences';
@@ -26,7 +27,7 @@ import { dayInZone } from '../../lib/timeZone';
 import { getFamilyCategories } from '../../routes/categories';
 import { AiRateLimitError, type AiSettings } from '../ai';
 import { geminiChat, type GeminiContent, type GeminiPart } from '../ai/gemini';
-import { resolveGeminiAi } from '../ai/receipt';
+import { assistantGeminiModel, resolveGeminiAi } from '../ai/receipt';
 import { NoAnswerError, SpellNotConfiguredError } from './failure';
 import { buildProposal, type ProposalOutcome } from './proposals';
 import { buildSpellPrompt, spellTimeZone } from './prompt';
@@ -48,21 +49,35 @@ const HISTORY_MESSAGES = 24;
 
 export interface SpellAiConfig {
     model: string;
+    /** 'env': GEMINI_SPELL_MODEL; 'assistant': the Assistant model saved in Settings; 'default': Circe's. */
+    modelSource: GeminiModelSource;
     /** Null: no fallback, a 429 is told to the person. */
     fallbackModel: string | null;
     searchGrounding: boolean;
 }
 
-export const spellAiConfig = (env: NodeJS.ProcessEnv = process.env): SpellAiConfig => {
-    const model = env.GEMINI_SPELL_MODEL?.trim() || DEFAULT_SPELL_MODEL;
+/**
+ * The model of Cast a Spell: the server's GEMINI_SPELL_MODEL first, then the
+ * Assistant model saved in Settings (Google Gemini, assistant on), then
+ * Circe's default.
+ */
+export const spellAiConfig = (env: NodeJS.ProcessEnv = process.env, assistantModel?: string | null): SpellAiConfig => {
+    const fromEnv = env.GEMINI_SPELL_MODEL?.trim();
+    const fromSettings = assistantModel?.trim();
+    const model = fromEnv || fromSettings || DEFAULT_SPELL_MODEL;
     // Not set at all: the default. Set to nothing: no fallback.
     const fallback = env.GEMINI_SPELL_FALLBACK_MODEL === undefined ? DEFAULT_SPELL_FALLBACK_MODEL : env.GEMINI_SPELL_FALLBACK_MODEL.trim();
     return {
         model,
+        modelSource: fromEnv ? 'env' : fromSettings ? 'assistant' : 'default',
         fallbackModel: fallback && fallback !== model ? fallback : null,
         searchGrounding: /^(?:true|1|yes|on)$/i.test(env.GEMINI_ENABLE_SEARCH_GROUNDING?.trim() ?? ''),
     };
 };
+
+/** spellAiConfig with the family's saved Assistant model (only read when .env does not decide). */
+export const resolveSpellAiConfig = async (familyId: string, env: NodeJS.ProcessEnv = process.env): Promise<SpellAiConfig> =>
+    spellAiConfig(env, env.GEMINI_SPELL_MODEL?.trim() ? null : await assistantGeminiModel(familyId));
 
 // ─── The conversation, as Gemini reads it ────────────────────────────────────
 
@@ -238,7 +253,7 @@ export const castChat = async (
 ): Promise<CastChatResponse> => {
     const now = options.now ?? new Date();
     const smartHome = options.smartHome ?? true;
-    const config = spellAiConfig();
+    const config = await resolveSpellAiConfig(familyId);
     const ai = await resolveGeminiAi(familyId, config.model);
     if (!ai) throw new SpellNotConfiguredError();
 

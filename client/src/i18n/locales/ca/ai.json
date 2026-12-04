@@ -59,7 +59,15 @@
     "test": "Prova la connexió",
     "testing": "Provant…",
     "testSuccess": "Connexió correcta: el model respon bé.",
-    "modelHint": "Només per a aquest assistent: afegir amb les teves paraules, idees de menús i endreçar receptes. Els encanteris Gemini de Circe de sota trien els seus propis models."
+    "modelHint": "El fa servir l'assistent (afegir amb les teves paraules, idees de menús, endreçar receptes) i, amb Google Gemini com a proveïdor, Llança un encanteri, tret que GEMINI_SPELL_MODEL estigui definit al servidor.",
+    "modelDefault": "Si el deixes buit, es desa {{model}}.",
+    "modelOverridden": "Llança un encanteri fa servir {{model}}, definit per {{envVar}} al .env del servidor, que preval sobre aquest camp. Les funcions de l'assistent continuen fent servir el model desat aquí.",
+    "serverKey": "Pots deixar-lo buit: es fa servir la GEMINI_API_KEY del servidor, que va abans que una clau desada aquí.",
+    "serverKeyPlaceholder": "Clau del servidor en ús (GEMINI_API_KEY)",
+    "savedModel": "Model de l'assistent: {{model}}",
+    "savedNoKey": "S'ha desat, però encara no hi ha clau d'API per a aquest proveïdor, així que l'assistent no pot respondre. Introdueix-ne una aquí (per a Google Gemini també serveix la GEMINI_API_KEY del servidor).",
+    "saveFailed": "No s'han pogut desar els paràmetres d'IA",
+    "loadFailed": "No s'han pogut carregar els paràmetres d'IA desats ({{reason}}). Pot ser que els camps no mostrin el que hi ha desat."
   },
   "errors": {
     "AI_NOT_CONFIGURED": "L’assistent d’IA no està configurat. Ves a Configuració.",
@@ -70,11 +78,14 @@
     "AI_MODEL_NOT_FOUND": "No s’ha trobat el model al proveïdor. Comprova’n el nom (p. ex., llama3.1).",
     "AI_INVALID_RESPONSE": "El model ha retornat una resposta no vàlida. Torna-ho a provar o canvia de model.",
     "AI_PROVIDER_ERROR": "El proveïdor d'IA ha retornat un error. Torna-ho a provar.",
-    "AI_NOT_ENOUGH_RECIPES": "Afegeix almenys 5 receptes perquè l'assistent pugui preparar un menú."
+    "AI_NOT_ENOUGH_RECIPES": "Afegeix almenys 5 receptes perquè l'assistent pugui preparar un menú.",
+    "AI_PROVIDER_INVALID": "Tria un proveïdor.",
+    "AI_MODEL_REQUIRED": "Escriu el nom d'un model.",
+    "AI_SETTINGS_SAVE_FAILED": "El servidor no ha pogut desar els paràmetres. El seu registre n'indica el motiu (ai.settings_save_error)."
   },
   "gemini": {
     "title": "Els encanteris Gemini de Circe",
-    "explain": "Llança un encanteri, l'Escàner de tiquets, les Platges suggerides per la IA i el text del Resum del matí fan servir Google Gemini. Primer agafen la GEMINI_API_KEY del servidor; sense ella, fan servir la clau de Google Gemini desada en aquesta targeta mentre l'assistent estigui activat. No cal introduir una segona clau.",
+    "explain": "Llança un encanteri, l'Escàner de tiquets, les Platges suggerides per la IA i el text del Resum del matí fan servir Google Gemini, igual que aquest assistent quan Google Gemini és el seu proveïdor. Primer agafen la GEMINI_API_KEY del servidor; sense ella, la clau de Google Gemini desada en aquesta targeta mentre l'assistent estigui activat. No cal introduir una segona clau.",
     "key": {
       "server": "Fa servir la GEMINI_API_KEY del servidor. No cal desar cap clau aquí.",
       "saved": "Fa servir la clau de Google Gemini desada en aquesta targeta.",
@@ -88,6 +99,11 @@
       "beachSuggestions": "Platges suggerides per la IA",
       "briefingSummary": "Text del Resum del matí"
     },
-    "modelsOnServer": "Aquests models es configuren al servidor (GEMINI_SPELL_MODEL, GEMINI_RECEIPT_MODEL, GEMINI_BEACH_MODEL, GEMINI_BRIEFING_MODEL), no amb el camp Model de l'assistent de dalt."
+    "modelsOnServer": "Llança un encanteri segueix el model de l'assistent mentre el proveïdor sigui Google Gemini i l'assistent estigui activat, tret que GEMINI_SPELL_MODEL estigui definit al servidor. Les altres funcions agafen el model només del .env del servidor.",
+    "origin": {
+      "env": "Definit per {{envVar}} al .env del servidor",
+      "assistant": "El model de l'assistent de dalt",
+      "default": "Valor per defecte de Circe; {{envVar}} al .env del servidor el canvia"
+    }
   }
 }

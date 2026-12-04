@@ -59,7 +59,15 @@
     "test": "Tester la connexion",
     "testing": "Test en cours…",
     "testSuccess": "Connexion réussie : le modèle répond correctement.",
-    "modelHint": "Utilisé par cet assistant seulement : ajout en langage courant, idées de menus et mise au propre des recettes. Les sorts Gemini de Circe ci-dessous choisissent leurs propres modèles."
+    "modelHint": "Utilisé par l'assistant (ajout en langage courant, idées de menus, mise au propre des recettes) et, avec Google Gemini comme fournisseur, par Lancer un sort, sauf si GEMINI_SPELL_MODEL est défini sur le serveur.",
+    "modelDefault": "Laissé vide, {{model}} est enregistré.",
+    "modelOverridden": "Lancer un sort utilise {{model}}, défini par {{envVar}} dans le .env du serveur, qui l'emporte sur ce champ. Les fonctions de l'assistant utilisent toujours le modèle enregistré ici.",
+    "serverKey": "Vous pouvez laisser ce champ vide : la clé GEMINI_API_KEY du serveur est utilisée, et elle passe avant une clé enregistrée ici.",
+    "serverKeyPlaceholder": "Clé du serveur utilisée (GEMINI_API_KEY)",
+    "savedModel": "Modèle de l'assistant : {{model}}",
+    "savedNoKey": "Enregistré, mais il n'y a pas encore de clé API pour ce fournisseur : l'assistant ne peut pas répondre. Saisissez-en une ici (pour Google Gemini, la clé GEMINI_API_KEY du serveur convient aussi).",
+    "saveFailed": "Impossible d'enregistrer les réglages de l'IA",
+    "loadFailed": "Impossible de charger les réglages de l'IA enregistrés ({{reason}}). Les champs peuvent ne pas refléter ce qui est enregistré."
   },
   "errors": {
     "AI_NOT_CONFIGURED": "L'assistant IA n'est pas configuré. Rendez-vous dans les Réglages.",
@@ -70,11 +78,14 @@
     "AI_MODEL_NOT_FOUND": "Modèle introuvable chez le fournisseur. Vérifiez son nom (ex. llama3.1).",
     "AI_INVALID_RESPONSE": "Le modèle a renvoyé une réponse invalide. Réessayez ou changez de modèle.",
     "AI_PROVIDER_ERROR": "Le fournisseur IA a renvoyé une erreur. Réessayez.",
-    "AI_NOT_ENOUGH_RECIPES": "Ajoutez au moins 5 recettes pour que l'assistant puisse composer un menu."
+    "AI_NOT_ENOUGH_RECIPES": "Ajoutez au moins 5 recettes pour que l'assistant puisse composer un menu.",
+    "AI_PROVIDER_INVALID": "Choisissez un fournisseur.",
+    "AI_MODEL_REQUIRED": "Saisissez un nom de modèle.",
+    "AI_SETTINGS_SAVE_FAILED": "Le serveur n'a pas pu enregistrer les réglages. Son journal en donne la raison (ai.settings_save_error)."
   },
   "gemini": {
     "title": "Les sorts Gemini de Circe",
-    "explain": "Lancer un sort, le Scanner de tickets, les Plages suggérées par l'IA et le résumé du Briefing du matin utilisent Google Gemini. Ils prennent d'abord la clé GEMINI_API_KEY du serveur ; sans elle, ils utilisent la clé Google Gemini enregistrée sur cette carte tant que l'assistant est activé. Il n'y a pas de seconde clé à saisir.",
+    "explain": "Lancer un sort, le Scanner de tickets, les Plages suggérées par l'IA et le résumé du Briefing du matin utilisent Google Gemini, tout comme cet assistant quand Google Gemini est son fournisseur. Ils prennent d'abord la clé GEMINI_API_KEY du serveur ; sans elle, la clé Google Gemini enregistrée sur cette carte tant que l'assistant est activé. Il n'y a pas de seconde clé à saisir.",
     "key": {
       "server": "Utilise la clé GEMINI_API_KEY du serveur. Aucune clé n'est à enregistrer ici.",
       "saved": "Utilise la clé Google Gemini enregistrée sur cette carte.",
@@ -88,6 +99,11 @@
       "beachSuggestions": "Plages suggérées par l'IA",
       "briefingSummary": "Résumé du Briefing du matin"
     },
-    "modelsOnServer": "Ces modèles se règlent sur le serveur (GEMINI_SPELL_MODEL, GEMINI_RECEIPT_MODEL, GEMINI_BEACH_MODEL, GEMINI_BRIEFING_MODEL), pas avec le champ Modèle de l'assistant ci-dessus."
+    "modelsOnServer": "Lancer un sort suit le modèle de l'assistant tant que le fournisseur est Google Gemini et que l'assistant est activé, sauf si GEMINI_SPELL_MODEL est défini sur le serveur. Les autres fonctions prennent leur modèle uniquement dans le .env du serveur.",
+    "origin": {
+      "env": "Défini par {{envVar}} dans le .env du serveur",
+      "assistant": "Le modèle de l'assistant ci-dessus",
+      "default": "Valeur par défaut de Circe ; {{envVar}} dans le .env du serveur la change"
+    }
   }
 }

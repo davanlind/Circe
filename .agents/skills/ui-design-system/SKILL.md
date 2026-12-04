@@ -21,6 +21,7 @@ Code lives in `client/src/design/tokens.css` (colour tokens), `client/src/design
 - **Alegreya Sans** (clean humanist sans with a calligraphic touch, 400/500/700/800 + italic, `font-sans`): all body and UI text. Its italic is used for handwritten-feel text such as family notes (Cinzel has no italic and is all capitals, so never use it for long text or italics).
 - Both are bundled from `@fontsource` packages, never loaded from a font CDN. Fraunces and Instrument Sans are retired (their files stay in `client/public/fonts` only for `scripts/screenshots.mjs`).
 - Highlighted words in a title glow instead of slanting: `text-glow-hearth not-italic text-primary`.
+- The text sizes (`text-micro`, `text-caption`…) are Circe's own: `cn()` (tailwind-merge) mistakes them for colours and drops them when a text colour (`text-success`) follows in the same call. Keep the size in a plain `className` string, outside `cn()`.
 
 ## 0.2 Section emblems (the icon pack)
 - Sections are marked by **mythic emblems** from [game-icons.net](https://game-icons.net) (CC BY 3.0, credited in `README.md`), rendered by `<Emblem name="…" />` (`client/src/components/ui/Emblem.tsx`) as filled silhouettes in a **hearth-gold gradient** (amber in light mode) with `.icon-glow`, usually inside a `.section-tile`.

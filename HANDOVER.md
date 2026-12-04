@@ -12,9 +12,50 @@
 - **Cast a Spell hardening and Smart Home tools (2026-12-03):** on `feat/circe-spell-smart-home`, now on `main` (`7a8a859`). Not yet run against the live Gemini API, a real Home Assistant, PostgreSQL or real devices (checklist below).
 - **Beach Day live conditions (2026-12-03):** on `feat/circe-beach-live-conditions`, now on `main` (`9847a8f`). Open-Meteo and OpenStreetMap were checked live; the live Gemini API, PostgreSQL and real devices were not (checklists below).
 - **Morning Briefing (2026-12-04):** Kiosk card, daily Web Push, `/briefing` page, Settings section and the Cast a Spell tool `get_morning_briefing` on `feat/circe-morning-briefing` (from `main` 9847a8f), pushed, no PR. Not yet run against PostgreSQL, the live Gemini API, a real push service or real devices (checklists below).
-- **Shared Notes, Pinned Notes and polish (2026-12-04):** D / M badges, Kiosk Pinned Notes, Cast a Spell note tools, the Gemini explainer in Settings, the OpenFamily → Circe sweep and the Tab A / phone layout audit on `feat/circe-notes-and-polish`. That branch **includes the Morning Briefing** (fast-forwarded to `feat/circe-morning-briefing` 3fc765f before the work started), so merging it merges both. Pushed, no PR. Not yet run against PostgreSQL, the live Gemini API or real devices (checklists below).
+- **Shared Notes, Pinned Notes and polish (2026-12-04):** D / M badges, Kiosk Pinned Notes, Cast a Spell note tools, the Gemini explainer in Settings, the OpenFamily → Circe sweep and the Tab A / phone layout audit on `feat/circe-notes-and-polish`, now on `main` (`fe82553`, with the Morning Briefing). Not yet run against PostgreSQL, the live Gemini API or real devices (checklists below).
+- **AI assistant settings save fix (2026-12-04):** on `fix/ai-assistant-settings-save` (from `main` fe82553), pushed, no PR. Not yet run against PostgreSQL, the live Gemini API or the iMac (checklist below).
 
-## Last Session (2026-12-04, branch `feat/circe-notes-and-polish`, from `feat/circe-morning-briefing` 3fc765f): Shared Notes, Kiosk Pinned Notes, branding sweep and Tab A audit
+## Last Session (2026-12-04, branch `fix/ai-assistant-settings-save`, from `origin/main` fe82553): Settings > AI assistant saves again
+Settings > AI assistant would not save. Pushed to `davanlind/Circe`, no PR. No migration and no new `.env` variable, but an empty `GEMINI_SPELL_MODEL` now means "the card decides" (below).
+
+### Why it would not save
+- **The outbound rate limit covered all of `/api/ai`** (30 requests per 15 minutes per address), in one bucket with `/api/integrations` (the Kiosk's Immich photo every 2 minutes) and the beach lookups. Behind Tailscale Serve and the client's nginx every device has the same address, and every page load reads `GET /api/ai/settings`. Once it was used up the card could not read its settings (it then showed Ollama with an empty model, without a word) nor save them (429). Now only `/api/ai/test`, `/parse`, `/suggest-meals` and `/refine-recipe` count (`AI_OUTBOUND_PATHS` in `routes/ai.ts`). This is the likely cause, not a confirmed one: the iMac's log was not read (`docker logs openfamily-server | grep "/api/ai"` shows any 429).
+- **Save was greyed out while the Model field was empty**, which it is on a card never saved, or after a failed read. Save is now only off while saving.
+- A response without `success` did nothing, and a failed read left a blank form.
+
+### What it does now
+- **API key left empty keeps the stored key.** The client sends no `api_key`; the server keeps the key for a missing, empty or blank one (`null` still clears it). With Google Gemini and `GEMINI_API_KEY` on the server, the field reads "Server key in use (GEMINI_API_KEY)" with a line saying it can stay empty.
+- **The assistant itself uses the server's `GEMINI_API_KEY`** with Google Gemini (first, as Circe's other Gemini features do), so a household with only the `.env` key has a working assistant and **Test connection**. A key typed on the card is tested before it is saved.
+- **Assistant model left empty** saves the model shown in grey: for Gemini, the model Cast a Spell uses right now (so saving changes nothing for it); otherwise the old placeholders.
+- **Cast a Spell follows the Assistant model:** `GEMINI_SPELL_MODEL` first, then the card's model when the provider is Google Gemini and the assistant is enabled (the rule of the saved key), then `gemini-4-hydrogen`. `docker-compose.yml` used to fill an empty `GEMINI_SPELL_MODEL` with `gemini-4-hydrogen`, so the card could never decide; it now passes it empty, and `.env.example` leaves it empty.
+- **Which `.env` variable decides is on the card.** When `GEMINI_SPELL_MODEL` overrides a different model typed in the field, an amber line under it names the model and the variable. Under each feature's model the Gemini panel says "Set by GEMINI_RECEIPT_MODEL in the server's .env", "The Assistant model above" or "Circe's default; GEMINI_BEACH_MODEL in the server's .env changes it" (the exact variable: the beach and briefing models fall back on `GEMINI_RECEIPT_MODEL`, which is then named). `GET /api/ai/gemini` has a new `origins` field; older clients ignore it.
+- **Never silent.** Every save ends in a toast (saved, with the model; or why not) and a line on the card. A save that leaves a cloud provider without any key says so in amber. A failed read says so, with **Retry**. Refusals are codes with words in the 8 complete languages (`AI_PROVIDER_INVALID`, `AI_MODEL_REQUIRED`, `AI_SETTINGS_SAVE_FAILED`). The server logs `ai.settings_saved` (provider, model, enabled, key kept / replaced / cleared, never the key) and `ai.settings_save_error`.
+- **Fixed in passing:** the "Using the server's GEMINI_API_KEY" line was drawn at body size, because `cn()` (tailwind-merge) takes `text-micro` for a colour and drops it when a text colour follows. Any `cn('text-micro …', 'text-success')` elsewhere has the same problem.
+
+### Set it up (iMac)
+1. Deploy and rebuild the server and client containers. No migration.
+2. If the iMac `.env` has `GEMINI_SPELL_MODEL=gemini-4-hydrogen` (from the old `.env.example`), it still decides Cast a Spell's model, and the card now says so. To let the card decide, empty that line, then `docker compose up -d openfamily-server`.
+
+### Checklist: Settings > AI assistant (phone, then the Tab A)
+1. Google Gemini, key empty, model empty: **Save** is on. Tap it: a toast "Settings saved." with the model, and a green line. Reload: the key is still kept ("••• (kept)", or the server key line).
+2. Type a model and save. With `GEMINI_SPELL_MODEL` empty, the panel says Cast a Spell uses "The Assistant model above", and a spell's technical detail or the log names that model. With it set to another model, the amber line names it.
+3. Untick **Assistant enabled** and save: Cast a Spell is back on "Circe's default".
+4. Open Settings many times in a row with the Kiosk showing photos: the card always loads and saves. (**Test connection** can still answer "Too many requests" after 30 tests in 15 minutes.)
+5. Stop the server and tap Save: a toast and a red line with the reason.
+6. OpenAI-compatible with no key: saved, with the amber "no API key yet" line.
+7. Light mode, and the Tab A with `?transparency=reduced`: solid, readable, no sideways scrolling.
+
+### Verification
+- `npm run build` passes (shared, server, i18n check, client `tsc`, Vite).
+- 396 database-free server tests pass. New: `aiSettings.test.ts` (19, against the real `app` with a fake PostgreSQL: an empty, blank or missing key keeps the saved key and the upsert never writes one; the server key with nothing saved; a typed key replaces, `null` clears; refusals with codes; parents only; no key in any response; the connection test's key order; `GET /api/ai/gemini` origins for the card, a `.env` override, the assistant off and each variable chain; with the outbound limit used up, the card still reads 40 times and saves while `/api/ai/test` answers 429) and 4 in `castSpell.test.ts` (the model order, Google asked for the saved model, `GEMINI_SPELL_MODEL` wins without reading Settings, the default).
+- Demo build in Edge with Playwright: phone 393×852 dark, Tab A 800×1280 `?transparency=reduced`, desktop 1280×900 light. Save on with both fields empty, the toast and lines, the override line (with the demo answer edited for the shot), the panel stacked on a phone. No sideways scrolling, no page errors.
+- **Not tested:** the upsert against PostgreSQL (CI runs those suites), the live Gemini API, the iMac.
+
+### Follow-ups
+- The outbound limiter is still one bucket for every device behind the proxy: the Kiosk's Immich photos count against AI tests and integration syncs. Keying it by signed-in family, or a higher limit, would fix that.
+- `cn()` and the theme's custom font sizes (above): `extendTailwindMerge` with `text-micro`, `text-caption`… would fix it everywhere.
+
+## Previous Session (2026-12-04, branch `feat/circe-notes-and-polish`, from `feat/circe-morning-briefing` 3fc765f, merged): Shared Notes, Kiosk Pinned Notes, branding sweep and Tab A audit
 Four things: who wrote a note is shown the household's way (a D / M badge), any note can be pinned to the wall Kiosk, Cast a Spell can read and leave notes, and a polish pass (Circe instead of OpenFamily on screen, the Gemini key explained once, and a layout audit on the phones and the Tab A). One migration (`circe/0008-pinned-notes`), no new `.env` variable. Pushed to `davanlind/Circe`, no PR.
 
 ### What it does
@@ -400,7 +441,7 @@ Budget has no tool, on purpose.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | (already set on the iMac) | Same key as the receipt scanner, server only. Without it, the family's saved Gemini key |
-| `GEMINI_SPELL_MODEL` | `gemini-4-hydrogen` | The model that answers |
+| `GEMINI_SPELL_MODEL` | empty | The model that answers. Empty = the Assistant model saved in Settings (Google Gemini, assistant on), else `gemini-4-hydrogen` (since `fix/ai-assistant-settings-save`) |
 | `GEMINI_SPELL_FALLBACK_MODEL` | `gemini-3.8-flash` | Used when the first answers HTTP 429. Empty = no fallback |
 | `GEMINI_ENABLE_SEARCH_GROUNDING` | `false` | Google Search in the answers. Not part of the free tier: leave it off with a free key |
 

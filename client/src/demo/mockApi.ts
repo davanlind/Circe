@@ -750,16 +750,37 @@ async function route(method: string, path: string, q: Record<string, string>, bo
     // ── AI assistant ────────────────────────────────────────────────────────────
     // The demo pretends a local Ollama is configured so the ✨ features show up.
     if (path === '/api/ai/settings' && method === 'GET') {
-        return ok({ configured: true, enabled: true, provider: 'ollama', base_url: 'http://localhost:11434', model: 'llama3.1', has_api_key: false });
+        return ok({ configured: true, enabled: true, provider: 'ollama', base_url: 'http://localhost:11434', model: 'llama3.1', has_api_key: false, key_source: 'none' });
     }
     if (path === '/api/ai/settings' && method === 'PUT') {
+        const provider = (body.provider as string) || 'ollama';
         return ok({
             configured: true,
             enabled: body.enabled !== false,
-            provider: (body.provider as string) || 'ollama',
+            provider,
             base_url: (body.base_url as string) ?? null,
             model: (body.model as string) || 'llama3.1',
             has_api_key: Boolean(body.api_key),
+            // The demo's make-believe server has a GEMINI_API_KEY.
+            key_source: body.api_key ? 'saved' : provider === 'gemini' ? 'server' : 'none',
+        });
+    }
+    if (path === '/api/ai/gemini' && method === 'GET') {
+        return ok({
+            keySource: 'server',
+            models: {
+                castSpell: 'gemini-4-hydrogen',
+                castSpellFallback: 'gemini-3.8-flash',
+                receiptScanner: 'gemini-3.5-flash-lite',
+                beachSuggestions: 'gemini-3.5-flash-lite',
+                briefingSummary: 'gemini-3.5-flash-lite',
+            },
+            origins: {
+                castSpell: { source: 'default', envVar: 'GEMINI_SPELL_MODEL' },
+                receiptScanner: { source: 'default', envVar: 'GEMINI_RECEIPT_MODEL' },
+                beachSuggestions: { source: 'default', envVar: 'GEMINI_BEACH_MODEL' },
+                briefingSummary: { source: 'default', envVar: 'GEMINI_BRIEFING_MODEL' },
+            },
         });
     }
     if (path === '/api/ai/test' && method === 'POST') {

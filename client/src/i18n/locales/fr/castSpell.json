@@ -44,7 +44,7 @@
         "offline": "Circe est injoignable. Vérifiez la connexion.",
         "notConfigured": "Lancer un sort a besoin d'une clé Gemini : définissez GEMINI_API_KEY sur le serveur, ou enregistrez une clé Google Gemini dans Paramètres > Assistant IA.",
         "unauthorized": "Google a refusé la clé Gemini. Vérifiez GEMINI_API_KEY sur le serveur, ou la clé enregistrée dans Paramètres > Assistant IA.",
-        "modelNotFound": "Google ne connaît pas ce modèle Gemini. Vérifiez GEMINI_SPELL_MODEL sur le serveur.",
+        "modelNotFound": "Google ne connaît pas ce modèle Gemini. Vérifiez GEMINI_SPELL_MODEL sur le serveur, ou le modèle de l'assistant dans Paramètres > Assistant IA.",
         "unreachable": "Google Gemini est injoignable. Réessayez dans un instant.",
         "busy": "Trop de questions à la fois. Laissez une minute aux étoiles, puis réessayez.",
         "wait": "Trop de questions à la fois. Réessayez dans {{seconds}} secondes.",

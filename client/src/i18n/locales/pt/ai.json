@@ -59,7 +59,15 @@
     "test": "Testar conexão",
     "testing": "Testando conexão…",
     "testSuccess": "Conexão bem-sucedida! O modelo respondeu corretamente.",
-    "modelHint": "Usado só por este assistente: adicionar por palavras suas, ideias de menus e arrumar receitas. Os feitiços Gemini da Circe abaixo escolhem os seus próprios modelos."
+    "modelHint": "Usado pelo assistente (adicionar por palavras suas, ideias de menus, arrumar receitas) e, com o Google Gemini como fornecedor, por Lançar um feitiço, a menos que GEMINI_SPELL_MODEL esteja definido no servidor.",
+    "modelDefault": "Se o deixar vazio, é guardado {{model}}.",
+    "modelOverridden": "Lançar um feitiço usa {{model}}, definido por {{envVar}} no .env do servidor, que se sobrepõe a este campo. As funções do assistente continuam a usar o modelo guardado aqui.",
+    "serverKey": "Pode deixá-lo vazio: é usada a GEMINI_API_KEY do servidor, que vem antes de uma chave guardada aqui.",
+    "serverKeyPlaceholder": "Chave do servidor em uso (GEMINI_API_KEY)",
+    "savedModel": "Modelo do assistente: {{model}}",
+    "savedNoKey": "Guardado, mas ainda não há chave de API para este fornecedor, por isso o assistente não pode responder. Introduza uma aqui (para o Google Gemini, a GEMINI_API_KEY do servidor também serve).",
+    "saveFailed": "Não foi possível guardar as configurações de IA",
+    "loadFailed": "Não foi possível carregar as configurações de IA guardadas ({{reason}}). Os campos podem não mostrar o que está guardado."
   },
   "errors": {
     "AI_NOT_CONFIGURED": "O assistente de IA não está configurado. Acesse as Configurações.",
@@ -70,11 +78,14 @@
     "AI_MODEL_NOT_FOUND": "Modelo não encontrado no provedor. Verifique o nome (ex: gemini-2.5-flash, gpt-4o-mini).",
     "AI_INVALID_RESPONSE": "O modelo retornou uma resposta inválida. Tente novamente ou mude o modelo.",
     "AI_PROVIDER_ERROR": "O provedor de IA retornou um erro. Tente novamente.",
-    "AI_NOT_ENOUGH_RECIPES": "Cadastre pelo menos 5 receitas para que o assistente possa sugerir um cardápio."
+    "AI_NOT_ENOUGH_RECIPES": "Cadastre pelo menos 5 receitas para que o assistente possa sugerir um cardápio.",
+    "AI_PROVIDER_INVALID": "Escolha um fornecedor.",
+    "AI_MODEL_REQUIRED": "Introduza o nome de um modelo.",
+    "AI_SETTINGS_SAVE_FAILED": "O servidor não conseguiu guardar as configurações. O registo dele indica o motivo (ai.settings_save_error)."
   },
   "gemini": {
     "title": "Os feitiços Gemini da Circe",
-    "explain": "Lançar um feitiço, o Leitor de talões, as Praias sugeridas pela IA e o texto do Resumo da manhã usam o Google Gemini. Primeiro usam a GEMINI_API_KEY do servidor; sem ela, usam a chave do Google Gemini guardada neste cartão enquanto o assistente estiver ativo. Não há uma segunda chave para introduzir.",
+    "explain": "Lançar um feitiço, o Leitor de talões, as Praias sugeridas pela IA e o texto do Resumo da manhã usam o Google Gemini, tal como este assistente quando o Google Gemini é o seu fornecedor. Primeiro usam a GEMINI_API_KEY do servidor; sem ela, a chave do Google Gemini guardada neste cartão enquanto o assistente estiver ativo. Não há uma segunda chave para introduzir.",
     "key": {
       "server": "Usa a GEMINI_API_KEY do servidor. Não é preciso guardar nenhuma chave aqui.",
       "saved": "Usa a chave do Google Gemini guardada neste cartão.",
@@ -88,6 +99,11 @@
       "beachSuggestions": "Praias sugeridas pela IA",
       "briefingSummary": "Texto do Resumo da manhã"
     },
-    "modelsOnServer": "Estes modelos definem-se no servidor (GEMINI_SPELL_MODEL, GEMINI_RECEIPT_MODEL, GEMINI_BEACH_MODEL, GEMINI_BRIEFING_MODEL), não no campo Modelo do assistente acima."
+    "modelsOnServer": "Lançar um feitiço segue o modelo do assistente enquanto o fornecedor for o Google Gemini e o assistente estiver ativo, a menos que GEMINI_SPELL_MODEL esteja definido no servidor. As outras funções usam apenas o modelo do .env do servidor.",
+    "origin": {
+      "env": "Definido por {{envVar}} no .env do servidor",
+      "assistant": "O modelo do assistente acima",
+      "default": "Predefinição da Circe; {{envVar}} no .env do servidor altera-a"
+    }
   }
 }

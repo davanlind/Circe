@@ -44,7 +44,7 @@
         "offline": "No se pudo contactar con Circe. Comprueba la conexión.",
         "notConfigured": "Lanzar un hechizo necesita una clave de Gemini: define GEMINI_API_KEY en el servidor o guarda una clave de Google Gemini en Ajustes > Asistente de IA.",
         "unauthorized": "Google rechazó la clave de Gemini. Revisa GEMINI_API_KEY en el servidor o la clave guardada en Ajustes > Asistente de IA.",
-        "modelNotFound": "Google no conoce este modelo de Gemini. Revisa GEMINI_SPELL_MODEL en el servidor.",
+        "modelNotFound": "Google no conoce este modelo de Gemini. Revisa GEMINI_SPELL_MODEL en el servidor, o el modelo del asistente en Ajustes > Asistente de IA.",
         "unreachable": "No se pudo contactar con Google Gemini. Inténtalo en un momento.",
         "busy": "Demasiadas preguntas a la vez. Dales un minuto a las estrellas e inténtalo de nuevo.",
         "wait": "Demasiadas preguntas a la vez. Inténtalo de nuevo en {{seconds}} segundos.",

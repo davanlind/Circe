@@ -645,7 +645,7 @@ describe('POST /execute', () => {
 
 describe('when Google answers 429', () => {
     it('reads the models from the environment', () => {
-        expect(spellAiConfig({})).toEqual({ model: 'gemini-4-hydrogen', fallbackModel: 'gemini-3.8-flash', searchGrounding: false });
+        expect(spellAiConfig({})).toEqual({ model: 'gemini-4-hydrogen', modelSource: 'default', fallbackModel: 'gemini-3.8-flash', searchGrounding: false });
         expect(spellAiConfig({ GEMINI_SPELL_FALLBACK_MODEL: '' }).fallbackModel).toBeNull();
         expect(spellAiConfig({ GEMINI_SPELL_MODEL: 'same', GEMINI_SPELL_FALLBACK_MODEL: 'same' }).fallbackModel).toBeNull();
         expect(spellAiConfig({ GEMINI_ENABLE_SEARCH_GROUNDING: 'false' }).searchGrounding).toBe(false);
@@ -698,5 +698,46 @@ describe('when Google answers 429', () => {
         delete process.env.GEMINI_API_KEY;
         const response = await request(app).post('/api/circe/spells/chat').send({ messages: [{ role: 'user', text: 'Hello' }] });
         expect([response.status, response.body.error]).toEqual([400, 'SPELL_AI_NOT_CONFIGURED']);
+    });
+});
+
+// ─── Which model ─────────────────────────────────────────────────────────────
+
+describe('the model Cast a Spell asks', () => {
+    const askedModels = () => google.calls.map((call) => /models\/([^:]+)/.exec(call.url)![1]);
+    const readsSettings = () => fakeDb.calls.some((call) => /FROM ai_settings/.test(call.text));
+
+    it('is GEMINI_SPELL_MODEL, else the Assistant model saved in Settings, else Circe\'s default', () => {
+        expect(spellAiConfig({}, 'gemini-3.8-flash')).toMatchObject({ model: 'gemini-3.8-flash', modelSource: 'assistant', fallbackModel: null });
+        expect(spellAiConfig({ GEMINI_SPELL_MODEL: 'gemini-env' }, 'gemini-3.8-flash')).toMatchObject({ model: 'gemini-env', modelSource: 'env' });
+        expect(spellAiConfig({}, '   ')).toMatchObject({ model: 'gemini-4-hydrogen', modelSource: 'default' });
+        expect(spellAiConfig({ GEMINI_SPELL_MODEL: '  ' }, null)).toMatchObject({ model: 'gemini-4-hydrogen', modelSource: 'default' });
+    });
+
+    it('asks Google for the Assistant model saved in Settings', async () => {
+        fakeDb.tables.ai_settings = [{ model: 'gemini-saved-model' }];
+        google.replies.push(says({ text: 'Hello.' }));
+        const answer = await ask('Hello');
+        expect(answer.model).toBe('gemini-saved-model');
+        expect(askedModels()).toEqual(['gemini-saved-model']);
+        const lookup = fakeDb.calls.find((call) => /FROM ai_settings/.test(call.text));
+        expect(lookup?.text).toMatch(/provider = 'gemini' AND enabled = true/);
+        expect(lookup?.params).toEqual([FAMILY]);
+    });
+
+    it('lets GEMINI_SPELL_MODEL in .env override it, without reading Settings', async () => {
+        process.env.GEMINI_SPELL_MODEL = 'gemini-from-env';
+        fakeDb.tables.ai_settings = [{ model: 'gemini-saved-model' }];
+        google.replies.push(says({ text: 'Hello.' }));
+        const answer = await ask('Hello');
+        expect(answer.model).toBe('gemini-from-env');
+        expect(askedModels()).toEqual(['gemini-from-env']);
+        expect(readsSettings()).toBe(false);
+    });
+
+    it('keeps Circe\'s default when nothing is saved', async () => {
+        google.replies.push(says({ text: 'Hello.' }));
+        expect((await ask('Hello')).model).toBe('gemini-4-hydrogen');
+        expect(askedModels()).toEqual(['gemini-4-hydrogen']);
     });
 });

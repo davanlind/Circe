@@ -59,7 +59,15 @@
     "test": "Test connection",
     "testing": "Testing…",
     "testSuccess": "Connection successful: the model responds correctly.",
-    "modelHint": "Used by this assistant only: adding in plain words, menu suggestions and recipe tidy-ups. Circe's Gemini spells below choose their own models."
+    "modelHint": "Used by the assistant (adding in plain words, menu suggestions, recipe tidy-ups) and, with Google Gemini as the provider, by Cast a Spell, unless the server's GEMINI_SPELL_MODEL is set.",
+    "modelDefault": "Left empty, {{model}} is saved.",
+    "modelOverridden": "Cast a Spell uses {{model}}, set by {{envVar}} in the server's .env, which overrides this field. The assistant's own features still use the model saved here.",
+    "serverKey": "You can leave this empty: the server's GEMINI_API_KEY is in use, and it comes before a key saved here.",
+    "serverKeyPlaceholder": "Server key in use (GEMINI_API_KEY)",
+    "savedModel": "Assistant model: {{model}}",
+    "savedNoKey": "Saved, but there is no API key for this provider yet, so the assistant cannot answer. Enter one here (for Google Gemini, the server's GEMINI_API_KEY also works).",
+    "saveFailed": "Could not save the AI settings",
+    "loadFailed": "Could not load the saved AI settings ({{reason}}). The fields may not show what is saved."
   },
   "errors": {
     "AI_NOT_CONFIGURED": "The AI assistant is not configured. Head to Settings.",
@@ -70,11 +78,14 @@
     "AI_MODEL_NOT_FOUND": "Model not found at the provider. Check its name (e.g. llama3.1).",
     "AI_INVALID_RESPONSE": "The model returned an invalid response. Retry or switch models.",
     "AI_PROVIDER_ERROR": "The AI provider returned an error. Please try again.",
-    "AI_NOT_ENOUGH_RECIPES": "Add at least 5 recipes so the assistant can compose a menu."
+    "AI_NOT_ENOUGH_RECIPES": "Add at least 5 recipes so the assistant can compose a menu.",
+    "AI_PROVIDER_INVALID": "Choose a provider.",
+    "AI_MODEL_REQUIRED": "Enter a model name.",
+    "AI_SETTINGS_SAVE_FAILED": "The server could not save the settings. Its log says why (ai.settings_save_error)."
   },
   "gemini": {
     "title": "Circe's Gemini spells",
-    "explain": "Cast a Spell, the Receipt Scanner, AI Beach Suggestions and the Morning Briefing summary use Google Gemini. They take the server's GEMINI_API_KEY first; without one, they use the Google Gemini key saved on this card while the assistant is enabled. There is no second key to enter.",
+    "explain": "Cast a Spell, the Receipt Scanner, AI Beach Suggestions and the Morning Briefing summary use Google Gemini, and so does this assistant when Google Gemini is its provider. They take the server's GEMINI_API_KEY first; without one, the Google Gemini key saved on this card while the assistant is enabled. There is no second key to enter.",
     "key": {
       "server": "Using the server's GEMINI_API_KEY. No key needs saving here.",
       "saved": "Using the Google Gemini key saved on this card.",
@@ -88,6 +99,11 @@
       "beachSuggestions": "AI Beach Suggestions",
       "briefingSummary": "Morning Briefing summary"
     },
-    "modelsOnServer": "These models are set on the server (GEMINI_SPELL_MODEL, GEMINI_RECEIPT_MODEL, GEMINI_BEACH_MODEL, GEMINI_BRIEFING_MODEL), not by the Assistant model field above."
+    "modelsOnServer": "Cast a Spell follows the Assistant model while the provider is Google Gemini and the assistant is enabled, unless GEMINI_SPELL_MODEL is set on the server. The other features take their models from the server's .env only.",
+    "origin": {
+      "env": "Set by {{envVar}} in the server's .env",
+      "assistant": "The Assistant model above",
+      "default": "Circe's default; {{envVar}} in the server's .env changes it"
+    }
   }
 }

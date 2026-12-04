@@ -84,9 +84,11 @@ services:
       GEMINI_BEACH_MODEL: ${GEMINI_BEACH_MODEL:-}
       # Circe Morning Briefing: the optional summary (same key). Empty = the receipt model.
       GEMINI_BRIEFING_MODEL: ${GEMINI_BRIEFING_MODEL:-}
-      # Circe: Cast a Spell (same key). The fallback answers when the main model
-      # is rate limited (HTTP 429); set it to nothing for no fallback.
-      GEMINI_SPELL_MODEL: ${GEMINI_SPELL_MODEL:-gemini-4-hydrogen}
+      # Circe: Cast a Spell (same key). Empty model = the Assistant model saved
+      # in Settings > AI assistant (Google Gemini, assistant on), else
+      # gemini-4-hydrogen; set, it overrides the card. The fallback answers when
+      # the main model is rate limited (HTTP 429); set it to nothing for no fallback.
+      GEMINI_SPELL_MODEL: ${GEMINI_SPELL_MODEL:-}
       GEMINI_SPELL_FALLBACK_MODEL: ${GEMINI_SPELL_FALLBACK_MODEL-gemini-3.8-flash}
       GEMINI_ENABLE_SEARCH_GROUNDING: ${GEMINI_ENABLE_SEARCH_GROUNDING:-false}
     ports:

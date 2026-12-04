@@ -26,7 +26,7 @@ import calendarSourcesRoutes from './routes/calendarSources';
 import integrationsRoutes from './routes/integrations';
 import rewardsRoutes from './routes/rewards';
 import notesRoutes from './routes/notes';
-import aiRoutes from './routes/ai';
+import aiRoutes, { AI_OUTBOUND_PATHS } from './routes/ai';
 import categoriesRoutes from './routes/categories';
 import kakeiboRoutes from './routes/kakeibo';
 import postsRoutes from './routes/posts';
@@ -216,8 +216,10 @@ app.use('/api/auth/logout-all', authRateLimiter);
 app.use('/api/auth/oidc/start', authRateLimiter);
 app.use('/api/auth/oidc/exchange', authRateLimiter);
 app.use('/api/auth/oidc/link', authRateLimiter);
-// Outbound-triggering routes: looser limiter applied to the whole path prefix.
-app.use('/api/ai', outboundRateLimiter);
+// Outbound-triggering routes: looser limiter. Under /api/ai only the routes
+// that ask a provider: the settings and the Gemini status stay reachable when
+// the household has used up the limit (routes/ai.ts, AI_OUTBOUND_PATHS).
+app.use(AI_OUTBOUND_PATHS.map((route) => `/api/ai${route}`), outboundRateLimiter);
 app.use('/api/recipes/import-url', outboundRateLimiter);
 // A barcode lookup asks Open Food Facts.
 app.use('/api/pantry/lookup', outboundRateLimiter);

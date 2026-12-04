@@ -44,7 +44,7 @@
         "offline": "Circe could not be reached. Check the connection.",
         "notConfigured": "Cast a Spell needs a Gemini key: set GEMINI_API_KEY on the server, or save a Google Gemini key in Settings > AI assistant.",
         "unauthorized": "Google refused the Gemini key. Check GEMINI_API_KEY on the server, or the key saved in Settings > AI assistant.",
-        "modelNotFound": "Google does not know this Gemini model. Check GEMINI_SPELL_MODEL on the server.",
+        "modelNotFound": "Google does not know this Gemini model. Check GEMINI_SPELL_MODEL on the server, or the Assistant model in Settings > AI assistant.",
         "unreachable": "Google Gemini could not be reached. Try again in a moment.",
         "busy": "Too many questions at once. Give the stars a minute, then try again.",
         "wait": "Too many questions at once. Try again in {{seconds}} seconds.",

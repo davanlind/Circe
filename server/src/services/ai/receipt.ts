@@ -273,6 +273,20 @@ export async function resolveGeminiAi(familyId: string, model: string): Promise<
     return { settings: { provider: 'gemini', base_url: null, api_key: apiKey, model }, keySource: 'family' };
 }
 
+/**
+ * The Assistant model saved on the AI assistant card, when its provider is
+ * Google Gemini and the assistant is on (the same rule as the saved key);
+ * null otherwise. Cast a Spell follows it unless GEMINI_SPELL_MODEL is set.
+ */
+export async function assistantGeminiModel(familyId: string): Promise<string | null> {
+    const saved = await query(
+        `SELECT model FROM ai_settings WHERE user_id = $1 AND provider = 'gemini' AND enabled = true`,
+        [familyId],
+    );
+    const model = typeof saved.rows[0]?.model === 'string' ? (saved.rows[0].model as string).trim() : '';
+    return model || null;
+}
+
 // ─── Reading ─────────────────────────────────────────────────────────────────
 
 type ReceiptReader = (file: GeminiInlineFile, prompt: { system: string; user: string; jsonSchema: Record<string, unknown> }, settings: AiSettings) => Promise<Record<string, unknown>>;

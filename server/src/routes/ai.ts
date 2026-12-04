@@ -22,14 +22,23 @@ import {
 } from '../services/ai/assistant';
 import { getFamilyCategories } from './categories';
 import logger from '../lib/logger';
-import type { GeminiStatus } from '@openfamily/shared';
+import type { GeminiModelOrigin, GeminiStatus } from '@openfamily/shared';
 import { DEFAULT_RECEIPT_MODEL, resolveGeminiAi } from '../services/ai/receipt';
 import { beachModel } from '../services/ai/beaches';
 import { summaryModel } from '../services/briefing/aiSummary';
-import { spellAiConfig } from '../services/castSpell/chat';
+import { resolveSpellAiConfig } from '../services/castSpell/chat';
 
 const router = Router();
 router.use(authMiddleware);
+
+/**
+ * The routes that ask an AI provider, under /api/ai: only these count against
+ * the outbound rate limit (app.ts). Reading and saving the settings and the
+ * Gemini status reach no provider; counting them let a busy household (every
+ * page load reads the settings, the Kiosk's photos share the limit) lock the
+ * Settings card out of its own settings.
+ */
+export const AI_OUTBOUND_PATHS = ['/test', '/parse', '/suggest-meals', '/refine-recipe'] as const;
 
 const PROVIDERS: AiProvider[] = ['ollama', 'openai', 'anthropic', 'gemini'];
 // Listing the models of an Ollama server is quick; it is the reachability check.
@@ -60,12 +69,49 @@ const decryptApiKey = (encrypted: string | null): string | null => {
     }
 };
 
+const serverGeminiKey = (): string | null => process.env.GEMINI_API_KEY?.trim() || null;
+
+/**
+ * The key the assistant uses. For Google Gemini, the server's GEMINI_API_KEY
+ * comes first, as for Circe's own Gemini features (one key for everything);
+ * otherwise, and without it, the key saved on the card.
+ */
+const assistantApiKey = (provider: AiProvider, encrypted: string | null): string | null =>
+    (provider === 'gemini' ? serverGeminiKey() : null) ?? decryptApiKey(encrypted);
+
+/** Which key the assistant would use: the server's, the saved one, or none. */
+type AssistantKeySource = 'server' | 'saved' | 'none';
+const assistantKeySource = (provider: AiProvider, encrypted: string | null): AssistantKeySource => {
+    if (provider === 'gemini' && serverGeminiKey()) return 'server';
+    return decryptApiKey(encrypted) ? 'saved' : 'none';
+};
+
 const toAiSettings = (row: AiSettingsRow): AiSettings => ({
     provider: row.provider,
     base_url: row.base_url,
-    api_key: decryptApiKey(row.encrypted_api_key),
+    api_key: assistantApiKey(row.provider, row.encrypted_api_key),
     model: row.model,
 });
+
+/** What GET and PUT /api/ai/settings answer. Never the key. */
+const settingsBody = (row: AiSettingsRow) => ({
+    configured: Boolean(row.model),
+    enabled: row.enabled,
+    provider: row.provider,
+    base_url: row.base_url,
+    model: row.model,
+    has_api_key: Boolean(row.encrypted_api_key),
+    key_source: assistantKeySource(row.provider, row.encrypted_api_key),
+});
+
+/**
+ * Where a Circe feature's model comes from, given the .env variables it reads
+ * in order (the first one set wins, else Circe's default).
+ */
+const envModelOrigin = (chain: readonly string[], env: NodeJS.ProcessEnv = process.env): GeminiModelOrigin => {
+    const set = chain.find((name) => env[name]?.trim());
+    return set ? { source: 'env', envVar: set } : { source: 'default', envVar: chain[0] };
+};
 
 const handleAiError = (res: Response, error: unknown, context: string) => {
     if (error instanceof AiError) {
@@ -86,19 +132,9 @@ router.get('/settings', async (req: AuthRequest, res) => {
         if (!row) {
             return res.json({ success: true, data: { configured: false, enabled: false } });
         }
-        res.json({
-            success: true,
-            data: {
-                configured: Boolean(row.model),
-                enabled: row.enabled,
-                provider: row.provider,
-                base_url: row.base_url,
-                model: row.model,
-                has_api_key: Boolean(row.encrypted_api_key),
-            },
-        });
+        res.json({ success: true, data: settingsBody(row) });
     } catch (error) {
-        console.error('Get AI settings error:', error);
+        logger.error('ai.settings_load_error', { error: error instanceof Error ? error.message : String(error) });
         res.status(500).json({ success: false, error: 'Internal server error' });
     }
 });
@@ -109,7 +145,7 @@ router.get('/settings', async (req: AuthRequest, res) => {
 router.get('/gemini', async (req: AuthRequest, res) => {
     try {
         const ai = await resolveGeminiAi(req.userId!, DEFAULT_RECEIPT_MODEL);
-        const spell = spellAiConfig();
+        const spell = await resolveSpellAiConfig(req.userId!);
         const status: GeminiStatus = {
             keySource: !ai ? 'none' : ai.keySource === 'env' ? 'server' : 'saved',
             models: {
@@ -119,6 +155,14 @@ router.get('/gemini', async (req: AuthRequest, res) => {
                 beachSuggestions: beachModel(),
                 briefingSummary: summaryModel(),
             },
+            // The exact .env variable behind each model, so the card can say
+            // which one overrides what (the same order the features read them in).
+            origins: {
+                castSpell: { source: spell.modelSource, envVar: 'GEMINI_SPELL_MODEL' },
+                receiptScanner: envModelOrigin(['GEMINI_RECEIPT_MODEL']),
+                beachSuggestions: envModelOrigin(['GEMINI_BEACH_MODEL', 'GEMINI_RECEIPT_MODEL']),
+                briefingSummary: envModelOrigin(['GEMINI_BRIEFING_MODEL', 'GEMINI_RECEIPT_MODEL']),
+            },
         };
         res.json({ success: true, data: status });
     } catch (error) {
@@ -127,11 +171,13 @@ router.get('/gemini', async (req: AuthRequest, res) => {
     }
 });
 
-// PUT /api/ai/settings — parents only. Empty api_key keeps the stored one,
+// PUT /api/ai/settings — parents only. A missing, empty or blank api_key keeps
+// the stored one (also when the key comes from the server's GEMINI_API_KEY),
 // explicit null clears it; the key is encrypted at rest (AES-256-GCM).
+// Saving reaches no provider, so it is not under the outbound rate limit.
 router.put('/settings', requireParent, async (req: AuthRequest, res) => {
     try {
-        const { provider, base_url, api_key, model, enabled } = req.body as {
+        const { provider, base_url, api_key, model, enabled } = (req.body ?? {}) as {
             provider?: string;
             base_url?: string | null;
             api_key?: string | null;
@@ -140,11 +186,11 @@ router.put('/settings', requireParent, async (req: AuthRequest, res) => {
         };
 
         if (!provider || !PROVIDERS.includes(provider as AiProvider)) {
-            return res.status(400).json({ success: false, error: 'provider invalide' });
+            return res.status(400).json({ success: false, error: 'AI_PROVIDER_INVALID', message: 'Choose ollama, openai, anthropic or gemini as the provider.' });
         }
         const cleanedModel = typeof model === 'string' ? model.trim().slice(0, 100) : '';
         if (!cleanedModel) {
-            return res.status(400).json({ success: false, error: 'model est requis' });
+            return res.status(400).json({ success: false, error: 'AI_MODEL_REQUIRED', message: 'A model name is required.' });
         }
 
         // Anthropic and Gemini use their official endpoints — no base URL to store.
@@ -197,20 +243,17 @@ router.put('/settings', requireParent, async (req: AuthRequest, res) => {
         );
 
         const row = result.rows[0] as AiSettingsRow;
-        res.json({
-            success: true,
-            data: {
-                configured: Boolean(row.model),
-                enabled: row.enabled,
-                provider: row.provider,
-                base_url: row.base_url,
-                model: row.model,
-                has_api_key: Boolean(row.encrypted_api_key),
-            },
+        // What changed, never the key itself.
+        logger.info('ai.settings_saved', {
+            provider: row.provider,
+            model: row.model,
+            enabled: row.enabled,
+            key: encryptedKeyExpr === undefined ? 'kept' : encryptedKeyExpr === null ? 'cleared' : 'replaced',
         });
+        res.json({ success: true, data: settingsBody(row) });
     } catch (error) {
-        console.error('Update AI settings error:', error);
-        res.status(500).json({ success: false, error: 'Internal server error' });
+        logger.error('ai.settings_save_error', { error: error instanceof Error ? error.message : String(error) });
+        res.status(500).json({ success: false, error: 'AI_SETTINGS_SAVE_FAILED', message: 'The server could not save the AI settings. Its log has the reason (ai.settings_save_error).' });
     }
 });
 
@@ -236,9 +279,11 @@ router.post('/test', requireParent, async (req: AuthRequest, res) => {
                 (typeof body.base_url === 'string' && body.base_url.trim().replace(/\/+$/, '')) ||
                 row?.base_url ||
                 DEFAULT_BASE_URLS[provider],
+            // A key typed on the card is tested before it is saved; left empty,
+            // the key the assistant would use (GEMINI_API_KEY first for Gemini).
             api_key:
                 (typeof body.api_key === 'string' && body.api_key.trim()) ||
-                decryptApiKey(row?.encrypted_api_key ?? null),
+                assistantApiKey(provider, row?.encrypted_api_key ?? null),
             model: model.trim().slice(0, 100),
         };
 
