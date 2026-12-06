@@ -28,6 +28,8 @@ export const SECTION_EMBLEMS: Record<string, EmblemName> = {
     '/smart-home': 'oilLamp',
     // The sun rising over the horizon (drawn for Circe): the Morning Briefing.
     '/briefing': 'dawn',
+    // A classical Roman hourglass (drawn for Circe): Daily Routines & Bins.
+    '/routines': 'hourglass',
     '/integrations': 'linkedRings',
     '/settings': 'cog',
     '/kiosk': 'crystalBall',

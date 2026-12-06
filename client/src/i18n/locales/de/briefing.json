@@ -11,7 +11,8 @@
     "calendar": "Kalender",
     "tasks": "Aufgaben",
     "pantry": "Vorrat: bald verbrauchen",
-    "beachDay": "Nächster Strandtag"
+    "beachDay": "Nächster Strandtag",
+    "routines": "Routinen & Müll"
   },
   "empty": {
     "calendar": "Heute steht nichts im Kalender.",
@@ -90,5 +91,15 @@
       "rate_limited": "Mehrere Tests hintereinander. Warte eine Minute und versuch es dann erneut.",
       "error": "Die Test-Benachrichtigung konnte nicht gesendet werden."
     }
+  },
+  "routines": {
+    "binTonight": "Müll heute Abend:",
+    "binTomorrow": "Müll morgen:",
+    "binToday": "Abholung heute:",
+    "binsOut": "Tonnen draußen:",
+    "pastDue": "Überfällig",
+    "slotAm": "Morgens",
+    "slotPm": "Abends",
+    "slotWeekly": "Wöchentlich"
   }
 }

@@ -315,6 +315,36 @@ const Dawn: React.FC = () => (
     </>
 );
 
+// ── Hourglass (Daily Routines & Bins) ────────────────────────────────────────
+// A classical Roman hourglass: the household's daily rhythm and turning tide.
+
+const Hourglass: React.FC<{ id: string }> = ({ id }) => (
+    <>
+        <defs>
+            <mask id={`${id}-glass`} maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+                <rect width="512" height="512" fill="white" />
+                {/* Hollow out upper & lower bulb interiors so the sand and glass ring read cleanly. */}
+                <path d="M158 106H354C350 174 304 218 266 244H246C208 218 162 174 158 106Z" fill="black" />
+                <path d="M158 406H354C350 338 304 294 266 268H246C208 294 162 338 158 406Z" fill="black" />
+            </mask>
+        </defs>
+        {/* Top and bottom frame caps + slender side pillars. */}
+        <rect x="108" y="48" width="296" height="28" rx="14" />
+        <rect x="108" y="436" width="296" height="28" rx="14" />
+        <rect x="128" y="72" width="18" height="368" rx="9" />
+        <rect x="366" y="72" width="18" height="368" rx="9" />
+        {/* Glass vessel outline. */}
+        <path
+            mask={`url(#${id}-glass)`}
+            d="M140 88H372C368 176 312 228 272 256C312 284 368 336 372 424H140C144 336 200 284 240 256C200 228 144 176 140 88Z"
+        />
+        {/* Settling sand in upper and lower bulbs + thin falling stream. */}
+        <path d="M174 148H338C324 190 290 220 264 236H248C222 220 188 190 174 148Z" />
+        <path d="M170 398C194 344 230 324 256 324C282 324 318 344 342 398Z" />
+        <rect x="250" y="246" width="12" height="84" rx="6" />
+    </>
+);
+
 export const COMPOSED_EMBLEMS = {
     feastPlatter: FeastPlatter,
     wingedCompass: WingedCompass,
@@ -323,4 +353,5 @@ export const COMPOSED_EMBLEMS = {
     circeRod: CirceRod,
     oilLamp: OilLamp,
     dawn: Dawn,
+    hourglass: Hourglass,
 } satisfies Record<string, React.FC<{ id: string }>>;

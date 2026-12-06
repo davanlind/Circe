@@ -15,6 +15,7 @@ import type {
     MorningBriefingSettings,
 } from '@openfamily/shared';
 import { demoBeachOverview, demoForecast } from './spells';
+import { demoBriefingRoutines } from './routines';
 
 type Json = Record<string, unknown>;
 const ok = <T,>(data: T) => ({ success: true, data });
@@ -177,12 +178,16 @@ export const demoBriefing = (store: { appointments: Json[]; tasks: Json[]; pantr
     const pantry = section(settings.includePantry && pantryOn, pantrySoon(store.pantry, today));
     const weather = settings.includeWeather ? weatherToday() : null;
     const beach = settings.includeBeachDay ? nextBeachDay() : null;
+    const routines = demoBriefingRoutines();
+    const routinesStatus: BriefingSectionStatus = routines.pendingPinned.length > 0 || routines.binNight ? 'ok' : 'empty';
 
     const allTasks = settings.includeTasks ? tasksDue(store.tasks, today) : [];
     const overdue = allTasks.filter((task) => task.overdue).length;
     const parts = [
         calendar.status === 'ok' ? count(calendar.items.length + calendar.more, 'event', 'events') : null,
         tasks.status === 'ok' ? `${count(allTasks.length, 'to-do', 'to-dos')} due${overdue ? ` (${overdue} overdue)` : ''}` : null,
+        routines.binNight && !routines.binNight.binsOut ? `put ${routines.binNight.bins.map((b) => b.name).join(' and ')} bins out tonight` : null,
+        routines.pendingPinned.length > 0 ? `${count(routines.pendingPinned.length, 'pinned routine', 'pinned routines')} left` : null,
         pantry.status === 'ok' ? `${count(pantry.items.length + pantry.more, 'pantry item', 'pantry items')} to use soon` : null,
         beach ? `next beach day ${beach.date === today ? 'today' : `on ${new Date(`${beach.date}T12:00:00`).toLocaleDateString('en-AU', { weekday: 'long' })}`}${beach.beach ? ` at ${beach.beach.name}` : ''}` : null,
     ].filter((part): part is string => Boolean(part));
@@ -207,6 +212,14 @@ export const demoBriefing = (store: { appointments: Json[]; tasks: Json[]; pantr
         pantry: { status: pantry.status, items: pantry.items, more: pantry.more },
         weather: { status: !settings.includeWeather ? 'off' : weather ? 'ok' : 'unavailable', today: weather },
         beachDay: { status: !settings.includeBeachDay ? 'off' : beach ? 'ok' : 'empty', next: beach, todayIsOver: new Date().getHours() >= 17 },
+        routines: {
+            status: routinesStatus,
+            pendingPinned: routines.pendingPinned.slice(0, LIST_CAP),
+            pendingCount: routines.pendingPinned.length,
+            overdueCount: routines.pendingPinned.filter((i) => i.overdue).length,
+            more: Math.max(0, routines.pendingPinned.length - LIST_CAP),
+            binNight: routines.binNight,
+        },
         summary: { text, source: 'plain', ai: settings.aiSummaryEnabled ? 'not_configured' : 'off' },
         push: { title: `Morning briefing · ${shortDate(today)}`.slice(0, 30), body },
         dismissedToday: dismissedDate === today,

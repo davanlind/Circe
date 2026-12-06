@@ -17,7 +17,8 @@
     "briefing": "Morning Briefing",
     "integrations": "Integrations",
     "settings": "Settings",
-    "posts": "Posts"
+    "posts": "Posts",
+    "routines": "Routines"
   },
   "mobile": {
     "home": "Home",

@@ -32,6 +32,7 @@ import Flights from './pages/Flights';
 import Spells from './pages/Spells';
 import SmartHome from './pages/SmartHome';
 import Briefing from './pages/Briefing';
+import Routines from './pages/Routines';
 import { useNotificationNavigation } from './hooks/useNotificationNavigation';
 
 function App() {
@@ -102,6 +103,7 @@ function App() {
                 <Route path="/spells" element={<Spells />} />
                 <Route path="/smart-home" element={<SmartHome />} />
                 <Route path="/briefing" element={<Briefing />} />
+                <Route path="/routines" element={<Routines />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/more" element={<More />} />
                 <Route path="/integrations" element={moduleRoute('integrations', <Integrations />)} />

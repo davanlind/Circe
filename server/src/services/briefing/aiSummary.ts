@@ -35,7 +35,7 @@ const SUMMARY_SCHEMA: Record<string, unknown> = {
     },
 };
 
-type Facts = Pick<MorningBriefing, 'date' | 'calendar' | 'tasks' | 'pantry' | 'weather' | 'beachDay'>;
+type Facts = Pick<MorningBriefing, 'date' | 'calendar' | 'tasks' | 'pantry' | 'weather' | 'beachDay' | 'routines'>;
 
 export const summaryModel = (): string =>
     process.env.GEMINI_BRIEFING_MODEL?.trim() || process.env.GEMINI_RECEIPT_MODEL?.trim() || DEFAULT_RECEIPT_MODEL;
@@ -73,6 +73,27 @@ export const buildSummaryPrompt = (facts: Facts, units: HouseholdUnits): { syste
     if (facts.beachDay.status === 'ok' && beach) {
         lines.push(`Next good beach day: ${whenText(beach.date, facts.date, units)}${beach.beach ? `, best sheltered favourite beach ${JSON.stringify(beach.beach.name)}` : ''}.`);
     }
+    if (facts.routines?.status === 'ok') {
+        const bin = facts.routines.binNight;
+        if (bin && bin.bins.length > 0) {
+            const binNames = bin.bins.map((b) => `${b.name} (${b.lidColor} lid)`).join(', ');
+            if (bin.binsOut) {
+                lines.push(`Bins (${binNames}) are already put out for collection on ${bin.collectionDate}.`);
+            } else if (bin.phase === 'collection_today') {
+                lines.push(`Council bin collection today: ${binNames}.`);
+            } else if (bin.phase === 'tonight' || bin.phase === 'tonight_evening') {
+                lines.push(`Bin night tonight: put out ${binNames}.`);
+            } else if (bin.phase === 'tomorrow_night') {
+                lines.push(`Bin night tomorrow night: ${binNames}.`);
+            }
+        }
+        if (facts.routines.pendingCount > 0) {
+            lines.push(`Pending pinned routines (${facts.routines.pendingCount}, ${facts.routines.overdueCount} past due):`);
+            for (const item of facts.routines.pendingPinned) {
+                lines.push(`- ${JSON.stringify(item.name)} (${item.slotKey}${item.overdue ? ', past due' : ''})`);
+            }
+        }
+    }
     return {
         system: [
             'You write the morning briefing for an Australian family\'s home app, shown on a wall screen and sent to their phones.',
@@ -108,7 +129,7 @@ const statusOfError = (error: unknown): BriefingAiStatus =>
 /** The facts' fingerprint: a new event or a ticked to-do asks Gemini again, a later minute does not. */
 export const factsKey = (familyId: string, facts: Facts): string =>
     createHash('sha256')
-        .update(JSON.stringify([familyId, facts.date, facts.calendar, facts.tasks, facts.pantry, facts.weather, facts.beachDay]))
+        .update(JSON.stringify([familyId, facts.date, facts.calendar, facts.tasks, facts.pantry, facts.weather, facts.beachDay, facts.routines ?? null]))
         .digest('hex');
 
 const answers = new Map<string, { key: string; text: string }>();

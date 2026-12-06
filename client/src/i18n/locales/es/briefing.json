@@ -11,7 +11,8 @@
     "calendar": "Calendario",
     "tasks": "Tareas",
     "pantry": "Despensa: consumir pronto",
-    "beachDay": "Próximo día de playa"
+    "beachDay": "Próximo día de playa",
+    "routines": "Rutinas y Cubos"
   },
   "empty": {
     "calendar": "Nada en el calendario hoy.",
@@ -90,5 +91,15 @@
       "rate_limited": "Varias pruebas seguidas. Espera un minuto e inténtalo de nuevo.",
       "error": "No se pudo enviar la notificación de prueba."
     }
+  },
+  "routines": {
+    "binTonight": "Cubos esta noche:",
+    "binTomorrow": "Cubos mañana:",
+    "binToday": "Recogida hoy:",
+    "binsOut": "Cubos fuera:",
+    "pastDue": "Atrasado",
+    "slotAm": "AM",
+    "slotPm": "PM",
+    "slotWeekly": "Semanal"
   }
 }

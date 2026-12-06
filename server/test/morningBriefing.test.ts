@@ -783,4 +783,60 @@ describe('Cast a Spell', () => {
         expect(String(result.summary)).toContain('Showers');
         expect(fakeDb.calls.every(({ text }) => /^SELECT\b/i.test(text))).toBe(true);
     });
+
+    it('includes upcoming bin nights and pending pinned routines in briefing, push, and Cast a Spell without exceeding push limits', async () => {
+        const routinesFact = read({
+            pendingPinned: [
+                { id: 'r1:am', routineId: 'r1', name: 'Feed Poppy', category: 'pet' as const, scheduleType: 'twice_daily' as const, slotKey: 'am' as const, dueByTime: '08:30', overdue: true },
+                { id: 'r2:daily', routineId: 'r2', name: 'Litter Tray', category: 'pet' as const, scheduleType: 'daily' as const, slotKey: 'daily' as const, dueByTime: '20:00', overdue: false },
+            ],
+            binNight: {
+                collectionDate: '2026-12-06',
+                putOutDate: TODAY,
+                phase: 'tonight' as const,
+                bins: [
+                    { id: 'b1', name: 'Landfill', lidColor: 'red' as const },
+                    { id: 'b2', name: 'Recycling', lidColor: 'yellow' as const },
+                ],
+                binsOut: false,
+            },
+        });
+        const withRoutines = assemble({ routines: routinesFact });
+        expect(withRoutines.routines?.status).toBe('ok');
+        expect(withRoutines.routines?.pendingCount).toBe(2);
+        expect(withRoutines.routines?.overdueCount).toBe(1);
+        expect(withRoutines.summary.text).toContain('put Landfill and Recycling bins out tonight');
+        expect(withRoutines.summary.text).toContain('2 pinned routines left (1 past due)');
+        expect(withRoutines.push.body.length).toBeLessThanOrEqual(PUSH_BODY_MAX);
+
+        // Once bins are already marked out, summary no longer nags to put them out
+        const alreadyOut = assemble({
+            routines: read({
+                pendingPinned: [],
+                binNight: {
+                    collectionDate: '2026-12-06',
+                    putOutDate: TODAY,
+                    phase: 'tonight' as const,
+                    bins: [{ id: 'b1', name: 'Landfill', lidColor: 'red' as const }],
+                    binsOut: true,
+                },
+            }),
+        });
+        expect(alreadyOut.summary.text).not.toContain('bins out');
+
+        // Tomorrow night bin phase mentions "bin night tomorrow (...)"
+        const tomorrowNight = assemble({
+            routines: read({
+                pendingPinned: [],
+                binNight: {
+                    collectionDate: '2026-12-07',
+                    putOutDate: '2026-12-06',
+                    phase: 'tomorrow_night' as const,
+                    bins: [{ id: 'b1', name: 'Landfill', lidColor: 'red' as const }],
+                    binsOut: false,
+                },
+            }),
+        });
+        expect(tomorrowNight.summary.text).toContain('bin night tomorrow (Landfill)');
+    });
 });

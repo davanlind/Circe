@@ -1,0 +1,196 @@
+{
+  "title": "Tagesroutinen & Müll",
+  "parentOnly": "Nur Eltern können Routinen und Müllabfuhrpläne erstellen oder bearbeiten.",
+  "emptyRoutines": "Noch keine Routinen angelegt.",
+  "emptyCategory": "In dieser Kategorie ist noch nichts.",
+  "categories": {
+    "pet": "Haustiere",
+    "home": "Zuhause",
+    "habit": "Gewohnheiten"
+  },
+  "filters": {
+    "label": "Routinen nach Kategorie filtern",
+    "all": "Alle",
+    "pet": "Haustiere",
+    "home": "Zuhause",
+    "habit": "Gewohnheiten"
+  },
+  "schedule": {
+    "daily": "Täglich",
+    "twiceDaily": "Zweimal täglich (AM / PM)",
+    "weekly": "Wöchentlich",
+    "weeklyOn": "Wöchentlich · {{day}}"
+  },
+  "slots": {
+    "am": "Morgens",
+    "pm": "Abends"
+  },
+  "status": {
+    "done": "Erledigt",
+    "dueBy": "Bis {{time}}",
+    "pastDue": "Nach {{time}}",
+    "checkedOff": "{{name}} abgehakt"
+  },
+  "actions": {
+    "addRoutine": "Routine hinzufügen",
+    "bins": "Tonnen",
+    "presets": "Vorlagen",
+    "manage": "Sortieren / Bearbeiten",
+    "doneManaging": "Fertig",
+    "retry": "Erneut versuchen",
+    "edit": "{{name}} bearbeiten",
+    "moveUp": "{{name}} nach oben",
+    "moveDown": "{{name}} nach unten",
+    "undoSlot": "{{name}} rückgängig",
+    "archive": "Archivieren",
+    "restore": "Wiederherstellen",
+    "delete": "Löschen",
+    "confirmDelete": "Löschen bestätigen",
+    "showArchived": "Archivierte Routinen ({{count}})",
+    "hideArchived": "Archiv ausblenden"
+  },
+  "form": {
+    "newTitle": "Neue Routine",
+    "editTitle": "Routine bearbeiten",
+    "name": "Name der Routine",
+    "namePlaceholder": "z. B. Hund füttern",
+    "category": "Kategorie",
+    "icon": "Symbol",
+    "schedule": "Rhythmus",
+    "weeklyDay": "Zieltag",
+    "dueBy": "Fällig bis (optional)",
+    "dueByAm": "Morgens bis (optional)",
+    "dueByPm": "Abends bis (optional)",
+    "clearTime": "Leeren",
+    "dueByHint": "Wird bernsteinfarben hervorgehoben, wenn es danach noch offen ist.",
+    "pinToKiosk": "An Kiosk anheften",
+    "pinToKioskHint": "Erscheint auf dem Kiosk und im Morgen-Briefing."
+  },
+  "history": {
+    "summary": "{{done}} von {{total}} Tagen erledigt",
+    "status": {
+      "done": "Erledigt",
+      "partial": "Teilweise",
+      "covered": "Diese Woche erledigt",
+      "pending": "Heute offen",
+      "overdue": "Überfällig",
+      "missed": "Verpasst"
+    }
+  },
+  "weekdays": {
+    "1": "Montag",
+    "2": "Dienstag",
+    "3": "Mittwoch",
+    "4": "Donnerstag",
+    "5": "Freitag",
+    "6": "Samstag",
+    "7": "Sonntag"
+  },
+  "weekdaysShort": {
+    "1": "M",
+    "2": "D",
+    "3": "M",
+    "4": "D",
+    "5": "F",
+    "6": "S",
+    "7": "S"
+  },
+  "bins": {
+    "title": "Müllabend",
+    "tonightBadge": "Heute Abend",
+    "collectionOn": "Abholung {{day}}",
+    "following": "Nächste Abholung · {{day}}: {{names}}",
+    "kioskNext": "Nächste Tonnen ({{day}}):",
+    "outDone": "Tonnen stehen draußen",
+    "markOut": "Tonnen rausgestellt",
+    "manage": "Müllabfuhr verwalten",
+    "manageShort": "Abfuhrplan",
+    "manageTitle": "Müllabfuhrplan",
+    "manageHint": "Wöchentliche oder 14-tägige Abholungen festlegen.",
+    "addBin": "Tonne hinzufügen",
+    "empty": "Noch keine Mülltonnen eingerichtet.",
+    "nextShort": "Nächste: {{day}}",
+    "phase": {
+      "collectionToday": "Abholung heute",
+      "tonight": "Heute Abend Tonnen rausstellen",
+      "tomorrowNight": "Morgen Abend Tonnen rausstellen",
+      "upcoming": "Nächster Müllabend"
+    },
+    "colors": {
+      "red": "Roter Deckel",
+      "yellow": "Gelber Deckel",
+      "green": "Grüner Deckel",
+      "purple": "Lila Deckel"
+    },
+    "cadence": {
+      "weekly": "Wöchentlich",
+      "fortnightly": "Alle 2 Wochen"
+    },
+    "form": {
+      "newTitle": "Neue Mülltonne",
+      "editTitle": "Mülltonne bearbeiten",
+      "name": "Name der Tonne",
+      "namePlaceholder": "z. B. Gelber Sack / Wertstoffe",
+      "lidColor": "Deckelfarbe",
+      "weekday": "Abholtag",
+      "cadence": "Häufigkeit",
+      "anchorDate": "Ein bekannter Abholtermin",
+      "anchorHint": "Dient als Anker für den 14-Tage-Wechsel über Zeitumstellungen hinweg.",
+      "nextPreview": "Nächste Abholung: {{day}}"
+    }
+  },
+  "presets": {
+    "dialogTitle": "Startvorlagen",
+    "title": "Haushaltsrhythmus einrichten",
+    "subtitle": "Wähle Start-Routinen und Mülltonnen aus.",
+    "binWeekday": "Abholtag",
+    "recyclingThisWeek": "Wertstoffe diese Woche",
+    "recyclingThisWeekHint": "Biomüll wechselt in der jeweils anderen Woche.",
+    "selectedCount": "{{count}} ausgewählt",
+    "apply": "Auswahl hinzufügen",
+    "applied": "{{routines}} Routine(n) und {{bins}} Tonne(n) hinzugefügt.",
+    "items": {
+      "pet_morning_feed": {
+        "name": "Futter morgens",
+        "hint": "Täglich · bis 8:30"
+      },
+      "pet_evening_feed": {
+        "name": "Futter abends",
+        "hint": "Täglich · bis 18:30"
+      },
+      "pet_feed_twice_daily": {
+        "name": "Haustier füttern (AM / PM)",
+        "hint": "Zweimal täglich"
+      },
+      "litter_tray": {
+        "name": "Katzentoilette",
+        "hint": "Täglich · bis 20:00"
+      },
+      "water_bowl": {
+        "name": "Frisches Wasser",
+        "hint": "Täglich · bis 10:00"
+      },
+      "lock_doors": {
+        "name": "Türen abschließen",
+        "hint": "Täglich · bis 22:00"
+      },
+      "dishwasher": {
+        "name": "Spülmaschine starten",
+        "hint": "Täglich · abends"
+      },
+      "council_bins": {
+        "name": "Mülltonnen (3er-Rotation)",
+        "hint": "Restmüll wöchentlich + Gelb/Grün im Wechsel"
+      }
+    }
+  },
+  "kiosk": {
+    "title": "Routinen & Müll",
+    "all": "Alle Routinen"
+  },
+  "errors": {
+    "loadFailed": "Routinen konnten nicht geladen werden.",
+    "saveFailed": "Änderungen konnten nicht gespeichert werden.",
+    "actionFailed": "Eintrag konnte nicht aktualisiert werden."
+  }
+}

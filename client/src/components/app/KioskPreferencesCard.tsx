@@ -10,7 +10,7 @@ import { formatTime } from '../../i18n/format';
 import { clockToday, isQuietTime } from '../../lib/quietHours';
 import { RangeField, SwitchRow } from './SettingsControls';
 
-const CARD_ORDER: readonly KioskCard[] = ['briefing', 'schedule', 'meals', 'whereabouts', 'tasks', 'shopping', 'notes', 'pinnedNotes', 'restock', 'spells', 'smartHome'];
+const CARD_ORDER: readonly KioskCard[] = ['briefing', 'schedule', 'meals', 'whereabouts', 'tasks', 'shopping', 'notes', 'pinnedNotes', 'routines', 'restock', 'spells', 'smartHome'];
 
 /**
  * Settings card for the wall Kiosk, family-wide: which dashboard cards it

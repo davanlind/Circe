@@ -1,0 +1,196 @@
+{
+  "title": "Daily Routines & Bins",
+  "parentOnly": "Only parents can create or edit routines and bin schedules.",
+  "emptyRoutines": "No routines added yet.",
+  "emptyCategory": "Nothing in this category yet.",
+  "categories": {
+    "pet": "Pet Care",
+    "home": "Home",
+    "habit": "Habits"
+  },
+  "filters": {
+    "label": "Filter routines by category",
+    "all": "All",
+    "pet": "Pet Care",
+    "home": "Home",
+    "habit": "Habits"
+  },
+  "schedule": {
+    "daily": "Every day",
+    "twiceDaily": "Twice daily (AM / PM)",
+    "weekly": "Weekly",
+    "weeklyOn": "Weekly · {{day}}"
+  },
+  "slots": {
+    "am": "AM",
+    "pm": "PM"
+  },
+  "status": {
+    "done": "Checked",
+    "dueBy": "Due by {{time}}",
+    "pastDue": "Past {{time}}",
+    "checkedOff": "{{name}} checked off"
+  },
+  "actions": {
+    "addRoutine": "Add routine",
+    "bins": "Bins",
+    "presets": "Presets",
+    "manage": "Reorder / Edit",
+    "doneManaging": "Done",
+    "retry": "Try again",
+    "edit": "Edit {{name}}",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "undoSlot": "Undo {{name}}",
+    "archive": "Archive",
+    "restore": "Restore",
+    "delete": "Delete",
+    "confirmDelete": "Confirm delete",
+    "showArchived": "Archived routines ({{count}})",
+    "hideArchived": "Hide archived"
+  },
+  "form": {
+    "newTitle": "New routine",
+    "editTitle": "Edit routine",
+    "name": "Routine name",
+    "namePlaceholder": "e.g. Feed Poppy",
+    "category": "Category",
+    "icon": "Icon",
+    "schedule": "Schedule",
+    "weeklyDay": "Target day",
+    "dueBy": "Due by (optional)",
+    "dueByAm": "Morning due by (optional)",
+    "dueByPm": "Evening due by (optional)",
+    "clearTime": "Clear",
+    "dueByHint": "Highlights in amber if still unchecked past this time.",
+    "pinToKiosk": "Pin to Kiosk",
+    "pinToKioskHint": "Shows on the wall Kiosk and in the Morning Briefing when pending."
+  },
+  "history": {
+    "summary": "{{done}} of {{total}} days completed",
+    "status": {
+      "done": "Done",
+      "partial": "Half done",
+      "covered": "Done this week",
+      "pending": "Pending today",
+      "overdue": "Past due time",
+      "missed": "Missed"
+    }
+  },
+  "weekdays": {
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday",
+    "7": "Sunday"
+  },
+  "weekdaysShort": {
+    "1": "M",
+    "2": "T",
+    "3": "W",
+    "4": "T",
+    "5": "F",
+    "6": "S",
+    "7": "S"
+  },
+  "bins": {
+    "title": "Bin Night",
+    "tonightBadge": "Tonight",
+    "collectionOn": "Collected {{day}}",
+    "following": "Next collection · {{day}}: {{names}}",
+    "kioskNext": "Next bins ({{day}}):",
+    "outDone": "Bins out",
+    "markOut": "Bins Out",
+    "manage": "Manage bin schedules",
+    "manageShort": "Rotations",
+    "manageTitle": "Council bin rotation",
+    "manageHint": "Set weekly or fortnightly pickups so Circe highlights which bins go out next.",
+    "addBin": "Add bin",
+    "empty": "No council bins configured yet.",
+    "nextShort": "Next: {{day}}",
+    "phase": {
+      "collectionToday": "Bin collection today",
+      "tonight": "Bin night tonight",
+      "tomorrowNight": "Bin night tomorrow",
+      "upcoming": "Next bin night"
+    },
+    "colors": {
+      "red": "Red lid",
+      "yellow": "Yellow lid",
+      "green": "Green lid",
+      "purple": "Purple lid"
+    },
+    "cadence": {
+      "weekly": "Weekly",
+      "fortnightly": "Fortnightly"
+    },
+    "form": {
+      "newTitle": "New bin schedule",
+      "editTitle": "Edit bin schedule",
+      "name": "Bin name",
+      "namePlaceholder": "e.g. Recycling",
+      "lidColor": "Lid colour",
+      "weekday": "Collection day",
+      "cadence": "Frequency",
+      "anchorDate": "A date this bin is collected",
+      "anchorHint": "Used to alternate fortnightly weeks cleanly across daylight saving changes.",
+      "nextPreview": "Next collection: {{day}}"
+    }
+  },
+  "presets": {
+    "dialogTitle": "Starter presets",
+    "title": "Set up your household rhythm",
+    "subtitle": "Pick any starter routines and council bin rotation below — you can edit or reorder everything afterwards.",
+    "binWeekday": "Council collection day",
+    "recyclingThisWeek": "Recycling goes out this week",
+    "recyclingThisWeekHint": "Green Waste automatically alternates on the opposite fortnight.",
+    "selectedCount": "{{count}} selected",
+    "apply": "Add selected",
+    "applied": "Added {{routines}} routine(s) and {{bins}} bin schedule(s).",
+    "items": {
+      "pet_morning_feed": {
+        "name": "Pet Morning Feed",
+        "hint": "Daily · due by 8:30 AM"
+      },
+      "pet_evening_feed": {
+        "name": "Pet Evening Feed",
+        "hint": "Daily · due by 6:30 PM"
+      },
+      "pet_feed_twice_daily": {
+        "name": "Pet Feed (AM / PM)",
+        "hint": "Twice daily · AM & PM check-ins"
+      },
+      "litter_tray": {
+        "name": "Litter Tray",
+        "hint": "Daily · due by 8:00 PM"
+      },
+      "water_bowl": {
+        "name": "Fresh Water Bowl",
+        "hint": "Daily · due by 10:00 AM"
+      },
+      "lock_doors": {
+        "name": "Lock Up Doors",
+        "hint": "Daily · due by 10:00 PM"
+      },
+      "dishwasher": {
+        "name": "Run Dishwasher",
+        "hint": "Daily · evening check-in"
+      },
+      "council_bins": {
+        "name": "Council Bins (3-bin rotation)",
+        "hint": "Landfill weekly + alternating Recycling & Green Waste"
+      }
+    }
+  },
+  "kiosk": {
+    "title": "Daily Routines & Bins",
+    "all": "All routines"
+  },
+  "errors": {
+    "loadFailed": "Could not load routines right now.",
+    "saveFailed": "Could not save changes. Try again.",
+    "actionFailed": "Could not update check-in. Try again."
+  }
+}

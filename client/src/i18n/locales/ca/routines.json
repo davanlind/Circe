@@ -1,0 +1,196 @@
+{
+  "title": "Rutines diàries i Cubells",
+  "parentOnly": "Només els pares poden crear o editar rutines i cubells.",
+  "emptyRoutines": "Encara no hi ha rutines.",
+  "emptyCategory": "Res en aquesta categoria encara.",
+  "categories": {
+    "pet": "Mascotes",
+    "home": "Llar",
+    "habit": "Hàbits"
+  },
+  "filters": {
+    "label": "Filtrar rutines per categoria",
+    "all": "Tot",
+    "pet": "Mascotes",
+    "home": "Llar",
+    "habit": "Hàbits"
+  },
+  "schedule": {
+    "daily": "Cada dia",
+    "twiceDaily": "Dos cops al dia (AM / PM)",
+    "weekly": "Setmanal",
+    "weeklyOn": "Setmanal · {{day}}"
+  },
+  "slots": {
+    "am": "AM",
+    "pm": "PM"
+  },
+  "status": {
+    "done": "Fet",
+    "dueBy": "Abans de {{time}}",
+    "pastDue": "Passades les {{time}}",
+    "checkedOff": "{{name}} marcat"
+  },
+  "actions": {
+    "addRoutine": "Afegir rutina",
+    "bins": "Cubells",
+    "presets": "Plantilles",
+    "manage": "Ordenar / Editar",
+    "doneManaging": "Fet",
+    "retry": "Torna-ho a provar",
+    "edit": "Editar {{name}}",
+    "moveUp": "Pujar {{name}}",
+    "moveDown": "Baixar {{name}}",
+    "undoSlot": "Desfer {{name}}",
+    "archive": "Arxivar",
+    "restore": "Restaurar",
+    "delete": "Eliminar",
+    "confirmDelete": "Confirmar",
+    "showArchived": "Rutines arxivades ({{count}})",
+    "hideArchived": "Amagar arxivades"
+  },
+  "form": {
+    "newTitle": "Nova rutina",
+    "editTitle": "Editar rutina",
+    "name": "Nom de la rutina",
+    "namePlaceholder": "p. ex. Donar menjar al gos",
+    "category": "Categoria",
+    "icon": "Icona",
+    "schedule": "Freqüència",
+    "weeklyDay": "Dia objectiu",
+    "dueBy": "Hora límit (opcional)",
+    "dueByAm": "Límit matí (opcional)",
+    "dueByPm": "Límit vespre (opcional)",
+    "clearTime": "Netejar",
+    "dueByHint": "Es destaca en ambre si segueix pendent passada aquesta hora.",
+    "pinToKiosk": "Fixar al Kiosk",
+    "pinToKioskHint": "Es mostra al Kiosk i al Resum del matí."
+  },
+  "history": {
+    "summary": "{{done}} de {{total}} dies completats",
+    "status": {
+      "done": "Fet",
+      "partial": "A mitges",
+      "covered": "Fet aquesta setmana",
+      "pending": "Pendent avui",
+      "overdue": "Endarrerit",
+      "missed": "Sense fer"
+    }
+  },
+  "weekdays": {
+    "1": "Dilluns",
+    "2": "Dimarts",
+    "3": "Dimecres",
+    "4": "Dijous",
+    "5": "Divendres",
+    "6": "Dissabte",
+    "7": "Diumenge"
+  },
+  "weekdaysShort": {
+    "1": "Dl",
+    "2": "Dt",
+    "3": "Dc",
+    "4": "Dj",
+    "5": "Dv",
+    "6": "Ds",
+    "7": "Dg"
+  },
+  "bins": {
+    "title": "Nit de cubells",
+    "tonightBadge": "Aquesta nit",
+    "collectionOn": "Recollida {{day}}",
+    "following": "Següent recollida · {{day}}: {{names}}",
+    "kioskNext": "Propers cubells ({{day}}):",
+    "outDone": "Cubells fora",
+    "markOut": "Treure cubells",
+    "manage": "Gestionar rotació de cubells",
+    "manageShort": "Rotacions",
+    "manageTitle": "Rotació de cubells",
+    "manageHint": "Configura recollides setmanals o quinzenals.",
+    "addBin": "Afegir cubell",
+    "empty": "Encara no hi ha cubells configurats.",
+    "nextShort": "Propera: {{day}}",
+    "phase": {
+      "collectionToday": "Recollida avui",
+      "tonight": "Treure cubells aquesta nit",
+      "tomorrowNight": "Treure cubells demà al vespre",
+      "upcoming": "Propera nit de cubells"
+    },
+    "colors": {
+      "red": "Tapa vermella",
+      "yellow": "Tapa groga",
+      "green": "Tapa verda",
+      "purple": "Tapa lila"
+    },
+    "cadence": {
+      "weekly": "Setmanal",
+      "fortnightly": "Quinzenal"
+    },
+    "form": {
+      "newTitle": "Nou cubell",
+      "editTitle": "Editar cubell",
+      "name": "Nom del cubell",
+      "namePlaceholder": "p. ex. Reciclatge",
+      "lidColor": "Color de la tapa",
+      "weekday": "Dia de recollida",
+      "cadence": "Freqüència",
+      "anchorDate": "Una data en què es recull",
+      "anchorHint": "S'utilitza per alternar les setmanes.",
+      "nextPreview": "Propera recollida: {{day}}"
+    }
+  },
+  "presets": {
+    "dialogTitle": "Plantilles inicials",
+    "title": "Configura el ritme de casa",
+    "subtitle": "Tria rutines inicials i cubells per començar.",
+    "binWeekday": "Dia de recollida",
+    "recyclingThisWeek": "El reciclatge surt aquesta setmana",
+    "recyclingThisWeekHint": "Orgànic alterna la setmana contrària.",
+    "selectedCount": "{{count}} seleccionats",
+    "apply": "Afegir selecció",
+    "applied": "S'han afegit {{routines}} rutina(es) i {{bins}} cubell(s).",
+    "items": {
+      "pet_morning_feed": {
+        "name": "Menjar mascota (matí)",
+        "hint": "Diària · abans de 8:30"
+      },
+      "pet_evening_feed": {
+        "name": "Menjar mascota (vespre)",
+        "hint": "Diària · abans de 18:30"
+      },
+      "pet_feed_twice_daily": {
+        "name": "Menjar mascota (AM / PM)",
+        "hint": "Dos cops al dia"
+      },
+      "litter_tray": {
+        "name": "Sorral",
+        "hint": "Diària · abans de 20:00"
+      },
+      "water_bowl": {
+        "name": "Aigua fresca",
+        "hint": "Diària · abans de 10:00"
+      },
+      "lock_doors": {
+        "name": "Tancar portes amb clau",
+        "hint": "Diària · abans de 22:00"
+      },
+      "dishwasher": {
+        "name": "Posar rentavaixelles",
+        "hint": "Diària · al vespre"
+      },
+      "council_bins": {
+        "name": "Cubells municipals (3 cubells)",
+        "hint": "Resta setmanal + Reciclatge i Orgànic alterns"
+      }
+    }
+  },
+  "kiosk": {
+    "title": "Rutines i Cubells",
+    "all": "Totes les rutines"
+  },
+  "errors": {
+    "loadFailed": "No s'han pogut carregar les rutines.",
+    "saveFailed": "No s'han pogut desar els canvis.",
+    "actionFailed": "No s'ha pogut actualitzar el registre."
+  }
+}

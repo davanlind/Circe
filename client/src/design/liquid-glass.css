@@ -1679,3 +1679,241 @@
 .pinned-notes[data-quiet='true'] .member-badge {
   box-shadow: none;
 }
+
+/* ── Daily Routines, Pet Care & Bin Night (components/routines) ─────────────
+   Check-in tiles, AM/PM inset slots, 7-day history dots, and the Bin Night
+   banner. On /routines each tile is a content-tier .glass-card; inside the
+   Kiosk card (already glass) tiles and the bin strip use [data-inset='true']
+   plain fills so glass never nests inside glass. */
+@layer components {
+  .bin-night-card {
+    position: relative;
+    border: 1px solid rgb(var(--border) / 0.75);
+    border-radius: var(--radius-card);
+    transition:
+      border-color var(--motion-base) var(--ease-soft),
+      box-shadow var(--motion-base) var(--ease-soft),
+      background-color var(--motion-base) var(--ease-soft);
+  }
+
+  .bin-night-card[data-inset='true'] {
+    background-color: rgb(var(--surface-2-rgb) / 0.45);
+    box-shadow: inset 0 1px 0 var(--card-glass-specular);
+  }
+
+  :root .bin-night-card[data-phase='tonight_evening']:not([data-done='true']) {
+    border-color: rgb(var(--hearth) / 0.85);
+    box-shadow:
+      inset 0 1px 0 var(--card-glass-specular),
+      inset 0 -30px 42px -26px rgb(var(--hearth-glow) / 0.55),
+      0 0 26px -4px rgb(var(--hearth-glow) / 0.45);
+  }
+
+  .bin-night-card[data-phase='tonight_evening']:not([data-done='true'])::before {
+    content: '';
+    position: absolute;
+    left: 0.6rem;
+    top: 0.9rem;
+    bottom: 0.9rem;
+    width: 3px;
+    border-radius: 3px;
+    background: rgb(var(--hearth-glow));
+    box-shadow: 0 0 12px rgb(var(--hearth-glow) / 0.75);
+  }
+
+  :root .bin-night-card[data-phase='tonight']:not([data-done='true']),
+  :root .bin-night-card[data-phase='collection_today']:not([data-done='true']) {
+    border-color: rgb(var(--hearth) / 0.55);
+    box-shadow:
+      inset 0 1px 0 var(--card-glass-specular),
+      inset 0 -22px 32px -24px rgb(var(--hearth-glow) / 0.35);
+  }
+
+  :root .bin-night-card[data-done='true'] {
+    border-color: rgb(var(--success) / 0.55);
+  }
+
+  .routine-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--radius-card);
+    border: 1px solid rgb(var(--border) / 0.75);
+    transition:
+      border-color var(--motion-base) var(--ease-soft),
+      box-shadow var(--motion-base) var(--ease-soft),
+      background-color var(--motion-base) var(--ease-soft);
+  }
+
+  .routine-tile[data-inset='true'] {
+    background-color: rgb(var(--surface-2-rgb) / 0.42);
+    box-shadow: inset 0 1px 0 var(--card-glass-specular);
+  }
+
+  :root .routine-tile[data-state='overdue'] {
+    border-color: rgb(var(--warning) / 0.75);
+    box-shadow:
+      inset 0 1px 0 var(--card-glass-specular),
+      inset 0 -24px 32px -24px rgb(var(--warning) / 0.38),
+      0 0 18px -4px rgb(var(--warning) / 0.3);
+  }
+
+  :root .routine-tile[data-state='done'] {
+    border-color: rgb(var(--success) / 0.52);
+  }
+
+  .routine-niche {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--border));
+    background-color: rgb(var(--surface-2-rgb) / 0.6);
+    color: rgb(var(--muted-foreground));
+    transition:
+      border-color var(--motion-fast) var(--ease-soft),
+      background-color var(--motion-fast) var(--ease-soft),
+      color var(--motion-fast) var(--ease-soft),
+      box-shadow var(--motion-fast) var(--ease-soft);
+  }
+
+  .routine-tile[data-state='done'] .routine-niche {
+    border-color: rgb(var(--success) / 0.65);
+    background-color: rgb(var(--success) / 0.16);
+    color: rgb(var(--success));
+  }
+
+  .routine-tile[data-state='overdue'] .routine-niche {
+    border-color: rgb(var(--warning) / 0.7);
+    background-color: rgb(var(--warning) / 0.18);
+    color: rgb(var(--warning));
+  }
+
+  .routine-slot {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+    min-height: 3.5rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--radius-input);
+    border: 1px solid rgb(var(--border) / 0.75);
+    background-color: rgb(var(--surface-2-rgb) / 0.45);
+    text-align: left;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      border-color var(--motion-fast) var(--ease-soft),
+      background-color var(--motion-fast) var(--ease-soft),
+      transform var(--motion-fast) var(--ease-soft);
+  }
+
+  .routine-slot:not(:disabled):active {
+    transform: scale(0.985);
+  }
+
+  .routine-slot[data-done='true'] {
+    border-color: rgb(var(--success) / 0.55);
+    background-color: rgb(var(--success) / 0.12);
+  }
+
+  .routine-slot[data-overdue='true'] {
+    border-color: rgb(var(--warning) / 0.75);
+    background-color: rgb(var(--warning) / 0.14);
+  }
+
+  .routine-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--border-strong) / 0.8);
+    background-color: transparent;
+  }
+
+  .routine-dot[data-status='done'] {
+    border-color: rgb(var(--success));
+    background-color: rgb(var(--success));
+    box-shadow: 0 0 8px rgb(var(--success) / 0.45);
+  }
+
+  .routine-dot[data-status='covered'] {
+    border-color: rgb(var(--success) / 0.7);
+    background-color: rgb(var(--success) / 0.32);
+  }
+
+  .routine-dot[data-status='partial'] {
+    border-color: rgb(var(--hearth));
+    background: linear-gradient(90deg, rgb(var(--success)) 50%, transparent 50%);
+  }
+
+  .routine-dot[data-status='overdue'] {
+    border-color: rgb(var(--warning));
+    background-color: rgb(var(--warning) / 0.32);
+  }
+
+  .routine-dot[data-status='pending'] {
+    border-color: rgb(var(--hearth) / 0.7);
+    background-color: rgb(var(--hearth) / 0.16);
+  }
+
+  .routine-dot[data-status='missed'] {
+    border-color: rgb(var(--border-strong) / 0.5);
+    background-color: rgb(var(--surface-2-rgb) / 0.5);
+  }
+}
+
+:root[data-transparency='reduced'] .bin-night-card[data-inset='true'],
+:root[data-transparency='reduced'] .routine-tile[data-inset='true'],
+:root[data-transparency='reduced'] .routine-slot:not([data-done='true']):not([data-overdue='true']) {
+  background-color: rgb(var(--surface-2-rgb));
+  box-shadow: none;
+}
+
+:root[data-transparency='reduced'] .bin-night-card[data-phase='tonight_evening']:not([data-done='true']) {
+  box-shadow: 0 0 0 1px rgb(var(--hearth) / 0.85);
+}
+
+:root[data-transparency='reduced'] .bin-night-card[data-phase='tonight_evening']:not([data-done='true'])::before {
+  box-shadow: none;
+}
+
+:root[data-transparency='reduced'] .bin-night-card[data-phase='tonight']:not([data-done='true']),
+:root[data-transparency='reduced'] .bin-night-card[data-phase='collection_today']:not([data-done='true']) {
+  box-shadow: 0 0 0 1px rgb(var(--hearth) / 0.55);
+}
+
+:root[data-transparency='reduced'] .routine-tile[data-state='overdue'] {
+  box-shadow: 0 0 0 1px rgb(var(--warning) / 0.75);
+}
+
+:root[data-transparency='reduced'] .routine-dot[data-status='done'] {
+  box-shadow: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .bin-night-card[data-inset='true'],
+  .routine-tile[data-inset='true'],
+  .routine-slot:not([data-done='true']):not([data-overdue='true']) {
+    background-color: rgb(var(--surface-2-rgb));
+    box-shadow: none;
+  }
+
+  .bin-night-card[data-phase='tonight_evening']:not([data-done='true'])::before,
+  .routine-dot[data-status='done'] {
+    box-shadow: none;
+  }
+}
+
+.kiosk-routines[data-quiet='true'] .bin-night-card,
+.kiosk-routines[data-quiet='true'] .bin-night-card::before,
+.kiosk-routines[data-quiet='true'] .routine-tile,
+.kiosk-routines[data-quiet='true'] .routine-dot,
+.kiosk-routines[data-quiet='true'] .member-badge {
+  box-shadow: none;
+}

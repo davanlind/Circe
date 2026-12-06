@@ -9,3 +9,4 @@ export * from './smartHome';
 export * from './briefing';
 export * from './notes';
 export * from './gemini';
+export * from './routines';

@@ -11,7 +11,8 @@
     "calendar": "Calendari",
     "tasks": "Tasques",
     "pantry": "Rebost: consumir aviat",
-    "beachDay": "Proper dia de platja"
+    "beachDay": "Proper dia de platja",
+    "routines": "Rutines i Cubells"
   },
   "empty": {
     "calendar": "Res al calendari avui.",
@@ -90,5 +91,15 @@
       "rate_limited": "Diverses proves seguides. Espera un minut i torna-ho a provar.",
       "error": "No s’ha pogut enviar la notificació de prova."
     }
+  },
+  "routines": {
+    "binTonight": "Cubells aquesta nit:",
+    "binTomorrow": "Cubells demà:",
+    "binToday": "Recollida avui:",
+    "binsOut": "Cubells fora:",
+    "pastDue": "Endarrerit",
+    "slotAm": "AM",
+    "slotPm": "PM",
+    "slotWeekly": "Setmanal"
   }
 }

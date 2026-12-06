@@ -11,7 +11,8 @@
     "calendar": "Calendar",
     "tasks": "To-dos",
     "pantry": "Pantry: use soon",
-    "beachDay": "Next beach day"
+    "beachDay": "Next beach day",
+    "routines": "Routines & Bins"
   },
   "empty": {
     "calendar": "Nothing on the calendar today.",
@@ -90,5 +91,15 @@
       "rate_limited": "That's a few tests in a row. Wait a minute and try again.",
       "error": "The test push couldn't be sent."
     }
+  },
+  "routines": {
+    "binTonight": "Bin night tonight:",
+    "binTomorrow": "Bin night tomorrow:",
+    "binToday": "Bins out today:",
+    "binsOut": "Bins out:",
+    "pastDue": "Past due",
+    "slotAm": "AM",
+    "slotPm": "PM",
+    "slotWeekly": "Weekly"
   }
 }

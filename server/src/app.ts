@@ -41,6 +41,7 @@ import castSpellRoutes from './routes/castSpell';
 import beachLookupRoutes from './routes/beachLookup';
 import smartHomeRoutes from './routes/smartHome';
 import briefingRoutes from './routes/briefing';
+import routinesRoutes from './routes/routines';
 import { startWebhookDispatcher } from './lib/webhooks';
 import { buildOpenApiDocument } from './lib/openapi';
 import { loadEnv } from './config/loadEnv';
@@ -285,6 +286,8 @@ app.use('/api/circe/beaches', beachLookupRoutes);
 app.use('/api/smart-home', smartHomeRoutes);
 // Circe Morning Briefing: today's briefing, its settings, Dismiss for today and a test push.
 app.use('/api/circe/briefing', briefingRoutes);
+// Circe Daily Routines, Pet Care & Bin Night Tracker (100% local, zero AI).
+app.use('/api/circe/routines', routinesRoutes);
 
 app.use('/api/posts', postsRoutes);
 // Static client (all-in-one image, native Windows install): serve the built SPA

@@ -61,4 +61,11 @@ describe('household preferences', () => {
         expect(applyHouseholdPreferencesUpdate(DEFAULTS, { kiosk: { quietHours: { dimLevel: 0.95 } } })).toEqual({ ok: false, error: 'invalid_dim_level' });
         expect(applyHouseholdPreferencesUpdate(DEFAULTS, [])).toEqual({ ok: false, error: 'invalid_payload' });
     });
+
+    it('includes routines card in Kiosk defaults and toggles it', () => {
+        expect(DEFAULTS.kiosk.cards.routines).toBe(true);
+        const updated = applyHouseholdPreferencesUpdate(DEFAULTS, { kiosk: { cards: { routines: false } } });
+        expect(updated.ok).toBe(true);
+        if (updated.ok) expect(updated.preferences.kiosk.cards.routines).toBe(false);
+    });
 });

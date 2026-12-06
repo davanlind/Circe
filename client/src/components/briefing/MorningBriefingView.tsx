@@ -1,8 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-    CalendarDays, Cake, CheckCircle2, CloudSun, Sun, Cloud, CloudFog, CloudDrizzle, CloudRain, CloudSnow, CloudLightning,
-    MapPin, Refrigerator, Sparkles, Umbrella, Wind, Waves, ListTodo,
+    CalendarCheck2, CalendarDays, Cake, CheckCircle2, CloudSun, Sun, Cloud, CloudFog, CloudDrizzle, CloudRain, CloudSnow, CloudLightning,
+    MapPin, Refrigerator, Sparkles, Trash2, Umbrella, Wind, Waves, ListTodo,
 } from 'lucide-react';
 import type { BriefingSectionStatus, BriefingSky, MorningBriefing } from '../../lib/briefing';
 import { wallClock } from '../../lib/briefing';
@@ -82,9 +82,9 @@ export const MorningBriefingView: React.FC<{
     const { t, i18n } = useTranslation(['briefing', 'spells']);
     const units = useUnits();
     const kiosk = size === 'kiosk';
-    const { calendar, tasks, pantry, weather, beachDay, summary } = briefing;
+    const { calendar, tasks, pantry, weather, beachDay, routines, summary } = briefing;
     const statuses = [calendar.status, tasks.status, pantry.status, weather.status, beachDay.status];
-    const allOff = statuses.every((status) => status === 'off');
+    const allOff = statuses.every((status) => status === 'off') && (!routines || routines.status !== 'ok');
     // The summary is written in Australian English on the server; other
     // languages read the parts below, which are translated.
     const english = (i18n.resolvedLanguage ?? i18n.language ?? 'en').startsWith('en');
@@ -249,6 +249,60 @@ export const MorningBriefingView: React.FC<{
                                         )}
                                     </div>
                                 )}
+                            </Section>
+                        )}
+
+                        {routines && (routines.status === 'ok' || routines.status === 'unavailable') && (
+                            <Section icon={CalendarCheck2} title={t('briefing:sections.routines')} status={routines.status} empty="" size={size}>
+                                <div className="space-y-2.5">
+                                    {routines.binNight && routines.binNight.bins.length > 0 && (
+                                        <div className="flex flex-wrap items-center gap-2 rounded-input border border-border/75 bg-surface-2/40 px-3 py-2">
+                                            <Trash2 className="h-4 w-4 shrink-0 text-hearth" aria-hidden="true" />
+                                            <span className={`font-semibold text-foreground ${subText}`}>
+                                                {routines.binNight.binsOut
+                                                    ? t('briefing:routines.binsOut')
+                                                    : routines.binNight.phase === 'collection_today'
+                                                        ? t('briefing:routines.binToday')
+                                                        : routines.binNight.phase === 'tomorrow_night'
+                                                            ? t('briefing:routines.binTomorrow')
+                                                            : t('briefing:routines.binTonight')}
+                                            </span>
+                                            <span className={`text-muted-foreground ${subText}`}>
+                                                {routines.binNight.bins.map((b) => b.name).join(', ')}
+                                            </span>
+                                        </div>
+                                    )}
+                                    {routines.pendingPinned.length > 0 && (
+                                        <ul className="space-y-1.5">
+                                            {routines.pendingPinned.map((item) => (
+                                                <li key={item.id} className="flex min-w-0 items-baseline gap-2">
+                                                    <CheckCircle2
+                                                        className={cn(
+                                                            'h-4 w-4 shrink-0 translate-y-0.5',
+                                                            item.overdue ? 'text-warning' : 'text-muted-foreground',
+                                                        )}
+                                                        aria-hidden="true"
+                                                    />
+                                                    <span className="min-w-0 flex-1">
+                                                        <span className={`block truncate text-foreground ${lineText}`}>
+                                                            {item.name}
+                                                            {item.slotKey === 'am' ? ` (${t('briefing:routines.slotAm')})`
+                                                                : item.slotKey === 'pm' ? ` (${t('briefing:routines.slotPm')})`
+                                                                    : item.slotKey === 'weekly' ? ` (${t('briefing:routines.slotWeekly')})`
+                                                                        : ''}
+                                                        </span>
+                                                        {item.overdue && (
+                                                            <span className={`block font-semibold text-warning ${subText}`}>
+                                                                {t('briefing:routines.pastDue')}
+                                                            </span>
+                                                        )}
+                                                    </span>
+                                                </li>
+                                            ))}
+                                            <More count={routines.more} />
+                                        </ul>
+                                    )}
+                                </div>
                             </Section>
                         )}
                     </div>

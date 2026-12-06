@@ -213,4 +213,68 @@ export const circeMigrations: readonly Migration[] = [
             'CREATE INDEX idx_family_posts_pinned ON family_posts(user_id, pinned_at DESC) WHERE pinned_to_kiosk',
         ],
     },
+    {
+        // Circe Daily Routines, Pet Care & Bin Night Tracker (services/routines):
+        // 100% local, zero-AI household routines, pet care check-ins, and council
+        // bin rotation schedules. Daily/weekly resets and fortnightly alternation
+        // are computed in the household's configured TZ (users.timezone, else
+        // process.env.TZ, else Australia/Melbourne).
+        id: 'circe/0009-daily-routines-and-bins',
+        statements: [
+            `CREATE TABLE circe_routines (
+                id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                name VARCHAR(100) NOT NULL,
+                category VARCHAR(20) NOT NULL DEFAULT 'home' CHECK (category IN ('pet', 'home', 'habit')),
+                icon VARCHAR(40) NOT NULL DEFAULT 'check-circle',
+                schedule_type VARCHAR(20) NOT NULL DEFAULT 'daily' CHECK (schedule_type IN ('daily', 'twice_daily', 'weekly')),
+                weekly_weekday INTEGER CHECK (weekly_weekday BETWEEN 1 AND 7),
+                due_by_time VARCHAR(5) CHECK (due_by_time ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
+                due_by_time_pm VARCHAR(5) CHECK (due_by_time_pm ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
+                pin_to_kiosk BOOLEAN NOT NULL DEFAULT true,
+                sort_order INTEGER NOT NULL DEFAULT 0,
+                archived BOOLEAN NOT NULL DEFAULT false,
+                created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )`,
+            'CREATE INDEX idx_circe_routines_user ON circe_routines(user_id, archived, sort_order)',
+            `CREATE TABLE circe_routine_logs (
+                id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                routine_id UUID NOT NULL REFERENCES circe_routines(id) ON DELETE CASCADE,
+                slot_key VARCHAR(16) NOT NULL CHECK (slot_key IN ('daily', 'am', 'pm', 'weekly')),
+                local_date DATE NOT NULL,
+                completed_by_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+                completed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                UNIQUE (routine_id, slot_key, local_date)
+            )`,
+            'CREATE INDEX idx_circe_routine_logs_lookup ON circe_routine_logs(user_id, local_date DESC)',
+            `CREATE TABLE circe_bin_schedules (
+                id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                name VARCHAR(80) NOT NULL,
+                lid_color VARCHAR(16) NOT NULL CHECK (lid_color IN ('red', 'yellow', 'green', 'purple')),
+                collection_weekday INTEGER NOT NULL CHECK (collection_weekday BETWEEN 1 AND 7),
+                cadence VARCHAR(16) NOT NULL CHECK (cadence IN ('weekly', 'fortnightly')),
+                anchor_date DATE,
+                sort_order INTEGER NOT NULL DEFAULT 0,
+                archived BOOLEAN NOT NULL DEFAULT false,
+                created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                CONSTRAINT circe_bin_schedules_anchor_required CHECK (cadence = 'weekly' OR anchor_date IS NOT NULL)
+            )`,
+            'CREATE INDEX idx_circe_bin_schedules_user ON circe_bin_schedules(user_id, archived, sort_order)',
+            `CREATE TABLE circe_bin_logs (
+                id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                collection_date DATE NOT NULL,
+                completed_by_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+                completed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                UNIQUE (user_id, collection_date)
+            )`,
+            'CREATE INDEX idx_circe_bin_logs_user_date ON circe_bin_logs(user_id, collection_date DESC)',
+        ],
+    },
 ];

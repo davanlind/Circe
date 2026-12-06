@@ -1,0 +1,196 @@
+{
+  "title": "Rutinas diarias y Cubos",
+  "parentOnly": "Solo los padres pueden crear o editar rutinas y cubos.",
+  "emptyRoutines": "Aún no hay rutinas.",
+  "emptyCategory": "Nada en esta categoría todavía.",
+  "categories": {
+    "pet": "Mascotas",
+    "home": "Hogar",
+    "habit": "Hábitos"
+  },
+  "filters": {
+    "label": "Filtrar rutinas por categoría",
+    "all": "Todo",
+    "pet": "Mascotas",
+    "home": "Hogar",
+    "habit": "Hábitos"
+  },
+  "schedule": {
+    "daily": "Cada día",
+    "twiceDaily": "Dos veces al día (AM / PM)",
+    "weekly": "Semanal",
+    "weeklyOn": "Semanal · {{day}}"
+  },
+  "slots": {
+    "am": "AM",
+    "pm": "PM"
+  },
+  "status": {
+    "done": "Hecho",
+    "dueBy": "Antes de {{time}}",
+    "pastDue": "Pasadas las {{time}}",
+    "checkedOff": "{{name}} marcado"
+  },
+  "actions": {
+    "addRoutine": "Añadir rutina",
+    "bins": "Cubos",
+    "presets": "Plantillas",
+    "manage": "Ordenar / Editar",
+    "doneManaging": "Listo",
+    "retry": "Reintentar",
+    "edit": "Editar {{name}}",
+    "moveUp": "Subir {{name}}",
+    "moveDown": "Bajar {{name}}",
+    "undoSlot": "Deshacer {{name}}",
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "delete": "Eliminar",
+    "confirmDelete": "Confirmar",
+    "showArchived": "Rutinas archivadas ({{count}})",
+    "hideArchived": "Ocultar archivadas"
+  },
+  "form": {
+    "newTitle": "Nueva rutina",
+    "editTitle": "Editar rutina",
+    "name": "Nombre de la rutina",
+    "namePlaceholder": "ej. Dar de comer al perro",
+    "category": "Categoría",
+    "icon": "Icono",
+    "schedule": "Frecuencia",
+    "weeklyDay": "Día objetivo",
+    "dueBy": "Hora límite (opcional)",
+    "dueByAm": "Límite mañana (opcional)",
+    "dueByPm": "Límite tarde (opcional)",
+    "clearTime": "Borrar",
+    "dueByHint": "Se resalta en ámbar si sigue pendiente pasada esa hora.",
+    "pinToKiosk": "Fijar en el Kiosk",
+    "pinToKioskHint": "Se muestra en el Kiosk y en el Resumen matutino."
+  },
+  "history": {
+    "summary": "{{done}} de {{total}} días completados",
+    "status": {
+      "done": "Hecho",
+      "partial": "A medias",
+      "covered": "Hecho esta semana",
+      "pending": "Pendiente hoy",
+      "overdue": "Atrasado",
+      "missed": "Sin hacer"
+    }
+  },
+  "weekdays": {
+    "1": "Lunes",
+    "2": "Martes",
+    "3": "Miércoles",
+    "4": "Jueves",
+    "5": "Viernes",
+    "6": "Sábado",
+    "7": "Domingo"
+  },
+  "weekdaysShort": {
+    "1": "L",
+    "2": "M",
+    "3": "X",
+    "4": "J",
+    "5": "V",
+    "6": "S",
+    "7": "D"
+  },
+  "bins": {
+    "title": "Noche de cubos",
+    "tonightBadge": "Esta noche",
+    "collectionOn": "Recogida {{day}}",
+    "following": "Siguiente recogida · {{day}}: {{names}}",
+    "kioskNext": "Próximos cubos ({{day}}):",
+    "outDone": "Cubos fuera",
+    "markOut": "Sacar cubos",
+    "manage": "Gestionar rotación de cubos",
+    "manageShort": "Rotaciones",
+    "manageTitle": "Rotación de cubos",
+    "manageHint": "Configura recogidas semanales o quincenales.",
+    "addBin": "Añadir cubo",
+    "empty": "Aún no hay cubos configurados.",
+    "nextShort": "Próxima: {{day}}",
+    "phase": {
+      "collectionToday": "Recogida hoy",
+      "tonight": "Sacar cubos esta noche",
+      "tomorrowNight": "Sacar cubos mañana por la noche",
+      "upcoming": "Próxima noche de cubos"
+    },
+    "colors": {
+      "red": "Tapa roja",
+      "yellow": "Tapa amarilla",
+      "green": "Tapa verde",
+      "purple": "Tapa morada"
+    },
+    "cadence": {
+      "weekly": "Semanal",
+      "fortnightly": "Quincenal"
+    },
+    "form": {
+      "newTitle": "Nuevo cubo",
+      "editTitle": "Editar cubo",
+      "name": "Nombre del cubo",
+      "namePlaceholder": "ej. Reciclaje",
+      "lidColor": "Color de la tapa",
+      "weekday": "Día de recogida",
+      "cadence": "Frecuencia",
+      "anchorDate": "Una fecha en la que se recoge",
+      "anchorHint": "Se usa para alternar semanas pares e impares.",
+      "nextPreview": "Próxima recogida: {{day}}"
+    }
+  },
+  "presets": {
+    "dialogTitle": "Plantillas iniciales",
+    "title": "Configura el ritmo del hogar",
+    "subtitle": "Elige rutinas iniciales y cubos para empezar.",
+    "binWeekday": "Día de recogida",
+    "recyclingThisWeek": "El reciclaje sale esta semana",
+    "recyclingThisWeekHint": "Orgánico alterna en la semana contraria.",
+    "selectedCount": "{{count}} seleccionados",
+    "apply": "Añadir selección",
+    "applied": "Se añadieron {{routines}} rutina(s) y {{bins}} cubo(s).",
+    "items": {
+      "pet_morning_feed": {
+        "name": "Comida mascota (mañana)",
+        "hint": "Diaria · antes de 8:30"
+      },
+      "pet_evening_feed": {
+        "name": "Comida mascota (noche)",
+        "hint": "Diaria · antes de 18:30"
+      },
+      "pet_feed_twice_daily": {
+        "name": "Comida mascota (AM / PM)",
+        "hint": "Dos veces al día"
+      },
+      "litter_tray": {
+        "name": "Arenero",
+        "hint": "Diaria · antes de 20:00"
+      },
+      "water_bowl": {
+        "name": "Agua fresca",
+        "hint": "Diaria · antes de 10:00"
+      },
+      "lock_doors": {
+        "name": "Cerrar puertas con llave",
+        "hint": "Diaria · antes de 22:00"
+      },
+      "dishwasher": {
+        "name": "Poner lavavajillas",
+        "hint": "Diaria · por la noche"
+      },
+      "council_bins": {
+        "name": "Cubos municipales (3 cubos)",
+        "hint": "Resto semanal + Reciclaje y Orgánico alternos"
+      }
+    }
+  },
+  "kiosk": {
+    "title": "Rutinas y Cubos",
+    "all": "Todas las rutinas"
+  },
+  "errors": {
+    "loadFailed": "No se pudieron cargar las rutinas.",
+    "saveFailed": "No se pudieron guardar los cambios.",
+    "actionFailed": "No se pudo actualizar el registro."
+  }
+}

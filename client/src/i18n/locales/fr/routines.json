@@ -1,0 +1,196 @@
+{
+  "title": "Routines quotidiennes & Bacs",
+  "parentOnly": "Seuls les parents peuvent créer ou modifier les routines et le calendrier des bacs.",
+  "emptyRoutines": "Aucune routine pour le moment.",
+  "emptyCategory": "Rien dans cette catégorie pour le moment.",
+  "categories": {
+    "pet": "Animaux",
+    "home": "Maison",
+    "habit": "Habitudes"
+  },
+  "filters": {
+    "label": "Filtrer les routines par catégorie",
+    "all": "Tout",
+    "pet": "Animaux",
+    "home": "Maison",
+    "habit": "Habitudes"
+  },
+  "schedule": {
+    "daily": "Tous les jours",
+    "twiceDaily": "Deux fois par jour (Matin / Soir)",
+    "weekly": "Hebdomadaire",
+    "weeklyOn": "Hebdo · {{day}}"
+  },
+  "slots": {
+    "am": "Matin",
+    "pm": "Soir"
+  },
+  "status": {
+    "done": "Fait",
+    "dueBy": "Avant {{time}}",
+    "pastDue": "Passé {{time}}",
+    "checkedOff": "{{name}} validé"
+  },
+  "actions": {
+    "addRoutine": "Ajouter",
+    "bins": "Bacs",
+    "presets": "Modèles",
+    "manage": "Réorganiser / Modifier",
+    "doneManaging": "Terminé",
+    "retry": "Réessayer",
+    "edit": "Modifier {{name}}",
+    "moveUp": "Monter {{name}}",
+    "moveDown": "Descendre {{name}}",
+    "undoSlot": "Annuler {{name}}",
+    "archive": "Archiver",
+    "restore": "Restaurer",
+    "delete": "Supprimer",
+    "confirmDelete": "Confirmer",
+    "showArchived": "Routines archivées ({{count}})",
+    "hideArchived": "Masquer les archives"
+  },
+  "form": {
+    "newTitle": "Nouvelle routine",
+    "editTitle": "Modifier la routine",
+    "name": "Nom de la routine",
+    "namePlaceholder": "ex. Nourrir le chat",
+    "category": "Catégorie",
+    "icon": "Icône",
+    "schedule": "Fréquence",
+    "weeklyDay": "Jour cible",
+    "dueBy": "À faire avant (optionnel)",
+    "dueByAm": "Avant le matin (optionnel)",
+    "dueByPm": "Avant le soir (optionnel)",
+    "clearTime": "Effacer",
+    "dueByHint": "S'affiche en ambre si ce n'est pas coché après cette heure.",
+    "pinToKiosk": "Épingler au Kiosk",
+    "pinToKioskHint": "Apparaît sur le Kiosk mural et dans le Briefing du matin."
+  },
+  "history": {
+    "summary": "{{done}} sur {{total}} jours accomplis",
+    "status": {
+      "done": "Fait",
+      "partial": "À moitié fait",
+      "covered": "Fait cette semaine",
+      "pending": "En attente aujourd'hui",
+      "overdue": "En retard",
+      "missed": "Manqué"
+    }
+  },
+  "weekdays": {
+    "1": "Lundi",
+    "2": "Mardi",
+    "3": "Mercredi",
+    "4": "Jeudi",
+    "5": "Vendredi",
+    "6": "Samedi",
+    "7": "Dimanche"
+  },
+  "weekdaysShort": {
+    "1": "L",
+    "2": "M",
+    "3": "M",
+    "4": "J",
+    "5": "V",
+    "6": "S",
+    "7": "D"
+  },
+  "bins": {
+    "title": "Sortie des bacs",
+    "tonightBadge": "Ce soir",
+    "collectionOn": "Collecte {{day}}",
+    "following": "Prochaine collecte · {{day}} : {{names}}",
+    "kioskNext": "Prochains bacs ({{day}}) :",
+    "outDone": "Bacs sortis",
+    "markOut": "Bacs sortis",
+    "manage": "Gérer la rotation des bacs",
+    "manageShort": "Rotations",
+    "manageTitle": "Calendrier des bacs",
+    "manageHint": "Définissez les collectes hebdomadaires ou bimensuelles.",
+    "addBin": "Ajouter un bac",
+    "empty": "Aucun bac configuré pour le moment.",
+    "nextShort": "Prochain : {{day}}",
+    "phase": {
+      "collectionToday": "Collecte aujourd'hui",
+      "tonight": "Sortir les bacs ce soir",
+      "tomorrowNight": "Sortie des bacs demain soir",
+      "upcoming": "Prochaine sortie des bacs"
+    },
+    "colors": {
+      "red": "Couvercle rouge",
+      "yellow": "Couvercle jaune",
+      "green": "Couvercle vert",
+      "purple": "Couvercle violet"
+    },
+    "cadence": {
+      "weekly": "Chaque semaine",
+      "fortnightly": "Une semaine sur deux"
+    },
+    "form": {
+      "newTitle": "Nouveau bac",
+      "editTitle": "Modifier le bac",
+      "name": "Nom du bac",
+      "namePlaceholder": "ex. Recyclage",
+      "lidColor": "Couleur du couvercle",
+      "weekday": "Jour de collecte",
+      "cadence": "Fréquence",
+      "anchorDate": "Une date de collecte de ce bac",
+      "anchorHint": "Sert de référence pour l'alternance une semaine sur deux.",
+      "nextPreview": "Prochaine collecte : {{day}}"
+    }
+  },
+  "presets": {
+    "dialogTitle": "Modèles de départ",
+    "title": "Lancez vos routines familiales",
+    "subtitle": "Choisissez des routines de départ et la rotation des bacs.",
+    "binWeekday": "Jour de collecte",
+    "recyclingThisWeek": "Le recyclage sort cette semaine",
+    "recyclingThisWeekHint": "Les déchets verts alternent la semaine suivante.",
+    "selectedCount": "{{count}} sélectionné(s)",
+    "apply": "Ajouter la sélection",
+    "applied": "{{routines}} routine(s) et {{bins}} bac(s) ajoutés.",
+    "items": {
+      "pet_morning_feed": {
+        "name": "Repas animaux (matin)",
+        "hint": "Quotidien · avant 8h30"
+      },
+      "pet_evening_feed": {
+        "name": "Repas animaux (soir)",
+        "hint": "Quotidien · avant 18h30"
+      },
+      "pet_feed_twice_daily": {
+        "name": "Repas animaux (Matin / Soir)",
+        "hint": "Deux fois par jour"
+      },
+      "litter_tray": {
+        "name": "Litière",
+        "hint": "Quotidien · avant 20h00"
+      },
+      "water_bowl": {
+        "name": "Eau fraîche",
+        "hint": "Quotidien · avant 10h00"
+      },
+      "lock_doors": {
+        "name": "Verrouiller les portes",
+        "hint": "Quotidien · avant 22h00"
+      },
+      "dishwasher": {
+        "name": "Lancer le lave-vaisselle",
+        "hint": "Quotidien · le soir"
+      },
+      "council_bins": {
+        "name": "Bacs municipaux (rotation 3 bacs)",
+        "hint": "Ordures chaque semaine + Recyclage / Verts en alternance"
+      }
+    }
+  },
+  "kiosk": {
+    "title": "Routines & Bacs",
+    "all": "Toutes les routines"
+  },
+  "errors": {
+    "loadFailed": "Impossible de charger les routines.",
+    "saveFailed": "Impossible d'enregistrer.",
+    "actionFailed": "Impossible de mettre à jour."
+  }
+}

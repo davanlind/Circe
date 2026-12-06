@@ -49,6 +49,11 @@ export const FAMILY_TABLES: ReadonlyArray<{ table: string; column: string }> = [
     { table: 'display_links', column: 'user_id' },
     { table: 'api_tokens', column: 'user_id' },
     { table: 'webhooks', column: 'user_id' },
+    // Circe Daily Routines & Bin Night Tracker (children before parents).
+    { table: 'circe_routine_logs', column: 'user_id' },
+    { table: 'circe_routines', column: 'user_id' },
+    { table: 'circe_bin_logs', column: 'user_id' },
+    { table: 'circe_bin_schedules', column: 'user_id' },
 ];
 
 /**
@@ -95,6 +100,11 @@ export const ACCOUNT_REFERENCES: ReadonlyArray<string> = [
     'favourite_beaches.created_by',
     // Circe Smart Home: who added the entity.
     'smart_home_entities.created_by',
+    // Circe Daily Routines & Bin Night Tracker: creator & who checked off (D / M attribution).
+    'circe_routines.created_by',
+    'circe_routine_logs.completed_by_user_id',
+    'circe_bin_schedules.created_by',
+    'circe_bin_logs.completed_by_user_id',
 ];
 
 /**

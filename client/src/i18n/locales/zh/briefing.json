@@ -10,7 +10,8 @@
     "calendar": "日历",
     "tasks": "待办",
     "pantry": "储藏室：尽快食用",
-    "beachDay": "下一个海滩日"
+    "beachDay": "下一个海滩日",
+    "routines": "日常与垃圾桶"
   },
   "empty": {
     "calendar": "今天日历上没有安排。",
@@ -89,5 +90,15 @@
       "rate_limited": "连续测试次数较多。请等一分钟再试。",
       "error": "无法发送测试推送。"
     }
+  },
+  "routines": {
+    "binTonight": "今晚倒垃圾：",
+    "binTomorrow": "明晚倒垃圾：",
+    "binToday": "今日收运：",
+    "binsOut": "垃圾桶已推出：",
+    "pastDue": "已超时",
+    "slotAm": "上午",
+    "slotPm": "晚上",
+    "slotWeekly": "每周"
   }
 }

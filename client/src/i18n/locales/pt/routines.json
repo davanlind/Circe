@@ -1,0 +1,196 @@
+{
+  "title": "Rotinas diárias e Lixo",
+  "parentOnly": "Apenas os pais podem criar ou editar rotinas e recolhas.",
+  "emptyRoutines": "Ainda não há rotinas.",
+  "emptyCategory": "Nada nesta categoria ainda.",
+  "categories": {
+    "pet": "Animais",
+    "home": "Casa",
+    "habit": "Hábitos"
+  },
+  "filters": {
+    "label": "Filtrar rotinas por categoria",
+    "all": "Tudo",
+    "pet": "Animais",
+    "home": "Casa",
+    "habit": "Hábitos"
+  },
+  "schedule": {
+    "daily": "Todos os dias",
+    "twiceDaily": "Duas vezes por dia (AM / PM)",
+    "weekly": "Semanal",
+    "weeklyOn": "Semanal · {{day}}"
+  },
+  "slots": {
+    "am": "Manhã",
+    "pm": "Noite"
+  },
+  "status": {
+    "done": "Feito",
+    "dueBy": "Até {{time}}",
+    "pastDue": "Passou de {{time}}",
+    "checkedOff": "{{name}} concluído"
+  },
+  "actions": {
+    "addRoutine": "Nova rotina",
+    "bins": "Lixo",
+    "presets": "Modelos",
+    "manage": "Ordenar / Editar",
+    "doneManaging": "Concluir",
+    "retry": "Tentar novamente",
+    "edit": "Editar {{name}}",
+    "moveUp": "Subir {{name}}",
+    "moveDown": "Descer {{name}}",
+    "undoSlot": "Desfazer {{name}}",
+    "archive": "Arquivar",
+    "restore": "Restaurar",
+    "delete": "Excluir",
+    "confirmDelete": "Confirmar exclusão",
+    "showArchived": "Rotinas arquivadas ({{count}})",
+    "hideArchived": "Ocultar arquivadas"
+  },
+  "form": {
+    "newTitle": "Nova rotina",
+    "editTitle": "Editar rotina",
+    "name": "Nome da rotina",
+    "namePlaceholder": "ex. Alimentar o cachorro",
+    "category": "Categoria",
+    "icon": "Ícone",
+    "schedule": "Frequência",
+    "weeklyDay": "Dia alvo",
+    "dueBy": "Horário limite (opcional)",
+    "dueByAm": "Limite manhã (opcional)",
+    "dueByPm": "Limite noite (opcional)",
+    "clearTime": "Limpar",
+    "dueByHint": "Destaca em âmbar se ainda não estiver marcado após o horário.",
+    "pinToKiosk": "Fixar no Kiosk",
+    "pinToKioskHint": "Mostra no Kiosk e no Resumo matinal quando pendente."
+  },
+  "history": {
+    "summary": "{{done}} de {{total}} dias concluídos",
+    "status": {
+      "done": "Feito",
+      "partial": "Parcial",
+      "covered": "Feito esta semana",
+      "pending": "Pendente hoje",
+      "overdue": "Atrasado",
+      "missed": "Perdido"
+    }
+  },
+  "weekdays": {
+    "1": "Segunda-feira",
+    "2": "Terça-feira",
+    "3": "Quarta-feira",
+    "4": "Quinta-feira",
+    "5": "Sexta-feira",
+    "6": "Sábado",
+    "7": "Domingo"
+  },
+  "weekdaysShort": {
+    "1": "S",
+    "2": "T",
+    "3": "Q",
+    "4": "Q",
+    "5": "S",
+    "6": "S",
+    "7": "D"
+  },
+  "bins": {
+    "title": "Noite do lixo",
+    "tonightBadge": "Hoje à noite",
+    "collectionOn": "Recolha {{day}}",
+    "following": "Próxima recolha · {{day}}: {{names}}",
+    "kioskNext": "Próximos contentores ({{day}}):",
+    "outDone": "Contentores na rua",
+    "markOut": "Lixo na rua",
+    "manage": "Gerir contentores",
+    "manageShort": "Rotações",
+    "manageTitle": "Calendário de recolha",
+    "manageHint": "Defina recolhas semanais ou quinzenais.",
+    "addBin": "Adicionar contentor",
+    "empty": "Nenhum contentor configurado ainda.",
+    "nextShort": "Próxima: {{day}}",
+    "phase": {
+      "collectionToday": "Recolha hoje",
+      "tonight": "Colocar lixo hoje à noite",
+      "tomorrowNight": "Noite do lixo amanhã",
+      "upcoming": "Próxima noite do lixo"
+    },
+    "colors": {
+      "red": "Tampa vermelha",
+      "yellow": "Tampa amarela",
+      "green": "Tampa verde",
+      "purple": "Tampa roxa"
+    },
+    "cadence": {
+      "weekly": "Semanal",
+      "fortnightly": "Quinzenal"
+    },
+    "form": {
+      "newTitle": "Novo contentor",
+      "editTitle": "Editar contentor",
+      "name": "Nome do contentor",
+      "namePlaceholder": "ex. Reciclagem",
+      "lidColor": "Cor da tampa",
+      "weekday": "Dia de recolha",
+      "cadence": "Frequência",
+      "anchorDate": "Uma data de recolha deste contentor",
+      "anchorHint": "Usada para alternar as semanas quinzenais.",
+      "nextPreview": "Próxima recolha: {{day}}"
+    }
+  },
+  "presets": {
+    "dialogTitle": "Modelos iniciais",
+    "title": "Configure o ritmo da casa",
+    "subtitle": "Escolha rotinas iniciais e rotação de lixo.",
+    "binWeekday": "Dia da recolha",
+    "recyclingThisWeek": "Reciclagem sai esta semana",
+    "recyclingThisWeekHint": "Orgânicos alternam na semana oposta.",
+    "selectedCount": "{{count}} selecionado(s)",
+    "apply": "Adicionar selecionados",
+    "applied": "{{routines}} rotina(s) e {{bins}} contentor(es) adicionados.",
+    "items": {
+      "pet_morning_feed": {
+        "name": "Ração da manhã",
+        "hint": "Diária · até 8:30"
+      },
+      "pet_evening_feed": {
+        "name": "Ração da noite",
+        "hint": "Diária · até 18:30"
+      },
+      "pet_feed_twice_daily": {
+        "name": "Alimentar pet (AM / PM)",
+        "hint": "Duas vezes por dia"
+      },
+      "litter_tray": {
+        "name": "Caixa de areia",
+        "hint": "Diária · até 20:00"
+      },
+      "water_bowl": {
+        "name": "Água fresca",
+        "hint": "Diária · até 10:00"
+      },
+      "lock_doors": {
+        "name": "Trancar portas",
+        "hint": "Diária · até 22:00"
+      },
+      "dishwasher": {
+        "name": "Ligar lava-louças",
+        "hint": "Diária · à noite"
+      },
+      "council_bins": {
+        "name": "Contentores (rotação 3)",
+        "hint": "Comum semanal + Reciclagem/Verde alternados"
+      }
+    }
+  },
+  "kiosk": {
+    "title": "Rotinas e Lixo",
+    "all": "Todas as rotinas"
+  },
+  "errors": {
+    "loadFailed": "Não foi possível carregar as rotinas.",
+    "saveFailed": "Não foi possível guardar as alterações.",
+    "actionFailed": "Não foi possível atualizar a marcação."
+  }
+}

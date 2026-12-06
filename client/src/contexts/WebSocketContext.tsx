@@ -35,7 +35,9 @@ export type WsEntity =
     // Circe Smart Home: the chosen devices changed, or Home Assistant is back.
     | 'smart-home'
     // Circe Morning Briefing: settings changed, dismissed for today, or Gemini's summary is ready.
-    | 'briefing';
+    | 'briefing'
+    // Circe Daily Routines & Bin Night Tracker: check-ins, undo, bins out, and settings.
+    | 'routines';
 
 export type WsAction = 'created' | 'updated' | 'deleted';
 

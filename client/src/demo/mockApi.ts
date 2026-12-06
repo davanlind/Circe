@@ -8,6 +8,7 @@ import { demoFlights } from './flights';
 import { demoLookup, demoSpells } from './spells';
 import { demoSmartHome } from './smartHome';
 import { demoBriefing, demoBriefingApi } from './briefing';
+import { demoRoutinesApi } from './routines';
 import { demoPinnedNotes, pinDemoNote, withAuthorLook } from './notes';
 import type { HouseholdPreferences } from '@openfamily/shared';
 import { DEFAULT_PREFERENCES } from '../lib/units';
@@ -1000,6 +1001,12 @@ async function route(method: string, path: string, q: Record<string, string>, bo
     const pantryOn = !((store.user.disabled_modules as string[] | undefined) ?? []).includes('pantry');
     if (seg[1] === 'circe' && seg[2] === 'briefing') {
         const answer = demoBriefingApi(method, path, body, briefingStore, pantryOn);
+        if (answer !== undefined) return answer;
+    }
+
+    // ── Circe Daily Routines, Pet Care & Bin Night Tracker ────────────────
+    if (seg[1] === 'circe' && seg[2] === 'routines') {
+        const answer = demoRoutinesApi(method, path, q, body);
         if (answer !== undefined) return answer;
     }
 

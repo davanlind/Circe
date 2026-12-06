@@ -14,6 +14,7 @@ import SpellBanner from '../components/spells/SpellBanner';
 import KioskQuickControls from '../components/smartHome/KioskQuickControls';
 import KioskMorningBriefing from '../components/briefing/KioskMorningBriefing';
 import KioskPinnedNotes, { hasPinnedNotes, usePinnedNotes } from '../components/notes/KioskPinnedNotes';
+import KioskRoutinesCard, { hasKioskRoutines, useKioskRoutines } from '../components/routines/KioskRoutinesCard';
 import { CastSpellButton } from '../components/castSpell/CastSpellButton';
 import { useCastSpell } from '../contexts/CastSpellContext';
 import { useHouseholdPreferences } from '../contexts/HouseholdPreferencesContext';
@@ -168,6 +169,8 @@ const Kiosk: React.FC = () => {
     const { cards, quietHours } = preferences.kiosk;
     // Circe: Shared Notes pinned to the Kiosk, live over the WebSocket.
     const pinnedNotes = usePinnedNotes(cards.pinnedNotes);
+    // Circe: Daily Routines & Bin Night Tracker, live over the WebSocket.
+    const kioskRoutines = useKioskRoutines(cards.routines);
     const [now, setNow] = useState(new Date());
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [tasks, setTasks] = useState<Task[]>([]);
@@ -420,6 +423,7 @@ const Kiosk: React.FC = () => {
     const sideCount = [cards.meals, cards.whereabouts, cards.tasks, cards.shopping].filter(Boolean).length;
     const showNotes = cards.notes && isModuleEnabled('notes') && (visibleNotes.length > 0 || dismissedNotes.length > 0);
     const showPinned = cards.pinnedNotes && hasPinnedNotes(pinnedNotes);
+    const showRoutines = cards.routines && hasKioskRoutines(kioskRoutines.data);
 
     const mealLabel = (v: string) => t(`meals:mealTypes.${v}`, { defaultValue: v });
 
@@ -539,11 +543,14 @@ const Kiosk: React.FC = () => {
                 {/* Circe Smart Home: the pinned devices, live from Home Assistant. */}
                 {cards.smartHome && <KioskQuickControls className={cn(panelClass, 'lg:col-span-3')} quiet={quiet} />}
 
+                {/* Circe Daily Routines & Bins: pinned check-in tiles and next bin night. */}
+                {showRoutines && <KioskRoutinesCard state={kioskRoutines} quiet={quiet} className="lg:col-span-3" />}
+
                 {/* Circe Pinned Notes: Shared Notes pinned to the wall, signed D / M; folds away when none is pinned. */}
                 {showPinned && <KioskPinnedNotes state={pinnedNotes} quiet={quiet} className="lg:col-span-3" />}
 
                 {/* Every card switched off in Settings: say where they went. */}
-                {!cards.schedule && !cards.smartHome && !cards.briefing && sideCount === 0 && !showNotes && !showPinned && (
+                {!cards.schedule && !cards.smartHome && !cards.briefing && sideCount === 0 && !showNotes && !showPinned && !showRoutines && (
                     <section className={cn(panelClass, 'lg:col-span-3')}>
                         <p className="py-10 text-center text-h2 text-muted-foreground">{t('household:kiosk.allHidden')}</p>
                     </section>

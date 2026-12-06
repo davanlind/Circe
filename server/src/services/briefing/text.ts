@@ -139,7 +139,7 @@ const UV_WORTH_SAYING = 8;
 
 // ─── The plain summary ───────────────────────────────────────────────────────
 
-type Facts = Pick<MorningBriefing, 'date' | 'calendar' | 'tasks' | 'pantry' | 'weather' | 'beachDay'>;
+type Facts = Pick<MorningBriefing, 'date' | 'calendar' | 'tasks' | 'pantry' | 'weather' | 'beachDay' | 'routines'>;
 
 const capitalise = (text: string): string => (text ? text.charAt(0).toUpperCase() + text.slice(1) : text);
 
@@ -201,6 +201,29 @@ const beachClause = (facts: Facts, units: HouseholdUnits): string | null => {
         : `${when} looks good for the beach`;
 };
 
+const binNightClause = (routines: Facts['routines']): string | null => {
+    if (routines?.status !== 'ok' || !routines.binNight || routines.binNight.binsOut) return null;
+    const { phase, bins } = routines.binNight;
+    if (bins.length === 0) return null;
+    const names = listText(bins.map((bin) => short(bin.name, 22)));
+    const noun = bins.length === 1 ? 'bin' : 'bins';
+    if (phase === 'collection_today') return `${names} ${noun} collected today`;
+    if (phase === 'tonight' || phase === 'tonight_evening') return `put ${names} ${noun} out tonight`;
+    if (phase === 'tomorrow_night') return `bin night tomorrow (${names})`;
+    return null;
+};
+
+const routinesClause = (routines: Facts['routines']): string | null => {
+    if (routines?.status !== 'ok' || routines.pendingCount === 0) return null;
+    const first = routines.pendingPinned[0];
+    if (routines.pendingCount === 1 && first) {
+        return `1 pinned routine left (${short(first.name, 28)}${first.overdue ? ', past due' : ''})`;
+    }
+    return routines.overdueCount > 0
+        ? `${routines.pendingCount} pinned routines left (${routines.overdueCount} past due)`
+        : `${routines.pendingCount} pinned routines left`;
+};
+
 /**
  * One or two sentences from the facts alone: the weather, then the day.
  * Always ready at once, so a briefing never waits for Gemini.
@@ -211,7 +234,14 @@ export const plainSummary = (facts: Facts, units: HouseholdUnits): string => {
 
     const weather = weatherSentence(facts.weather, units);
     const calendar = calendarClause(facts, units);
-    const busy = [facts.calendar.status === 'ok' ? calendar : null, tasksClause(facts.tasks), pantryClause(facts.pantry), beachClause(facts, units)]
+    const busy = [
+        facts.calendar.status === 'ok' ? calendar : null,
+        tasksClause(facts.tasks),
+        binNightClause(facts.routines),
+        routinesClause(facts.routines),
+        pantryClause(facts.pantry),
+        beachClause(facts, units),
+    ]
         .filter((clause): clause is string => Boolean(clause));
     let day: string | null;
     if (busy.length > 0) {
@@ -257,6 +287,21 @@ const compactParts = (facts: Facts, units: HouseholdUnits): string[] => {
     }
     const tasks = tasksClause(facts.tasks);
     if (tasks) parts.push(capitalise(tasks));
+    if (facts.routines?.status === 'ok') {
+        const bin = facts.routines.binNight;
+        if (bin && !bin.binsOut && bin.bins.length > 0) {
+            const names = bin.bins.map((b) => short(b.name, 14)).join(', ');
+            const prefix = bin.phase === 'collection_today'
+                ? 'Bins today'
+                : bin.phase === 'tomorrow_night'
+                    ? 'Bins tomorrow'
+                    : 'Bins tonight';
+            parts.push(`${prefix}: ${names}`);
+        }
+        if (facts.routines.pendingCount > 0) {
+            parts.push(plural(facts.routines.pendingCount, 'routine left', 'routines left'));
+        }
+    }
     if (facts.pantry.status === 'ok' && facts.pantry.items.length > 0) {
         const total = facts.pantry.items.length + facts.pantry.more;
         const names = facts.pantry.items.slice(0, 2).map((item) => short(item.name, 20).toLowerCase()).join(', ');

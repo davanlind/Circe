@@ -6,8 +6,10 @@
 import type {
     BriefingBeach,
     BriefingBeachDay,
+    BriefingBinNight,
     BriefingEvent,
     BriefingPantryItem,
+    BriefingRoutineItem,
     BriefingSectionStatus,
     BriefingSummary,
     BriefingTask,
@@ -24,6 +26,8 @@ import { beachDayOverview, homeForecast } from '../../lib/spells';
 import { addDays, dayInZone } from '../../lib/timeZone';
 import { listAppointments } from '../../routes/appointments';
 import { parseDisabledModules } from '../../routes/userSettings';
+import { extractBriefingRoutines } from '../routines/schedule';
+import { loadRoutinesOverview } from '../routines/store';
 import { loadBriefingSettings } from './settings';
 import { plainSummary, pushText, skyOf } from './text';
 
@@ -43,6 +47,7 @@ export interface BriefingFacts {
     pantry: Gathered<BriefingPantryItem[]>;
     weather: Gathered<BriefingWeather | null>;
     beachDay: Gathered<{ next: BriefingBeachDay | null; todayIsOver: boolean }>;
+    routines?: Gathered<{ pendingPinned: BriefingRoutineItem[]; binNight: BriefingBinNight | null }>;
 }
 
 export interface AssembleInput {
@@ -69,6 +74,15 @@ export const assembleBriefing = (input: AssembleInput): MorningBriefing => {
     const pantry = listOf(facts.pantry);
     const weather = facts.weather.status === 'read' ? facts.weather.value : null;
     const beach = facts.beachDay.status === 'read' ? facts.beachDay.value : null;
+    const routinesFact = facts.routines;
+    const routinesValue = routinesFact?.status === 'read' ? routinesFact.value : null;
+    const pendingPinned = routinesValue?.pendingPinned ?? [];
+    const binNight = routinesValue?.binNight ?? null;
+    const routinesStatus: BriefingSectionStatus = !routinesFact
+        ? 'empty'
+        : routinesFact.status === 'read'
+            ? (pendingPinned.length > 0 || binNight !== null ? 'ok' : 'empty')
+            : routinesFact.status;
 
     const sections: Omit<MorningBriefing, 'summary' | 'push' | 'dismissedToday' | 'generatedAt' | 'timeZone'> = {
         date: input.date,
@@ -87,6 +101,14 @@ export const assembleBriefing = (input: AssembleInput): MorningBriefing => {
             status: statusOf(facts.beachDay, (value) => value.next !== null),
             next: beach?.next ?? null,
             todayIsOver: beach?.todayIsOver ?? false,
+        },
+        routines: {
+            status: routinesStatus,
+            pendingPinned: pendingPinned.slice(0, LIST_CAP),
+            pendingCount: pendingPinned.length,
+            overdueCount: pendingPinned.filter((item) => item.overdue).length,
+            more: Math.max(0, pendingPinned.length - LIST_CAP),
+            binNight,
         },
     };
     const summary = input.summary ?? { text: plainSummary(sections, input.units), source: 'plain' as const, ai: 'off' as const };
@@ -287,15 +309,28 @@ export const gather = async <T>(name: string, included: boolean, read: () => Pro
     }
 };
 
+export const readRoutines = async (context: ReadContext): Promise<{ pendingPinned: BriefingRoutineItem[]; binNight: BriefingBinNight | null }> => {
+    const overview = await loadRoutinesOverview(context.familyId, { now: context.now, run: context.run });
+    return extractBriefingRoutines(overview);
+};
+
 export interface Readers {
     calendar: (context: ReadContext) => Promise<BriefingEvent[]>;
     tasks: (context: ReadContext) => Promise<BriefingTask[]>;
     pantry: (context: ReadContext) => Promise<BriefingPantryItem[]>;
     weather: (context: ReadContext) => Promise<BriefingWeather | null>;
     beachDay: (context: ReadContext) => Promise<{ next: BriefingBeachDay | null; todayIsOver: boolean }>;
+    routines?: (context: ReadContext) => Promise<{ pendingPinned: BriefingRoutineItem[]; binNight: BriefingBinNight | null }>;
 }
 
-export const READERS: Readers = { calendar: readCalendar, tasks: readTasks, pantry: readPantry, weather: readWeather, beachDay: readBeachDay };
+export const READERS: Readers = {
+    calendar: readCalendar,
+    tasks: readTasks,
+    pantry: readPantry,
+    weather: readWeather,
+    beachDay: readBeachDay,
+    routines: readRoutines,
+};
 
 /** Every part the household asked for, read at once. */
 export const gatherFacts = async (
@@ -305,14 +340,16 @@ export const gatherFacts = async (
 ): Promise<BriefingFacts> => {
     const readers = { ...READERS, ...options.readers };
     const timeout = options.timeoutMs ?? SECTION_TIMEOUT_MS;
-    const [calendar, tasks, pantry, weather, beachDay] = await Promise.all([
+    const readRoutinesFn = readers.routines ?? readRoutines;
+    const [calendar, tasks, pantry, weather, beachDay, routines] = await Promise.all([
         gather('calendar', settings.includeCalendar, () => readers.calendar(context), timeout),
         gather('tasks', settings.includeTasks, () => readers.tasks(context), timeout),
         gather('pantry', settings.includePantry && options.pantryModuleOn !== false, () => readers.pantry(context), timeout),
         gather('weather', settings.includeWeather, () => readers.weather(context), timeout),
         gather('beachDay', settings.includeBeachDay, () => readers.beachDay(context), timeout),
+        gather('routines', true, () => readRoutinesFn(context), timeout),
     ]);
-    return { calendar, tasks, pantry, weather, beachDay };
+    return { calendar, tasks, pantry, weather, beachDay, routines };
 };
 
 export interface BuildOptions {

@@ -15,8 +15,44 @@
 - **Shared Notes, Pinned Notes and polish (2026-12-04):** D / M badges, Kiosk Pinned Notes, Cast a Spell note tools, the Gemini explainer in Settings, the OpenFamily → Circe sweep and the Tab A / phone layout audit on `feat/circe-notes-and-polish`, now on `main` (`fe82553`, with the Morning Briefing). Not yet run against PostgreSQL, the live Gemini API or real devices (checklists below).
 - **AI assistant settings save fix (2026-12-04):** on `fix/ai-assistant-settings-save`, now on `main` (`e85c948`). Not yet run against PostgreSQL, the live Gemini API or the iMac (checklist below).
 - **Cast a Spell timeouts (2026-12-04):** on `fix/cast-a-spell-timeout` (from `main` e85c948), pushed, no PR. Not yet run against the live Gemini API or the iMac (checklist below).
+- **Daily Routines, Pet Care & Bin Night Tracker (2026-12-06):** 100% local (zero AI calls) check-in tiles, 7-day history strips, council bin rotation tracker, Kiosk card, and Morning Briefing integration on `feat/circe-daily-routines` (from `main` `076a6e1`). Not yet run against PostgreSQL or real devices (checklist below).
 
-## Last Session (2026-12-04, branch `fix/cast-a-spell-timeout`, from `origin/main` e85c948): Cast a Spell no longer hangs for 60 s
+## Last Session (2026-12-06, branch `feat/circe-daily-routines`, from `origin/main` 076a6e1): Circe Daily Routines, Pet Care & Bin Night Tracker
+A 100% local household tracker for daily/twice-daily/weekly routines, pet care check-ins, and council bin night rotations—zero Gemini/AI calls and zero new `.env` variables. One new `circe/` migration (`circe/0009-daily-routines-and-bins`), leaving `core/` migrations untouched.
+
+### What changed
+- **Schema & API (`shared/src/routines.ts`, `server/src/migrations/circe.ts`, `server/src/services/routines/`, `server/src/routes/routines.ts`):**
+  - `circe/0009-daily-routines-and-bins`: creates `circe_routines`, `circe_routine_logs` (unique `(routine_id, slot_key, local_date)`), `circe_bin_schedules` (with `CHECK (cadence = 'weekly' OR anchor_date IS NOT NULL)`), and `circe_bin_logs` (unique `(user_id, collection_date)`). All four tables and actor FKs are registered in `lib/familyData.ts` for ownership transfer.
+  - Endpoints under `/api/circe/routines`: `GET /`, `POST /`, `PUT /reorder`, `POST /presets`, `PUT /:id`, `DELETE /:id`, `POST /:id/check-in`, `DELETE /:id/check-in`, `POST /bins`, `PUT /bins/reorder`, `PUT /bins/out`, `PUT /bins/:binId`, `DELETE /bins/:binId`. Strict Zod v4 validation; parents manage routines/bins (`requireParent`), any household member checks in, undoes, or toggles Bins Out.
+  - Timezone & DST math (`services/routines/schedule.ts`): resolves household `TZ` (`users.timezone` > `process.env.TZ` > `Australia/Melbourne`); computes midnight daily resets, ISO-week Monday weekly keys, `twice_daily` AM/PM slots with optional due-by cutoffs, and pure UTC civil-date fortnightly bin alternation immune to DST transitions.
+  - Real-time WebSocket sync: broadcasts `routines` on check-ins, undos, bins-out toggles, and edits (only when state actually changes; never sent to external webhooks).
+- **Routines page & Kiosk (`client/src/pages/Routines.tsx`, `client/src/components/routines/`, `client/src/pages/Kiosk.tsx`):**
+  - New `/routines` page (`hourglass` emblem in `emblemComposed.tsx`) with Celestial Liquid Glass check-in tiles, D/M `MemberBadge` + local time (`7:14 AM`), one-tap check-in & quick undo, 7-day dot history strip, amber highlight past `dueByTime`, Bin Night banner (escalating to hearth-gold **Tonight** emphasis from 4 PM the evening before collection day), create/edit/archive/reorder dialogs, and optional starter presets (Pet Morning/Evening Feed, Pet Feed AM/PM, Litter Tray, Fresh Water Bowl, Lock Up Doors, Run Dishwasher, Council 3-bin rotation).
+  - Kiosk **Daily Routines & Bins** card (`KioskRoutinesCard.tsx`), wired into `Settings > Kiosk display` (`KioskCard` `routines`, on by default) and respecting Night Quiet Hours and `?transparency=reduced`.
+- **Morning Briefing (`server/src/services/briefing/`, `client/src/components/briefing/MorningBriefingView.tsx`):**
+  - Feeds tonight's/tomorrow's/today's bin night and pending pinned routines into `MorningBriefing` (`briefing.routines`), plain summary, 140-char daily push, Cast a Spell `get_morning_briefing`, and `MorningBriefingView`.
+- **i18n & Demo:** `routines.json`, `nav.json`, `household.json`, and `briefing.json` updated across all 8 complete languages; static demo handlers in `client/src/demo/routines.ts`.
+
+### Set it up (iMac)
+1. Deploy and rebuild the server and client containers. The server applies `circe/0009-daily-routines-and-bins` automatically on start. No new `.env` variables.
+2. Confirm the household timezone in Settings (or `TZ=Australia/Melbourne` in `.env`).
+3. Open **Routines** from the sidebar / More grid and pick starter presets (or add custom routines and council bin rotations).
+
+### Checklist: Kiosk & mobile (Pixel 8 Pro, iPhone 15, Galaxy Tab A `?transparency=reduced`)
+1. **First setup & presets:** Open `/routines` on a phone; tick Pet Morning Feed, Pet Evening Feed, Litter Tray, and Council Bins (pick collection day + "Recycling goes out this week"); tap **Add selected**. Both the Bin Night banner and routine tiles appear at once.
+2. **One-tap check-in, D/M badge & live sync:** Keep `/kiosk?transparency=reduced` open on the Tab A and `/routines` on Pixel 8 Pro / iPhone 15. Tap **Feed Poppy (AM)** on the phone: the D/M badge and local time appear on both the phone and the Kiosk within ~1 s without refreshing. Tap **Undo** on the Kiosk (or toast): both revert cleanly.
+3. **AM/PM & amber overdue:** Create or edit a routine with `dueByTime` a few minutes earlier: the tile and AM/PM slot highlight in amber (`Past ...`) until checked off, then turn green.
+4. **Bin Night emphasis & Bins Out:** Set a bin's collection day to tomorrow; after 4:00 PM local time, the Bin Night card displays the **Tonight** hearth-gold emphasis and coloured lid badges (`red`/`yellow`/`green`/`purple`). Tap **Bins Out**: shows who put them out and syncs to Kiosk & Morning Briefing.
+5. **Kiosk visibility, quiet hours & reduced transparency:** In `Settings > Kiosk display`, toggle **Daily Routines & Bins** off and on (card collapses/returns live). Enable Night Quiet Hours covering now: glows turn off while buttons remain tappable. On Tab A `?transparency=reduced`, verify zero `backdrop-filter` blur, solid cards, and crisp text in both dark and light modes.
+6. **Morning Briefing:** Open `/briefing` (or Kiosk briefing card): tonight's/tomorrow's bins and pending pinned routines appear; marking Bins Out clears the bin reminder from the briefing summary.
+7. **Child account:** Sign in as a child: check-in, undo, and Bins Out work; add/edit/reorder/presets controls are hidden/forbidden (403).
+
+### Verification
+- `npm.cmd run build` passes (`shared` `tsc`, `server` `tsc`, `client` `check:i18n` across 9 languages / 34 namespaces, `client` `tsc`, `vite build`, PWA SW) and `VITE_DEMO=true` client build passes.
+- Database-free server Vitest suites pass: 16 files, 428 tests (`routines.test.ts` (16 tests) covers timezone midnight rollover in AEDT/AEST/Perth/NY, weekly Monday rollover, AM/PM slot keys & cutoffs, fortnightly bin rotation across Melbourne autumn/spring DST transitions, idempotent check-in/undo/bins-out, Zod validation, parent/child permissions, WS broadcasts, and `circe/0009` + `familyData.ts` integrity; `morningBriefing.test.ts` and `householdPreferences.test.ts` updated).
+- **Not tested:** PostgreSQL migration/queries (no local PostgreSQL on this PC; CI runs them) and real device UI testing on iMac / phones / Tab A.
+
+## Previous Session (2026-12-04, branch `fix/cast-a-spell-timeout`, from `origin/main` e85c948): Cast a Spell no longer hangs for 60 s
 Questions failed with a 502 after a minute: "Le fournisseur IA n'a pas répondu en 60 s". That was Circe's own per-request limit (60 s) running out on `gemini-4-hydrogen`, which thought at MEDIUM on every step, with no fallback for a timeout. Pushed to `davanlind/Circe`, no PR. No migration; one new optional `.env` variable, `GEMINI_SPELL_THINKING_LEVEL`.
 
 ### What changed

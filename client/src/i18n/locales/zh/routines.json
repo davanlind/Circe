@@ -1,0 +1,196 @@
+{
+  "title": "日常习惯与垃圾桶",
+  "parentOnly": "仅家长可创建或编辑日常事项和垃圾桶排班。",
+  "emptyRoutines": "暂未添加日常事项。",
+  "emptyCategory": "此分类下暂无内容。",
+  "categories": {
+    "pet": "宠物照料",
+    "home": "居家",
+    "habit": "习惯"
+  },
+  "filters": {
+    "label": "按分类筛选",
+    "all": "全部",
+    "pet": "宠物照料",
+    "home": "居家",
+    "habit": "习惯"
+  },
+  "schedule": {
+    "daily": "每天",
+    "twiceDaily": "每天两次（早 / 晚）",
+    "weekly": "每周",
+    "weeklyOn": "每周 · {{day}}"
+  },
+  "slots": {
+    "am": "上午",
+    "pm": "晚上"
+  },
+  "status": {
+    "done": "已打卡",
+    "dueBy": "截止 {{time}}",
+    "pastDue": "已过 {{time}}",
+    "checkedOff": "已完成 {{name}}"
+  },
+  "actions": {
+    "addRoutine": "添加事项",
+    "bins": "垃圾桶",
+    "presets": "预设模板",
+    "manage": "排序 / 编辑",
+    "doneManaging": "完成",
+    "retry": "重试",
+    "edit": "编辑 {{name}}",
+    "moveUp": "上移 {{name}}",
+    "moveDown": "下移 {{name}}",
+    "undoSlot": "撤销 {{name}}",
+    "archive": "归档",
+    "restore": "恢复",
+    "delete": "删除",
+    "confirmDelete": "确认删除",
+    "showArchived": "已归档事项 ({{count}})",
+    "hideArchived": "隐藏归档"
+  },
+  "form": {
+    "newTitle": "新建日常事项",
+    "editTitle": "编辑日常事项",
+    "name": "名称",
+    "namePlaceholder": "例如：喂宠物",
+    "category": "分类",
+    "icon": "图标",
+    "schedule": "频率",
+    "weeklyDay": "目标日期",
+    "dueBy": "截止时间（可选）",
+    "dueByAm": "上午截止（可选）",
+    "dueByPm": "晚上截止（可选）",
+    "clearTime": "清除",
+    "dueByHint": "超过此时间仍未打卡将显示琥珀色提醒。",
+    "pinToKiosk": "固定到壁挂看板",
+    "pinToKioskHint": "在 Kiosk 看板和晨间简报中显示未完成事项。"
+  },
+  "history": {
+    "summary": "最近 {{total}} 天完成 {{done}} 天",
+    "status": {
+      "done": "已完成",
+      "partial": "完成一半",
+      "covered": "本周已完成",
+      "pending": "今日待办",
+      "overdue": "已超时",
+      "missed": "未完成"
+    }
+  },
+  "weekdays": {
+    "1": "星期一",
+    "2": "星期二",
+    "3": "星期三",
+    "4": "星期四",
+    "5": "星期五",
+    "6": "星期六",
+    "7": "星期日"
+  },
+  "weekdaysShort": {
+    "1": "一",
+    "2": "二",
+    "3": "三",
+    "4": "四",
+    "5": "五",
+    "6": "六",
+    "7": "日"
+  },
+  "bins": {
+    "title": "倒垃圾提醒",
+    "tonightBadge": "今晚",
+    "collectionOn": "{{day}}收运",
+    "following": "下一次 · {{day}}：{{names}}",
+    "kioskNext": "下次垃圾桶 ({{day}})：",
+    "outDone": "垃圾桶已推出",
+    "markOut": "已推垃圾桶",
+    "manage": "管理垃圾桶排班",
+    "manageShort": "排班",
+    "manageTitle": "市政垃圾桶轮换",
+    "manageHint": "设置每周或双周收运周期。",
+    "addBin": "添加垃圾桶",
+    "empty": "暂未配置垃圾桶排班。",
+    "nextShort": "下次：{{day}}",
+    "phase": {
+      "collectionToday": "今日收运",
+      "tonight": "今晚推垃圾桶",
+      "tomorrowNight": "明晚推垃圾桶",
+      "upcoming": "下次倒垃圾"
+    },
+    "colors": {
+      "red": "红盖",
+      "yellow": "黄盖",
+      "green": "绿盖",
+      "purple": "紫盖"
+    },
+    "cadence": {
+      "weekly": "每周",
+      "fortnightly": "每两周"
+    },
+    "form": {
+      "newTitle": "新建垃圾桶排班",
+      "editTitle": "编辑垃圾桶排班",
+      "name": "垃圾桶名称",
+      "namePlaceholder": "例如：可回收垃圾",
+      "lidColor": "桶盖颜色",
+      "weekday": "收运日",
+      "cadence": "频率",
+      "anchorDate": "收运基准日期",
+      "anchorHint": "用于准确计算双周轮换。",
+      "nextPreview": "下次收运：{{day}}"
+    }
+  },
+  "presets": {
+    "dialogTitle": "快速预设",
+    "title": "设置家庭日常节奏",
+    "subtitle": "勾选常用宠物照料和垃圾桶轮换模板，之后可随时修改。",
+    "binWeekday": "收运日",
+    "recyclingThisWeek": "本周收运可回收桶",
+    "recyclingThisWeekHint": "园林绿化桶将在另一周交替收运。",
+    "selectedCount": "已选 {{count}} 项",
+    "apply": "添加所选",
+    "applied": "已添加 {{routines}} 项日常与 {{bins}} 个垃圾桶。",
+    "items": {
+      "pet_morning_feed": {
+        "name": "宠物早餐",
+        "hint": "每天 · 8:30 前"
+      },
+      "pet_evening_feed": {
+        "name": "宠物晚餐",
+        "hint": "每天 · 18:30 前"
+      },
+      "pet_feed_twice_daily": {
+        "name": "宠物喂食（早 / 晚）",
+        "hint": "每天两次打卡"
+      },
+      "litter_tray": {
+        "name": "清理猫砂",
+        "hint": "每天 · 20:00 前"
+      },
+      "water_bowl": {
+        "name": "换新鲜饮水",
+        "hint": "每天 · 10:00 前"
+      },
+      "lock_doors": {
+        "name": "检查门锁",
+        "hint": "每天 · 22:00 前"
+      },
+      "dishwasher": {
+        "name": "启动洗碗机",
+        "hint": "每天 · 晚间"
+      },
+      "council_bins": {
+        "name": "市政三桶轮换",
+        "hint": "一般垃圾每周 + 可回收与绿桶双周交替"
+      }
+    }
+  },
+  "kiosk": {
+    "title": "日常与垃圾桶",
+    "all": "全部事项"
+  },
+  "errors": {
+    "loadFailed": "暂时无法加载日常事项。",
+    "saveFailed": "保存失败，请重试。",
+    "actionFailed": "更新打卡失败，请重试。"
+  }
+}

@@ -25,7 +25,9 @@ export type WsEntity =
     // Circe Smart Home: the chosen entities changed, or Home Assistant is back (never sent to webhooks).
     | 'smart-home'
     // Circe Morning Briefing: settings changed, dismissed for today, or Gemini's summary is ready (never sent to webhooks).
-    | 'briefing';
+    | 'briefing'
+    // Circe Daily Routines & Bin Night Tracker: check-ins, undo, bins out, and settings (never sent to webhooks).
+    | 'routines';
 
 export type WsAction = 'created' | 'updated' | 'deleted' | 'synced';
 

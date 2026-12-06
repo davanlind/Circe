@@ -11,7 +11,8 @@
     "calendar": "Calendário",
     "tasks": "Tarefas",
     "pantry": "Despensa: consumir logo",
-    "beachDay": "Próximo dia de praia"
+    "beachDay": "Próximo dia de praia",
+    "routines": "Rotinas e Lixo"
   },
   "empty": {
     "calendar": "Nada no calendário hoje.",
@@ -90,5 +91,15 @@
       "rate_limited": "Vários testes seguidos. Espere um minuto e tente de novo.",
       "error": "Não foi possível enviar a notificação de teste."
     }
+  },
+  "routines": {
+    "binTonight": "Lixo hoje à noite:",
+    "binTomorrow": "Lixo amanhã:",
+    "binToday": "Recolha hoje:",
+    "binsOut": "Contentores fora:",
+    "pastDue": "Atrasado",
+    "slotAm": "Manhã",
+    "slotPm": "Noite",
+    "slotWeekly": "Semanal"
   }
 }

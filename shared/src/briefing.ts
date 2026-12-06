@@ -5,6 +5,7 @@
 // imported with `import type`.
 
 import type { BeachVerdictLevel, CrowdLevel, WaterQualityStatus, WindShelter } from './spells';
+import type { BinLidColor, BinNightPhase, RoutineCategory, RoutineScheduleType, RoutineSlotKey } from './routines';
 
 /** The parts of a briefing, each of which the household can leave out. */
 export type BriefingSection = 'calendar' | 'tasks' | 'pantry' | 'weather' | 'beachDay';
@@ -143,6 +144,25 @@ export interface BriefingBeachDay {
     favourites: number;
 }
 
+export interface BriefingRoutineItem {
+    id: string;
+    routineId: string;
+    name: string;
+    category: RoutineCategory;
+    scheduleType: RoutineScheduleType;
+    slotKey: RoutineSlotKey;
+    dueByTime: string | null;
+    overdue: boolean;
+}
+
+export interface BriefingBinNight {
+    collectionDate: string;
+    putOutDate: string;
+    phase: BinNightPhase;
+    bins: Array<{ id: string; name: string; lidColor: BinLidColor }>;
+    binsOut: boolean;
+}
+
 /** Where the summary came from, and why when it is not Gemini's. */
 export type BriefingAiStatus =
     /** The household did not ask for it. */
@@ -175,6 +195,14 @@ export interface MorningBriefing {
     weather: { status: BriefingSectionStatus; today: BriefingWeather | null };
     /** `empty`: no good beach day in the forecast. */
     beachDay: { status: BriefingSectionStatus; next: BriefingBeachDay | null; todayIsOver: boolean };
+    routines?: {
+        status: BriefingSectionStatus;
+        pendingPinned: BriefingRoutineItem[];
+        pendingCount: number;
+        overdueCount: number;
+        more: number;
+        binNight: BriefingBinNight | null;
+    };
     summary: BriefingSummary;
     /** What the day's push says (title at most 30 characters, body at most 140). */
     push: { title: string; body: string };

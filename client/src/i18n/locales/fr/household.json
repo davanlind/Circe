@@ -48,7 +48,8 @@
       "whereabouts": "Qui est où aujourd'hui",
       "tasks": "À faire aujourd'hui",
       "shopping": "Liste de courses",
-      "pinnedNotes": "Mots épinglés"
+      "pinnedNotes": "Mots épinglés",
+      "routines": "Routines & Bacs"
     },
     "allHidden": "Toutes les cartes du kiosque sont désactivées. Réactivez-les dans les Réglages.",
     "sheetHint": "Les unités, les cartes affichées ici et les heures calmes de la nuit se règlent pour tout le foyer dans les Réglages."

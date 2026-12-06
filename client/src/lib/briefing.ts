@@ -11,8 +11,10 @@ import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 
 export type {
     BriefingBeachDay,
+    BriefingBinNight,
     BriefingEvent,
     BriefingPantryItem,
+    BriefingRoutineItem,
     BriefingSectionStatus,
     BriefingSky,
     BriefingTask,
@@ -121,6 +123,7 @@ export const useMorningBriefing = (options: { enabled?: boolean } = {}): Briefin
     useWebSocketUpdates('pantry', () => { if (enabled) soon(); });
     useWebSocketUpdates('household', () => { if (enabled) soon(); });
     useWebSocketUpdates('spells', () => { if (enabled) soon(); });
+    useWebSocketUpdates('routines', () => { if (enabled) soon(); });
 
     const patch = useCallback((change: (current: MorningBriefingResponse) => MorningBriefingResponse) => {
         setData((current) => (current ? change(current) : current));

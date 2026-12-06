@@ -30,8 +30,9 @@ export const HOUSEHOLD_UNITS_DEFAULTS: Readonly<HouseholdUnits> = Object.freeze(
 // 'spells' is the Circe Spells banner (only shown while a spell is cast);
 // 'smartHome' is Smart Home Quick Controls (the pinned Home Assistant devices);
 // 'briefing' is the Morning Briefing (until dismissed for the day);
-// 'pinnedNotes' is the Shared Notes pinned to the Kiosk (only shown while one is).
-export const KIOSK_CARDS: readonly KioskCard[] = ['schedule', 'meals', 'whereabouts', 'tasks', 'shopping', 'notes', 'restock', 'spells', 'smartHome', 'briefing', 'pinnedNotes'];
+// 'pinnedNotes' is the Shared Notes pinned to the Kiosk (only shown while one is);
+// 'routines' is Daily Routines & Bins.
+export const KIOSK_CARDS: readonly KioskCard[] = ['schedule', 'meals', 'whereabouts', 'tasks', 'shopping', 'notes', 'restock', 'spells', 'smartHome', 'briefing', 'pinnedNotes', 'routines'];
 
 export const QUIET_HOURS_DEFAULTS: Readonly<KioskQuietHours> = Object.freeze({
     enabled: false,

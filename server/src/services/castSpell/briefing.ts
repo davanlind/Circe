@@ -97,6 +97,28 @@ export const briefingForChat = (briefing: MorningBriefing, enabled: boolean): Re
                     : next.favourites > 0 ? 'no favourite beach is sheltered from that day\'s wind' : 'no favourite beaches saved yet',
             })
             : beachDay.status === 'empty' ? 'no good beach day in the forecast' : beachDay.status === 'unavailable' ? CANNOT_READ : null,
+        bin_night: briefing.routines?.status === 'ok' && briefing.routines.binNight
+            ? compact({
+                phase: briefing.routines.binNight.phase,
+                collection_date: briefing.routines.binNight.collectionDate,
+                bins_out: briefing.routines.binNight.binsOut,
+                bins: briefing.routines.binNight.bins.map((b) => `${b.name} (${b.lidColor})`),
+            })
+            : null,
+        pending_pinned_routines: briefing.routines?.status === 'ok' && briefing.routines.pendingCount > 0
+            ? compact({
+                pending_count: briefing.routines.pendingCount,
+                overdue_count: briefing.routines.overdueCount,
+                items: briefing.routines.pendingPinned.map((item) => compact({
+                    name: item.name,
+                    category: item.category,
+                    slot: item.slotKey,
+                    due_by: item.dueByTime,
+                    overdue: item.overdue ? true : null,
+                })),
+                more: briefing.routines.more || null,
+            })
+            : null,
         left_out: leftOut.length > 0 ? leftOut.map((key) => SECTION_NAMES[key]) : null,
         left_out_note: leftOut.length > 0 ? 'The household leaves these out of its briefing (Settings > Morning Briefing). Use the other tools if the person asks about them.' : null,
     });
